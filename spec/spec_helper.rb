@@ -589,6 +589,26 @@ def salzer_schachter_fifth_species_example(letter)
   salzer_schachter_fifth_species_examples.detect { |context| context.source.include?("5-21#{letter}") }
 end
 
+# Schenker's own exercise, "Kp. H. Sch. (über den C. f. von Fux)", the tenth of
+# the Aufgaben that close the fifth-species chapter of Kontrapunkt I (1910,
+# Example 514, p. 443). Printed on three staves with the cantus firmus in the
+# middle; each outer staff is a two-voice exercise against it. Read from the
+# archive.org scan of the first edition.
+SCHENKER_FIFTH_SPECIES_EXAMPLES = [
+  {
+    source: "Schenker Kontrapunkt I Example 514 no. 10, upper counterpoint",
+    counterpoint: "z2 d2-|d c A B|c G c2-|c2 B A|B d e B|c B A B|c F f2-|f e/2 d/2 e2-|e A d2-|d2 ^c2|d4|]"
+  },
+  {
+    source: "Schenker Kontrapunkt I Example 514 no. 10, lower counterpoint",
+    counterpoint: "z2 D2-|D2 A,2-|A, C E, F,|G, A, _B,2-|_B,2 A, G,|D C A, _B,|C D F2-|F2 E2-|E A, D2-|D2 ^C2|D4|]"
+  }
+].freeze
+
+def schenker_fifth_species_examples
+  species_examples(SCHENKER_FIFTH_SPECIES_EXAMPLES)
+end
+
 CLENDINNING_FIRST_SPECIES_EXAMPLES = [
   {
     source: "Clendinning 3e Ex 9.1",

@@ -20,7 +20,7 @@ module GuideGrading
     doubled_octave_examples
     fux_second_species_examples fux_third_species_examples third_species_triple_meter_examples
     fux_fourth_species_examples fux_fifth_species_examples
-    salzer_schachter_fifth_species_examples
+    salzer_schachter_fifth_species_examples schenker_fifth_species_examples
   ].freeze
 
   module_function
