@@ -4,7 +4,7 @@ metadata:
   activated_at: 2026-11-28T10:48:17-08:00
   planned_at:   2026-11-28T11:15:00-08:00
   finished_at:
-  updated_at:   2026-11-28T11:23:52-08:00
+  updated_at:   2026-11-28T12:47:36-08:00
 -->
 
 # Story: Fifth Species Grades Published Examples Highly
@@ -53,6 +53,8 @@ Graded under `fifth_species_melody` and `fifth_species_harmony`. This replaces t
 
 The free species guide has since landed and moved downbeats onto the meter, which the downbeat rules above read.
 
+Every row marked Unsettled here is settled in the Result section below.
+
 ### Principle
 
 Fux is evidence, not an oracle. A mark on a Fux line is a finding to investigate. Changing a rule needs a non-Fux source; otherwise the mark is pinned and the example excluded by name.
@@ -61,6 +63,130 @@ Fux is evidence, not an oracle. A mark on a Fux line is a finding to investigate
 
 - `references/fifth-species-counterpoint.md`: cross-source comparison of florid practice
 - Salzer & Schachter, *Counterpoint in Composition* (scan on disk): fifth species, pp. 101ff.
+
+## Result (2026-11-28, measured at 2ee7013d)
+
+The corpus holds 22 correct fifth-species lines by three authors: Fux's twelve figures, the eight exercises of Salzer and Schachter's Example 5-21 (two of them Mozart's), and the two counterpoints of Schenker's own exercise. Under `fifth_species_melody` every line grades at 0.9588 or above; the floor is 0.95. Under `fifth_species_harmony` every line but one grades at 0.9708 or above; the floor is 0.97, and Fux's figure 85b is excluded by name at 0.8820. `spec/head_music/style/guide_fifth_species_published_examples_spec.rb` holds both floors, the exclusion, and every mark listed below.
+
+### Rule changes
+
+Nine guidelines or helpers changed, each in its own commit with its source. Pages were confirmed on the scan; four in the plan were one page off (the accented-fifth passage is p. 106, triple meter p. 77, the fourth-species unison p. 85, the unrepeated climax p. 43).
+
+| Change | Reaches | Source | Commit |
+|---|---|---|---|
+| Motion into a downbeat is read from the sonority just before it | `ApproachPerfectionContrarily`, `PreferContraryMotion` | S&S pp. 84–85 | 84356165 |
+| Accented fifths and octaves are judged by what separates them | `NoParallelPerfectOnDownbeats` | S&S pp. 41, 64–65, 77, 84, 106 | 7599860e |
+| Weak beat to downbeat is judged by the tones between | `NoParallelPerfectAcrossBarline` | S&S p. 64 and Example 3-30; p. 84 for the held downbeat | a262834f |
+| Overlap is measured against the tone the other voice has just left | `AvoidOverlappingVoices` | S&S p. 19 | 793c1e99 |
+| Which voice is lower is read from where the voices mostly sit | `VoiceContext`, and so `StartOnPerfectConsonance` | S&S p. 42 | 905eba32 |
+| A downbeat unison held over the bar line is accepted | `NoStrongBeatUnisons` | S&S pp. 85, 106 | ddd81b0f |
+| Two intervals that share a held tone are not parallel | `NoParallelPerfect` and its three subclasses | S&S p. 84 | a94adcb9 |
+| The leading tone decorated at the cadence is accepted | `Diatonic` | S&S p. 107 | 3f22b748 |
+| A lower counterpoint may take its low point as the climax | `ConsonantClimax` | S&S pp. 5, 20 | 86c3dd56 |
+
+The last four were not in the plan. Each surfaced as a mark on Salzer and Schachter's own lines and is settled by their text, which is the criterion's first way.
+
+### Marks on published examples
+
+Every mark the two guides leave on the 22 lines. "Earlier" means the verdict was settled in [fifth-species-guide-improvements](../done/fifth-species-guide-improvements.md) or [grade-every-fux-fifth-species-figure](../done/grade-every-fux-fifth-species-figure.md) and is cited, not reopened. Lines not listed carry no mark: Fux's 83, 84b, 86b, 87a, and 88b, and Example 5-21d.
+
+| Example | Bar:beat | Guideline | What the line does | Settled |
+|---|---|---|---|---|
+| Fux 82 | 3:3, 4:2 | `StepOutOfUnison` | interior unisons left by leap | Earlier: Fux's liberty (S&S p. 106) |
+| Fux 82 | 2:1 (twice) | `AvoidCrossingVoices` | D4 and E4 under the cantus's F4 | Fux's liberty (S&S p. 19); re-read on the scan for the plan |
+| Fux 84a | 1:3, 8:3, 10:1 | `ConsonantClimax` | the phrygian line opens and closes on its peak | Earlier: Fux's liberty |
+| Fux 84a | 8:2 | `StepOutOfUnison` | an interior unison left by leap | Earlier: Fux's liberty |
+| Fux 84a | 6:1 | `AvoidCrossingVoices` | F4 under the cantus's peak A4 | Fux's liberty (S&S p. 19) |
+| Fux 85a | 3:2 | `StepOutOfUnison` | an interior unison left by leap | Earlier: Fux's liberty |
+| Fux 85b | 9:3 | `AlwaysMove` | a half note repeated across the bar line | Earlier: Fux's liberty |
+| Fux 85b | 1:3 | `EmbellishedSuspensionTreatment` | a suspension whose resolution has moved on by beat 3 | Earlier: Fux's liberty; excluded from the harmony floor by name |
+| Fux 86a | 8:2 | `StepOutOfUnison` | an interior unison left by leap | Earlier: Fux's liberty |
+| Fux 87 upper | 7:1, 7:3 | `ConsonantClimax` | the peak re-approached by leap within one bar | Earlier: Fux's liberty |
+| Fux 88a | 5:1 | `PreferLongBeforeShort` | quarters before a half | Earlier: Fux's own N.B. |
+| S&S 5-21a | 3:3, 5:2 | `ConsonantClimax` | the peak E5 returns as the upper neighbor of the next suspension | Authors' liberty against their own "the climax itself should not be repeated" (p. 43) |
+| S&S 5-21b | 4:1 | `AvoidOverlappingVoices` | both voices rise out of the unison on the fourth quarter of bar 3 | Authors' liberty against their own definition (p. 19; pp. 19–20 on the unison) |
+| S&S 5-21c | 5:3 | `ConsonantClimax` | the peak F5 is the seventh step, held as a suspension | Authors' liberty against the gem's rule; S&S bar only the leading tone as a high point (p. 8) |
+| S&S 5-21c | 5:1, 7:1 | `LimitOctaveLeaps` | two octave leaps | Kept as a matter of taste; see the open questions |
+| S&S 5-21c | 6:3 | `PrepareOctaveLeaps` | an octave leap that continues a step down | Kept as a matter of taste; see the open questions |
+| S&S 5-21e | 3:3, 9:1 | `ConsonantClimax` | the phrygian line closes on its peak, as Fux's 84a does | Authors' liberty (p. 43) |
+| S&S 5-21e | 2:4 | `PrepareOctaveLeaps` | an octave leap that continues a step up | Kept as a matter of taste |
+| S&S 5-21f | 2:1, 5:1, 7:1 | `LimitOctaveLeaps` | three octave leaps | Kept as a matter of taste |
+| S&S 5-21f | 2:1, 5:3, 7:2 | `SingableRange` | an eleventh, B2 to E4 | Authors' liberty against their own tenth (p. 4) |
+| S&S 5-21f | 4:3, 6:4 | `PrepareOctaveLeaps` | two octave leaps that continue a step | Kept as a matter of taste |
+| Mozart 5-21g | 2:3, 3:3 | `StepOutOfUnison` | two unisons off the beat left by leap | Mozart's liberty (S&S p. 106) |
+| Mozart 5-21g | 7:1 | `AvoidCrossingVoices` | F4 under the cantus's peak A4 | Mozart's liberty (S&S p. 19) |
+| Mozart 5-21h | 5:2 | `SingableIntervals` | a major sixth up, G3 to E4 | Kept; see the open questions |
+| Schenker upper | 7:1 | `AvoidCrossingVoices` | F4 under the cantus's peak A4, the same bar as Mozart's | Schenker's liberty (S&S p. 19) |
+| Schenker upper | 5:1 | `NoParallelPerfectAcrossBarline` | a fifth leapt into on beat 2 of bar 5, two quarters before the fifth on the next downbeat | Schenker's liberty; S&S's Example 3-30 marks the shape "poor" (p. 64) |
+| Schenker lower | 4:3, 6:4 | `Diatonic` | B flat as the upper neighbor of A, and B flat rising to C against the cantus's F | Schenker's usage; S&S give the flat "in general" to descent (p. 10) |
+| Schenker lower | 3:2 | `SingableIntervals` | a minor sixth down, C4 to E3 | Kept; see the open questions |
+
+No fixture was found wrong. The eight S&S lines were read from the scan at 600 dpi, the doubtful notes re-read on enlargements, and Mozart's two reproduce every printed interval figure apart from the three errors the Preface names (p. ix). Schenker's two were read from the archive.org scan of the first edition and have no second encoding.
+
+### Corpus movement
+
+Baseline `58765e0e`, final `2ee7013d`. Of the 5808 rows the corpus held before, 376 moved: 296 rose and 80 fell. 660 rows are new (20 voices of the two new sources, 33 guides each).
+
+Fifth species, Fux's lines on their own guides:
+
+| Figure | melody before | melody after | harmony before | harmony after |
+|---|---|---|---|---|
+| 82 | 0.9717 | 0.9825 | 0.9434 | 0.9764 |
+| 84a | 0.9676 | 0.9676 | 0.9562 | 0.9854 |
+| 85a | 0.9892 | 0.9892 | 0.9854 | 1.0000 |
+| 85b | 0.9892 | 0.9892 | 0.8528 | 0.8820 |
+| 86a | 0.9892 | 0.9892 | 0.9472 | 1.0000 |
+| 86b | 1.0000 | 1.0000 | 0.9854 | 1.0000 |
+
+These match the plan's prototype to four places. The other six figures did not move.
+
+Other species, each on its own harmony guide, counterpoint voice:
+
+| Line | Before | After | Why |
+|---|---|---|---|
+| Fux figure 33, second species | 0.9705 | 1.0000 | Motion: a perfect consonance its downbeats approached in similar motion is reached from the weak half by contrary motion |
+| Fux figure 55, third species | 0.9413 | 0.9738 | Motion, and accented fifths four quarters apart, which S&S permit in third species (p. 64) |
+| Fux figure 73, fourth species | 0.9783 | 1.0000 | Motion: its syncopations are oblique |
+| Fux figure 14, first species | 0.8695 | 0.9348 | Overlap: its lower counterpoint crosses the cantus for four bars, which were marked as crossings and again as overlaps |
+| Constructed triple-meter line | 0.8294 | 0.8243 | Motion tightens: the fifths in bars 2 and 8 are reached in direct motion from the third quarter. A constructed line, not a published one |
+
+Rows that fell, all justified:
+
+- **32 rows, the two voices of the constructed triple-meter line**, by at most 0.0082, for the reason above.
+- **16 rows, the cantus firmus voice of Fux's first-species figure 21**, by at most 0.0292. Its counterpoint opens on a unison and both voices rise, an overlap that was already marked on the counterpoint. The old comparison never marked a voice's first note; the new one marks both voices.
+- **32 rows, the two synthetic ladders set against a cantus firmus**, by at most 0.0472. They double the cantus for three bars and share its extremes, so the old placement test put them neither above nor below it and overlap was never examined.
+
+The hand-built line in `second_species_harmony_spec.rb` falls from 0.6979 to 0.6797: its two parallel fifths from the weak half into a downbeat are now also direct approaches to a perfect consonance. Cantus firmus voices graded against a florid partner moved with their counterpoints and are pinned in the snapshot, not asserted.
+
+### Departures from the plan
+
+- **First-species rows move.** The plan asked that the overlap change match today's first-species verdicts if the prototype's movement there came from a unison or a crossing. It came from both, and the two wishes conflict: the crossing double-count cannot stay in first species and go in fifth, where the plan's own table removes it from figures 82 and 84a. The text was followed (S&S p. 19, "without crossing parts"), and the two movements are reported above.
+- **A third downbeat in a row is not always marked.** The plan marked it "whatever separates them". S&S allow it in a syncopated chain of fifths and sixths reached by step (p. 84), so that chain is exempt.
+- **A downbeat fifth held over the bar line is not paired with a weak-beat fifth.** The plan's weak-beat rule counted tones only. Mozart's bars 4 and 5 in Example 5-21g showed the case: the second fifth is an octave held over, which is oblique motion (p. 84).
+- **Four more rule changes**, listed above, because the new lines carried marks the plan could not have seen.
+- **The floor spec sits at `spec/head_music/style/guide_fifth_species_published_examples_spec.rb`**, beside the diagonal spec, because RuboCop requires the path to match the described class. It also lists every remaining mark, so liberties are pinned in one table as well as in the guideline specs the plan named.
+
+### Other authors
+
+Salzer and Schachter satisfy the criterion's "at least". One bounded search (2026-11-28) looked for a complete two-voice fifth-species example by another author that can be read in full:
+
+- **Added: Schenker, *Kontrapunkt* I (1910), Example 514 no. 10, p. 443**, "Kp. H. Sch. (über den C. f. von Fux)". Open scan at archive.org, item `kontrapunkt21sche`. The same Aufgaben reprint exercises by Albrechtsberger and Cherubini (pp. 440–442), which were not transcribed.
+- **Not available:** Schoenberg's *Preliminary Exercises*, Davis and Lybbert, and Kennan are borrow-only at archive.org. Clendinning and Marvin were not found there. Open Music Theory's fifth-species chapter embeds only Fux's exercises and a suspension chain.
+- **Found and left out:** Bellermann's *Der Contrapunkt* (1901, pp. 187–191) prints fifth-species examples "größtenteils aus Fux", unattributed one by one and in old C clefs. Bellermann teaches Palestrina's style, so they belong with Jeppesen in [sixteenth-century-style](../backlog/sixteenth-century-style.md).
+
+### Open questions
+
+Four marks stay on published lines where Salzer and Schachter's text is more permissive than the rule the gem holds. They were kept, not changed, because each rule comes from Fux or from general melodic teaching, not from a misreading of florid rhythm, and loosening it would regrade every species. Each is Rob's call.
+
+- **Sixths.** S&S list "major and minor sixths" among the usable melodic intervals, with no direction (p. 4). `SingableIntervals` allows only the ascending minor sixth, as Fux does. Mozart leaps a major sixth up and Schenker a minor sixth down.
+- **How many octave leaps.** "It is neither necessary nor desirable to lay down precise rules as to the number of large leaps that can safely occur within an exercise" (p. 65). `LimitOctaveLeaps` allows one. Example 5-21c has two and 5-21f three. The guideline is weak.
+- **Entering an octave leap.** "After two or three conjunct tones, it is possible to leap in the same direction without bad effect" (p. 65). `PrepareOctaveLeaps` asks that the octave be entered from within its span. Examples 5-21c, e, and f each continue one step into the leap. The guideline is weak.
+- **Dorian B flat.** S&S give the flat "in general" to descent (p. 10). `Diatonic` exempts it only when approached from above and left downward. Schenker uses it as the upper neighbor of A, and rising to C where B natural would make a tritone with the cantus.
+
+Two gaps were found and are not marks on any published line:
+
+- `NoParallelPerfectWithSyncopation` does not apply the fourth-species rule its name promises: fifths or octaves in consecutive measures "separated by a dissonant suspension" are unacceptable (8 9-8, 5 4-5; S&S p. 84). After this story it marks only what `NoParallelPerfectAcrossBarline` also marks.
+- `SalzerSchachterCantusFirmus` uses the same interval whitelist as the Fux guide, though S&S allow both sixths (p. 4).
 
 ## Implementation Plan
 
