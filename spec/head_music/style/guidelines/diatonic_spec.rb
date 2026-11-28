@@ -80,17 +80,17 @@ describe HeadMusic::Style::Guidelines::Diatonic do
     it { is_expected.to be_adherent }
   end
 
+  def line(key, pitches)
+    HeadMusic::Content::Flow.new(key_signature: key).add_voice.tap do |line_voice|
+      pitches.each.with_index(1) { |pitch, bar| line_voice.place("#{bar}:1", :whole, pitch) }
+    end
+  end
+
+  def marks_on(key, pitches)
+    assess(described_class, line(key, pitches)).marks_count
+  end
+
   describe "the accidentals the modes require" do
-    def line(key, pitches)
-      HeadMusic::Content::Flow.new(key_signature: key).add_voice.tap do |line_voice|
-        pitches.each.with_index(1) { |pitch, bar| line_voice.place("#{bar}:1", :whole, pitch) }
-      end
-    end
-
-    def marks_on(key, pitches)
-      assess(described_class, line(key, pitches)).marks_count
-    end
-
     it "passes a raised seventh stepping up to the tonic mid-line" do
       expect(marks_on("G mixolydian", %w[G4 A4 F#4 G4 B4 A4 G4])).to eq 0
     end
@@ -129,6 +129,40 @@ describe HeadMusic::Style::Guidelines::Diatonic do
 
     it "marks a phrygian lowered fifth" do
       expect(marks_on("E phrygian", %w[E4 C5 Bb4 A4 E4])).to eq 1
+    end
+  end
+
+  # "By far the best ending results from a dissonant suspension into the
+  # leading tone as in fourth species. Now, however, it will be possible to
+  # decorate the resolution" (Salzer and Schachter, p. 107). The leading tone is
+  # struck, left for its lower neighbor, and struck again.
+  context "with the leading tone decorated at the cadence" do
+    it "passes the raised seventh on both sides of its lower neighbor" do
+      expect(marks_on("D dorian", %w[D4 A4 D5 C#5 B4 C#5 D5])).to eq 0
+    end
+
+    it "passes the raised sixth between them" do
+      expect(marks_on("A aeolian", %w[A4 E5 A5 G#5 F#5 G#5 A5])).to eq 0
+    end
+
+    it "marks the figure where it does not reach the tonic" do
+      expect(marks_on("A aeolian", %w[A4 E5 A5 G#5 F#5 G#5 E5 A4])).to eq 3
+    end
+
+    it "marks a raised seventh that leaps away before it returns" do
+      expect(marks_on("D dorian", %w[D4 A4 D5 C#5 A4 C#5 D5])).to eq 1
+    end
+
+    it "marks a raised seventh that returns in another octave" do
+      expect(marks_on("D dorian", %w[D4 A4 D5 C#5 B4 C#4 D4])).to eq 1
+    end
+
+    %w[c d g h].each do |letter|
+      it "passes the cadence of Salzer and Schachter's Example 5-21#{letter}" do
+        voice = salzer_schachter_fifth_species_example(letter).counterpoint_voice
+
+        expect(assess(described_class, voice)).to be_adherent
+      end
     end
   end
 

@@ -20,6 +20,7 @@ class HeadMusic::Style::Guidelines::Diatonic < HeadMusic::Style::Guideline
 
   def modal_accidental?(note)
     raised_seventh_to_tonic?(note) ||
+      raised_seventh_decorated?(note) ||
       raised_sixth_to_raised_seventh?(note) ||
       lowered_fourth_in_lydian?(note) ||
       lowered_in_descent?(note)
@@ -32,6 +33,18 @@ class HeadMusic::Style::Guidelines::Diatonic < HeadMusic::Style::Guideline
       following.spelling == tonic_spelling &&
       HeadMusic::Analysis::MelodicInterval.new(note, following).step? &&
       following.pitch > note.pitch
+  end
+
+  # The cadence's leading tone decorated, as fifth species allows: struck, left
+  # for its lower neighbor, and struck again on the way to the tonic (p. 107
+  # and Example 5-21).
+  def raised_seventh_decorated?(note)
+    neighbor = following_note(note)
+    restruck = neighbor && following_note(neighbor)
+    altered?(note, 7, 1) && !!restruck &&
+      restruck.pitch == note.pitch &&
+      HeadMusic::Analysis::MelodicInterval.new(note, neighbor).step? &&
+      raised_seventh_to_tonic?(restruck)
   end
 
   # "If the leading tone is preceded by the sixth degree of the scale, that
