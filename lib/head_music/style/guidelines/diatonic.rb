@@ -4,6 +4,8 @@ module HeadMusic::Style::Guidelines; end
 # A counterpoint guideline. Exempts the accidentals the modes require, as
 # Salzer and Schachter give them (pp. 9-10 and 20).
 class HeadMusic::Style::Guidelines::Diatonic < HeadMusic::Style::Guideline
+  NEIGHBORING_SECONDS = %w[m2 M2].freeze
+
   def marks
     HeadMusic::Style::Mark.for_each(notes_not_in_key.reject { |note| modal_accidental?(note) })
   end
@@ -37,13 +39,13 @@ class HeadMusic::Style::Guidelines::Diatonic < HeadMusic::Style::Guideline
 
   # The cadence's leading tone decorated, as fifth species allows: struck, left
   # for its lower neighbor, and struck again on the way to the tonic (p. 107
-  # and Example 5-21).
+  # and Example 5-21). An augmented second is no neighbor.
   def raised_seventh_decorated?(note)
     neighbor = following_note(note)
     restruck = neighbor && following_note(neighbor)
     altered?(note, 7, 1) && !!restruck &&
       restruck.pitch == note.pitch &&
-      HeadMusic::Analysis::MelodicInterval.new(note, neighbor).step? &&
+      NEIGHBORING_SECONDS.include?(HeadMusic::Analysis::MelodicInterval.new(note, neighbor).shorthand) &&
       raised_seventh_to_tonic?(restruck)
   end
 

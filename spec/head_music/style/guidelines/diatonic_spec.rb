@@ -153,6 +153,10 @@ describe HeadMusic::Style::Guidelines::Diatonic do
       expect(marks_on("D dorian", %w[D4 A4 D5 C#5 A4 C#5 D5])).to eq 1
     end
 
+    it "marks a raised seventh that turns through the natural sixth, an augmented second away" do
+      expect(marks_on("A aeolian", %w[A4 E5 A5 G#5 F5 G#5 A5])).to eq 1
+    end
+
     it "marks a raised seventh that returns in another octave" do
       expect(marks_on("D dorian", %w[D4 A4 D5 C#5 B4 C#4 D4])).to eq 1
     end
