@@ -94,8 +94,12 @@ describe HeadMusic::Style::Guidelines::AvoidOverlappingVoices do
       expect(marks_over("G4|D4|E4|]", "B2 d2|F2 A2|G4|]")).to eq ["2:1:000 to 2:3:000"]
     end
 
-    it "reads across a rest to the tone last sounded against the cantus firmus" do
+    it "reads across the line's own rest to the tone it last sounded" do
       expect(marks_over("D4|G4|F4|]", "F2 z2|B2 c2|A4|]")).to eq ["1:1:000 to 1:3:000"]
+    end
+
+    it "measures against the tone the line has just left, not the one it held when the other voice last sounded" do
+      expect(marks_over("C4|z4|g4|]", "e4|a4|b4|]")).to be_empty
     end
 
     it "accepts figure 85a, whose line leaves A3 for A4 before the cantus firmus reaches C4" do
@@ -174,15 +178,15 @@ describe HeadMusic::Style::Guidelines::AvoidOverlappingVoices do
       end
     end
 
-    context "when the lower voice returns after a bar's silence, above the alto's last tone against it" do
+    context "when the lower voice returns after a bar's silence, above the tone the alto has just left" do
       before do
         place(soprano, %w[G5 A5 B5])
         place(alto, %w[E5 F5 A5])
         place(bass, ["C4", nil, "G5"])
       end
 
-      it "marks that tone" do
-        expect(guideline.marks.map(&:code)).to eq ["1:1:000 to 2:1:000"]
+      it "marks that tone, not the one the alto held when the lower voice last sounded" do
+        expect(guideline.marks.map(&:code)).to eq ["2:1:000 to 3:1:000"]
       end
     end
 

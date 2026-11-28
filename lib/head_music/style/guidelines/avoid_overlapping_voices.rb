@@ -18,8 +18,8 @@ class HeadMusic::Style::Guidelines::AvoidOverlappingVoices < HeadMusic::Style::G
 
   # The other voice's operator reads "lies on the wrong side of": a lower
   # voice's tone is on the wrong side when it is above this voice's.
-  def overlapped_by(other_voices, wrong_side)
-    other_voices.flat_map do |other_voice|
+  def overlapped_by(companions, wrong_side)
+    companions.flat_map do |other_voice|
       sonorities_with(other_voice).each_cons(2).filter_map do |before, after|
         next if crossed?(before, wrong_side) || crossed?(after, wrong_side)
 
@@ -47,12 +47,19 @@ class HeadMusic::Style::Guidelines::AvoidOverlappingVoices < HeadMusic::Style::G
     others.pitch.public_send(wrong_side, mine.pitch)
   end
 
-  # Each moment either voice attacks while both sound, as this voice's note
-  # and the other's.
+  # Each moment either voice attacks, as this voice's tone and the other's. A
+  # voice that rests keeps the tone it last sounded, which is its preceding
+  # tone when it or the other next moves.
   def sonorities_with(other_voice)
-    positions.filter_map do |position|
-      pair = [voice.note_at(position), other_voice.note_at(position)]
-      pair if pair.all?
+    mine = theirs = nil
+    attacks_with(other_voice).filter_map do |position|
+      mine = voice.note_at(position) || mine
+      theirs = other_voice.note_at(position) || theirs
+      [mine, theirs] if mine && theirs
     end
+  end
+
+  def attacks_with(other_voice)
+    (voice.notes + other_voice.notes).map(&:position).sort.uniq(&:to_s)
   end
 end
