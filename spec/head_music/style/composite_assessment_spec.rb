@@ -116,17 +116,17 @@ describe HeadMusic::Style::CompositeAssessment do
   describe "#fitness" do
     # Hand-computable: the melody member grades exactly 1.0, so the composite is
     # the square root of the harmony grade alone. It also differs from the
-    # arithmetic mean in the third decimal, so one example pins both the value
+    # arithmetic mean in the fourth decimal, so one example pins both the value
     # and that it is not an average.
     context "with Fux chapter one figure 14" do
       let(:voice) { fux_first_species_examples[7].counterpoint_voice }
 
       it "is the geometric mean of its members' grades" do
-        expect(assessment.fitness).to be_within(1e-9).of(Math.sqrt(0.869504831500))
+        expect(assessment.fitness).to be_within(1e-9).of(Math.sqrt(0.934752415750))
       end
 
       it "is not the arithmetic mean" do
-        expect(assessment.fitness).not_to be_within(1e-4).of(0.934752415750)
+        expect(assessment.fitness).not_to be_within(1e-4).of(0.967376207875)
       end
     end
 

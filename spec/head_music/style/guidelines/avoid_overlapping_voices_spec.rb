@@ -7,9 +7,16 @@ describe HeadMusic::Style::Guidelines::AvoidOverlappingVoices do
   let(:cantus_firmus) { flow.add_voice(role: :cantus_firmus) }
   let(:counterpoint) { flow.add_voice(role: :counterpoint) }
 
+  def marks_over(cantus_firmus, abc)
+    flow = HeadMusic::Notation::ABC.parse(
+      species_abc(source: "example", cantus_firmus: cantus_firmus, counterpoint: abc)
+    )
+    assess(described_class, flow.counterpoint_voice).marks.map(&:code)
+  end
+
   it { expect(violation_text(described_class)).not_to be_empty }
 
-  context "when the counterpoint is the high voice" do
+  context "with one note against one" do
     before do
       cantus_firmus_pitches.each.with_index(1) do |pitch, bar|
         cantus_firmus.place("#{bar}:1", :whole, pitch)
@@ -19,81 +26,119 @@ describe HeadMusic::Style::Guidelines::AvoidOverlappingVoices do
       end
     end
 
-    context "and the voices do not cross or overlap" do
+    context "when the voices do not cross or overlap" do
       let(:cantus_firmus_pitches) { %w[C D E F G F E D C] }
       let(:counterpoint_pitches) { %w[C5 B G A B A G B C5] }
 
       it { is_expected.to be_adherent }
     end
 
-    context "and the voices overlap" do
+    context "when the cantus firmus below leaps past the tone the counterpoint has just left" do
       let(:cantus_firmus_pitches) { %w[C D E D A F E D C] }
       let(:counterpoint_pitches) { %w[C5 B G F C5 A G B C5] }
 
-      its(:fitness) { is_expected.to be < 1 }
+      it "marks the tone the counterpoint has left" do
+        expect(guideline.marks.map(&:code)).to eq ["4:1:000 to 5:1:000"]
+      end
     end
 
-    context "and there are no notes in the counterpoint" do
+    context "when the counterpoint below rises past the tone the cantus firmus has just left" do
+      let(:cantus_firmus_pitches) { %w[E4 A4 G4] }
+      let(:counterpoint_pitches) { %w[C4 F4 E4] }
+
+      it "marks the tone it rises to" do
+        expect(guideline.marks.map(&:code)).to eq ["2:1:000 to 3:1:000"]
+      end
+    end
+
+    context "when there are no notes in the counterpoint" do
       let(:cantus_firmus_pitches) { %w[C D E D A F E D C] }
       let(:counterpoint_pitches) { %w[] }
 
-      specify do
-        expect { guideline.fitness }.not_to raise_error
-      end
+      it { is_expected.to be_adherent }
     end
 
-    context "with edge cases for branch coverage" do
+    context "when the counterpoint has one note" do
       let(:cantus_firmus_pitches) { %w[C D E] }
       let(:counterpoint_pitches) { %w[G] }
 
-      it "handles when counterpoint only has one note (no preceding notes to check)" do
-        # This should exercise the branch where voice.notes.drop(1) is empty
-        expect(guideline).to be_adherent
-      end
-    end
-
-    context "when the other voice has no note preceding a counterpoint note" do
-      # Skip the shared before block that places both pitch sequences.
-      let(:cantus_firmus_pitches) { %w[] }
-      let(:counterpoint_pitches) { %w[] }
-
-      before do
-        counterpoint.place("1:1", :whole, "C5")
-        counterpoint.place("2:1", :whole, "D5")
-        # The lower voice's only note is at 2:1, so note_preceding(2:1) is nil.
-        cantus_firmus.place("2:1", :whole, "C4")
-      end
-
-      it "treats the missing preceding note as no overlap" do
-        expect(guideline).to be_adherent
-      end
-    end
-
-    context "when counterpoint is lower voice" do
-      let(:cantus_firmus_pitches) { %w[G F E] }
-      let(:counterpoint_pitches) { %w[C G D] } # G goes above preceding F in cantus firmus
-
-      # Override the voice assignment so counterpoint is treated as lower voice
-      before do
-        cantus_firmus_pitches.each.with_index(1) do |pitch, bar|
-          cantus_firmus.place("#{bar}:1", :whole, pitch)
-        end
-        counterpoint_pitches.each.with_index(1) do |pitch, bar|
-          counterpoint.place("#{bar}:1", :whole, pitch)
-        end
-      end
-
-      it "detects overlapping when counterpoint (lower) goes above cantus firmus" do
-        # This exercises the other branch of the overlapping logic
-        # where lower voices are checked with > comparison
-        # For now, just ensure the test doesn't crash - the actual overlapping logic is complex
-        expect { guideline.fitness }.not_to raise_error
-        # The test passes if no error is raised, indicating the lower voice branch is exercised
-      end
+      it { is_expected.to be_adherent }
     end
   end
 
-  context "with multiple voices to test both higher and lower voice branches" do
+  context "when the voices first sound together in the last bar" do
+    before do
+      counterpoint.place("1:1", :whole, "C5")
+      counterpoint.place("2:1", :whole, "D5")
+      cantus_firmus.place("2:1", :whole, "C4")
+    end
+
+    it { is_expected.to be_adherent }
+  end
+
+  # "If, without crossing parts, the lower voice moves to a tone higher than
+  # the preceding tone of the upper voice, or if the upper voice descends to a
+  # tone lower than the previous one of the lower voice, the parts are said to
+  # overlap" (Salzer and Schachter, p. 19). The preceding tone is the one the
+  # other voice has just left, not its note a bar away.
+  context "with several notes against one" do
+    it "accepts a line that has left its tone before the cantus firmus passes it" do
+      expect(marks_over("D4|G4|F4|]", "F2 A2|B2 c2|A4|]")).to be_empty
+    end
+
+    it "marks the tone the line has just left where the cantus firmus moves past it" do
+      expect(marks_over("D4|G4|F4|]", "A2 F2|B2 c2|A4|]")).to eq ["1:3:000 to 2:1:000"]
+    end
+
+    it "marks the tone that descends past the one the cantus firmus has just left" do
+      expect(marks_over("G4|D4|E4|]", "B2 d2|F2 A2|G4|]")).to eq ["2:1:000 to 2:3:000"]
+    end
+
+    it "reads across a rest to the tone last sounded against the cantus firmus" do
+      expect(marks_over("D4|G4|F4|]", "F2 z2|B2 c2|A4|]")).to eq ["1:1:000 to 1:3:000"]
+    end
+
+    it "accepts figure 85a, whose line leaves A3 for A4 before the cantus firmus reaches C4" do
+      expect(assess(described_class, fux_fifth_species_example("85a").counterpoint_voice)).to be_adherent
+    end
+  end
+
+  context "when the voices cross" do
+    it "leaves the crossing to AvoidCrossingVoices" do
+      expect(marks_over("G4|F4|E4|]", "B4|E4|G4|]")).to be_empty
+    end
+
+    it "does not count the crossings of figure 82, bar 2, and figure 84a, bar 6, a second time" do
+      marks = %w[82 84a].map { |figure| assess(described_class, fux_fifth_species_example(figure).counterpoint_voice).marks }
+
+      expect(marks).to all(be_empty)
+    end
+
+    it "does not count the four crossed bars of Fux's first-species figure 14 a second time" do
+      figure = fux_first_species_examples.detect { |example| example.source == "fux chapter one figure 14" }
+
+      expect(assess(described_class, figure.counterpoint_voice)).to be_adherent
+    end
+  end
+
+  # Recorded verdicts. Both lines leave a unison upward together, which is an
+  # overlap by the definition above: "Unless the cantus descends, the unison
+  # will bring about either an overlap or a crossing of parts" (p. 20).
+  context "with an overlap out of a unison in a published line" do
+    it "marks bar 2 of Fux's first-species figure 21, which opens on a unison" do
+      figure = fux_first_species_examples.detect { |example| example.source == "Fux chapter one figure 21" }
+
+      expect(assess(described_class, figure.counterpoint_voice).marks.map(&:code)).to eq ["2:1:000 to 3:1:000"]
+    end
+
+    it "marks bar 4 of Salzer and Schachter's Example 5-21b, after the unison on the fourth quarter of bar 3" do
+      voice = salzer_schachter_fifth_species_example("b").counterpoint_voice
+
+      expect(assess(described_class, voice).marks.map(&:code)).to eq ["4:1:000 to 4:2:000"]
+    end
+  end
+
+  context "with three voices" do
     subject(:guideline) { assess(described_class, alto) }
 
     let(:flow) { HeadMusic::Content::Flow.new(key_signature: "C major") }
@@ -101,130 +146,64 @@ describe HeadMusic::Style::Guidelines::AvoidOverlappingVoices do
     let(:alto) { flow.add_voice(role: :alto) }
     let(:bass) { flow.add_voice(role: :bass) }
 
-    context "when lower voice overlaps by going above alto" do
+    def place(voice, pitches)
+      pitches.each.with_index(1) { |pitch, bar| voice.place("#{bar}:1", :whole, pitch) if pitch }
+    end
+
+    context "when the lower voice rises to the alto's tone, past the one the alto has just left" do
       before do
-        soprano.place("1:1", :whole, "G5")
-        soprano.place("2:1", :whole, "A5")
-        soprano.place("3:1", :whole, "G5")
-
-        alto.place("1:1", :whole, "E5")
-        alto.place("2:1", :whole, "F5")
-        alto.place("3:1", :whole, "E5")
-
-        bass.place("1:1", :whole, "C4")
-        bass.place("2:1", :whole, "F5") # Jumps above preceding alto note (E5)
-        bass.place("3:1", :whole, "C4")
+        place(soprano, %w[G5 A5 G5])
+        place(alto, %w[E5 F5 E5])
+        place(bass, %w[C4 F5 C4])
       end
 
-      it "detects the overlap from the lower voice" do
-        expect(guideline).not_to be_adherent
-        expect(guideline.marks).not_to be_empty
+      it "marks the tone the alto has left, and the tone it then descends to out of the unison" do
+        expect(guideline.marks.map(&:code)).to eq ["1:1:000 to 2:1:000", "3:1:000 to 4:1:000"]
       end
     end
 
-    context "when higher voice overlaps by going below alto" do
+    context "when the higher voice descends past the tone the alto has just left" do
       before do
-        soprano.place("1:1", :whole, "G5")
-        soprano.place("2:1", :whole, "D5") # Drops below preceding alto note (F5)
-        soprano.place("3:1", :whole, "G5")
-
-        alto.place("1:1", :whole, "E5")
-        alto.place("2:1", :whole, "F5")
-        alto.place("3:1", :whole, "E5")
-
-        bass.place("1:1", :whole, "C4")
-        bass.place("2:1", :whole, "D4")
-        bass.place("3:1", :whole, "C4")
+        place(soprano, %w[G5 D5 G5])
+        place(alto, %w[E5 C5 B4])
+        place(bass, %w[C4 D4 C4])
       end
 
-      it "detects the overlap from the higher voice" do
-        expect(guideline).not_to be_adherent
-        expect(guideline.marks).not_to be_empty
+      it "marks the tone the alto has left" do
+        expect(guideline.marks.map(&:code)).to eq ["1:1:000 to 2:1:000"]
       end
     end
 
-    context "when following note causes overlap (not preceding)" do
+    context "when the lower voice returns after a bar's silence, above the alto's last tone against it" do
       before do
-        soprano.place("1:1", :whole, "G5")
-        soprano.place("2:1", :whole, "F5")
-        soprano.place("3:1", :whole, "G5")
-
-        alto.place("1:1", :whole, "E5")
-        alto.place("2:1", :whole, "F5")
-        alto.place("3:1", :whole, "E5")
-
-        bass.place("1:1", :whole, "C4")
-        # Skip position 2:1 so there's no preceding note at that position
-        bass.place("3:1", :whole, "G5") # Following note goes above alto note at position 2
+        place(soprano, %w[G5 A5 B5])
+        place(alto, %w[E5 F5 A5])
+        place(bass, ["C4", nil, "G5"])
       end
 
-      it "detects overlap based on following note" do
-        expect(guideline).not_to be_adherent
+      it "marks that tone" do
+        expect(guideline.marks.map(&:code)).to eq ["1:1:000 to 2:1:000"]
       end
     end
 
     context "when no voices overlap" do
       before do
-        soprano.place("1:1", :whole, "G5")
-        soprano.place("2:1", :whole, "A5")
-        soprano.place("3:1", :whole, "G5")
-
-        alto.place("1:1", :whole, "E5")
-        alto.place("2:1", :whole, "F5")
-        alto.place("3:1", :whole, "E5")
-
-        bass.place("1:1", :whole, "C4")
-        bass.place("2:1", :whole, "D4")
-        bass.place("3:1", :whole, "C4")
+        place(soprano, %w[G5 A5 G5])
+        place(alto, %w[E5 F5 E5])
+        place(bass, %w[C4 D4 C4])
       end
 
-      it "is adherent" do
-        expect(guideline).to be_adherent
-        expect(guideline.marks).to be_empty
-      end
-
-      it "returns false for both preceding and following checks (else branch)" do
-        # This explicitly tests the "both false" branch in lines 39-40
-        # For alto note at 2:1 (F5):
-        #   - bass preceding (C4) > F5? false
-        #   - bass following (C4) > F5? false
-        # Result: note is NOT selected (no overlap)
-        expect(guideline.marks).to be_empty
-      end
+      it { is_expected.to be_adherent }
     end
 
-    context "when preceding_note is nil" do
+    context "when the lower voice stops early" do
       before do
-        # Only place notes to test nil handling
-        soprano.place("2:1", :whole, "G5")
-        alto.place("2:1", :whole, "E5")
-        bass.place("1:1", :whole, "C4")
+        place(soprano, %w[G5])
+        place(alto, %w[E5 F5])
+        place(bass, %w[C4])
       end
 
-      it "handles nil preceding_note gracefully" do
-        expect { guideline.fitness }.not_to raise_error
-      end
+      it { is_expected.to be_adherent }
     end
-
-    context "when following_note is nil" do
-      before do
-        soprano.place("1:1", :whole, "G5")
-        alto.place("1:1", :whole, "E5")
-        alto.place("2:1", :whole, "F5")
-        bass.place("1:1", :whole, "C4")
-        # No bass note after alto's 2:1, so following_note will be nil
-      end
-
-      it "handles nil following_note gracefully" do
-        expect { guideline.fitness }.not_to raise_error
-        expect(guideline).to be_adherent
-      end
-    end
-
-    # Note: The &.pitch safe navigation operator on lines 39-40 is defensive programming
-    # that protects against edge cases (nil pitch, UnpitchedNote, etc.) that cannot
-    # realistically occur through the public API, as voice.notes filters to only
-    # voice events with valid pitch objects. These branches represent important defensive
-    # code but are difficult to test without breaking other assumptions in the codebase.
   end
 end
