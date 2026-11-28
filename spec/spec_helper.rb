@@ -585,6 +585,10 @@ def salzer_schachter_fifth_species_examples
   )
 end
 
+def salzer_schachter_fifth_species_example(letter)
+  salzer_schachter_fifth_species_examples.detect { |context| context.source.include?("5-21#{letter}") }
+end
+
 CLENDINNING_FIRST_SPECIES_EXAMPLES = [
   {
     source: "Clendinning 3e Ex 9.1",

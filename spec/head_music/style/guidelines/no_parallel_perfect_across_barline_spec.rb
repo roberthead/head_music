@@ -117,4 +117,56 @@ describe HeadMusic::Style::Guidelines::NoParallelPerfectAcrossBarline do
 
     it { is_expected.to be_adherent }
   end
+
+  # "Immediately consecutive fifths, octaves, and unisons -- that is those from
+  # fourth to first quarter -- must, of course, be excluded. Fifths and octaves
+  # with one intervening tone (from third to first quarter) are also incorrect.
+  # With two intervening tones (second to first beat) take care not to
+  # emphasize the intervals through a leap" (Salzer and Schachter, p. 64).
+  context "with quarter notes" do
+    def marks_over(cantus_firmus, abc)
+      flow = HeadMusic::Notation::ABC.parse(
+        species_abc(source: "example", cantus_firmus: cantus_firmus, counterpoint: abc)
+      )
+      assess(described_class, flow.counterpoint_voice).marks.map(&:code)
+    end
+
+    it "marks fifths from the fourth quarter to the first" do
+      expect(marks_over("D4|E4|D4|]", "F G F A|B2 A2|F4|]")).to eq ["1:1:000 to 3:1:000"]
+    end
+
+    it "marks fifths with one tone between" do
+      expect(marks_over("D4|G4|F4|]", "F G A c|d2 c2|A4|]")).to eq ["1:1:000 to 3:1:000"]
+    end
+
+    it "accepts fifths with two tones between, all by step" do
+      expect(marks_over("D4|G4|F4|]", "B A B c|d2 c2|A4|]")).to be_empty
+    end
+
+    it "marks fifths with two tones between where the first is leapt into" do
+      expect(marks_over("D4|G4|F4|]", "F A B c|d2 c2|A4|]")).to eq ["1:1:000 to 3:1:000"]
+    end
+
+    it "marks fifths with two tones between where the second is leapt into" do
+      expect(marks_over("D4|G4|F4|]", "B A F B|d2 c2|A4|]")).to eq ["1:1:000 to 3:1:000"]
+    end
+
+    it "accepts fifths with three tones between, though the first is leapt into" do
+      expect(marks_over("D4|G4|F4|]", "F A B/2 c/2 e|d2 c2|A4|]")).to be_empty
+    end
+
+    # The second fifth is not struck: the octave before it is held over the
+    # bar line, and syncopation "produces only oblique motion" (p. 84).
+    it "accepts a fifth held over the bar line with one tone between" do
+      expect(marks_over("D4|G4|F4|]", "F A d2-|d c B2|A4|]")).to be_empty
+    end
+
+    it "accepts figure 86a, bar 6 beat 2 to bar 7, two stepwise quarters between" do
+      expect(assess(described_class, fux_fifth_species_example("86a").counterpoint_voice)).to be_adherent
+    end
+
+    it "accepts bars 4 and 5 of Mozart's exercise, Salzer and Schachter's Example 5-21g, the second fifth held over" do
+      expect(assess(described_class, salzer_schachter_fifth_species_example("g").counterpoint_voice)).to be_adherent
+    end
+  end
 end

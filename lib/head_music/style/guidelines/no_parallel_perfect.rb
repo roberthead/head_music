@@ -33,4 +33,10 @@ class HeadMusic::Style::Guidelines::NoParallelPerfect < HeadMusic::Style::Guidel
   def same_simple_type?(first, second)
     first.simple_number == second.simple_number
   end
+
+  # An interval one of whose notes was struck earlier arises by oblique
+  # motion, as every interval in syncopation does.
+  def held_over?(interval)
+    interval.notes.any? { |note| note.position < interval.position }
+  end
 end
