@@ -8,8 +8,11 @@ describe HeadMusic::Style::Guideline::VoiceContext do
       include HeadMusic::Style::Guideline::VoiceContext
 
       public :downbeat_position?, :strong_beat_position?, :bar_downbeats, :next_strong_beat, :restruck_on_stronger_beat?
+      public :higher_voices, :lower_voices, :bass_voice?
 
       attr_reader :voice
+
+      delegate :highest_pitch, :lowest_pitch, to: :voice
 
       def initialize(voice)
         @voice = voice
@@ -120,6 +123,85 @@ describe HeadMusic::Style::Guideline::VoiceContext do
 
     it "ignores the first note" do
       expect(context.restruck_on_stronger_beat?(upper_notes[0])).to be false
+    end
+  end
+
+  # Which voice is lower is read from where the two mostly sit, wherever
+  # either attacks while both sound, and not from their extremes.
+  describe "#higher_voices and #lower_voices" do
+    def roles(voices)
+      voices.map { |part| part.role.to_s }
+    end
+
+    context "with an upper voice that dips under the lower for half a bar" do
+      let(:flow) { flow_for(meter: "4/4", upper: "a4|B,2 a2|a4|]", lower: "D4|F4|D4|]") }
+
+      it "keeps the lower voice below it" do
+        expect([roles(context.lower_voices), roles(context.higher_voices)]).to eq [["lower"], []]
+      end
+
+      it "is not the bass" do
+        expect(context.bass_voice?).to be false
+      end
+    end
+
+    context "with as many attacks above as below" do
+      let(:flow) { flow_for(meter: "4/4", upper: "C4|a4|]", lower: "D4|F4|]") }
+
+      it "takes the placement heard first" do
+        expect([roles(context.lower_voices), roles(context.higher_voices)]).to eq [[], ["lower"]]
+      end
+    end
+
+    context "with voices that never sound together" do
+      let(:flow) { flow_for(meter: "4/4", upper: "a4|z4|]", lower: "z4|D4|]") }
+
+      it "falls back to their extremes for the voice below" do
+        expect(roles(context.lower_voices)).to eq ["lower"]
+      end
+
+      it "falls back to their extremes for the voice above" do
+        expect(roles(host_class.new(flow.voices.last).higher_voices)).to eq ["upper"]
+      end
+    end
+
+    context "with voices in unison until the last bar" do
+      let(:flow) { flow_for(meter: "4/4", upper: "D4|F4|a4|]", lower: "D4|F4|D4|]") }
+
+      it "reads the placement from where they part" do
+        expect(roles(context.lower_voices)).to eq ["lower"]
+      end
+    end
+
+    context "with voices in unison throughout" do
+      let(:flow) { flow_for(meter: "4/4", upper: "D4|F4|]", lower: "D4|F4|]") }
+
+      it "places neither above the other" do
+        expect([context.lower_voices, context.higher_voices]).to eq [[], []]
+      end
+    end
+
+    context "with three voices, the middle one dipping under the lowest for a bar" do
+      subject(:context) { host_class.new(flow.voices[1]) }
+
+      let(:flow) do
+        HeadMusic::Notation::ABC.parse(<<~ABC)
+          X:1
+          M:4/4
+          L:1/4
+          K:Ddor
+          V:upper
+          a4|a4|a4|]
+          V:middle
+          A4|C,4|A4|]
+          V:lower
+          D4|D4|D4|]
+        ABC
+      end
+
+      it "reads each other voice against the middle one" do
+        expect([roles(context.higher_voices), roles(context.lower_voices)]).to eq [["upper"], ["lower"]]
+      end
     end
   end
 end

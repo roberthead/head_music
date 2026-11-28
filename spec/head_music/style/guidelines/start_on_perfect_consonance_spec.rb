@@ -102,4 +102,23 @@ describe HeadMusic::Style::Guidelines::StartOnPerfectConsonance do
 
     it { is_expected.to be_adherent }
   end
+
+  # "The initial tone remains an octave or fifth from the cantus in the upper
+  # counterpoint, a unison or octave in the lower" (Salzer and Schachter,
+  # p. 42). Which counterpoint it is comes from where the line mostly sits.
+  context "with an upper line that dips to the cantus firmus's lowest pitch" do
+    def counterpoint_over(cantus_firmus, abc)
+      HeadMusic::Notation::ABC.parse(
+        species_abc(source: "example", cantus_firmus: cantus_firmus, counterpoint: abc)
+      ).counterpoint_voice
+    end
+
+    it "accepts the fifth that opens figure 82, whose bar 2 touches D4 under the cantus firmus" do
+      expect(assess(described_class, fux_fifth_species_example("82").counterpoint_voice)).to be_adherent
+    end
+
+    it "still asks a line that sits below the cantus firmus to open on the tonic" do
+      expect(assess(described_class, counterpoint_over("D4|F4|E4|D4|]", "z2 A,2|D2 C2|G,2 A,2|D,4|]"))).not_to be_adherent
+    end
+  end
 end

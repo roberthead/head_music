@@ -70,11 +70,30 @@ class HeadMusic::Style::Guideline
     end
 
     def unsorted_higher_voices
-      other_voices.select { |part| part.highest_pitch && highest_pitch && part.highest_pitch > highest_pitch }
+      other_voices.select do |part|
+        placement = placement_of(part)
+        placement ? placement.positive? : part.highest_pitch && highest_pitch && part.highest_pitch > highest_pitch
+      end
     end
 
     def unsorted_lower_voices
-      other_voices.select { |part| part.lowest_pitch && lowest_pitch && part.lowest_pitch < lowest_pitch }
+      other_voices.select do |part|
+        placement = placement_of(part)
+        placement ? placement.negative? : part.lowest_pitch && lowest_pitch && part.lowest_pitch < lowest_pitch
+      end
+    end
+
+    # Where the other voice mostly sits against this one, 1 above or -1 below,
+    # so a line that dips under its cantus firmus for a bar is still the upper
+    # voice. A tie goes to the placement heard first. Nil where the two never
+    # sound apart, which leaves the question to their extremes.
+    def placement_of(part)
+      placements = (voice.notes + part.notes).map(&:position).uniq.sort.filter_map do |position|
+        mine = voice.note_at(position)
+        theirs = part.note_at(position)
+        theirs.pitch <=> mine.pitch if mine && theirs && theirs.pitch != mine.pitch
+      end
+      placements.tally.max_by { |_, count| count }&.first
     end
   end
 end
