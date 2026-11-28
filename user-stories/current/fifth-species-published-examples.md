@@ -4,7 +4,7 @@ metadata:
   activated_at: 2026-11-28T10:48:17-08:00
   planned_at:   2026-11-28T11:15:00-08:00
   finished_at:
-  updated_at:   2026-11-28T11:15:00-08:00
+  updated_at:   2026-11-28T11:23:52-08:00
 -->
 
 # Story: Fifth Species Grades Published Examples Highly
@@ -18,33 +18,40 @@ SO THAT a student who writes the way the textbooks do isn't marked down for it
 ## Acceptance Criteria
 
 - Every correct published fifth-species example in the fixtures scores highly under `fifth_species_melody` and `fifth_species_harmony`, graded on the counterpoint voice. High, not necessarily perfect: a mark that a source shows to be the author's liberty may stay
-- The corpus holds fifth-species examples from beyond Fux: at least Salzer & Schachter, and others where a transcription is available (Jeppesen, Clendinning, Davis and Lybbert, Kennan)
-- Each mark on a published example is investigated and settled one of three ways, with its source:
+- The corpus holds fifth-species examples from beyond Fux: at least Salzer & Schachter, and others where a transcription is available (Clendinning, Davis and Lybbert, Kennan). Jeppesen is left out: he describes Palestrina's tradition, and his fifth-species examples belong to [sixteenth-century-style](../backlog/sixteenth-century-style.md)
+- Each mark on a published example is investigated and settled one of three ways, with its source. A mark an earlier story settled keeps its verdict and is cited, not reopened: `StepOutOfUnison`, `ConsonantClimax`, `AlwaysMove`, and `PreferLongBeforeShort` on Fux's lines, in [fifth-species-guide-improvements](../done/fifth-species-guide-improvements.md), and figure 85b's `EmbellishedSuspensionTreatment`, in [grade-every-fux-fifth-species-figure](../done/grade-every-fux-fifth-species-figure.md)
   - the guideline is over-applied, and it is changed, citing a non-Fux source for the rule as changed
   - the fixture is wrong (an octave or pitch error in the transcription), and it is fixed against the scan or the edition
   - the author takes a liberty, and the mark is pinned and the example excluded by name with the reason, on the pattern of `guide_species_diagonal_spec.rb`'s liberties
-- A spec pins the floor: the lowest grade the correct examples reach under each guide, with named exclusions, never by loosening the comparison
+- A spec pins the floor: the lowest grade the correct examples reach under each guide, with named exclusions, never by loosening the comparison. "Highly" means the floor is at least 0.95 on each guide. An example still below 0.95 once its marks are settled is excluded by name with its liberty
 - Grade changes to other species are reported, and each is justified or avoided
+- Each changed guideline's instruction and violation sentence still describes the rule it now applies, in every locale that carries the sentence
 - CHANGELOG entry under Unreleased for any changed guideline
 
 ## Notes
 
 Found while reviewing the plan for [free-species-guide](../current/free-species-guide.md) (2026-11-15). Free species inherits the fifth-species craft, so anything fixed here improves free species grading too. Free species can start first: its corpus spec asserts only its own new guidelines.
 
-### Marks on Fux's counterpoint voices under `fifth_species` (2026-11-15)
+### Marks on Fux's counterpoint voices (2026-11-28, at 58765e0e)
 
-| Guideline | Figures | First read |
+Graded under `fifth_species_melody` and `fifth_species_harmony`. This replaces the first read of 2026-11-15; the cause of each unsettled mark is in the Implementation Plan.
+
+| Guideline | Figures | Status |
 |---|---|---|
-| `ApproachPerfectionContrarily` | 82, 85b, 86a, 86b | Likely over-applied: it compares downbeat to downbeat even with notes in between, so a "hidden fifth" can span four quarters |
-| `NoParallelPerfectOnDownbeats` | 85b, 86a | Same suspicion: in 86a it pairs downbeats with a held note and a moving line between them |
-| `NoParallelPerfectAcrossBarline` | 86a | Check alongside the two above |
-| `StepOutOfUnison` | 82, 84a, 85a, 86a | Unclear: may not allow for a unison reached in passing within a florid bar |
-| `AvoidCrossingVoices`, `AvoidOverlappingVoices` | 82, 84a, 85a | Fux's liberty or a transcription octave error |
-| `StartOnPerfectConsonance` | 82 | Check the fixture and the bass-voice tonic rule |
-| `EmbellishedSuspensionTreatment` | 85b | Already a named liberty in `guide_species_diagonal_spec.rb` |
-| `ConsonantClimax`, `AlwaysMove`, `PreferLongBeforeShort` | 84a, 85b, 87, 88a | Preferences; probably liberties |
+| `ApproachPerfectionContrarily` | 82, 85b, 86a (twice), 86b | Unsettled |
+| `PreferContraryMotion` | 82 | Unsettled |
+| `NoParallelPerfectOnDownbeats` | 85b, 86a | Unsettled |
+| `NoParallelPerfectAcrossBarline` | 86a | Unsettled |
+| `AvoidOverlappingVoices` | 84a (three), 85a | Unsettled |
+| `AvoidCrossingVoices` | 82 (twice), 84a | Unsettled |
+| `StartOnPerfectConsonance` | 82 | Unsettled |
+| `StepOutOfUnison` | 82 (twice), 84a, 85a, 86a | Settled earlier: Fux's liberty |
+| `ConsonantClimax` | 84a, 87 upper | Settled earlier: Fux's liberty |
+| `AlwaysMove` | 85b | Settled earlier: Fux's liberty |
+| `PreferLongBeforeShort` | 88a | Settled earlier: Fux's own N.B. |
+| `EmbellishedSuspensionTreatment` | 85b | Settled earlier: Fux's liberty, named in `guide_species_diagonal_spec.rb` |
 
-The free species guide moves downbeats onto the meter (its step 1). The downbeat-to-downbeat rules above read that context, so this story is easier after free species lands.
+The free species guide has since landed and moved downbeats onto the meter, which the downbeat rules above read.
 
 ### Principle
 
@@ -61,7 +68,7 @@ Add Salzer and Schachter's eight complete fifth-species exercises (Example 5-21)
 
 ### Measured before planning (2026-11-28, at 58765e0e)
 
-The table in the Notes is from 2026-11-15 and is stale: `fifth-species-guide-improvements` had already settled the melodic preferences, and three stories have landed since. Graded today, the twelve Fux counterpoints carry these marks.
+The story's first read of the marks, from 2026-11-15, had gone stale: `fifth-species-guide-improvements` had already settled the melodic preferences, and three stories have landed since. The Notes table now holds today's marks, and this section gives their causes.
 
 Already settled, and the verdicts stand (see "Marks on Fux's lines" in [fifth-species-guide-improvements](../done/fifth-species-guide-improvements.md) and [grade-every-fux-fifth-species-figure](../done/grade-every-fux-fifth-species-figure.md)):
 
@@ -131,7 +138,7 @@ Capture `bin/guide_grade_corpus.rb` output before the first edit and after every
 
 5. **Pin the liberties and the floor.**
    - `spec/head_music/style/guides/fifth_species_published_examples_spec.rb`, on the pattern of `guide_species_diagonal_spec.rb`: parse the fixtures once; for `fifth_species_melody` and `fifth_species_harmony`, every correct example's counterpoint grades at or above that guide's floor; a map from guide key to source to reason names the exclusions; each named exclusion is asserted present and below the floor, so a stale one fails; the corpus is asserted to hold at least two authors.
-   - The floor for each guide is the lowest grade its unexcluded examples reach, rounded down to two places, set from the committed fixtures after step 3.
+   - The floor for each guide is the lowest grade its unexcluded examples reach, rounded down to two places, set from the committed fixtures after step 3, and at least 0.95. An example still below 0.95 with its marks settled is excluded by name.
    - `avoid_crossing_voices_spec.rb`: contexts pinning figure 82 bar 2 and figure 84a bar 6 as recorded verdicts, as `consonant_climax_spec.rb` does for its liberties. The same for any liberty step 2 finds.
    - `free_species_harmony_corpus_spec.rb`: its comment says the inherited craft marks Fux's lines and points here; rewrite it to what is true afterward.
 
