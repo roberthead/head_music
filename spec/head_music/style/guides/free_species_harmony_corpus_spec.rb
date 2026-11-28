@@ -4,9 +4,9 @@ require "spec_helper"
 # that keeps to whole notes. So the free species guidelines must accept Fux's
 # fifth species in both voices.
 #
-# Only the four new guidelines are asserted. The inherited two-part craft
-# already marks some of Fux's lines under fifth_species, and the species specs
-# and the fifth-species-published-examples story cover it.
+# Only the four new guidelines are asserted. The marks the inherited two-part
+# craft leaves on Fux's lines are recorded, each by name, in
+# guide_fifth_species_published_examples_spec.rb.
 describe HeadMusic::Style::Guides::FreeSpeciesHarmony do
   guidelines = HeadMusic::Style::Guidelines
 

@@ -147,7 +147,7 @@ describe HeadMusic::Style::Guidelines::ConsonantClimax do
 
   # Salzer and Schachter: "The high point of a line should never be repeated"
   # (p. 8), and in the moving species "the climax itself should not be
-  # repeated" (p. 42). No species-tradition source clears either shape.
+  # repeated" (p. 43). No species-tradition source clears either shape.
   context "with Fux's liberties at the climax" do
     def climax_marks(figure)
       assess(described_class, fux_fifth_species_example(figure).counterpoint_voice).marks.map(&:code)
@@ -203,7 +203,7 @@ describe HeadMusic::Style::Guidelines::ConsonantClimax do
 
   # Recorded verdicts on the upper counterpoints of Example 5-21, each against
   # the authors' own rule that "the climax itself should not be repeated"
-  # (p. 42), or against the tonic.
+  # (p. 43), or against the tonic.
   context "with Salzer and Schachter's liberties at the climax" do
     def climax_marks(letter)
       assess(described_class, salzer_schachter_fifth_species_example(letter).counterpoint_voice).marks.map(&:code)

@@ -42,4 +42,31 @@ describe HeadMusic::Style::Guidelines::AvoidCrossingVoices do
       end
     end
   end
+
+  # Recorded verdicts. Crossing "is a legitimate and valuable compositional
+  # technique", but "it is best at this stage to exclude crossings and leave
+  # the relative positions of the voices constant throughout the exercise"
+  # (Salzer and Schachter, p. 19). Four published upper counterpoints dip
+  # under the cantus firmus all the same, three of them at its peak.
+  context "with a crossing in a published line" do
+    def crossings(voice)
+      assess(described_class, voice).marks.map(&:code)
+    end
+
+    it "marks figure 82, whose D4 and E4 lie under F4 in bar 2" do
+      expect(crossings(fux_fifth_species_example("82").counterpoint_voice)).to eq ["2:1:000 to 3:1:000", "2:1:000 to 3:1:000"]
+    end
+
+    it "marks figure 84a, whose F4 lies under A4 in bar 6" do
+      expect(crossings(fux_fifth_species_example("84a").counterpoint_voice)).to eq ["6:1:000 to 7:1:000"]
+    end
+
+    it "marks Mozart's exercise, Example 5-21g, whose F4 lies under A4 in bar 7" do
+      expect(crossings(salzer_schachter_fifth_species_example("g").counterpoint_voice)).to eq ["7:1:000 to 8:1:000"]
+    end
+
+    it "marks Schenker's upper counterpoint, whose F4 lies under A4 in bar 7" do
+      expect(crossings(schenker_fifth_species_examples.first.counterpoint_voice)).to eq ["7:1:000 to 8:1:000"]
+    end
+  end
 end

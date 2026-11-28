@@ -3,7 +3,7 @@ module HeadMusic::Style::Guidelines; end
 
 # A counterpoint guideline. The same fifth or octave on successive downbeats is
 # judged by what separates the two, as Salzer and Schachter give it species by
-# species (pp. 41, 64, 84, and 105).
+# species (pp. 41, 64, 84, and 106).
 class HeadMusic::Style::Guidelines::NoParallelPerfectOnDownbeats < HeadMusic::Style::Guidelines::NoParallelPerfect
   SEPARATING_ATTACKS = 2
 
@@ -25,7 +25,7 @@ class HeadMusic::Style::Guidelines::NoParallelPerfectOnDownbeats < HeadMusic::St
   end
 
   # "No more than two consecutive downbeats should contain the same perfect
-  # interval" (p. 64).
+  # interval" (pp. 64-65).
   def third_in_a_row?(pairs, index)
     index.positive? && pairs[index - 1].last.equal?(pairs[index].first)
   end

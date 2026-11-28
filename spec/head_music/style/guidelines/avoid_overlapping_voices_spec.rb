@@ -123,7 +123,7 @@ describe HeadMusic::Style::Guidelines::AvoidOverlappingVoices do
 
   # Recorded verdicts. Both lines leave a unison upward together, which is an
   # overlap by the definition above: "Unless the cantus descends, the unison
-  # will bring about either an overlap or a crossing of parts" (p. 20).
+  # will bring about either an overlap or a crossing of parts" (pp. 19-20).
   context "with an overlap out of a unison in a published line" do
     it "marks bar 2 of Fux's first-species figure 21, which opens on a unison" do
       figure = fux_first_species_examples.detect { |example| example.source == "Fux chapter one figure 21" }

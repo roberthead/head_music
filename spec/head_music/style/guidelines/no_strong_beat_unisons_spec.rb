@@ -87,7 +87,7 @@ describe HeadMusic::Style::Guidelines::NoStrongBeatUnisons do
   # on the first beat only through suspension" (Salzer and Schachter, p. 106).
   # In fourth species "the two voices do not move at the same time. Therefore,
   # the unison cannot create the disturbing effect of an ending or of one voice
-  # suddenly dropping out" (p. 84).
+  # suddenly dropping out" (p. 85).
   context "with a unison reached through a tie" do
     def marks_over(cantus_firmus, abc)
       flow = HeadMusic::Notation::ABC.parse(

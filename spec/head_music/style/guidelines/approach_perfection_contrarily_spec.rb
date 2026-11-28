@@ -60,7 +60,7 @@ describe HeadMusic::Style::Guidelines::ApproachPerfectionContrarily do
   # The motion into a downbeat is read from the sonority struck just before
   # it. "Syncopated rhythm, in two-part texture, produces only oblique motion.
   # Therefore, the problem of hidden fifths and octaves will arise only when
-  # the syncopations are temporarily abandoned" (Salzer and Schachter, p. 84).
+  # the syncopations are temporarily abandoned" (Salzer and Schachter, pp. 84-85).
   context "with several notes against one" do
     def counterpoint_over(cantus_firmus, abc)
       HeadMusic::Notation::ABC.parse(

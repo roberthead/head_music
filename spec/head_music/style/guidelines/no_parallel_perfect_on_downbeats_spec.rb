@@ -103,10 +103,10 @@ describe HeadMusic::Style::Guidelines::NoParallelPerfectOnDownbeats do
   # With several notes against one, the two downbeats are judged by what
   # separates them. Salzer and Schachter give it species by species: two halves
   # leave "the impression of parallel motion" (p. 41), three intervening
-  # quarters remove it (p. 64), triple meter follows second species (p. 76), a
+  # quarters remove it (p. 64), triple meter follows second species (p. 77), a
   # consonant syncopation interposes its weight (p. 84), and "a mixed rhythm of
   # half, quarter, quarter" is allowed where the fifths are not emphasized
-  # (p. 105).
+  # (p. 106).
   context "with several notes against one" do
     def marks_over(cantus_firmus, abc, meter: "4/4")
       flow = HeadMusic::Notation::ABC.parse(
