@@ -1,10 +1,8 @@
 # Module for style guidelines.
 module HeadMusic::Style::Guidelines; end
 
-# A counterpoint guideline. "If, without crossing parts, the lower voice moves
-# to a tone higher than the preceding tone of the upper voice, or if the upper
-# voice descends to a tone lower than the previous one of the lower voice, the
-# parts are said to overlap" (Salzer and Schachter, p. 19).
+# A counterpoint guideline. A voice overlaps when, without crossing, it moves
+# past the tone the other voice has just left (Salzer and Schachter, p. 19).
 class HeadMusic::Style::Guidelines::AvoidOverlappingVoices < HeadMusic::Style::Guideline
   def marks
     HeadMusic::Style::Mark.for_each(overlapped_notes)

@@ -792,9 +792,9 @@ en:
             with_restruck_suspensions: "Always move to a different note, except to strike a suspension again."
         approach_perfection_contrarily:
           name: "Contrary approach to perfect consonances"
-          instruction: "Approach every perfect consonance by contrary motion."
+          instruction: "Reach every perfect consonance on a downbeat by contrary or oblique motion."
           violations:
-            default: "Approach perfect consonances by contrary motion."
+            default: "Reach a perfect consonance on a downbeat by contrary or oblique motion."
         avoid_crossing_voices:
           name: "No voice crossing"
           instruction: "Keep your line on its own side of the other voice."
@@ -940,9 +940,9 @@ en:
             default: "Avoid the same perfect consonance on consecutive downbeats unless a tie or two notes late in the bar separate them, and on three downbeats in a row."
         no_parallel_perfect_with_syncopation:
           name: "No parallel perfect consonances in syncopation"
-          instruction: "Follow every syncopated fifth or octave with a different interval."
+          instruction: "Where both voices move together, follow a fifth or octave with a different interval."
           violations:
-            default: "Avoid parallel perfect consonances between syncopated notes."
+            default: "Avoid parallel perfect consonances where both voices move together."
         no_rests:
           name: "No rests"
           instruction: "Sound a note in every measure."

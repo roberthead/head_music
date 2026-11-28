@@ -97,7 +97,7 @@ describe HeadMusic::Style::Guide do
       .to_h { |item| [item.guideline.name.split("::").last, item.marks.map(&:code)] }
   end
 
-  it "holds exercises by more than one author" do
+  it "holds twelve lines by Fux, eight from Salzer and Schachter, and two by Schenker" do
     expect(fixtures.map { |fixture| send(fixture).length }).to eq [12, 8, 2]
   end
 

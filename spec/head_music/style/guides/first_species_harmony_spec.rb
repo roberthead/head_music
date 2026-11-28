@@ -12,7 +12,7 @@ FUX_FIRST_SPECIES_HARMONY_EXAMPLES = [
     key: "D dorian",
     cantus_firmus_pitches: %w[D4 F4 E4 D4 G4 F4 A4 G4 F4 E4 D4],
     counterpoint_pitches: %w[G3 D A3 F3 E3 D3 F3 C D C# D],
-    expected_message: "Approach perfect consonances by contrary motion."
+    expected_message: "Reach a perfect consonance on a downbeat by contrary or oblique motion."
   },
   {
     source: "fux chapter one figure 6 (corrected)",
