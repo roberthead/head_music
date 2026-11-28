@@ -4,7 +4,7 @@ metadata:
   activated_at: 2026-11-28T10:48:17-08:00
   planned_at:   2026-11-28T11:15:00-08:00
   finished_at:
-  updated_at:   2026-11-28T12:47:36-08:00
+  updated_at:   2026-11-28T13:47:46-08:00
 -->
 
 # Story: Fifth Species Grades Published Examples Highly
@@ -70,7 +70,7 @@ The corpus holds 22 correct fifth-species lines by three authors: Fux's twelve f
 
 ### Rule changes
 
-Nine guidelines or helpers changed, each in its own commit with its source. Pages were confirmed on the scan; four in the plan were one page off (the accented-fifth passage is p. 106, triple meter p. 77, the fourth-species unison p. 85, the unrepeated climax p. 43).
+Nine guidelines or helpers changed, each in its own commit with its source. Seven instruction sentences were reworded to match. Pages were confirmed on the scan; four in the plan were one page off (the accented-fifth passage is p. 106, triple meter p. 77, the fourth-species unison p. 85, the unrepeated climax p. 43).
 
 | Change | Reaches | Source | Commit |
 |---|---|---|---|
@@ -88,7 +88,7 @@ The last four were not in the plan. Each surfaced as a mark on Salzer and Schach
 
 ### Marks on published examples
 
-Every mark the two guides leave on the 22 lines. "Earlier" means the verdict was settled in [fifth-species-guide-improvements](../done/fifth-species-guide-improvements.md) or [grade-every-fux-fifth-species-figure](../done/grade-every-fux-fifth-species-figure.md) and is cited, not reopened. Lines not listed carry no mark: Fux's 83, 84b, 86b, 87a, and 88b, and Example 5-21d.
+Every mark the two guides leave on the 22 lines: 28 rows, of which 19 are settled and 9 are pinned but not settled by the criterion's three ways. "Earlier" means the verdict was settled in [fifth-species-guide-improvements](../done/fifth-species-guide-improvements.md) or [grade-every-fux-fifth-species-figure](../done/grade-every-fux-fifth-species-figure.md) and is cited, not reopened. Lines not listed carry no mark: Fux's 83, 84b, 86b, 87a, and 88b, and Example 5-21d.
 
 | Example | Bar:beat | Guideline | What the line does | Settled |
 |---|---|---|---|---|
@@ -105,21 +105,21 @@ Every mark the two guides leave on the 22 lines. "Earlier" means the verdict was
 | Fux 88a | 5:1 | `PreferLongBeforeShort` | quarters before a half | Earlier: Fux's own N.B. |
 | S&S 5-21a | 3:3, 5:2 | `ConsonantClimax` | the peak E5 returns as the upper neighbor of the next suspension | Authors' liberty against their own "the climax itself should not be repeated" (p. 43) |
 | S&S 5-21b | 4:1 | `AvoidOverlappingVoices` | both voices rise out of the unison on the fourth quarter of bar 3 | Authors' liberty against their own definition (p. 19; pp. 19–20 on the unison) |
-| S&S 5-21c | 5:3 | `ConsonantClimax` | the peak F5 is the seventh step, held as a suspension | Authors' liberty against the gem's rule; S&S bar only the leading tone as a high point (p. 8) |
-| S&S 5-21c | 5:1, 7:1 | `LimitOctaveLeaps` | two octave leaps | Kept as a matter of taste; see the open questions |
-| S&S 5-21c | 6:3 | `PrepareOctaveLeaps` | an octave leap that continues a step down | Kept as a matter of taste; see the open questions |
+| S&S 5-21c | 5:3 | `ConsonantClimax` | the peak F5 is the seventh step, held as a suspension | Not settled: pinned. S&S bar only the leading tone as a high point (p. 8); the gem asks for consonance with the tonic. See the open questions |
+| S&S 5-21c | 5:1, 7:1 | `LimitOctaveLeaps` | two octave leaps | Not settled: pinned. See the open questions |
+| S&S 5-21c | 6:3 | `PrepareOctaveLeaps` | an octave leap that continues a step down | Not settled: pinned. See the open questions |
 | S&S 5-21e | 3:3, 9:1 | `ConsonantClimax` | the phrygian line closes on its peak, as Fux's 84a does | Authors' liberty (p. 43) |
-| S&S 5-21e | 2:4 | `PrepareOctaveLeaps` | an octave leap that continues a step up | Kept as a matter of taste |
-| S&S 5-21f | 2:1, 5:1, 7:1 | `LimitOctaveLeaps` | three octave leaps | Kept as a matter of taste |
+| S&S 5-21e | 2:4 | `PrepareOctaveLeaps` | an octave leap that continues a step up | Not settled: pinned. See the open questions |
+| S&S 5-21f | 2:1, 5:1, 7:1 | `LimitOctaveLeaps` | three octave leaps | Not settled: pinned. See the open questions |
 | S&S 5-21f | 2:1, 5:3, 7:2 | `SingableRange` | an eleventh, B2 to E4 | Authors' liberty against their own tenth (p. 4) |
-| S&S 5-21f | 4:3, 6:4 | `PrepareOctaveLeaps` | two octave leaps that continue a step | Kept as a matter of taste |
+| S&S 5-21f | 4:3, 6:4 | `PrepareOctaveLeaps` | two octave leaps that continue a step | Not settled: pinned. See the open questions |
 | Mozart 5-21g | 2:3, 3:3 | `StepOutOfUnison` | two unisons off the beat left by leap | Mozart's liberty (S&S p. 106) |
 | Mozart 5-21g | 7:1 | `AvoidCrossingVoices` | F4 under the cantus's peak A4 | Mozart's liberty (S&S p. 19) |
-| Mozart 5-21h | 5:2 | `SingableIntervals` | a major sixth up, G3 to E4 | Kept; see the open questions |
+| Mozart 5-21h | 5:2 | `SingableIntervals` | a major sixth up, G3 to E4 | Not settled: pinned. See the open questions |
 | Schenker upper | 7:1 | `AvoidCrossingVoices` | F4 under the cantus's peak A4, the same bar as Mozart's | Schenker's liberty (S&S p. 19) |
 | Schenker upper | 5:1 | `NoParallelPerfectAcrossBarline` | a fifth leapt into on beat 2 of bar 5, two quarters before the fifth on the next downbeat | Schenker's liberty; S&S's Example 3-30 marks the shape "poor" (p. 64) |
-| Schenker lower | 4:3, 6:4 | `Diatonic` | B flat as the upper neighbor of A, and B flat rising to C against the cantus's F | Schenker's usage; S&S give the flat "in general" to descent (p. 10) |
-| Schenker lower | 3:2 | `SingableIntervals` | a minor sixth down, C4 to E3 | Kept; see the open questions |
+| Schenker lower | 4:3, 6:4 | `Diatonic` | B flat as the upper neighbor of A, and B flat rising to C against the cantus's F | Not settled: pinned. S&S give the flat "in general" to descent (p. 10). See the open questions |
+| Schenker lower | 3:2 | `SingableIntervals` | a minor sixth down, C4 to E3 | Not settled: pinned. See the open questions |
 
 No fixture was found wrong. The eight S&S lines were read from the scan at 600 dpi, the doubtful notes re-read on enlargements, and Mozart's two reproduce every printed interval figure apart from the three errors the Preface names (p. ix). Schenker's two were read from the archive.org scan of the first edition and have no second encoding.
 
@@ -176,17 +176,47 @@ Salzer and Schachter satisfy the criterion's "at least". One bounded search (202
 
 ### Open questions
 
-Four marks stay on published lines where Salzer and Schachter's text is more permissive than the rule the gem holds. They were kept, not changed, because each rule comes from Fux or from general melodic teaching, not from a misreading of florid rhythm, and loosening it would regrade every species. Each is Rob's call.
+Nine marks, on five questions, stay on published lines where Salzer and Schachter's text is more permissive than the rule the gem holds. By the criterion's own test that is evidence of over-application, and the criterion would have each rule changed. They were pinned and not changed because each rule comes from Fux or from general melodic teaching, not from a misreading of florid rhythm, and loosening it would regrade every species. That is a decision about which pedagogy the shared guides follow, so each is Rob's call. Until he makes it, criterion 3 is partly met.
 
 - **Sixths.** S&S list "major and minor sixths" among the usable melodic intervals, with no direction (p. 4). `SingableIntervals` allows only the ascending minor sixth, as Fux does. Mozart leaps a major sixth up and Schenker a minor sixth down.
 - **How many octave leaps.** "It is neither necessary nor desirable to lay down precise rules as to the number of large leaps that can safely occur within an exercise" (p. 65). `LimitOctaveLeaps` allows one. Example 5-21c has two and 5-21f three. The guideline is weak.
 - **Entering an octave leap.** "After two or three conjunct tones, it is possible to leap in the same direction without bad effect" (p. 65). `PrepareOctaveLeaps` asks that the octave be entered from within its span. Examples 5-21c, e, and f each continue one step into the leap. The guideline is weak.
 - **Dorian B flat.** S&S give the flat "in general" to descent (p. 10). `Diatonic` exempts it only when approached from above and left downward. Schenker uses it as the upper neighbor of A, and rising to C where B natural would make a tritone with the cantus.
+- **What may be a high point.** S&S bar the leading tone, and "the raised seventh step in minor", as a climax (p. 8). `ConsonantClimax` asks that the peak be consonant with the tonic, which also bars the natural seventh that Example 5-21c peaks on. No source in `references/` states the wider rule.
 
 Two gaps were found and are not marks on any published line:
 
-- `NoParallelPerfectWithSyncopation` does not apply the fourth-species rule its name promises: fifths or octaves in consecutive measures "separated by a dissonant suspension" are unacceptable (8 9-8, 5 4-5; S&S p. 84). After this story it marks only what `NoParallelPerfectAcrossBarline` also marks.
+- `NoParallelPerfectWithSyncopation` does not apply the fourth-species rule its name promises: fifths or octaves in consecutive measures "separated by a dissonant suspension" are unacceptable (8 9-8, 5 4-5; S&S p. 84). After this story, in a counterpoint set against a whole-note cantus firmus, it marks only what `NoParallelPerfectAcrossBarline` also marks.
 - `SalzerSchachterCantusFirmus` uses the same interval whitelist as the Fux guide, though S&S allow both sixths (p. 4).
+
+## Review
+
+Reviewed 2026-11-28 by a fresh agent at `19d3808e`; findings resolved through `6e2a9d09`.
+
+### Acceptance criteria
+
+| # | Criterion | Verdict | Evidence |
+|---|---|---|---|
+| 1 | Published examples score highly | ✅ | `spec/head_music/style/guide_fifth_species_published_examples_spec.rb:19`, one example per line. The reviewer's regrade gave 22 lines, melody minimum 0.9588, harmony minimum 0.9708, figure 85b at 0.8820 |
+| 2 | Examples beyond Fux | ✅ | `spec/spec_helper.rb` (`SALZER_SCHACHTER_FIFTH_SPECIES_EXAMPLES`, `SCHENKER_FIFTH_SPECIES_EXAMPLES`), `spec/support/guide_grading.rb:23`. The archive.org availability of the other authors was not re-checked |
+| 3 | Each mark settled one of three ways | ⚠️ | Every mark is pinned by name and position. Nine of the 28 are not settled: where S&S's text is more permissive than the rule, the rule was kept and the question left to Rob (see the open questions) |
+| 4 | Floor spec with named exclusions | ✅ | Same spec: the floors, the 0.95 minimum, the floor equal to the lowest grade rounded down, the exclusion present and below 0.95 |
+| 5 | Other-species changes reported and justified | ✅ | The reviewer's own base-to-head regrade reproduced 376 moved, 296 rose, 80 fell, 660 new, and the three classes of falls |
+| 6 | Sentences describe the rule now applied | ✅ | Partial at review: two unchanged sentences no longer fitted. Both reworded in `6e2a9d09`; seven sentences now match their rules in `lib/head_music/locales/en.yml`, the only locale with these keys |
+| 7 | CHANGELOG under Unreleased | ✅ | One entry per changed guideline. Every row count and grade matched the snapshot at its commit, apart from one wording slip since corrected |
+
+### Findings
+
+Each was reproduced before it was fixed. None moved a corpus row; a regrade after the fixes is byte-identical to the pinned snapshot.
+
+1. **A third voice separated parallels between the other two.** The two parallel guidelines counted every attack in the flow as a tone between two perfect intervals. Fixed in `fb9d84e5`: they count the voice's and its cantus firmus's attacks.
+2. **Overlap read across the other voice's rest to a stale tone.** The walk paired only moments both voices sounded, so a voice returning below the tone the other had just left was marked for the tone it held a bar earlier. Fixed in `5cf3c416`: each voice keeps the tone it last sounded.
+3. **Any accompanied voice with nothing below it counted as a lower counterpoint.** A line beside a silent voice or its own double passed `ConsonantClimax` by its low point. Fixed in `3a51cb57`: a voice must sit above it.
+4. **The decorated leading tone accepted any step neighbor**, an augmented second among them. Fixed in `2f48b8d8`: a major or minor second.
+5. **The third-downbeat exemption did not ask for a chain of fifths and sixths**, only for a held tone reached by step, so three octaves passed. Fixed in `e47e56e6`: a fifth whose held tone was struck as a sixth.
+6. **Wording.** Two stale sentences, a spec comment that still spoke of downbeat-to-downbeat motion, a spec name that promised more than it asserted, a changelog line that listed figure 82's counterpoint a commit early, and a claim in this story about `NoParallelPerfectWithSyncopation` that held only against a whole-note cantus firmus. Fixed in `5cf3c416` and `6e2a9d09`, and above.
+
+Confirmed clean by the reviewer: lint, degenerate inputs (empty and one-note voices, a voice resting through a downbeat, voices crossed throughout, 3/4, a florid cantus firmus), every page citation and quotation, and the transcriptions it read against the scans (Examples 5-21a, b, c in part, f, g, and both of Schenker's lines; d and h were not checked, e only skimmed).
 
 ## Implementation Plan
 
