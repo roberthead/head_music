@@ -345,7 +345,7 @@ This is significantly more complex in third species than in first or second spec
 
 | Pair | Check for parallels? | Source agreement |
 |---|---|---|
-| Beat 1 to next Beat 1 (downbeat to downbeat) | **Yes** | Universal |
+| Beat 1 to next Beat 1 (downbeat to downbeat) | Debated | Salzer & Schachter permit it with three tones between (p. 64) |
 | Beat 4 to next Beat 1 (across barline) | **Yes** | Universal |
 | Beat 3 to next Beat 1 | **Yes** (most sources) | Strong consensus |
 | Beats within the same bar (1-2, 2-3, 3-4) | **Yes** | Most sources |
@@ -366,7 +366,9 @@ This is significantly more complex in third species than in first or second spec
 
 #### 3.8.3 Consecutive Downbeat Perfect Consonances
 
-Following the same rule as in second species: no two consecutive downbeats should form the same perfect consonance (P5-P5 or P8-P8). Three consecutive downbeats with the same perfect consonance is universally forbidden.
+Many sources carry the second-species rule forward: no two consecutive downbeats should form the same perfect consonance (P5-P5 or P8-P8). Salzer & Schachter do not (pp. 64-65): "Octaves and fifths with three intervening tones (from first to first quarter) are permissible. The presence of three tones between the two perfect intervals removes to a considerable degree the impression of parallel octaves and fifths. The student, however, is cautioned against excessive use of these accented fifths and octaves. No more than two consecutive downbeats should contain the same perfect interval." In triple meter "rules governing octaves and fifths will follow the procedures of second species" (p. 77). Three consecutive downbeats with the same perfect consonance is universally forbidden.
+
+**In head_music:** `NoParallelPerfectOnDownbeats` follows Salzer & Schachter. Four quarters between two downbeat fifths or octaves separate them, three quarters in 3/4 do not, and a third downbeat in a row is marked. Fux's figure 55 has such fifths and is not marked for them.
 
 ### 3.9 Direct (Hidden) Fifths and Octaves
 

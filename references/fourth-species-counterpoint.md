@@ -254,7 +254,7 @@ Fitness of `0` signals a hard violation (forbidden). The default `HeadMusic::PEN
 **Soft penalties (PENALTY_FACTOR):**
 - Failure to use suspensions where they are available (too many direct consonances reduces interest).
 - Resolution to a perfect consonance (prefer imperfect).
-- Parallel perfect consonances on successive downbeats.
+- Parallel perfect consonances on successive downbeats. Salzer & Schachter narrow this (p. 84): fifths, octaves, or unisons in consecutive measures are unacceptable when "separated by a dissonant suspension", but "where fifths, octaves, and unisons in consecutive measures are separated by a consonant interval, the effect is altogether different". In head_music, `NoParallelPerfectOnDownbeats` does not mark a downbeat interval held over the bar line, and `NoStrongBeatUnisons` does not mark a unison so held (p. 85). The rule against the dissonant suspension between two perfect intervals (8 9-8, 5 4-5) is not yet a guideline.
 
 ---
 

@@ -290,9 +290,9 @@ Eighth notes follow the same dissonance rules as quarter notes: if dissonant wit
 All melodic guidelines from previous species carry forward, with adjustments for the mixed-rhythm context:
 
 - **Primarily stepwise motion** -- even more so than in any single species, because the mixture of values gives many opportunities for conjunct motion.
-- **Single overall climax** that does not coincide with the CF climax. One or two secondary climaxes permitted. Salzer & Schachter: "The high point of a line should never be repeated" (p. 8), and in the moving species "the climax itself should not be repeated" even when a subsidiary high point is planned (p. 42). Two Fux lines repeat theirs, figure 84a, whose phrygian line opens and closes on its peak, and figure 87's upper counterpoint, which re-approaches its peak by leap within one bar; `ConsonantClimax` keeps both marks as Fux's liberties.
+- **Single overall climax** that does not coincide with the CF climax. One or two secondary climaxes permitted. Salzer & Schachter: "The high point of a line should never be repeated" (p. 8), and in the moving species "the climax itself should not be repeated" even when a subsidiary high point is planned (p. 43). "The lower counterpoint, on the other hand, may employ either a high point or a low point" (p. 20), so `ConsonantClimax` accepts either extreme, sounded once, from a voice that sits below its companion; a line alone is judged by its high point, since a cantus firmus "must function well in all registers" (p. 5). Two Fux lines repeat their peak, figure 84a, whose phrygian line opens and closes on it, and figure 87's upper counterpoint, which re-approaches it by leap within one bar. So do three of Salzer and Schachter's own upper counterpoints in Example 5-21: a returns to its peak as the upper neighbor of the next suspension, c peaks on the seventh step, and e, phrygian like 84a, closes on its peak. `ConsonantClimax` keeps all five marks as the authors' liberties.
 - **Singable range** -- generally not exceeding a tenth.
-- **Diatonic** -- stay within the mode/key, except for the accidentals the modes require. Salzer & Schachter (pp. 9-10, 20) name four, and `Diatonic` exempts exactly those: a raised seventh that steps up to the tonic, wherever it occurs; a raised sixth that steps up to a raised seventh; the lowered fourth in lydian ("the Lydian mode (on F) regularly employs B flat"); and the lowered sixth in dorian or lowered third in mixolydian approached from above and left downward ("the natural ... used in ascending lines and the flat ... in descent"). Phrygian gets no B-flat, which it "seldom uses".
+- **Diatonic** -- stay within the mode/key, except for the accidentals the modes require. Salzer & Schachter (pp. 9-10, 20) name four, and `Diatonic` exempts exactly those: a raised seventh that steps up to the tonic, wherever it occurs; a raised sixth that steps up to a raised seventh; the lowered fourth in lydian ("the Lydian mode (on F) regularly employs B flat"); and the lowered sixth in dorian or lowered third in mixolydian approached from above and left downward ("the natural ... used in ascending lines and the flat ... in descent"). Phrygian gets no B-flat, which it "seldom uses". At the fifth-species cadence the leading tone is decorated, struck, left for its lower neighbor, and struck again, since "it will be possible to decorate the resolution" of the suspension into it (p. 107); `Diatonic` exempts that first leading tone too, as four of the eight exercises of Example 5-21 write it.
 - **Recover large leaps** by stepwise motion in the opposite direction.
 - **No repeated notes** -- same pitch on consecutive notes is forbidden, with one exception: a suspension's resolution anticipated as a quarter on beat 2 and struck again on beat 3, which Salzer & Schachter list among the decorations of the resolution (p. 104, Example 5-9). `AlwaysMove` exempts exactly that shape, whether or not the beat-3 note ties forward; a repeated half, a repetition with no suspension before it, and a quarter approached from below stay marked.
 - **Frequent direction changes** -- avoid extended passages of more than 5-6 notes in the same direction.
@@ -319,13 +319,15 @@ The general principle is that parallel perfect consonances are checked according
 
 | Context | Treatment |
 |---|---|
-| Consecutive downbeats (bar-to-bar) | **Forbidden** (same as 2nd species) |
+| Consecutive downbeats (bar-to-bar) | Judged by what separates them (see Salzer & Schachter below) |
 | Adjacent note attacks | **Forbidden** regardless of rhythmic value |
 | Weak-beat-to-weak-beat across bars | Generally acceptable (not perceptually salient) |
 
 **Ars Nova:** "Avoid parallel fifths or octaves between the downbeat (accented) notes of two successive measures, unless the faster voice leaps by more than a third from the first perfect interval, or if an intervening note is consonant."
 
-**S&S (via WKMT):** "Octaves and fifths on successive first beats (accented ones) are valid as long as they are separated by three crotchets."
+**Salzer & Schachter (p. 106):** "Octaves and fifths on successive first beats (accented octaves and fifths) are valid when separated by three quarter notes, as in third species. With only an intervening half note (second species), octaves should not occur, fifths must not be emphasized, etc. A mixed rhythm of half, quarter, quarter presents a borderline case. Except where the perfect intervals receive unusual melodic emphasis, these accented fifths and octaves can be allowed." For the syncopations they give the fourth-species rule (p. 84): "Where fifths, octaves, and unisons in consecutive measures are separated by a consonant interval, the effect is altogether different", though "only the 5-6 and 6-5 progressions ... may properly appear in a series of three". From a weak beat to the next downbeat they give the third-species rule (p. 64): the fourth quarter to the first "must, of course, be excluded", the third to the first is "also incorrect", and "with two intervening tones (second to first beat) take care not to emphasize the intervals through a leap". Their Example 3-30 marks as poor a third leapt into the first of two such octaves.
+
+**In head_music:** `NoParallelPerfectOnDownbeats` marks the same fifth or octave on successive downbeats unless the second is held over the bar line or two or more notes are struck in the second half of the bar between them, and marks a third downbeat in a row whatever separates them, except in a syncopated chain reached by step. Melodic emphasis is not modelled. `NoParallelPerfectAcrossBarline` marks a weak-beat fifth or octave and the same one struck on the next downbeat with no tone or one between, and with two where the line leaps into either; a downbeat interval held over the bar line is not paired. No parallel guideline marks two intervals that share a held tone: the counterpoint's leap of an octave over one cantus tone is oblique motion (Example 5-21c, bar 5). Schenker's own exercise leaps a third into a fifth on beat 2 of bar 5, two quarters before the next; that mark stays.
 
 **Hansen Media:** "The use of parallel perfect intervals is determined by those governing the species used at any given time."
 
@@ -337,29 +339,35 @@ The general principle is that parallel perfect consonances are checked according
 | Within the bar | More lenient; stepwise approach in the upper voice generally suffices |
 | Downbeat to downbeat | **Permitted** by most modern sources (intervening notes weaken the effect) |
 
+**Salzer & Schachter (pp. 84-85):** "Syncopated rhythm, in two-part texture, produces only oblique motion. Therefore, the problem of 'hidden' fifths and octaves (approaching the perfect interval in similar motion) will arise only when the syncopations are temporarily abandoned."
+
+**In head_music:** `ApproachPerfectionContrarily` and `PreferContraryMotion` read the motion into each downbeat from the sonority struck just before it in either voice. A note tied over the bar line arrives by oblique motion, and a florid line arrives from its last note, not from the downbeat a bar earlier.
+
 ### 3.11 Unison Treatment
 
 | Position | Treatment |
 |---|---|
 | Opening note | Permitted |
 | Final note | Permitted |
-| Interior downbeats (beat 1) | **Forbidden** (universal) |
+| Interior downbeats (beat 1) | **Forbidden** where both voices strike it; permitted "only through suspension" (S&S) |
 | Interior weak beats (2, 3, 4) | Permitted when necessary for good voice-leading |
 
 Approach and departure: step out of unisons (do not leap to or from a unison). Salzer & Schachter state it for fifth species (p. 106): unisons "are permitted on the first beat only through suspension. They may occur elsewhere in the measure if tied over or followed by stepwise motion." The opening tone is outside the rule, since the lower counterpoint begins on "a unison or octave" (p. 40).
 
-**In head_music:** `StepOutOfUnison` marks a unison left by leap, exempting the voice's first note and a unison tied over the bar line. Four Fux fifth-species lines leave an interior unison by leap (82 twice, 84a, 85a, 86a); those marks stay as his liberties.
+**In head_music:** `StepOutOfUnison` marks a unison left by leap, exempting the voice's first note and a unison tied over the bar line. Four Fux fifth-species lines leave an interior unison by leap (82 twice, 84a, 85a, 86a), and Mozart's exercise in Example 5-21g leaves two; those marks stay as their liberties. `NoStrongBeatUnisons` marks a unison on an interior downbeat only where both voices strike it. One held over the bar line is the suspension the quotation allows, as in Example 5-21b, bar 6, and in fourth species "the two voices do not move at the same time. Therefore, the unison cannot create the disturbing effect of an ending or of one voice suddenly dropping out" (p. 85).
 
 ### 3.12 Voice Crossing and Overlap
 
 | Source | Voice crossing |
 |---|---|
 | **Schenker** | Strictly forbidden |
-| **S&S** | Strictly forbidden |
+| **S&S** | "A legitimate and valuable compositional technique", but "it is best at this stage to exclude crossings and leave the relative positions of the voices constant throughout the exercise" (p. 19) |
 | **Ars Nova** | "Upper voices can sometimes cross if necessary, but avoid overlapping" |
 | **Modern pedagogy** | Generally forbidden |
 
-Voice overlap (approaching beyond the other voice's previous pitch without actually crossing) is universally discouraged.
+Voice overlap (approaching beyond the other voice's previous pitch without actually crossing) is universally discouraged. Salzer & Schachter define it (p. 19): "If, without crossing parts, the lower voice moves to a tone higher than the preceding tone of the upper voice, or if the upper voice descends to a tone lower than the previous one of the lower voice, the parts are said to overlap."
+
+**In head_music:** `AvoidOverlappingVoices` walks the moments at which either voice attacks while both sound, and marks a note that moves past the tone the other voice held a moment before, or that the other voice moves past. The preceding tone is the one just left, so a florid line is not marked for a tone it left before the cantus firmus moved. A crossed bar is left to `AvoidCrossingVoices`. Which voice is the lower is read from where the two mostly sit, so a line that dips under its cantus firmus is still the upper counterpoint. Four published upper counterpoints cross all the same, Fux's figure 82 in bar 2, and his figure 84a, Mozart's exercise (Example 5-21g), and Schenker's own (*Kontrapunkt* I, Example 514 no. 10) where the cantus firmus peaks; those marks stay. Example 5-21b rises out of a unison with its cantus firmus into bar 4, an overlap by the definition, and keeps its mark: "Unless the cantus descends, the unison will bring about either an overlap or a crossing of parts" (pp. 19-20).
 
 ### 3.13 Contrary Motion Preference
 
@@ -491,12 +499,12 @@ primary_items(
 
 | Guideline | Status | Notes |
 |---|---|---|
-| **ApproachPerfectionContrarily** | Correct | Approach perfect consonances by contrary motion |
+| **ApproachPerfectionContrarily** | Correct | Approach perfect consonances by contrary motion, read from the sonority before each downbeat (section 3.10) |
 | **AvoidCrossingVoices** | Correct | |
-| **AvoidOverlappingVoices** | Correct | |
+| **AvoidOverlappingVoices** | Correct | Measured against the tone the other voice has just left (section 3.12) |
 | **ConsonantDownbeats** | Correct | Beat 1 must be consonant or properly suspended |
-| **NoParallelPerfectOnDownbeats** | Correct | No P5-P5 or P8-P8 on consecutive downbeats |
-| **NoParallelPerfectWithSyncopation** | Correct | Handles parallel checking with tied notes |
+| **NoParallelPerfectOnDownbeats** | Correct | The same P5 or P8 on consecutive downbeats, unless a tie or two notes late in the bar separate them (section 3.9) |
+| **NoParallelPerfectWithSyncopation** | Partial | Compares each interval with the next one struck. It does not yet apply the fourth-species rule that a dissonant suspension between two perfect intervals "draws them together" (8 9-8, 5 4-5; S&S p. 84) |
 | **PreferContraryMotion** | Correct | |
 | **PreferImperfect** | Correct | Prefer imperfect consonances on downbeats |
 | **FloridDissonanceTreatment** | Correct | Validates passing tones, neighbor tones, cambiata, and double neighbors. Judges each note at its attack, so a held-over suspension is left to EmbellishedSuspensionTreatment, and the consonance of a note interposed before a resolution (types 4 and 5) is checked here |
