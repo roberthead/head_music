@@ -524,6 +524,67 @@ def fux_fifth_species_example(figure)
   fux_fifth_species_examples.detect { |context| context.source.end_with?(figure) }
 end
 
+# The complete exercises of Counterpoint in Composition, Example 5-21 (pp. 108
+# and 109), read from the scan: four cantus firmi, each set once above and once
+# below. The last pair are Mozart's, from the Attwood studies, on Fux's D
+# dorian cantus firmus; their notes reproduce the printed interval figures
+# apart from the three figuring errors the authors name in the Preface (p. ix).
+SALZER_SCHACHTER_CANTUS_FIRMUS_ABC = {
+  "A" => "A,4|B,4|C4|F4|E4|A,4|B,4|D4|C4|B,4|A,4|]",
+  "Gm" => "G,4|D4|C4|A,4|B,4|C4|B,4|A,4|G,4|]",
+  "Ephr" => "E4|D4|C4|F4|E4|A4|G4|F4|E4|]",
+  "Ddor" => FUX_CANTUS_FIRMUS_ABC.fetch("Ddor")
+}.freeze
+
+SALZER_SCHACHTER_FIFTH_SPECIES_EXAMPLES = [
+  {
+    source: "Salzer and Schachter Example 5-21a",
+    key: "A",
+    counterpoint: "z2 A2-|A2 G F|E2 e2-|e A d2-|d e/2 d/2 c2-|c2 B A|G F G A|B2 F2|E F/2 G/2 A2-|A G/2 F/2 G2|A4|]"
+  },
+  {
+    source: "Salzer and Schachter Example 5-21b",
+    key: "A",
+    counterpoint: "z2 A,2-|A,2 G,2|A,2 B, C|D C A, B,|C B, A,2-|A, G, F, E,|D, C, D, E,|F,2 G,2|A, E, A,2-|A, G,/2 F,/2 G,2|A,4|]"
+  },
+  {
+    source: "Salzer and Schachter Example 5-21c",
+    key: "Gm",
+    counterpoint: "z2 G2|F2 B2-|B A/2 G/2 A B|c B A G|F2 f2-|f2 e2|d D G2-|G ^F/2 =E/2 ^F2|G4|]"
+  },
+  {
+    source: "Salzer and Schachter Example 5-21d",
+    key: "Gm",
+    counterpoint: "z2 G,2-|G, A, B, G,|A, G, F,2-|F, E, D, C,|B,,2 B,2-|B, A, A,2-|A, D, G,2-|G, ^F,/2 =E,/2 ^F,2|G,4|]"
+  },
+  {
+    source: "Salzer and Schachter Example 5-21e",
+    key: "Ephr",
+    counterpoint: "z2 E2|F2 E D|E2 e2-|e A d2-|d c/2 B/2 c2-|c A B c|B c d2-|d c/2 B/2 c d|e4|]"
+  },
+  {
+    source: "Salzer and Schachter Example 5-21f",
+    key: "Ephr",
+    counterpoint: "z2 E,2|B,,2 B,2-|B,2 A, G,|A,2 D,2|E,2 E D|C B, A, C|B, B,, E,2-|E, D,/2 C,/2 D,2|E,4|]"
+  },
+  {
+    source: "Salzer and Schachter Example 5-21g (Mozart, from the Attwood studies)",
+    counterpoint: "z2 A2-|A G F A|G F E G|F A d2-|d c _B2-|_B A/2 G/2 A =B|c F f2-|f e/2 d/2 e2-|e A d2-|d ^c/2 B/2 ^c2|d4|]"
+  },
+  {
+    source: "Salzer and Schachter Example 5-21h (Mozart, from the Attwood studies)",
+    counterpoint: "z2 D,2-|D, E, F, G,|A, B, C2-|C D/2 C/2 B, A,|B, G, E2-|E D/2 C/2 D E|F E D C|B, A, B, ^C|D A, D2-|D ^C/2 B,/2 ^C2|D4|]"
+  }
+].freeze
+
+def salzer_schachter_fifth_species_examples
+  species_examples(
+    SALZER_SCHACHTER_FIFTH_SPECIES_EXAMPLES.map do |params|
+      params.merge(cantus_firmus: SALZER_SCHACHTER_CANTUS_FIRMUS_ABC.fetch(params.fetch(:key, "Ddor")))
+    end
+  )
+end
+
 CLENDINNING_FIRST_SPECIES_EXAMPLES = [
   {
     source: "Clendinning 3e Ex 9.1",
