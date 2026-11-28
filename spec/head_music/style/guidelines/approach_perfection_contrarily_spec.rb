@@ -56,4 +56,34 @@ describe HeadMusic::Style::Guidelines::ApproachPerfectionContrarily do
       it { is_expected.to be_adherent }
     end
   end
+
+  # The motion into a downbeat is read from the sonority struck just before
+  # it. "Syncopated rhythm, in two-part texture, produces only oblique motion.
+  # Therefore, the problem of hidden fifths and octaves will arise only when
+  # the syncopations are temporarily abandoned" (Salzer and Schachter, p. 84).
+  context "with several notes against one" do
+    def counterpoint_over(cantus_firmus, abc)
+      HeadMusic::Notation::ABC.parse(
+        species_abc(source: "example", cantus_firmus: cantus_firmus, counterpoint: abc)
+      ).counterpoint_voice
+    end
+
+    it "accepts a fifth tied into, though the downbeats rise together" do
+      expect(assess(described_class, counterpoint_over("D4|G4|F4|]", "F2 d2-|d c B c|A4|]"))).to be_adherent
+    end
+
+    it "marks the same fifth struck on the downbeat" do
+      expect(assess(described_class, counterpoint_over("D4|G4|F4|]", "F2 A2|d c B c|A4|]")).marks_count).to eq 1
+    end
+
+    it "marks a fifth reached in similar motion from the fourth quarter, though the downbeats move contrarily" do
+      voice = counterpoint_over("F4|E4|D4|]", "A G c d|B A G E|F4|]")
+
+      expect(assess(described_class, voice).marks.map(&:code)).to eq ["1:1:000 to 3:1:000"]
+    end
+
+    it "accepts the fifth in bar 7 of figure 86a, reached by contrary motion from the fourth quarter" do
+      expect(assess(described_class, fux_fifth_species_example("86a").counterpoint_voice)).to be_adherent
+    end
+  end
 end

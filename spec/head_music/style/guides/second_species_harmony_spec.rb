@@ -45,12 +45,14 @@ describe HeadMusic::Style::Guides::SecondSpeciesHarmony do
     # exceed phi^-1 * phi^-1 + phi^-2 = 2 * phi^-2 = 0.7639 however well the
     # background is written.
     #
-    # The landing: it comes in below that ceiling, at 0.6979, because it also
-    # fails three background items -- ApproachPerfectionContrarily and
-    # NoParallelPerfectOnDownbeats at phi^-1, NoParallelPerfectAcrossBarline at
-    # phi^-2. The ceiling alone does not produce that number, and the number
-    # alone is a goalpost someone can quietly move.
+    # The landing: it comes in below that ceiling, at 0.6797, because it also
+    # fails three background items -- NoParallelPerfectOnDownbeats at phi^-1,
+    # NoParallelPerfectAcrossBarline at phi^-2, and ApproachPerfectionContrarily
+    # at phi^-3, which marks both of those fifths reached in parallel from the
+    # weak half as well as the one reached from downbeat to downbeat. The
+    # ceiling alone does not produce that number, and the number alone is a
+    # goalpost someone can quietly move.
     its(:fitness) { is_expected.to be < 2 * HeadMusic::GOLDEN_RATIO_INVERSE**2 }
-    its(:fitness) { is_expected.to be_within(0.0005).of(0.6979) }
+    its(:fitness) { is_expected.to be_within(0.0005).of(0.6797) }
   end
 end

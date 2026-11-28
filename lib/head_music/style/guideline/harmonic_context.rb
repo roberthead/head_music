@@ -6,9 +6,12 @@ class HeadMusic::Style::Guideline
   module HarmonicContext
     protected
 
+    # The motion into each downbeat, from the sonority struck just before it:
+    # a note tied over the bar line arrives by oblique motion, and a florid
+    # line arrives from its last note, not from the downbeat a bar earlier.
     def motions
-      downbeat_harmonic_intervals.each_cons(2).map do |harmonic_interval_pair|
-        HeadMusic::Analysis::Motion.new(*harmonic_interval_pair)
+      @motions ||= harmonic_intervals.each_cons(2).filter_map do |before, arrival|
+        HeadMusic::Analysis::Motion.new(before, arrival) if downbeat_position?(arrival.position)
       end
     end
 
