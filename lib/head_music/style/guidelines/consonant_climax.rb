@@ -34,7 +34,7 @@ class HeadMusic::Style::Guidelines::ConsonantClimax < HeadMusic::Style::Guidelin
   # or a low point" (Salzer and Schachter, p. 20). A line alone must serve in
   # every register, so it keeps to the high point (p. 5).
   def lower_counterpoint?
-    other_voices.any? && bass_voice?
+    higher_voices.any? && bass_voice?
   end
 
   # Consonance is asked of whichever extreme the melody peaks on, so the two

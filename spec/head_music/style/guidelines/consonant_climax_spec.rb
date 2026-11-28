@@ -188,6 +188,18 @@ describe HeadMusic::Style::Guidelines::ConsonantClimax do
       expect(assess(described_class, solo).marks_count).to eq 2
     end
 
+    it "marks the same line beside a voice that never sounds" do
+      silent = HeadMusic::Notation::ABC.parse(
+        species_abc(source: "example", cantus_firmus: "z4|z4|z4|z4|]", counterpoint: "D,2 F,2|D,2 A,,2|C,2 F,2|D,4|]")
+      )
+
+      expect(assess(described_class, silent.counterpoint_voice).marks_count).to eq 2
+    end
+
+    it "marks the same line beside its own double, which lies neither above nor below it" do
+      expect(climax_marks("D,2 F,2|D,2 A,,2|C,2 F,2|D,4|]", "D,2 F,2|D,2 A,,2|C,2 F,2|D,4|]")).to eq 2
+    end
+
     it "marks a low point that returns as well" do
       expect(climax_marks("D4|F4|E4|D4|]", "D,2 F,2|A,,2 C,2|A,,2 F,2|D,4|]")).to eq 2
     end
