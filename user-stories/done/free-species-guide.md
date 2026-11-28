@@ -109,7 +109,7 @@ SO THAT a student who composes both lines gets feedback on each line as a melody
 ### Scope
 
 - Two voices only. Three- and four-voice counterpoint (BardTheory Units 12 and 14) needs every pair of voices checked and is a separate change to the harmony context.
-- Inherited fifth-species craft that marks Fux's own lines: [fifth-species-published-examples](../backlog/fifth-species-published-examples.md).
+- Inherited fifth-species craft that marks Fux's own lines: [fifth-species-published-examples](../done/fifth-species-published-examples.md).
 - No imitation or sequence: [free-species-with-imitation-guide](../backlog/free-species-with-imitation-guide.md) and [free-species-with-sequence-guide](../backlog/free-species-with-sequence-guide.md) build on this guide.
 - BardTheory can't place a note inside a beat yet, so students can't use the dotted-quarter-and-eighth rhythm until its editor supports subdivisions. The gem supports it regardless.
 

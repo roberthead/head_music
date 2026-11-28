@@ -3,8 +3,8 @@ metadata:
   created_at:   2026-11-15T21:09:48-05:00
   activated_at: 2026-11-28T10:48:17-08:00
   planned_at:   2026-11-28T11:15:00-08:00
-  finished_at:
-  updated_at:   2026-11-28T13:47:46-08:00
+  finished_at:  2026-11-28T13:57:22-08:00
+  updated_at:   2026-11-28T13:57:22-08:00
 -->
 
 # Story: Fifth Species Grades Published Examples Highly
@@ -30,7 +30,7 @@ SO THAT a student who writes the way the textbooks do isn't marked down for it
 
 ## Notes
 
-Found while reviewing the plan for [free-species-guide](../current/free-species-guide.md) (2026-11-15). Free species inherits the fifth-species craft, so anything fixed here improves free species grading too. Free species can start first: its corpus spec asserts only its own new guidelines.
+Found while reviewing the plan for [free-species-guide](../done/free-species-guide.md) (2026-11-15). Free species inherits the fifth-species craft, so anything fixed here improves free species grading too. Free species can start first: its corpus spec asserts only its own new guidelines.
 
 ### Marks on Fux's counterpoint voices (2026-11-28, at 58765e0e)
 
@@ -217,6 +217,29 @@ Each was reproduced before it was fixed. None moved a corpus row; a regrade afte
 6. **Wording.** Two stale sentences, a spec comment that still spoke of downbeat-to-downbeat motion, a spec name that promised more than it asserted, a changelog line that listed figure 82's counterpoint a commit early, and a claim in this story about `NoParallelPerfectWithSyncopation` that held only against a whole-note cantus firmus. Fixed in `5cf3c416` and `6e2a9d09`, and above.
 
 Confirmed clean by the reviewer: lint, degenerate inputs (empty and one-note voices, a voice resting through a downbeat, voices crossed throughout, 3/4, a florid cantus firmus), every page citation and quotation, and the transcriptions it read against the scans (Examples 5-21a, b, c in part, f, g, and both of Schenker's lines; d and h were not checked, e only skimmed).
+
+## Learnings
+
+What went well:
+
+- **Fixtures before rule changes.** Adding Salzer and Schachter's eight lines first meant each rule change was measured on two authors, and it surfaced four over-applications the plan could not see, because the plan was measured on Fux alone. A plan built on one author's lines should expect the next author's to add findings.
+- **The prototype table held.** Fux's grades after the five planned changes matched the plan's prototype to four places, and the reviewer's own commit-by-commit regrade matched every changelog count. One capture per commit made both checks cheap.
+- **Printed interval figures are a second encoding.** Mozart's two exercises carry figures under the staff, and the Preface lists their three errors, so the transcription could be checked against something other than a second reading.
+
+What was surprising:
+
+- **The OCR puts running heads between a page's two columns**, so four page numbers taken from it were one off, and two earlier stories had cited "the climax itself should not be repeated" as p. 42 where it is p. 43. A citation needs the rendered page.
+- **The plan contradicted itself on first species.** It asked that the overlap change move nothing there and also removed the crossing double-count from figures 82 and 84a, which is the same code. A prototype movement left "to explain before committing" was a decision not yet made.
+- **The two-voice corpus cannot show three-voice or rest defects.** All five logic defects the review found were in such cases: `HarmonicContext#positions` spans every voice in the flow, so it must not count the tones between two voices; a walk over shared sonorities goes stale across a rest; and `bass_voice?` is true for a voice beside a silent companion or its own double.
+- **`MelodicInterval#step?` is true for an augmented second.** A rule that means a neighbor has to ask for a major or minor second.
+- **"Mostly sits" counts attacks, not time.** One bar of four quarters under the cantus firmus outvotes three whole-note bars above it.
+- **A source can be more permissive than the rule without the rule being over-applied.** The criterion offered three ways to settle a mark and nine marks fitted none: S&S allow what the Fux-derived rule bars. The line that held up was to follow S&S where the gem's rule is theirs or is a measurement they state more exactly, and to ask Rob where it is Fux's.
+
+What to do differently:
+
+- Probe each new walk with three voices, a rest in each voice, and a silent companion before asking for review.
+- When a story's criterion lists the ways a finding may be settled, ask at planning what happens to a finding that fits none.
+- Run the long tasks one at a time. `rake validate`, the coverage run, and a reviewing agent together, on a machine also running a game, took over ten minutes each.
 
 ## Implementation Plan
 
