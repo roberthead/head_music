@@ -16,7 +16,7 @@ class HeadMusic::Style::Guidelines::NoParallelPerfectOnDownbeats < HeadMusic::St
   def parallel_perfect_pairs
     pairs = super
     pairs.select.with_index do |pair, index|
-      third_in_a_row?(pairs, index) ? !stepwise_syncopation?(pair.last) : !separated?(*pair)
+      third_in_a_row?(pairs, index) ? !fifth_from_a_sixth?(pair.last) : !separated?(*pair)
     end
   end
 
@@ -31,13 +31,15 @@ class HeadMusic::Style::Guidelines::NoParallelPerfectOnDownbeats < HeadMusic::St
   end
 
   # In syncopation only the 5-6 and 6-5 progressions, which move by step, "may
-  # properly appear in a series of three" (p. 84).
-  def stepwise_syncopation?(interval)
+  # properly appear in a series of three" (p. 84): a fifth whose held tone was
+  # struck as a sixth, by step.
+  def fifth_from_a_sixth?(interval)
     held = interval.notes.detect { |note| note.position < interval.position }
-    return false unless held
+    return false unless held && interval.simple_number == 5
 
     previous = held.voice.note_preceding(held.position)
-    !!previous && HeadMusic::Analysis::MelodicInterval.new(previous, held).step?
+    !!previous && interval_with_cantus(held.position)&.simple_number == 6 &&
+      HeadMusic::Analysis::MelodicInterval.new(previous, held).step?
   end
 
   # The notes struck in the second half of the bar, in either voice.

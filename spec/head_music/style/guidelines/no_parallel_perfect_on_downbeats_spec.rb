@@ -147,6 +147,19 @@ describe HeadMusic::Style::Guidelines::NoParallelPerfectOnDownbeats do
       expect(marks_over("D4|E4|F4|G4|]", "A2 B2-|B2 c2-|c2 d2-|d2 B2|]")).to be_empty
     end
 
+    it "marks a third octave in a row, though each is held over and reached by step" do
+      expect(marks_over("D4|F4|A4|G4|]", "d2 e f-|f2 g a-|a2 g2|g4|]"))
+        .to eq ["1:4:000 to 4:1:000", "2:4:000 to 5:1:000"]
+    end
+
+    it "marks a third octave in a row held over from a sixth reached by step" do
+      expect(marks_over("F4|D4|B,4|]", "f2 e d-|d2 c B-|B4|]")).to eq ["1:4:000 to 4:1:000"]
+    end
+
+    it "marks a third fifth in a row held over from a third reached by step" do
+      expect(marks_over("G4|E4|C4|]", "d2 c B-|B2 A G-|G4|]")).to eq ["1:4:000 to 4:1:000"]
+    end
+
     it "marks a third in a row held over but reached by leap" do
       expect(marks_over("D4|E4|F4|G4|]", "A2 B2-|B G c2-|c2 B2|B4|]")).to eq ["1:3:000 to 4:1:000"]
     end
