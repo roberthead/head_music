@@ -802,7 +802,7 @@ en:
             default: "Avoid crossing voices. Maintain the high-low relationship between voices."
         avoid_overlapping_voices:
           name: "No voice overlap"
-          instruction: "Keep every note on your own side of the notes next to it in the other voice."
+          instruction: "Move neither voice past the note the other has just left."
           violations:
             default: "Avoid overlapping voices. Maintain the high-low relationship between voices even for adjacent notes."
         bar_count:
@@ -842,7 +842,7 @@ en:
             unraised: "Raise the leading tone so it rises a half step into the final."
         consonant_climax:
           name: "Single consonant climax"
-          instruction: "Give the line one clear peak, consonant with the tonic, sounded once or twice with a step between."
+          instruction: "Give the line one clear peak, or beneath another voice one clear low point, consonant with the tonic and sounded once, or twice with a step between."
           violations:
             default: "Peak once, or twice with a step between."
             dissonant: "Peak on a note that is consonant with the tonic."
@@ -930,14 +930,14 @@ en:
             default: "Use mostly conjunct motion."
         no_parallel_perfect_across_barline:
           name: "No parallel perfect consonances across the barline"
-          instruction: "Follow a fifth or octave on a weak beat with a different interval on the downbeat after it."
+          instruction: "Put at least two notes between a fifth or octave on a weak beat and the same interval struck on the next downbeat, and with only two, leap into neither."
           violations:
-            default: "Avoid parallel perfect consonances from weak beat to the following downbeat."
+            default: "Avoid the same perfect consonance on a weak beat and the next downbeat with fewer than two notes between, or with two where either is reached by leap."
         no_parallel_perfect_on_downbeats:
           name: "No parallel perfect consonances on downbeats"
-          instruction: "Follow every downbeat fifth or octave with a different interval on the next downbeat."
+          instruction: "Separate the same fifth or octave on consecutive downbeats by a tie over the bar line or by two notes in the second half of the bar, and sound it on no more than two downbeats in a row."
           violations:
-            default: "Avoid parallel perfect consonances on consecutive downbeats."
+            default: "Avoid the same perfect consonance on consecutive downbeats unless a tie or two notes late in the bar separate them, and on three downbeats in a row."
         no_parallel_perfect_with_syncopation:
           name: "No parallel perfect consonances in syncopation"
           instruction: "Follow every syncopated fifth or octave with a different interval."
@@ -955,9 +955,9 @@ en:
             default: "Do not rest after the first note has sounded."
         no_strong_beat_unisons:
           name: "No unisons on strong beats"
-          instruction: "Keep strong beats clear of unisons except at the beginning and the end."
+          instruction: "Strike no unison on a downbeat except at the beginning and the end; one tied over the bar line may stand."
           violations:
-            default: "Avoid unisons on strong beats except at the beginning and end."
+            default: "Avoid striking a unison on a downbeat except at the beginning and end."
         no_unisons_in_middle:
           name: "Unisons only at the ends"
           instruction: "Save the unison for the first and last notes."

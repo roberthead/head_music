@@ -88,8 +88,8 @@ en:
 - Write at least three notes.
 - Write at least three notes.
 - Single consonant climax
-- Give the line one clear peak, consonant with the tonic, sounded once or twice with
-  a step between.
+- Give the line one clear peak, or beneath another voice one clear low point, consonant
+  with the tonic and sounded once, or twice with a step between.
 - Peak once, or twice with a step between.
 - Peak on a note that is consonant with the tonic.
 - Diatonic notes only
@@ -189,8 +189,11 @@ en:
 - Write one note against each note of the other voice.
 - Place a note for each note in the other voice.
 - No parallel perfect consonances on downbeats
-- Follow every downbeat fifth or octave with a different interval on the next downbeat.
-- Avoid parallel perfect consonances on consecutive downbeats.
+- Separate the same fifth or octave on consecutive downbeats by a tie over the bar
+  line or by two notes in the second half of the bar, and sound it on no more than
+  two downbeats in a row.
+- Avoid the same perfect consonance on consecutive downbeats unless a tie or two notes
+  late in the bar separate them, and on three downbeats in a row.
 - Contrary approach to perfect consonances
 - Approach every perfect consonance by contrary motion.
 - Approach perfect consonances by contrary motion.
@@ -198,7 +201,7 @@ en:
 - Keep your line on its own side of the other voice.
 - Avoid crossing voices. Maintain the high-low relationship between voices.
 - No voice overlap
-- Keep every note on your own side of the notes next to it in the other voice.
+- Move neither voice past the note the other has just left.
 - Avoid overlapping voices. Maintain the high-low relationship between voices even
   for adjacent notes.
 - Consonant downbeats
@@ -225,12 +228,14 @@ en:
 - Use dissonance on the weak beat only as a passing tone.
 - Use only passing tones for dissonances on the weak beat.
 - No parallel perfect consonances across the barline
-- Follow a fifth or octave on a weak beat with a different interval on the downbeat
-  after it.
-- Avoid parallel perfect consonances from weak beat to the following downbeat.
+- Put at least two notes between a fifth or octave on a weak beat and the same interval
+  struck on the next downbeat, and with only two, leap into neither.
+- Avoid the same perfect consonance on a weak beat and the next downbeat with fewer
+  than two notes between, or with two where either is reached by leap.
 - No unisons on strong beats
-- Keep strong beats clear of unisons except at the beginning and the end.
-- Avoid unisons on strong beats except at the beginning and end.
+- Strike no unison on a downbeat except at the beginning and the end; one tied over
+  the bar line may stand.
+- Avoid striking a unison on a downbeat except at the beginning and end.
 - Quarter notes in the first bar
 - Open the first bar with quarter notes, or enter after a quarter rest.
 - Begin the first bar with quarter notes, or enter after a quarter rest.
@@ -485,8 +490,8 @@ en_GB:
 - Write at least three notes.
 - Write at least three notes.
 - Single consonant climax
-- Give the line one clear peak, consonant with the tonic, sounded once or twice with
-  a step between.
+- Give the line one clear peak, or beneath another voice one clear low point, consonant
+  with the tonic and sounded once, or twice with a step between.
 - Peak once, or twice with a step between.
 - Peak on a note that is consonant with the tonic.
 - Diatonic notes only
@@ -586,8 +591,11 @@ en_GB:
 - Write one note against each note of the other voice.
 - Place a note for each note in the other voice.
 - No parallel perfect consonances on downbeats
-- Follow every downbeat fifth or octave with a different interval on the next downbeat.
-- Avoid parallel perfect consonances on consecutive downbeats.
+- Separate the same fifth or octave on consecutive downbeats by a tie over the bar
+  line or by two notes in the second half of the bar, and sound it on no more than
+  two downbeats in a row.
+- Avoid the same perfect consonance on consecutive downbeats unless a tie or two notes
+  late in the bar separate them, and on three downbeats in a row.
 - Contrary approach to perfect consonances
 - Approach every perfect consonance by contrary motion.
 - Approach perfect consonances by contrary motion.
@@ -595,7 +603,7 @@ en_GB:
 - Keep your line on its own side of the other voice.
 - Avoid crossing voices. Maintain the high-low relationship between voices.
 - No voice overlap
-- Keep every note on your own side of the notes next to it in the other voice.
+- Move neither voice past the note the other has just left.
 - Avoid overlapping voices. Maintain the high-low relationship between voices even
   for adjacent notes.
 - Consonant downbeats
@@ -622,12 +630,14 @@ en_GB:
 - Use dissonance on the weak beat only as a passing tone.
 - Use only passing tones for dissonances on the weak beat.
 - No parallel perfect consonances across the barline
-- Follow a fifth or octave on a weak beat with a different interval on the downbeat
-  after it.
-- Avoid parallel perfect consonances from weak beat to the following downbeat.
+- Put at least two notes between a fifth or octave on a weak beat and the same interval
+  struck on the next downbeat, and with only two, leap into neither.
+- Avoid the same perfect consonance on a weak beat and the next downbeat with fewer
+  than two notes between, or with two where either is reached by leap.
 - No unisons on strong beats
-- Keep strong beats clear of unisons except at the beginning and the end.
-- Avoid unisons on strong beats except at the beginning and end.
+- Strike no unison on a downbeat except at the beginning and the end; one tied over
+  the bar line may stand.
+- Avoid striking a unison on a downbeat except at the beginning and end.
 - Crotchets in the first bar
 - Open the first bar with crotchets, or enter after a crotchet rest.
 - Begin the first bar with crotchets, or enter after a crotchet rest.
