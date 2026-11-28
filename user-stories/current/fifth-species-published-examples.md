@@ -1,10 +1,10 @@
 <!--
 metadata:
   created_at:   2026-11-15T21:09:48-05:00
-  activated_at:
+  activated_at: 2026-11-28T10:48:17-08:00
   planned_at:
   finished_at:
-  updated_at:   2026-11-15T21:09:48-05:00
+  updated_at:   2026-11-28T10:48:17-08:00
 -->
 
 # Story: Fifth Species Grades Published Examples Highly
