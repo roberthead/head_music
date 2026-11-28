@@ -162,4 +162,63 @@ describe HeadMusic::Style::Guidelines::ConsonantClimax do
         .to eq ["7:1:000 to 7:2:000", "7:3:000 to 8:2:000"]
     end
   end
+
+  # "The upper counterpoint, like the cantus, should move to a high point for
+  # the climax. The lower counterpoint, on the other hand, may employ either a
+  # high point or a low point" (Salzer and Schachter, p. 20).
+  context "with a line below its cantus firmus" do
+    def climax_marks(cantus_firmus, abc)
+      flow = HeadMusic::Notation::ABC.parse(
+        species_abc(source: "example", cantus_firmus: cantus_firmus, counterpoint: abc)
+      )
+      assess(described_class, flow.counterpoint_voice).marks_count
+    end
+
+    it "accepts one low point where the high point returns" do
+      expect(climax_marks("D4|F4|E4|D4|]", "D,2 F,2|D,2 A,,2|C,2 F,2|D,4|]")).to eq 0
+    end
+
+    it "marks the same line set above the cantus firmus" do
+      expect(climax_marks("D4|F4|E4|D4|]", "d2 f2|d2 A2|c2 f2|d4|]")).to eq 2
+    end
+
+    it "marks the same line alone" do
+      solo = HeadMusic::Notation::ABC.parse("X:1\nM:4/4\nL:1/4\nK:Ddor\nD,2 F,2|D,2 A,,2|C,2 F,2|D,4|]\n").voices.first
+
+      expect(assess(described_class, solo).marks_count).to eq 2
+    end
+
+    it "marks a low point that returns as well" do
+      expect(climax_marks("D4|F4|E4|D4|]", "D,2 F,2|A,,2 C,2|A,,2 F,2|D,4|]")).to eq 2
+    end
+
+    it "marks a low point dissonant with the tonic" do
+      expect(climax_marks("D4|F4|E4|D4|]", "F,2 A,2|G,2 E,2|F,2 A,2|F,4|]")).to eq 2
+    end
+
+    it "accepts Salzer and Schachter's Example 5-21d, which falls to B flat once" do
+      expect(assess(described_class, salzer_schachter_fifth_species_example("d").counterpoint_voice)).to be_adherent
+    end
+  end
+
+  # Recorded verdicts on the upper counterpoints of Example 5-21, each against
+  # the authors' own rule that "the climax itself should not be repeated"
+  # (p. 42), or against the tonic.
+  context "with Salzer and Schachter's liberties at the climax" do
+    def climax_marks(letter)
+      assess(described_class, salzer_schachter_fifth_species_example(letter).counterpoint_voice).marks.map(&:code)
+    end
+
+    it "marks Example 5-21a, whose peak E5 returns as the upper neighbor of the next suspension" do
+      expect(climax_marks("a")).to eq ["3:3:000 to 4:2:000", "5:2:000 to 5:2:480"]
+    end
+
+    it "marks Example 5-21c, whose peak F5 is the seventh step, held as a suspension" do
+      expect(climax_marks("c")).to eq ["5:3:000 to 6:3:000"]
+    end
+
+    it "marks Example 5-21e, whose phrygian line closes on its peak" do
+      expect(climax_marks("e")).to eq ["3:3:000 to 4:2:000", "9:1:000 to 10:1:000"]
+    end
+  end
 end
