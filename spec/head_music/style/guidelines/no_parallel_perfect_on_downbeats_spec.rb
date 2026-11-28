@@ -99,4 +99,62 @@ describe HeadMusic::Style::Guidelines::NoParallelPerfectOnDownbeats do
 
     it { is_expected.to be_adherent }
   end
+
+  # With several notes against one, the two downbeats are judged by what
+  # separates them. Salzer and Schachter give it species by species: two halves
+  # leave "the impression of parallel motion" (p. 41), three intervening
+  # quarters remove it (p. 64), triple meter follows second species (p. 76), a
+  # consonant syncopation interposes its weight (p. 84), and "a mixed rhythm of
+  # half, quarter, quarter" is allowed where the fifths are not emphasized
+  # (p. 105).
+  context "with several notes against one" do
+    def marks_over(cantus_firmus, abc, meter: "4/4")
+      flow = HeadMusic::Notation::ABC.parse(
+        species_abc(source: "example", meter: meter, cantus_firmus: cantus_firmus, counterpoint: abc)
+      )
+      assess(described_class, flow.counterpoint_voice).marks.map(&:code)
+    end
+
+    it "marks fifths a single half note apart" do
+      expect(marks_over("D4|E4|D4|]", "A2 c2|B2 A2|F4|]")).to eq ["1:1:000 to 3:1:000"]
+    end
+
+    it "accepts them four quarters apart" do
+      expect(marks_over("D4|E4|D4|]", "A G A c|B c B A|F4|]")).to be_empty
+    end
+
+    it "accepts them a half and two quarters apart" do
+      expect(marks_over("D4|E4|D4|]", "A2 c d|B2 A2|F4|]")).to be_empty
+    end
+
+    it "marks them where one note is struck in the second half of the bar" do
+      expect(marks_over("D4|E4|D4|]", "A c d2|B2 A2|F4|]")).to eq ["1:1:000 to 3:1:000"]
+    end
+
+    it "marks them three quarters apart in triple meter" do
+      expect(marks_over("D3|E3|D3|]", "A G c|B A G|F3|]", meter: "3/4")).to eq ["1:1:000 to 3:1:000"]
+    end
+
+    it "accepts a fifth held over the bar line from a consonance" do
+      expect(marks_over("D4|E4|D4|]", "A2 B2-|B2 A2|F4|]")).to be_empty
+    end
+
+    it "marks a third downbeat in a row, whatever separates them" do
+      expect(marks_over("D4|E4|F4|D4|]", "A G A c|B c B d|c B A G|F4|]")).to eq ["2:1:000 to 4:1:000"]
+    end
+
+    it "accepts a third in a row in a chain of fifths and sixths, held over and reached by step" do
+      expect(marks_over("D4|E4|F4|G4|]", "A2 B2-|B2 c2-|c2 d2-|d2 B2|]")).to be_empty
+    end
+
+    it "marks a third in a row held over but reached by leap" do
+      expect(marks_over("D4|E4|F4|G4|]", "A2 B2-|B G c2-|c2 B2|B4|]")).to eq ["1:3:000 to 4:1:000"]
+    end
+
+    it "accepts the octaves of figure 85b, bars 3 and 4, and the fifths of figure 86a, bars 9 and 10, held over the bar line" do
+      marks = %w[85b 86a].map { |figure| assess(described_class, fux_fifth_species_example(figure).counterpoint_voice).marks }
+
+      expect(marks).to all(be_empty)
+    end
+  end
 end
