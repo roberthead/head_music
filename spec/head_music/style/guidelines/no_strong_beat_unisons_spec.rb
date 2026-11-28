@@ -82,4 +82,32 @@ describe HeadMusic::Style::Guidelines::NoStrongBeatUnisons do
 
     its(:fitness) { is_expected.to eq HeadMusic::PENALTY_FACTOR }
   end
+
+  # "Unisons in fifth species create no new considerations. They are permitted
+  # on the first beat only through suspension" (Salzer and Schachter, p. 106).
+  # In fourth species "the two voices do not move at the same time. Therefore,
+  # the unison cannot create the disturbing effect of an ending or of one voice
+  # suddenly dropping out" (p. 84).
+  context "with a unison reached through a tie" do
+    def marks_over(cantus_firmus, abc)
+      flow = HeadMusic::Notation::ABC.parse(
+        species_abc(source: "example", cantus_firmus: cantus_firmus, counterpoint: abc)
+      )
+      assess(described_class, flow.counterpoint_voice).marks.map(&:code)
+    end
+
+    it "accepts a unison held over the bar line" do
+      expect(marks_over("D4|F4|E4|D4|]", "A2 F2-|F2 A2|G2 F2|D4|]")).to be_empty
+    end
+
+    it "marks the same unison struck on the downbeat" do
+      expect(marks_over("D4|F4|E4|D4|]", "A2 G2|F2 A2|G2 F2|D4|]")).to eq ["2:1:000 to 3:1:000"]
+    end
+
+    it "accepts bar 6 of Salzer and Schachter's Example 5-21b, where A3 is held into a unison" do
+      voice = salzer_schachter_fifth_species_example("b").counterpoint_voice
+
+      expect(assess(described_class, voice)).to be_adherent
+    end
+  end
 end
