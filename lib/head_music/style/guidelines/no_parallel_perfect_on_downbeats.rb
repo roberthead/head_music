@@ -42,7 +42,7 @@ class HeadMusic::Style::Guidelines::NoParallelPerfectOnDownbeats < HeadMusic::St
 
   # The notes struck in the second half of the bar, in either voice.
   def attacks_late_in_bar(downbeat)
-    positions.count { |position| position >= midpoint_of(downbeat) && position < downbeat.start_of_next_bar }
+    pair_positions.count { |position| position >= midpoint_of(downbeat) && position < downbeat.start_of_next_bar }
   end
 
   def midpoint_of(downbeat)

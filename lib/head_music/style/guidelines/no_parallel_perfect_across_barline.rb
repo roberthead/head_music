@@ -24,7 +24,7 @@ class HeadMusic::Style::Guidelines::NoParallelPerfectAcrossBarline < HeadMusic::
   end
 
   def tones_between(weak_interval, downbeat_interval)
-    positions.count { |position| position > weak_interval.position && position < downbeat_interval.position }
+    pair_positions.count { |position| position > weak_interval.position && position < downbeat_interval.position }
   end
 
   def leapt_into?(interval)

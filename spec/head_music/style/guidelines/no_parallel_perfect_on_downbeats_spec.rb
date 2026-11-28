@@ -157,4 +157,25 @@ describe HeadMusic::Style::Guidelines::NoParallelPerfectOnDownbeats do
       expect(marks).to all(be_empty)
     end
   end
+
+  context "with a third voice moving in quarters" do
+    let(:flow) do
+      HeadMusic::Notation::ABC.parse(<<~ABC)
+        X:1
+        M:4/4
+        L:1/4
+        K:Ddor
+        V:cantus firmus
+        D4|E4|D4|]
+        V:counterpoint
+        A4|B4|F4|]
+        V:descant
+        d e f g|a g f e|d4|]
+      ABC
+    end
+
+    it "still marks the fifths of the two voices that hold whole notes" do
+      expect(assess(described_class, flow.counterpoint_voice).marks.map(&:code)).to eq ["1:1:000 to 3:1:000"]
+    end
+  end
 end

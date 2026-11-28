@@ -38,6 +38,12 @@ class HeadMusic::Style::Guideline
       interval_with_cantus(position)&.consonance?(:two_part_harmony) || false
     end
 
+    # Every moment this voice or its cantus firmus attacks: the tones that lie
+    # between two of their intervals, whatever a third voice does meanwhile.
+    def pair_positions
+      @pair_positions ||= [voice, cantus_firmus].compact.flat_map(&:notes).map(&:position).sort.uniq(&:to_s)
+    end
+
     # Every moment any voice attacks, so an interval is measured wherever one
     # could have been heard.
     def positions

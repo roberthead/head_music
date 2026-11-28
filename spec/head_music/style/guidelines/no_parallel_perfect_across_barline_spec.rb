@@ -169,4 +169,25 @@ describe HeadMusic::Style::Guidelines::NoParallelPerfectAcrossBarline do
       expect(assess(described_class, salzer_schachter_fifth_species_example("g").counterpoint_voice)).to be_adherent
     end
   end
+
+  context "with a third voice moving in eighths" do
+    let(:flow) do
+      HeadMusic::Notation::ABC.parse(<<~ABC)
+        X:1
+        M:4/4
+        L:1/4
+        K:Ddor
+        V:cantus firmus
+        D4|E4|D4|]
+        V:counterpoint
+        F2 A2|B2 A2|F4|]
+        V:descant
+        d2 e/2 f/2 g/2 a/2|b4|a4|]
+      ABC
+    end
+
+    it "counts only the tones of the two voices between their fifths" do
+      expect(assess(described_class, flow.counterpoint_voice).marks.map(&:code)).to eq ["1:1:000 to 3:1:000"]
+    end
+  end
 end
