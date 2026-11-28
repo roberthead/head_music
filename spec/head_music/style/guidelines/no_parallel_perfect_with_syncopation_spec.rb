@@ -99,4 +99,30 @@ describe HeadMusic::Style::Guidelines::NoParallelPerfectWithSyncopation do
 
     it { is_expected.to be_adherent }
   end
+
+  # Where "the two voices do not move at the same time ... all vertical
+  # intervals will arise through oblique rather than parallel or contrary
+  # motion" (Salzer and Schachter, p. 84).
+  context "with a leap of an octave against a held tone" do
+    def marks_over(cantus_firmus, abc)
+      flow = HeadMusic::Notation::ABC.parse(
+        species_abc(source: "example", cantus_firmus: cantus_firmus, counterpoint: abc)
+      )
+      assess(described_class, flow.counterpoint_voice).marks.map(&:code)
+    end
+
+    it "accepts a fifth and the twelfth above it over one cantus firmus tone" do
+      expect(marks_over("D4|E4|D4|]", "A2 a2-|a2 g2|f4|]")).to be_empty
+    end
+
+    it "marks fifths where both voices move, from the fourth quarter to the first" do
+      expect(marks_over("D4|E4|D4|]", "F G F A|B2 A2|F4|]")).to eq ["1:1:000 to 3:1:000"]
+    end
+
+    it "accepts bar 5 of Salzer and Schachter's Example 5-21c, F4 to F5 over B flat" do
+      voice = salzer_schachter_fifth_species_example("c").counterpoint_voice
+
+      expect(assess(described_class, voice)).to be_adherent
+    end
+  end
 end

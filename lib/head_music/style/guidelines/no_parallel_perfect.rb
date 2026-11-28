@@ -26,8 +26,15 @@ class HeadMusic::Style::Guidelines::NoParallelPerfect < HeadMusic::Style::Guidel
     interval_pairs.select do |first, second|
       first.perfect_consonance?(:two_part_harmony) &&
         second.perfect_consonance?(:two_part_harmony) &&
-        same_simple_type?(first, second)
+        same_simple_type?(first, second) &&
+        !oblique?(first, second)
     end
+  end
+
+  # A tone held through both intervals has not moved, so the other voice's
+  # leap of an octave against it is oblique motion and no parallel.
+  def oblique?(first, second)
+    first.notes.intersect?(second.notes)
   end
 
   def same_simple_type?(first, second)
