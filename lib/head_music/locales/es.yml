@@ -560,6 +560,13 @@ es:
             default: "Comenzar en imitación: la voz que entra en segundo lugar debe retomar el comienzo de la primera."
             loose: "Seguir más de cerca a la voz que guía: comenzar la imitación en la primera nota de la voz que entra y mantener durante más tiempo los intervalos y el ritmo de la primera."
             missed_setting: "Imitar al intervalo, a la distancia y con el rigor que se piden."
+        sequential_passage:
+          name: "progresión"
+          instruction: "Incluir una progresión: exponer un modelo de al menos tres notas y repetirlo enseguida, cada vez un grado o más por encima o por debajo."
+          violations:
+            default: "Incluir una progresión: ningún modelo de al menos tres notas se repite enseguida en otro grado."
+            short: "Continuar la progresión: repetir el modelo entero tantas veces como se pide."
+            missed_setting: "Desplazar el modelo al intervalo, en la dirección, a la distancia y con el rigor que se piden."
         independent_textures:
           name: "texturas independientes"
           instruction: "Dar a las voces texturas distintas; no dejar que compartan la textura de una misma especie durante más de dos compases."
@@ -598,8 +605,12 @@ es:
           instruction: "Escribir cada línea en los valores de nota de las especies, cualquiera de ellos en cualquier compás, concluyendo por grado conjunto en la tónica."
         free_species_with_imitation:
           instruction: "Componer dos voces a la vez con las técnicas de las especies y comenzar en imitación: una voz empieza sola y la otra entra con el mismo comienzo. No se da ningún cantus firmus; hay que escribir las dos líneas, mezclando libremente los valores de nota y tratando cada disonancia entre ellas como exige su figura."
+        free_species_with_sequence:
+          instruction: "Componer dos voces a la vez con las técnicas de las especies e incluir en una de ellas una progresión: un modelo repetido enseguida en otro grado. Las guías de las especies hacen evitar las progresiones; esta pide una a propósito. No se da ningún cantus firmus; hay que escribir las dos líneas, mezclando libremente los valores de nota y tratando cada disonancia entre ellas como exige su figura."
         free_species_with_imitation_harmony:
           instruction: "Escribir dos líneas a la vez sin cantus firmus, comenzando en imitación, justificando cada disonancia entre ellas, manteniendo distintas sus texturas y concluyendo con la clausula vera."
+        free_species_with_sequence_harmony:
+          instruction: "Escribir dos líneas a la vez sin cantus firmus, incluyendo en una de ellas una progresión (que las especies hacen evitar), justificando cada disonancia entre ellas, manteniendo distintas sus texturas y concluyendo con la clausula vera."
         fux_cantus_firmus:
           instruction: "Escribir un cantus firmus: una línea cantable de ocho a catorce redondas que empieza y termina en la tónica."
         second_species:

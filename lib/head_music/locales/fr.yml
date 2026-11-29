@@ -570,6 +570,13 @@ fr:
             default: "Commencer en imitation : la voix qui entre en second doit reprendre le début de la première."
             loose: "Suivre de plus près la voix qui mène : commencer l'imitation sur la première note de la voix qui entre et garder plus longtemps les intervalles et le rythme de la première."
             missed_setting: "Imiter à l'intervalle, après le délai et avec la rigueur demandés."
+        sequential_passage:
+          name: "marche mélodique"
+          instruction: "Introduire une marche : exposer un modèle d'au moins trois notes, puis le reprendre aussitôt, chaque fois un degré ou plus au-dessus ou au-dessous."
+          violations:
+            default: "Introduire une marche : aucun modèle d'au moins trois notes n'est repris aussitôt sur un autre degré."
+            short: "Poursuivre la marche : reprendre le modèle entier autant de fois que demandé."
+            missed_setting: "Déplacer le modèle de l'intervalle, dans le sens, à la distance et avec la rigueur demandés."
         independent_textures:
           name: "textures indépendantes"
           instruction: "Donner aux voix des textures différentes ; ne les laisser partager la texture d'une même espèce que pendant deux mesures au plus."
@@ -608,8 +615,12 @@ fr:
           instruction: "Écrire chaque ligne dans les valeurs de notes des espèces, n'importe laquelle dans n'importe quelle mesure, en concluant par degré conjoint sur la tonique."
         free_species_with_imitation:
           instruction: "Composer deux voix ensemble selon les techniques des espèces et commencer en imitation : une voix commence seule et l'autre entre avec le même début. Aucun cantus firmus n'est donné ; il s'agit d'écrire les deux lignes, en mêlant librement les valeurs de notes et en traitant chaque dissonance entre elles comme sa figure l'exige."
+        free_species_with_sequence:
+          instruction: "Composer deux voix ensemble selon les techniques des espèces et introduire une marche dans l'une d'elles : un modèle repris aussitôt sur un autre degré. Les guides des espèces font éviter les marches ; celui-ci en demande une à dessein. Aucun cantus firmus n'est donné ; il s'agit d'écrire les deux lignes, en mêlant librement les valeurs de notes et en traitant chaque dissonance entre elles comme sa figure l'exige."
         free_species_with_imitation_harmony:
           instruction: "Écrire deux lignes ensemble sans cantus firmus, en commençant en imitation, en justifiant chaque dissonance entre elles, en gardant leurs textures distinctes et en concluant par la clausula vera."
+        free_species_with_sequence_harmony:
+          instruction: "Écrire deux lignes ensemble sans cantus firmus, en introduisant une marche dans l'une d'elles (ce que les espèces font éviter), en justifiant chaque dissonance entre elles, en gardant leurs textures distinctes et en concluant par la clausula vera."
         fux_cantus_firmus:
           instruction: "Écrire un cantus firmus : une ligne chantable de huit à quatorze rondes qui commence et finit sur la tonique."
         second_species:

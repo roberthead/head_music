@@ -577,6 +577,13 @@ de:
             default: "Imitierend beginnen: Die später einsetzende Stimme soll mit dem Anfang der ersten beginnen."
             loose: "Der führenden Stimme genauer folgen: die Imitation mit dem ersten Ton der einsetzenden Stimme beginnen und Intervalle und Rhythmus der führenden Stimme länger beibehalten."
             missed_setting: "Im verlangten Intervall, im verlangten Abstand und so streng wie verlangt imitieren."
+        sequential_passage:
+          name: "Sequenz"
+          instruction: "Eine Sequenz einbauen: ein Modell aus mindestens drei Tönen aufstellen und es unmittelbar danach wiederholen, jedes Mal um eine Stufe oder mehr höher oder tiefer."
+          violations:
+            default: "Eine Sequenz einbauen: Kein Modell aus mindestens drei Tönen wird unmittelbar auf einer anderen Stufe wiederholt."
+            short: "Die Sequenz weiterführen: das ganze Modell so oft wiederholen wie verlangt."
+            missed_setting: "Das Modell im verlangten Intervall, in der verlangten Richtung, im verlangten Abstand und so streng wie verlangt versetzen."
         independent_textures:
           name: "unabhängige Satzweisen"
           instruction: "Den Stimmen unterschiedliche Satzweisen geben; die Satzweise einer Gattung sollen sie höchstens zwei Takte lang teilen."
@@ -615,8 +622,12 @@ de:
           instruction: "Jede Stimme in den Notenwerten der Gattungen schreiben, wobei jeder von ihnen in jedem Takt stehen darf, und schrittweise auf der Tonika schließen."
         free_species_with_imitation:
           instruction: "Zwei Stimmen gemeinsam in den Techniken der Gattungen komponieren und imitierend beginnen: Eine Stimme fängt allein an, die andere setzt mit demselben Anfang ein. Ein Cantus firmus ist nicht gegeben; beide Stimmen sind selbst zu schreiben, die Notenwerte frei zu mischen und jede Dissonanz zwischen den Stimmen so zu behandeln, wie ihre Figur es verlangt."
+        free_species_with_sequence:
+          instruction: "Zwei Stimmen gemeinsam in den Techniken der Gattungen komponieren und in eine von ihnen eine Sequenz einbauen: ein Modell, das unmittelbar auf einer anderen Stufe wiederholt wird. Die Leitfäden der Gattungen lassen Sequenzen vermeiden; dieser verlangt bewusst eine. Ein Cantus firmus ist nicht gegeben; beide Stimmen sind selbst zu schreiben, die Notenwerte frei zu mischen und jede Dissonanz zwischen den Stimmen so zu behandeln, wie ihre Figur es verlangt."
         free_species_with_imitation_harmony:
           instruction: "Zwei Stimmen ohne Cantus firmus gemeinsam schreiben, imitierend beginnen, jede Dissonanz zwischen ihnen begründen, ihre Satzweisen auseinanderhalten und mit der Clausula vera schließen."
+        free_species_with_sequence_harmony:
+          instruction: "Zwei Stimmen ohne Cantus firmus gemeinsam schreiben, in eine von ihnen eine Sequenz einbauen (die in den Gattungen zu vermeiden ist), jede Dissonanz zwischen ihnen begründen, ihre Satzweisen auseinanderhalten und mit der Clausula vera schließen."
         fux_cantus_firmus:
           instruction: "Einen Cantus firmus schreiben: eine singbare Linie aus acht bis vierzehn Ganzen, die auf der Tonika beginnt und endet."
         second_species:
