@@ -474,6 +474,11 @@ it:
     # quindi in minuscolo.
     style:
       guidelines:
+        allow_eighteenth_century_rhythmic_values:
+          name: "valori di nota del Settecento"
+          instruction: "Scrivere in semibrevi, minime, semiminime, crome, semicrome e biscrome, puntate o legate secondo le esigenze della linea. Iniziare una nota puntata o legata su un tempo forte almeno quanto quello della nota più breve che la segue."
+          violations:
+            default: "Usare solo valori dalla semibreve alla biscroma, con non più di un punto, e iniziare una nota puntata o legata su un tempo forte almeno quanto quello della nota più breve che la segue."
         allow_free_species_rhythmic_values:
           name: "valori di nota della specie libera"
           instruction: "Scrivere in semibrevi, minime, semiminime e crome congiunte appaiate sui tempi deboli."
@@ -491,6 +496,12 @@ it:
           instruction: "Scrivere in semibrevi, minime e semiminime."
           violations:
             default: "Usare solo semibrevi, minime e semiminime."
+        authentic_cadence:
+          name: "cadenza perfetta"
+          instruction: "Chiudere con una cadenza perfetta: la voce inferiore va dal quinto grado alla tonica mentre la voce superiore raggiunge la tonica per grado congiunto dal secondo grado o dalla sensibile."
+          violations:
+            default: "Chiudere con una cadenza perfetta: condurre la voce inferiore dal quinto grado alla tonica sotto una voce superiore che raggiunge la tonica per grado congiunto dal secondo grado o dalla sensibile, e non aggiungere poi che note dell'accordo di tonica."
+            unraised: "Innalzare la sensibile, così che salga di un semitono alla tonica."
         bar_count:
           name: "lunghezza in battute"
           instruction:
@@ -521,6 +532,11 @@ it:
           violations:
             default: "Chiudere con la clausula vera: la sensibile e il secondo grado, a distanza di terza minore o di sesta maggiore, raggiungono per grado congiunto e per moto contrario la tonica all'ottava o all'unisono."
             unraised: "Innalzare la sensibile, così che salga di un semitono alla finale."
+        eighteenth_century_dissonance_treatment:
+          name: "trattamento della dissonanza nel Settecento"
+          instruction: "Giustificare ogni dissonanza tra le due voci. Su qualsiasi tempo può risolvere per grado congiunto, come nota di passaggio, nota di volta, appoggiatura, ritardo o ritardo ascendente. Fuori dal tempo forte può essere una nota di sfuggita o un'anticipazione. Può appartenere a una doppia nota di volta, o all'accordo: un tritono, oppure una quarta o una settima tra note raggiunte e lasciate per salto."
+          violations:
+            default: "Risolvere questa dissonanza per grado congiunto, oppure farne una nota di sfuggita o un'anticipazione fuori dal tempo forte, parte di una doppia nota di volta o un intervallo dell'accordo."
         embellished_suspension_treatment:
           name: "trattamento dei ritardi ornati"
           instruction: "Preparare ogni ritardo come consonanza, poi risolverlo scendendo per grado congiunto a metà battuta, comunque la risoluzione sia differita o ornata."
@@ -581,6 +597,12 @@ it:
           violations:
             default: "In ogni battuta intermedia, usare %{number} %{rhythmic_unit}."
       guides:
+        eighteenth_century_counterpoint:
+          instruction: "Comporre due voci nel contrappunto libero del Settecento, come nelle invenzioni a due voci di Bach: valori di nota fino alla biscroma, dissonanze sui tempi forti come su quelli deboli purché risolvano, e una cadenza perfetta per chiudere."
+        eighteenth_century_harmony:
+          instruction: "Scrivere due linee insieme, giustificando ogni dissonanza tra di esse come nota estranea o come nota dell'accordo, e chiudere con una cadenza perfetta."
+        eighteenth_century_melody:
+          instruction: "Scrivere ogni linea in valori di nota dalla semibreve alla biscroma, collocando le note puntate e legate secondo il metro, e chiudere sulla tonica."
         fifth_species:
           instruction: "Scrivere un contrappunto fiorito contro il cantus firmus, mescolando valori di nota e legature di valore come richiede la linea e trattando ogni dissonanza come richiede la sua figura."
         fifth_species_harmony:

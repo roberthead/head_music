@@ -486,6 +486,11 @@ fr:
     # commence donc en minuscule.
     style:
       guidelines:
+        allow_eighteenth_century_rhythmic_values:
+          name: "valeurs de notes du XVIIIe siècle"
+          instruction: "Écrire en rondes, blanches, noires, croches, doubles croches et triples croches, pointées ou liées selon les besoins de la ligne. Commencer une note pointée ou liée sur un temps au moins aussi fort que celui de la note plus brève qui la suit."
+          violations:
+            default: "N'employer que des valeurs de la ronde à la triple croche, avec un seul point au plus, et commencer une note pointée ou liée sur un temps au moins aussi fort que celui de la note plus brève qui la suit."
         allow_free_species_rhythmic_values:
           name: "valeurs de notes de l'espèce libre"
           instruction: "Écrire en rondes, blanches, noires et croches conjointes appariées sur les temps faibles."
@@ -503,6 +508,12 @@ fr:
           instruction: "Écrire en rondes, blanches et noires."
           violations:
             default: "N'employer que des rondes, des blanches et des noires."
+        authentic_cadence:
+          name: "cadence parfaite"
+          instruction: "Conclure par une cadence parfaite : la voix inférieure va du cinquième degré à la tonique tandis que la voix supérieure rejoint la tonique par degré conjoint depuis le deuxième degré ou la sensible."
+          violations:
+            default: "Conclure par une cadence parfaite : mener la voix inférieure du cinquième degré à la tonique sous une voix supérieure qui rejoint la tonique par degré conjoint depuis le deuxième degré ou la sensible, et n'ajouter ensuite que des notes de l'accord de tonique."
+            unraised: "Hausser la sensible pour qu'elle monte d'un demi-ton vers la tonique."
         bar_count:
           name: "longueur en mesures"
           instruction:
@@ -533,6 +544,11 @@ fr:
           violations:
             default: "Conclure par la clausula vera : la sensible et le deuxième degré, à distance de tierce mineure ou de sixte majeure, rejoignent par degré conjoint et en mouvement contraire la tonique à l'octave ou à l'unisson."
             unraised: "Hausser la sensible pour qu'elle monte d'un demi-ton vers la finale."
+        eighteenth_century_dissonance_treatment:
+          name: "traitement de la dissonance au XVIIIe siècle"
+          instruction: "Justifier chaque dissonance entre les deux voix. Sur n'importe quel temps, elle peut se résoudre par degré conjoint, comme note de passage, broderie, appoggiature, retard ou retard ascendant. Hors du temps fort, elle peut être une échappée ou une anticipation. Elle peut appartenir à une double broderie, ou à l'accord : un triton, ou une quarte ou une septième entre des notes atteintes et quittées par saut."
+          violations:
+            default: "Résoudre cette dissonance par degré conjoint, ou en faire une échappée ou une anticipation hors du temps fort, l'élément d'une double broderie, ou un intervalle de l'accord."
         embellished_suspension_treatment:
           name: "traitement des retards ornés"
           instruction: "Préparer chaque retard par une consonance, puis le résoudre en descendant par degré conjoint au milieu de la mesure, de quelque manière que la résolution soit différée ou ornée."
@@ -593,6 +609,12 @@ fr:
           violations:
             default: "Dans chaque mesure intermédiaire, employer %{number} %{rhythmic_unit}."
       guides:
+        eighteenth_century_counterpoint:
+          instruction: "Composer deux voix dans le contrepoint libre du XVIIIe siècle, comme dans les inventions à deux voix de Bach : des valeurs de notes jusqu'à la triple croche, des dissonances sur les temps forts comme sur les temps faibles pourvu qu'elles se résolvent, et une cadence parfaite pour conclure."
+        eighteenth_century_harmony:
+          instruction: "Écrire deux lignes ensemble, en justifiant chaque dissonance entre elles comme note étrangère ou comme note de l'accord, et conclure par une cadence parfaite."
+        eighteenth_century_melody:
+          instruction: "Écrire chaque ligne en valeurs de notes de la ronde à la triple croche, en plaçant les notes pointées et liées selon la mesure, et conclure sur la tonique."
         fifth_species:
           instruction: "Écrire un contrepoint fleuri contre le cantus firmus, en mêlant valeurs de notes et liaisons de prolongation selon ce que la ligne demande et en traitant chaque dissonance comme sa figure l'exige."
         fifth_species_harmony:

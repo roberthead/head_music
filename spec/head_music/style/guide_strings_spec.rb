@@ -93,9 +93,11 @@ LOCALE_NOTE_VOCABULARY = {
 TAUGHT_LEAF_GUIDES = %w[
   free_species_melody free_species_harmony free_species_with_imitation_harmony free_species_with_sequence_harmony
   fifth_species_melody fifth_species_harmony
+  eighteenth_century_melody eighteenth_century_harmony
 ].freeze
 TAUGHT_GUIDES = (
-  TAUGHT_LEAF_GUIDES + %w[free_species free_species_with_imitation free_species_with_sequence fifth_species]
+  TAUGHT_LEAF_GUIDES +
+  %w[free_species free_species_with_imitation free_species_with_sequence fifth_species eighteenth_century_counterpoint]
 ).freeze
 TRANSLATED_LOCALES = %i[de es fr it ru].freeze
 
@@ -155,8 +157,8 @@ describe HeadMusic::Style::Guide do
   # A canary: meant to fail when a guide or item is added, so the addition
   # gets swept. Update the numbers; do not loosen them.
   it "covers every registry entry" do
-    expect(guides.size).to eq 37
-    expect(items.size).to eq 81
+    expect(guides.size).to eq 40
+    expect(items.size).to eq 84
   end
 
   # display_name, not name: the name methods return Ruby class names. Shared
@@ -426,7 +428,7 @@ describe HeadMusic::Style::Guide do
 
   # A canary: a guideline promoted into either guide's primary tier changes it.
   it "checks every taught string" do
-    expect(taught_template_keys.size).to eq 56
+    expect(taught_template_keys.size).to eq 69
   end
 
   it "would catch a taught string left to fall back" do
@@ -716,7 +718,7 @@ describe HeadMusic::Style::Guide do
     expect(resolved).to all eq :en_GB
   end
 
-  # German carries 89 of the 315 style leaves, so most of what a German reader
+  # German carries 102 of the 328 style leaves, so most of what a German reader
   # sees is still English -- and which English depends on whether en_GB happens
   # to override that entry. Pinned rather than left implicit: shipping a locale
   # that is a quarter translated is a decision, and so is the day it changes.

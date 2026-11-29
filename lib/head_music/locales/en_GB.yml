@@ -95,6 +95,10 @@ en_GB:
     # sentence changes shape, not only vocabulary.
     style:
       guidelines:
+        allow_eighteenth_century_rhythmic_values:
+          instruction: "Write in semibreves, minims, crotchets, quavers, semiquavers, and demisemiquavers, dotted or tied as the line needs. Begin a dotted or tied note on a beat at least as strong as the shorter note after it."
+          violations:
+            default: "Use semibreves to demisemiquavers with no more than one dot, and begin a dotted or tied note on a beat at least as strong as the shorter note that follows it."
         allow_free_species_rhythmic_values:
           instruction: "Write in semibreves, minims, crotchets, and paired stepwise quavers on weak beats."
           instruction_with_dotted_rhythms: "Write in semibreves, minims, crotchets, and paired stepwise quavers on weak beats; dot a minim or semibreve, or follow a dotted crotchet with one quaver that steps on."
@@ -115,6 +119,8 @@ en_GB:
           instruction: "Leave a double neighbour by step, continuing in the direction of its last step."
           violations:
             default: "Continue by step in the same direction after a double neighbour."
+        eighteenth_century_dissonance_treatment:
+          instruction: "Explain every dissonance between the two voices. On any beat it may resolve by step, as a passing tone, neighbour tone, appoggiatura, suspension, or retardation. Off the strong beat it may be an escape tone or an anticipation. It may belong to changing tones, or to the chord: a tritone, or a fourth or seventh between notes that are each reached and left by leap."
         first_bar_half_notes:
           name: "Minims in the first bar"
           instruction: "Open the first bar with minims, or enter after a minim rest."
@@ -159,6 +165,8 @@ en_GB:
       guides:
         # Composite guides whose English instruction names an American note
         # value. fourth_species and fifth_species name none and are not listed.
+        eighteenth_century_counterpoint:
+          instruction: "Compose two voices in the free counterpoint of the eighteenth century, as in Bach's two-part inventions: note values as short as the demisemiquaver, dissonance on strong beats as well as weak ones wherever it resolves, and an authentic cadence to close."
         first_species:
           instruction: "Write one semibreve against each note of the cantus firmus, consonant with it and moving mostly in contrary motion."
         first_three_species:
@@ -169,6 +177,8 @@ en_GB:
           instruction: "Write four crotchets in each bar, keeping every downbeat consonant and treating each dissonance as a passing or neighbouring tone."
         third_species_triple_meter:
           instruction: "Write three crotchets in each bar of triple metre, keeping every downbeat consonant and resolving each dissonance by step."
+        eighteenth_century_melody:
+          instruction: "Write each line in note values from the semibreve to the demisemiquaver, placing dotted and tied notes with the metre, and end on the tonic."
         first_species_melody:
           instruction: "Write one semibreve against each note of the cantus firmus."
         first_three_species_melody:

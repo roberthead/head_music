@@ -493,6 +493,11 @@ de:
     # guidelines.*.name klein.
     style:
       guidelines:
+        allow_eighteenth_century_rhythmic_values:
+          name: "Notenwerte des 18. Jahrhunderts"
+          instruction: "In Ganzen, Halben, Vierteln, Achteln, Sechzehnteln und Zweiunddreißigsteln schreiben, punktiert oder übergebunden, wie die Linie es braucht. Eine punktierte oder übergebundene Note auf einer Zählzeit beginnen, die mindestens so schwer ist wie die der kürzeren Note danach."
+          violations:
+            default: "Nur Ganze bis Zweiunddreißigstel mit höchstens einem Punkt verwenden und eine punktierte oder übergebundene Note auf einer Zählzeit beginnen, die mindestens so schwer ist wie die der kürzeren Note, die ihr folgt."
         allow_free_species_rhythmic_values:
           name: "Notenwerte der freien Gattung"
           instruction: "In Ganzen, Halben, Vierteln und paarweise schrittweisen Achteln auf leichten Zählzeiten schreiben."
@@ -510,6 +515,12 @@ de:
           instruction: "In Ganzen, Halben und Vierteln schreiben."
           violations:
             default: "Nur Ganze, Halbe und Viertel verwenden."
+        authentic_cadence:
+          name: "authentische Kadenz"
+          instruction: "Mit einer authentischen Kadenz schließen: Die Unterstimme geht von der fünften Stufe zur Tonika, während die Oberstimme schrittweise von der zweiten Stufe oder vom Leitton zur Tonika geht."
+          violations:
+            default: "Mit einer authentischen Kadenz schließen: die Unterstimme von der fünften Stufe zur Tonika führen, unter einer Oberstimme, die schrittweise von der zweiten Stufe oder vom Leitton zur Tonika geht, und danach nur noch Töne des Tonikadreiklangs setzen."
+            unraised: "Den Leitton erhöhen, sodass er mit einem Halbtonschritt in die Tonika steigt."
         bar_count:
           name: "Länge in Takten"
           instruction:
@@ -540,6 +551,11 @@ de:
           violations:
             default: "Mit der Clausula vera schließen: Leitton und zweite Stufe, im Abstand einer kleinen Terz oder großen Sexte, gehen schrittweise und in Gegenbewegung zur Tonika in Oktave oder Einklang."
             unraised: "Den Leitton erhöhen, sodass er mit einem Halbtonschritt in den Schlusston steigt."
+        eighteenth_century_dissonance_treatment:
+          name: "Dissonanzbehandlung des 18. Jahrhunderts"
+          instruction: "Jede Dissonanz zwischen den beiden Stimmen begründen. Auf jeder Zählzeit darf sie sich schrittweise auflösen, als Durchgangsnote, Wechselnote, Vorschlag, Vorhalt oder aufwärts aufgelöster Vorhalt. Außerhalb der schweren Zählzeit darf sie eine abspringende Nebennote oder eine Antizipation sein. Sie darf zu einer doppelten Wechselnote gehören oder zum Akkord: ein Tritonus, oder eine Quarte oder Septime zwischen Tönen, die beide im Sprung erreicht und verlassen werden."
+          violations:
+            default: "Diese Dissonanz schrittweise auflösen oder sie zu einer abspringenden Nebennote oder Antizipation außerhalb der schweren Zählzeit, zum Teil einer doppelten Wechselnote oder zu einem Intervall des Akkords machen."
         embellished_suspension_treatment:
           name: "Behandlung verzierter Vorhalte"
           instruction: "Jeden Vorhalt als Konsonanz vorbereiten und dann in der Taktmitte schrittweise abwärts auflösen, wie auch immer die Auflösung verzögert oder verziert wird."
@@ -600,6 +616,12 @@ de:
           violations:
             default: "In jedem mittleren Takt %{number} %{rhythmic_unit} verwenden."
       guides:
+        eighteenth_century_counterpoint:
+          instruction: "Zwei Stimmen im freien Kontrapunkt des 18. Jahrhunderts komponieren, wie in Bachs zweistimmigen Inventionen: Notenwerte bis zur Zweiunddreißigstel, Dissonanzen auf schweren wie auf leichten Zählzeiten, wo immer sie sich auflösen, und eine authentische Kadenz am Schluss."
+        eighteenth_century_harmony:
+          instruction: "Zwei Stimmen gemeinsam schreiben, jede Dissonanz zwischen ihnen als harmoniefremden Ton oder als Akkordton begründen und mit einer authentischen Kadenz schließen."
+        eighteenth_century_melody:
+          instruction: "Jede Stimme in Notenwerten von der Ganzen bis zur Zweiunddreißigstel schreiben, punktierte und übergebundene Noten dem Takt gemäß setzen und auf der Tonika schließen."
         fifth_species:
           instruction: "Einen blühenden Kontrapunkt gegen den Cantus firmus schreiben, Notenwerte und Überbindungen so mischen, wie die Stimme es erfordert, und jede Dissonanz so behandeln, wie ihre Figur es verlangt."
         fifth_species_harmony:

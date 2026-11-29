@@ -421,6 +421,8 @@ require "head_music/style/guides/free_species_melody"
 require "head_music/style/guides/free_species_harmony"
 require "head_music/style/guides/free_species_with_imitation_harmony"
 require "head_music/style/guides/free_species_with_sequence_harmony"
+require "head_music/style/guides/eighteenth_century_melody"
+require "head_music/style/guides/eighteenth_century_harmony"
 
 # The guide registry names every guide constant at load time, so it must come last.
 require "head_music/style/guide"

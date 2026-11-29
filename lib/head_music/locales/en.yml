@@ -773,6 +773,11 @@ en:
             default:
               one: "Write at least %{number} note."
               other: "Write at least %{number} notes."
+        allow_eighteenth_century_rhythmic_values:
+          name: "Eighteenth-century note values"
+          instruction: "Write in whole, half, quarter, eighth, sixteenth, and thirty-second notes, dotted or tied as the line needs. Begin a dotted or tied note on a beat at least as strong as the shorter note after it."
+          violations:
+            default: "Use whole notes through thirty-second notes with no more than one dot, and begin a dotted or tied note on a beat at least as strong as the shorter note that follows it."
         allow_free_species_rhythmic_values:
           name: "Free species note values"
           instruction: "Write in whole notes, half notes, quarter notes, and paired stepwise eighth notes on weak beats."
@@ -802,6 +807,12 @@ en:
           instruction: "Reach every perfect consonance on a downbeat by contrary or oblique motion."
           violations:
             default: "Reach a perfect consonance on a downbeat by contrary or oblique motion."
+        authentic_cadence:
+          name: "Authentic cadence"
+          instruction: "Close with an authentic cadence: the lower voice moves from the fifth degree to the tonic while the upper voice steps to the tonic from the second degree or the leading tone."
+          violations:
+            default: "Close with an authentic cadence: bring the lower voice from the fifth degree to the tonic under an upper voice that steps to the tonic from the second degree or the leading tone, and follow it with nothing but notes of the tonic chord."
+            unraised: "Raise the leading tone so it rises a half step into the tonic."
         avoid_crossing_voices:
           name: "No voice crossing"
           instruction: "Keep your line on its own side of the other voice."
@@ -880,6 +891,11 @@ en:
           instruction: "Change direction regularly rather than running one way for long."
           violations:
             default: "Change melodic direction regularly."
+        eighteenth_century_dissonance_treatment:
+          name: "Eighteenth-century dissonance treatment"
+          instruction: "Explain every dissonance between the two voices. On any beat it may resolve by step, as a passing tone, neighbor tone, appoggiatura, suspension, or retardation. Off the strong beat it may be an escape tone or an anticipation. It may belong to changing tones, or to the chord: a tritone, or a fourth or seventh between notes that are each reached and left by leap."
+          violations:
+            default: "Resolve this dissonance by step, or make it an escape tone or an anticipation off the strong beat, one of a pair of changing tones, or an interval of the chord."
         embellished_suspension_treatment:
           name: "Embellished suspension treatment"
           instruction: "Prepare every suspension as a consonance, then resolve it downward by step halfway through the bar, however the resolution is delayed or decorated."
@@ -1090,6 +1106,8 @@ en:
       guides:
         # The composite guides. Instruction only: display_name_for humanizes
         # "first_species" to "First Species" without help.
+        eighteenth_century_counterpoint:
+          instruction: "Compose two voices in the free counterpoint of the eighteenth century, as in Bach's two-part inventions: note values as short as the thirty-second, dissonance on strong beats as well as weak ones wherever it resolves, and an authentic cadence to close."
         fifth_species:
           instruction: "Write florid counterpoint against the cantus firmus, mixing note values and ties as the line requires and treating every dissonance as its figure demands."
         free_species:
@@ -1162,6 +1180,10 @@ en:
           instruction: "Write two lines together with no cantus firmus, opening in imitation, explaining every dissonance between them, keeping their textures apart, and closing with the clausula vera."
         free_species_with_sequence_harmony:
           instruction: "Write two lines together with no cantus firmus, working a sequence into one of them (which the species guides have you avoid), explaining every dissonance between them, keeping their textures apart, and closing with the clausula vera."
+        eighteenth_century_melody:
+          instruction: "Write each line in note values from the whole note to the thirty-second, placing dotted and tied notes with the meter, and end on the tonic."
+        eighteenth_century_harmony:
+          instruction: "Write two lines together, explaining every dissonance between them as a nonharmonic tone or a chord tone, and close with an authentic cadence."
         arch_contour_melody:
           instruction: "Write a melody that rises to a single peak and falls back."
         ascending_contour_melody:

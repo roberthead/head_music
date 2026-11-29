@@ -20,7 +20,8 @@ describe HeadMusic::Style::Guides::CompositeGuide do
       "first_three_species" => %w[first_three_species_melody first_three_species_harmony],
       "free_species" => %w[free_species_melody free_species_harmony],
       "free_species_with_imitation" => %w[free_species_melody free_species_with_imitation_harmony],
-      "free_species_with_sequence" => %w[free_species_melody free_species_with_sequence_harmony]
+      "free_species_with_sequence" => %w[free_species_melody free_species_with_sequence_harmony],
+      "eighteenth_century_counterpoint" => %w[eighteenth_century_melody eighteenth_century_harmony]
     }
 
     expected_members.each do |key, member_keys|
@@ -291,6 +292,36 @@ describe HeadMusic::Style::Guides::CompositeGuide do
 
       it "raises for a direction the guideline cannot read" do
         expect { with_sequence.with(direction: :sideways) }.to raise_error(ArgumentError, /direction:/)
+      end
+    end
+
+    context "with the eighteenth-century counterpoint guide" do
+      let(:eighteenth_century) { HeadMusic::Style::Guide.get!("eighteenth_century_counterpoint") }
+      let(:configured) { eighteenth_century.with(bars: 8..12) }
+
+      it "passes the length to the harmony guide" do
+        expect(configured.guides).to eq [
+          HeadMusic::Style::Guides::EighteenthCenturyMelody,
+          HeadMusic::Style::Guides::EighteenthCenturyHarmony.with(bars: 8..12)
+        ]
+      end
+
+      it "holds the length as background" do
+        expect(configured.items_by_tier[:secondary]).to include HeadMusic::Style::Guidelines::BarCount.with(8..12)
+      end
+
+      it "keeps the registered guide's display name and instruction" do
+        expect([configured.display_name, configured.instruction])
+          .to eq ["Eighteenth Century Counterpoint", eighteenth_century.instruction]
+      end
+
+      it "has no key" do
+        expect(configured.key).to be_nil
+      end
+
+      it "raises for an option no member takes, naming it" do
+        expect { eighteenth_century.with(dotted_rhythms: true) }
+          .to raise_error(ArgumentError, /takes no option: dotted_rhythms/)
       end
     end
   end

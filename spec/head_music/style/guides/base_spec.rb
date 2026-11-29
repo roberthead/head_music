@@ -9,12 +9,12 @@ describe HeadMusic::Style::Guides::Base do
   melodic_guides = entries.select { |entry| entry.category == :melody }
   harmonic_guides = entries.select { |entry| entry.category == :harmony }
 
-  it "recognizes seventeen melodic guides" do
-    expect(melodic_guides.length).to eq 17
+  it "recognizes eighteen melodic guides" do
+    expect(melodic_guides.length).to eq 18
   end
 
-  it "recognizes nine harmonic guides" do
-    expect(harmonic_guides.length).to eq 10
+  it "recognizes eleven harmonic guides" do
+    expect(harmonic_guides.length).to eq 11
   end
 
   # Guards the explicit registry list against drift when a guide class is added.
@@ -61,14 +61,21 @@ describe HeadMusic::Style::Guides::Base do
     end
   end
 
-  melodic_guides.each do |guide|
+  # The eighteenth-century guides are not species guides. Bach's lines break
+  # the melodic core on purpose, and the style's accented dissonance and its
+  # cadence contradict the harmonic core, so each holds only rules with a
+  # source of their own. The two lists written out below keep this exemption
+  # from hiding a dropped rule.
+  eighteenth_century = %w[eighteenth_century_melody eighteenth_century_harmony]
+
+  melodic_guides.reject { |guide| eighteenth_century.include?(guide.key) }.each do |guide|
     it "#{guide.key} enforces the melodic core" do
       unenforced = guides::SpeciesMelody::MELODIC_CORE.reject { |core| enforced_by?(guide.guide_items, core) }
       expect(unenforced).to be_empty
     end
   end
 
-  harmonic_guides.each do |guide|
+  harmonic_guides.reject { |guide| eighteenth_century.include?(guide.key) }.each do |guide|
     it "#{guide.key} enforces the harmonic core" do
       unenforced = guides::SpeciesHarmony::HARMONIC_CORE.reject { |core| enforced_by?(guide.guide_items, core) }
       expect(unenforced).to be_empty
@@ -145,6 +152,10 @@ describe HeadMusic::Style::Guides::Base do
         IndependentTextures MinimumNotes NoParallelPerfectAcrossBarline NoParallelPerfectOnDownbeats
         NoParallelPerfectWithSyncopation NoStrongBeatUnisons PreferContraryMotion PreferImperfect
         SequentialPassage SetAgainstAnotherVoice
+      ],
+      "eighteenth_century_harmony" => %w[
+        AuthenticCadence EighteenthCenturyDissonanceTreatment MinimumNotes NoParallelPerfectOnDownbeats
+        PreferImperfect SetAgainstAnotherVoice
       ]
     }.freeze
 
@@ -155,6 +166,12 @@ describe HeadMusic::Style::Guides::Base do
         expect(names).to eq expected.fetch(guide.key)
       end
     end
+  end
+
+  it "eighteenth_century_melody grades exactly the rules it is meant to" do
+    names = guides::EighteenthCenturyMelody.guide_items.map { |item| item.guideline.name.split("::").last }.sort
+
+    expect(names).to eq %w[AllowEighteenthCenturyRhythmicValues EndOnTonic MinimumNotes]
   end
 
   # The demotion: a harmony guide weighs what it teaches above the two-part

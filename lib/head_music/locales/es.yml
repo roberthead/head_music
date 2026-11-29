@@ -476,6 +476,11 @@ es:
     # por tanto en minuscula.
     style:
       guidelines:
+        allow_eighteenth_century_rhythmic_values:
+          name: "valores de nota del siglo XVIII"
+          instruction: "Escribir en redondas, blancas, negras, corcheas, semicorcheas y fusas, con puntillo o ligadas según lo pida la línea. Comenzar una nota con puntillo o ligada en un tiempo al menos tan fuerte como el de la nota más breve que la sigue."
+          violations:
+            default: "Emplear solo valores de la redonda a la fusa, con no más de un puntillo, y comenzar una nota con puntillo o ligada en un tiempo al menos tan fuerte como el de la nota más breve que la sigue."
         allow_free_species_rhythmic_values:
           name: "valores de nota de la especie libre"
           instruction: "Escribir en redondas, blancas, negras y corcheas conjuntas apareadas en tiempos débiles."
@@ -493,6 +498,12 @@ es:
           instruction: "Escribir en redondas, blancas y negras."
           violations:
             default: "Emplear solo redondas, blancas y negras."
+        authentic_cadence:
+          name: "cadencia auténtica"
+          instruction: "Concluir con una cadencia auténtica: la voz inferior va del quinto grado a la tónica mientras la voz superior alcanza la tónica por grado conjunto desde el segundo grado o la sensible."
+          violations:
+            default: "Concluir con una cadencia auténtica: llevar la voz inferior del quinto grado a la tónica bajo una voz superior que alcanza la tónica por grado conjunto desde el segundo grado o la sensible, y no añadir después más que notas del acorde de tónica."
+            unraised: "Elevar la sensible para que ascienda un semitono hacia la tónica."
         bar_count:
           name: "extensión en compases"
           instruction:
@@ -523,6 +534,11 @@ es:
           violations:
             default: "Concluir con la clausula vera: la sensible y el segundo grado, a distancia de tercera menor o de sexta mayor, alcanzan por grado conjunto y en movimiento contrario la tónica a la octava o al unísono."
             unraised: "Elevar la sensible para que ascienda un semitono hacia la final."
+        eighteenth_century_dissonance_treatment:
+          name: "tratamiento de la disonancia en el siglo XVIII"
+          instruction: "Justificar cada disonancia entre las dos voces. En cualquier tiempo puede resolver por grado conjunto, como nota de paso, bordadura, apoyatura, retardo o retardo ascendente. Fuera del tiempo fuerte puede ser una escapada o una anticipación. Puede pertenecer a una doble bordadura, o al acorde: un tritono, o una cuarta o una séptima entre notas alcanzadas y abandonadas por salto."
+          violations:
+            default: "Resolver esta disonancia por grado conjunto, o hacer de ella una escapada o una anticipación fuera del tiempo fuerte, parte de una doble bordadura o un intervalo del acorde."
         embellished_suspension_treatment:
           name: "tratamiento de los retardos ornamentados"
           instruction: "Preparar cada retardo como consonancia y luego resolverlo descendiendo por grado conjunto a mitad del compás, sea cual sea la demora o el adorno de la resolución."
@@ -583,6 +599,12 @@ es:
           violations:
             default: "En cada compás intermedio, emplear %{number} %{rhythmic_unit}."
       guides:
+        eighteenth_century_counterpoint:
+          instruction: "Componer dos voces en el contrapunto libre del siglo XVIII, como en las invenciones a dos voces de Bach: valores de nota hasta la fusa, disonancias en tiempos fuertes y débiles siempre que resuelvan, y una cadencia auténtica para concluir."
+        eighteenth_century_harmony:
+          instruction: "Escribir dos líneas a la vez, justificando cada disonancia entre ellas como nota extraña o como nota del acorde, y concluir con una cadencia auténtica."
+        eighteenth_century_melody:
+          instruction: "Escribir cada línea en valores de nota de la redonda a la fusa, colocando las notas con puntillo y ligadas según el compás, y concluir en la tónica."
         fifth_species:
           instruction: "Escribir un contrapunto florido contra el cantus firmus, mezclando valores de nota y ligaduras de prolongación según lo requiera la línea y tratando cada disonancia como exige su figura."
         fifth_species_harmony:

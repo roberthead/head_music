@@ -1,0 +1,31 @@
+# Module for guides
+module HeadMusic::Style::Guides; end
+
+# Rules for two voices in eighteenth-century free counterpoint, neither of
+# them a cantus firmus. It teaches the style's treatment of dissonance, on
+# strong beats as on weak ones, and the authentic cadence. Its items are
+# Kennan's and not the species' harmonic core: consonant downbeats and
+# contrary approaches to perfect intervals contradict what the style does.
+#
+# Configured with bars: an Integer or Range of bars, background as it is in
+# FreeSpeciesHarmony.
+class HeadMusic::Style::Guides::EighteenthCenturyHarmony < HeadMusic::Style::Guides::Base
+  def self.category
+    :harmony
+  end
+
+  def self.items_by_tier(bars: nil)
+    normalize(
+      gate: [HeadMusic::Style::Guidelines::SetAgainstAnotherVoice, HeadMusic::Style::Guidelines::MinimumNotes.with(3)],
+      primary: [
+        HeadMusic::Style::Guidelines::EighteenthCenturyDissonanceTreatment,
+        HeadMusic::Style::Guidelines::AuthenticCadence
+      ],
+      secondary: [
+        HeadMusic::Style::Guidelines::NoParallelPerfectOnDownbeats,
+        HeadMusic::Style::Guidelines::PreferImperfect,
+        (HeadMusic::Style::Guidelines::BarCount.with(bars) if bars)
+      ]
+    )
+  end
+end

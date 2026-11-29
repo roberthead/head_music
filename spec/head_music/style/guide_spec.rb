@@ -90,7 +90,7 @@ describe HeadMusic::Style::Guide do
 
   describe ".all" do
     it "enumerates every registered guide" do
-      expect(described_class.all.length).to eq 37
+      expect(described_class.all.length).to eq 40
     end
 
     it "registers each guide once" do
@@ -231,6 +231,9 @@ describe HeadMusic::Style::Guide do
         first_three_species_melody
         descending_contour_melody
         diatonic_melody
+        eighteenth_century_counterpoint
+        eighteenth_century_harmony
+        eighteenth_century_melody
         fifth_species
         fifth_species_harmony
         fifth_species_melody
@@ -268,8 +271,8 @@ describe HeadMusic::Style::Guide do
       expect(described_class.keys).to match_array published_keys
     end
 
-    it "returns thirty-five unique keys" do
-      expect(described_class.keys.uniq.length).to eq 37
+    it "returns forty unique keys" do
+      expect(described_class.keys.uniq.length).to eq 40
     end
 
     it "returns strings, since keys cross the storage boundary" do
