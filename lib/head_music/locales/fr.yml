@@ -563,6 +563,13 @@ fr:
           instruction: "Justifier chaque dissonance entre les deux voix : comme note de passage, broderie, cambiata ou double broderie dans l'une ou l'autre voix, ou comme retard préparé et résolu en descendant par degré conjoint. N'attaquer aucune dissonance sur un temps fort."
           violations:
             default: "Justifier chaque dissonance comme figure dans l'une ou l'autre voix ou comme retard préparé qui se résout en descendant par degré conjoint ; n'attaquer aucune dissonance sur un temps fort."
+        imitative_opening:
+          name: "entrée en imitation"
+          instruction: "Commencer en imitation : faire entrer une voix seule, puis l'autre avec le même début, pendant que la première continue."
+          violations:
+            default: "Commencer en imitation : la voix qui entre en second doit reprendre le début de la première."
+            loose: "Suivre de plus près la voix qui mène : commencer l'imitation sur la première note de la voix qui entre et garder plus longtemps les intervalles et le rythme de la première."
+            missed_setting: "Imiter à l'intervalle, après le délai et avec la rigueur demandés."
         independent_textures:
           name: "textures indépendantes"
           instruction: "Donner aux voix des textures différentes ; ne les laisser partager la texture d'une même espèce que pendant deux mesures au plus."
@@ -599,6 +606,10 @@ fr:
           instruction: "Écrire deux lignes ensemble sans cantus firmus, en justifiant chaque dissonance entre elles, en gardant leurs textures distinctes et en concluant par la clausula vera."
         free_species_melody:
           instruction: "Écrire chaque ligne dans les valeurs de notes des espèces, n'importe laquelle dans n'importe quelle mesure, en concluant par degré conjoint sur la tonique."
+        free_species_with_imitation:
+          instruction: "Composer deux voix ensemble selon les techniques des espèces et commencer en imitation : une voix commence seule et l'autre entre avec le même début. Aucun cantus firmus n'est donné ; il s'agit d'écrire les deux lignes, en mêlant librement les valeurs de notes et en traitant chaque dissonance entre elles comme sa figure l'exige."
+        free_species_with_imitation_harmony:
+          instruction: "Écrire deux lignes ensemble sans cantus firmus, en commençant en imitation, en justifiant chaque dissonance entre elles, en gardant leurs textures distinctes et en concluant par la clausula vera."
         fux_cantus_firmus:
           instruction: "Écrire un cantus firmus : une ligne chantable de huit à quatorze rondes qui commence et finit sur la tonique."
         second_species:

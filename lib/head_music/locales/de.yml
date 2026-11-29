@@ -570,6 +570,13 @@ de:
           instruction: "Jede Dissonanz zwischen den beiden Stimmen begründen: als Durchgangsnote, Wechselnote, Cambiata oder doppelte Wechselnote in einer der beiden Stimmen oder als vorbereiteten, schrittweise abwärts aufgelösten Vorhalt. Keine Dissonanz auf einer schweren Zählzeit anschlagen."
           violations:
             default: "Jede Dissonanz als Figur in einer der beiden Stimmen oder als vorbereiteten, schrittweise abwärts aufgelösten Vorhalt begründen; keine Dissonanz auf einer schweren Zählzeit anschlagen."
+        imitative_opening:
+          name: "imitierender Beginn"
+          instruction: "Imitierend beginnen: eine Stimme allein anfangen lassen und die andere mit demselben Anfang einsetzen lassen, während die erste weitergeht."
+          violations:
+            default: "Imitierend beginnen: Die später einsetzende Stimme soll mit dem Anfang der ersten beginnen."
+            loose: "Der führenden Stimme genauer folgen: die Imitation mit dem ersten Ton der einsetzenden Stimme beginnen und Intervalle und Rhythmus der führenden Stimme länger beibehalten."
+            missed_setting: "Im verlangten Intervall, nach dem verlangten Abstand und so streng wie verlangt imitieren."
         independent_textures:
           name: "unabhängige Satzweisen"
           instruction: "Den Stimmen unterschiedliche Satzweisen geben; die Satzweise einer Gattung sollen sie höchstens zwei Takte lang teilen."
@@ -606,6 +613,10 @@ de:
           instruction: "Zwei Stimmen ohne Cantus firmus gemeinsam schreiben, jede Dissonanz zwischen ihnen begründen, ihre Satzweisen auseinanderhalten und mit der Clausula vera schließen."
         free_species_melody:
           instruction: "Jede Stimme in den Notenwerten der Gattungen schreiben, wobei jeder von ihnen in jedem Takt stehen darf, und schrittweise auf der Tonika schließen."
+        free_species_with_imitation:
+          instruction: "Zwei Stimmen gemeinsam in den Techniken der Gattungen komponieren und imitierend beginnen: Eine Stimme fängt allein an, die andere setzt mit demselben Anfang ein. Ein Cantus firmus ist nicht gegeben; beide Stimmen sind selbst zu schreiben, die Notenwerte frei zu mischen und jede Dissonanz zwischen den Stimmen so zu behandeln, wie ihre Figur es verlangt."
+        free_species_with_imitation_harmony:
+          instruction: "Zwei Stimmen ohne Cantus firmus gemeinsam schreiben, imitierend beginnen, jede Dissonanz zwischen ihnen begründen, ihre Satzweisen auseinanderhalten und mit der Clausula vera schließen."
         fux_cantus_firmus:
           instruction: "Einen Cantus firmus schreiben: eine singbare Linie aus acht bis vierzehn Ganzen, die auf der Tonika beginnt und endet."
         second_species:
