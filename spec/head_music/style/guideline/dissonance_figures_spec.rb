@@ -281,4 +281,124 @@ describe HeadMusic::Style::Guideline::DissonanceFigures do
       end
     end
   end
+
+  describe "#resolved_by_step?" do
+    subject { figures.resolved_by_step?(line.notes[note_index]) }
+
+    let(:note_index) { 1 }
+
+    context "with a dissonance that steps to a consonance" do
+      let(:upper) { "c d e2|]" }
+      let(:lower) { "C4|]" }
+
+      it { is_expected.to be true }
+    end
+
+    context "with a dissonance reached by leap that steps to a consonance" do
+      let(:upper) { "g d e2|]" }
+      let(:lower) { "C4|]" }
+
+      it { is_expected.to be true }
+    end
+
+    context "with a step that arrives on a dissonance" do
+      let(:upper) { "c d e2|]" }
+      let(:lower) { "C2 F2|]" }
+
+      it { is_expected.to be false }
+    end
+
+    context "with a second dissonance that steps on the same way to a consonance" do
+      let(:note_index) { 0 }
+      let(:upper) { "d c B2|]" }
+      let(:lower) { "C D G,2|]" }
+
+      it { is_expected.to be true }
+    end
+
+    context "with a second dissonance that turns back" do
+      let(:note_index) { 0 }
+      let(:upper) { "d c d2|]" }
+      let(:lower) { "C D B,2|]" }
+
+      it { is_expected.to be false }
+    end
+
+    context "with a second dissonance that leaps on" do
+      let(:note_index) { 0 }
+      let(:upper) { "d c A2|]" }
+      let(:lower) { "C D F,2|]" }
+
+      it { is_expected.to be false }
+    end
+
+    context "with a third dissonance in the chain" do
+      let(:note_index) { 0 }
+      let(:upper) { "e d c B|]" }
+      let(:lower) { "D E D G,|]" }
+
+      it { is_expected.to be false }
+    end
+
+    context "with a dissonance left by leap" do
+      let(:upper) { "c d f2|]" }
+      let(:lower) { "C4|]" }
+
+      it { is_expected.to be false }
+    end
+
+    context "with a dissonance left by an augmented second" do
+      let(:upper) { "e f ^g2|]" }
+      let(:lower) { "C G E2|]" }
+
+      it { is_expected.to be false }
+    end
+
+    context "with a dissonance that repeats" do
+      let(:upper) { "c d d2|]" }
+      let(:lower) { "C2 B,2|]" }
+
+      it { is_expected.to be false }
+    end
+
+    context "with a dissonance that ends the line" do
+      let(:note_index) { 2 }
+      let(:upper) { "c e d2|]" }
+      let(:lower) { "C4|]" }
+
+      it { is_expected.to be false }
+    end
+  end
+
+  describe "#anticipation?" do
+    subject { figures.anticipation?(line.notes[1]) }
+
+    context "with the pitch of the next note, consonant when it arrives" do
+      let(:upper) { "d c c2|]" }
+      let(:lower) { "B, D E2|]" }
+
+      it { is_expected.to be true }
+    end
+
+    context "with a next note of another pitch" do
+      let(:upper) { "d c B2|]" }
+      let(:lower) { "B, D G,2|]" }
+
+      it { is_expected.to be false }
+    end
+
+    context "with a next note that is still dissonant" do
+      let(:upper) { "d c c2|]" }
+      let(:lower) { "B, D D2|]" }
+
+      it { is_expected.to be false }
+    end
+
+    context "with the note that ends the line" do
+      let(:upper) { "d c|]" }
+      let(:lower) { "B, D|]" }
+
+      it { is_expected.to be false }
+    end
+  end
 end

@@ -2,8 +2,8 @@ module HeadMusic::Style; end
 
 class HeadMusic::Style::Guideline
   # The ornamental figures a dissonant note can belong to in one line: passing
-  # tone, neighbor tone, nota cambiata, double neighbor, and escape tone. The
-  # line is given as its notes and melodic intervals; the dissonance test is
+  # tone, neighbor tone, nota cambiata, double neighbor, escape tone,
+  # anticipation, and any dissonance that resolves by step. The line is given as its notes and melodic intervals; the dissonance test is
   # given as a callable, so the same figures can be read in a voice moving
   # against a cantus firmus or against another moving voice.
   class DissonanceFigures
@@ -74,6 +74,26 @@ class HeadMusic::Style::Guideline
         !double_neighbor_figure?(start)
     end
 
+    # Kennan's one rule for the passing tone, neighbor tone, appoggiatura,
+    # suspension, and retardation: the note steps to a consonance, or to one
+    # more dissonance that steps on the same way to a consonance. However the
+    # note was reached.
+    def resolved_by_step?(note)
+      index = notes.index(note)
+      step, onward = melodic_intervals[index, 2] if index
+      return false unless whole_or_half_step?(step)
+      return true if consonant?(notes[index + 1])
+
+      whole_or_half_step?(onward) && onward.direction == step.direction && consonant?(notes[index + 2])
+    end
+
+    # The next note's pitch, sounded early, where that note is consonant.
+    def anticipation?(note)
+      index = notes.index(note)
+      anticipated = notes[index + 1] if index
+      !anticipated.nil? && anticipated.pitch == note.pitch && consonant?(anticipated)
+    end
+
     # A passing or neighbor figure of any length, read as a ConsonantRun.
     def consonant_run?(note)
       run = run_through(note)
@@ -94,6 +114,11 @@ class HeadMusic::Style::Guideline
 
     def consonant?(note)
       !dissonant?(note)
+    end
+
+    # An augmented second is a second by name and a leap to the ear.
+    def whole_or_half_step?(interval)
+      !interval.nil? && interval.step? && (interval.major? || interval.minor?)
     end
 
     def cambiata_figure?(start)
