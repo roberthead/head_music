@@ -4,7 +4,7 @@ metadata:
   activated_at: 2026-11-28T18:36:22-08:00
   planned_at:   2026-11-28T18:55:24-08:00
   finished_at:
-  updated_at:   2026-11-28T18:55:24-08:00
+  updated_at:   2026-11-28T19:52:00-08:00
 -->
 
 # Story: Free Species with Imitation Guide
@@ -441,3 +441,86 @@ bundle exec rake            # coverage, once at the end
 - **Three or more voices.** The guideline grades the voice against `cantus_firmus` (the first other voice), as `ClausulaVera` and `IndependentTextures` do. The finder handles any number.
 - **Whether a perfect imitation should be required to stay in the allowed transposition by direction** (a fifth above against a fourth above) is left open: the setting compares simple numbers only. If BardTheory needs "at the upper fifth", add a direction to the setting then.
 - **Load order.** `Guide` builds the registry at require time; the new guideline and leaf must be required before `head_music/style/guide`, and the analysis files before the guideline.
+
+## Review
+
+Reviewed 2026-11-28 at `816ca505`, by an independent read of `git diff $(git merge-base main HEAD)`; fixes follow at `7828c7b7`, `292f98c4`, and `329745b8`. Nothing was uncommitted. Nothing blocks `finish`.
+
+### Acceptance criteria
+
+| Criterion | Verdict | Evidence |
+| --- | --- | --- |
+| `ImitationFinder` finds `Imitation`s; each reports leader and follower passages, delay as a length and in bars, transposition with direction and real or tonal, changes, and the two shares | ✅ | `lib/head_music/analysis/imitation.rb:12`, `imitation_finder.rb:16`; `spec/head_music/analysis/imitation_finder_spec.rb:18`, `imitation_spec.rb:21` |
+| Inversion, augmentation, diminution each pinned; retrograde raises `ArgumentError` naming what is supported | ✅ | `imitation_finder_spec.rb:98`, `:106`, `:342` |
+| Any transposition, any delay above zero | ✅ | `matcher.rb:129` (order in time); probed at the second, sixth, eleventh, and after two beats of 3/4 |
+| Any two voices of a flow | ✅ | `imitation_finder.rb:44`; `imitation_finder_spec.rb:211` |
+| The same voice as leader and follower | ✅ | `imitation_finder.rb:50`, `matcher.rb:84`; `imitation_finder_spec.rb:315`. See the seam below |
+| A changed head (tonal answer) or inside still counts, lower; a changed ending shortens | ✅ | `matcher.rb:148` (entry), `matcher.rb:28` (run); `imitation_finder_spec.rb:54`, `:49` |
+| Minimum length; a one-interval, one-value passage never counts; default justified against the cantus firmus exercises | ✅ after `7828c7b7` | A bridged change defeated the rule (finding 1). `matcher.rb:137`; `imitation_finder_corpus_spec.rb` |
+| One imitation per follower passage by default; every match through a second method | ✅ | `imitation_finder.rb:39`, `:44` |
+| Bach inventions 1, 4, 8, 10 with the entries, delays, and intervals the scores show; kern fixtures the gem's own, from public-domain sources | ✅ | Checked against the scores, below. `imitation_finder_inventions_spec.rb:47` |
+| `ImitativeOpening` grades the opening; loose lowers in proportion and never disqualifies; short or late counts lower | ✅ | `imitative_opening.rb:93`; `imitative_opening_spec.rb:33` to `:121` |
+| Marks both voices alike | ✅ | `imitative_opening_spec.rb:58` |
+| `.with(offset:, kind:, transposition:)`; a miss lowers in proportion | ✅ | `imitation_settings.rb:97` to `:124`; `imitative_opening_spec.rb:123` to `:260` |
+| Composite `free_species_with_imitation` and leaf `free_species_with_imitation_harmony`; options pass through | ✅ | `guide.rb:28`, `:59`; `composite_guide_spec.rb:216` |
+| Strings in en, de, es, fr, it, ru under the `TAUGHT_LEAF_GUIDES` guard | ✅ | `guide_strings_spec.rb:94`, `:96` |
+| CHANGELOG entry under Unreleased | ✅ | `CHANGELOG.md` |
+
+### The Bach expectations, checked against the scores
+
+The expectations came from the planning prototype, so the built finder agreeing with them proved little. Each was read again from the text:
+
+- **No. 1** from `spec/fixtures/notation/lily_pond/bach_invention_01.ly`, bars 1 to 3. Subject C4 D E F D E C G, answered half a bar later an octave below; the answer departs on its ninth note (G3 to G2 against G4 to C5), so eight notes. The upper voice's bar 2 entry on G4 follows the lower voice's answer at the twelfth, exact to the semitone, for eight notes. The bar 2 answer on G3 and the inverted entry on A5 in bar 3 (A G F E G F A) are seven notes each, and G3 to A5 is a major sixteenth. All four as the spec has them.
+- **Nos. 4, 8, 10** from the Mutopia LilyPond sources (Allen Garvin, Bach-Gesellschaft, `copyright = "Public Domain"`), downloaded again and read bar by bar against the gem's parse of each fixture: every pitch and duration of both hands agrees, in bars 1 to 8, 1 to 9, and 1 to 5. No. 4: fifteen notes answered at the octave after two bars, departing at bar 4 against bar 6 (G4 C♯5 E5 against E3 G3 C♯4); the upper voice's return in bar 5 keeps thirteen notes, as the lower voice turns to eighths. No. 8: a canon at the octave after one bar for sixty notes, breaking on the third eighth of bar 7 (D5) against bar 8 (C4). No. 10: eighteen notes at the eleventh below after one bar of 9/8, the octave leap G4 to G5 answered by the seventh D3 to C4, sixteen intervals of seventeen.
+- **Provenance.** Each kern fixture is byte for byte what `Kern.parse(fixture).to_kern` writes, with two reference records (`COM`, `OTL`) and no beams, stems, or editorial records. No Humdrum file is tracked.
+
+### Findings, fixed
+
+1. **A bridged change defeated the one-interval rule** (`7828c7b7`). `c d e f a b c' d'` was reported as imitated by any plain scale, at four alignments and a match near 0.9: the skip gave the leader's passage a second interval, while every move the follower kept was one step in one note value. Repeated notes that left their pitch once were also reported a second time as their own inversion. Variety and self-inversion are now read from the agreeing moves. The Bach expectations did not move. The corpus counts did: at four notes 8 exercises (6 with an unchanged imitation), at five 2 (none unchanged; an exact inversion in Clendinning 9.4 and an exact inverted diminution in Fux figure 33), at six 1 (the loose 0.75 one). Fux figure 23's five-note "unchanged imitation" was such a bridged scale. Six is therefore justified as the shortest length at which nothing matches in full by chance, and the corpus spec, the constant's comment, and the CHANGELOG say that; decision 5 above records the planning numbers. Four rows of the pinned corpus moved, both voices of `fux_first_species_examples-12` on the two new guides, down by about 0.002.
+2. **`offset: Float::INFINITY` raised `FloatDomainError`** from inside the settings (`292f98c4`). It now raises the `ArgumentError` the other unusable offsets raise.
+3. **German and Italian said "after the distance"** in `violations.missed_setting` (`329745b8`): `nach dem verlangten Abstand`, `dopo la distanza`. Now `im verlangten Abstand` and `alla distanza`, as Spanish (`a la distancia`) and Russian (`на заданном расстоянии`) already had it.
+
+### Findings, left as they are
+
+Each is a judgment call, logged in `user-stories/tmp/free-species-notes.md`.
+
+1. **The entry extension takes in two unrelated notes.** A follower that enters with two notes of its own in the leader's rhythm and then imitates is read as an imitation from its first note at 0.71 of the intervals; the guideline then scores it 0.86, where without the extension it would be two penalty factors (0.38). The reach of two moves is there for a changed second note, and it admits a changed first and second.
+2. **Figuration matches figuration.** A trill answered by a trill is an imitation by the rule (two intervals), at more than one alignment. On a whole invention this is the noise planning expected.
+3. **A simultaneous augmentation is not reported**, because the two passages begin together. A subject set against its own augmentation from the same beat is a real device.
+4. **"Three agreeing moves on each side"** holds for a changed pitch, which changes two moves. A single changed move, as a changed ending duration inside a longer match, is bridged with two on each side.
+5. **`named_interval` rescues `NoMethodError`** to survive `DiatonicInterval.get` on a word it cannot read. The cause is the interval parser; the rescue would also hide a real bug inside it.
+6. **French `après le délai`.** Grammatical, but the usual phrase is `à la distance de`. Also `la voix qui mène`, `la voz que guía`, `la voce che guida`, and `ведущий голос` are plain words where each language has a term of art (antécédent, antecedente, proposta, пропоста); plain is defensible in a sentence a student reads.
+7. **Header comments are longer than the house style**, on `ImitationFinder`, `Imitation`, `ImitativeOpening`, and `ImitationSettings`. Each explains a decision the specs cannot.
+
+### The implementer's deviation: an unlisted interval costs at least one penalty factor
+
+Right. Counting steps around the octave makes an octave no steps from a unison, so `transposition: 1` would have accepted an octave in full, and an exercise that asks for imitation at the unison means the unison. Probed: an octave with only the unison listed scores 0.618 with the missed-setting sentence; a unison with only the octave listed likewise.
+
+### Scoring
+
+Every discount is a factor between 0 and 1 and nothing ends the grade. An opening with no imitation scores 0 for the item; on `free_species_with_imitation_harmony` the same passage then grades 0.80 against 0.96 on `free_species_harmony`, and the composite 0.89. Fitness of exactly 1 produces no mark in each adherent case tried (octave, unison in stretto, inversion, augmentation, three voices).
+
+### The same-voice seam, for the sequence story
+
+Usable as it stands. `between(voice, voice)` on `c d e f | d e f g | e f g a` answers one self-imitation of eight notes at `lag` 4, a major second up, from which the statements are `1 + length / lag`. A two-statement sequence with a cadence, and a descending-fifths bass with a two-note model, are found the same way. What the sequence story has to add itself:
+
+- choosing the model: the same sequence is also reported at each multiple of its lag (lag 8, a third up, four notes), and the story's "shortest model" rule picks among them;
+- adjacency: a restatement after other material is reported too, so "statements follow directly" is `length >= lag`;
+- contrapuntal sequences: `Line` and `Matcher` take two lines and know nothing of flows, but pairing two voices' self-imitations over the same span is new work;
+- a model of two notes needs `minimum_notes: 3` and three statements.
+
+### Performance
+
+Measured in CPU time. `candidates` on the whole of Invention 1 (238 and 217 notes): 0.12 s at six notes, 0.15 s at four. The guideline on one voice of it: 0.38 s, because each voice's assessment builds its own finder and reads both directions. On a ten-bar exercise the guideline costs 1.7 ms a voice, and `free_species_with_imitation` 19 ms a voice against 17.5 ms for `free_species`. Not worth fixing now: a cache shared between the two voices would have to live on the flow, which is mutable, and the cost only shows on a whole piece. The seven new spec files run in about 7 s serially, most of it the four Invention 1 groups and the corpus.
+
+### Specs
+
+No assertion on console output. Compositions are built with ABC throughout. Each new behavior in this review failed its example before the fix.
+
+### Validation
+
+At `329745b8`:
+
+- `bundle exec rake validate`: exit 0. 19900 examples, 0 failures; RuboCop clean on 1481 files; no vulnerabilities; RubyCritic 83.27, no D or F file.
+- `bundle exec rake spec`: exit 0. 19900 examples, 0 failures; line coverage 99.78%, branch 95.39%.
+- `bundle exec rake oracles`: exit 0. As the shell stood, 289 examples, 282 pending: no oracle that sweeps the kern fixtures had its tool configured. With `MUSESCORE_FIXTURES=1` (MuseScore 4 is installed): exit 0, 289 examples, 0 failures, 205 pending, and MuseScore reads the three new kern fixtures back as the pitches they sound. Still pending for want of a local file or tool: the MEI schema (`MEI_SCHEMA`), the MusicXML schema (`MUSICXML_XSD`), Verovio, and the three corpora.
