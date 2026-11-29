@@ -74,24 +74,14 @@ class HeadMusic::Style::Guideline
         !double_neighbor_figure?(start)
     end
 
-    # Kennan's one rule for the passing tone, neighbor tone, appoggiatura,
-    # suspension, and retardation: the note steps to a consonance, or to one
-    # more dissonance that steps on the same way to a consonance. However the
-    # note was reached.
+    # True of a dissonance that steps to a consonance, directly or through one
+    # more dissonance stepping the same way, however it was reached.
     def resolved_by_step?(note)
-      index = notes.index(note)
-      step, onward = melodic_intervals[index, 2] if index
-      return false unless whole_or_half_step?(step)
-      return true if consonant?(notes[index + 1])
-
-      whole_or_half_step?(onward) && onward.direction == step.direction && consonant?(notes[index + 2])
+      departure_from(note).resolved_by_step?
     end
 
-    # The next note's pitch, sounded early, where that note is consonant.
     def anticipation?(note)
-      index = notes.index(note)
-      anticipated = notes[index + 1] if index
-      !anticipated.nil? && anticipated.pitch == note.pitch && consonant?(anticipated)
+      departure_from(note).anticipation?
     end
 
     # A passing or neighbor figure of any length, read as a ConsonantRun.
@@ -116,9 +106,9 @@ class HeadMusic::Style::Guideline
       !dissonant?(note)
     end
 
-    # An augmented second is a second by name and a leap to the ear.
-    def whole_or_half_step?(interval)
-      !interval.nil? && interval.step? && (interval.major? || interval.minor?)
+    def departure_from(note)
+      index = notes.index(note) || notes.length
+      HeadMusic::Style::Guideline::Departure.new(notes[index, 3], melodic_intervals[index, 2], @dissonant)
     end
 
     def cambiata_figure?(start)
