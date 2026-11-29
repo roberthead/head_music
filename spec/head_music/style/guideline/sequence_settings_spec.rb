@@ -82,8 +82,8 @@ describe HeadMusic::Style::Guideline::SequenceSettings do
       expect([described_class.new(kind: :real).fit(real), described_class.new(kind: :real).fit(three_statements)]).to eq [1, three_statements.exact_match]
     end
 
-    it "costs a penalty factor for a real sequence where a free one was asked" do
-      expect([described_class.new(kind: :free).fit(three_statements), described_class.new(kind: :free).fit(real)]).to eq [1, penalty]
+    it "permits either kind where a free one was asked" do
+      expect([described_class.new(kind: :free).fit(three_statements), described_class.new(kind: :free).fit(real)]).to eq [1, 1]
     end
 
     it "costs a penalty factor for each step from the interval asked" do

@@ -127,8 +127,8 @@ describe HeadMusic::Style::Guidelines::SequentialPassage do
       expect(assessments(real, kind: :real)).to all(be_adherent)
     end
 
-    it "costs a real sequence a penalty factor when a free one is asked" do
-      expect(fitnesses(real, kind: :free)).to eq [penalty, penalty]
+    it "permits a real sequence when a free one is asked" do
+      expect(assessments(real, kind: :free)).to all(be_adherent)
     end
   end
 

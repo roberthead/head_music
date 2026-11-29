@@ -187,8 +187,8 @@ describe HeadMusic::Style::Guidelines::ImitativeOpening do
       expect(fitnesses(changed_head, kind: :free)).to eq [0.9, 0.9]
     end
 
-    it "discounts a real imitation by one penalty factor when free imitation is asked for" do
-      expect(fitnesses(answered_at_the_octave, kind: :free)).to eq [penalty, penalty]
+    it "permits a real imitation when free imitation is asked for" do
+      expect(assessments(answered_at_the_octave, kind: :free)).to all(be_adherent)
     end
 
     it "discounts an inversion exact to the semitone by one penalty factor when real imitation is asked for" do

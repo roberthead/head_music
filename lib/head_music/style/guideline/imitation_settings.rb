@@ -8,7 +8,7 @@ class HeadMusic::Style::Guideline
   #   rhythmic duration ("half", :dotted_half)
   # kind: :real (the leader's intervals copied exactly, by semitones as well
   #   as by steps), :tonal (an answer at the fifth whose head answers the
-  #   dominant with the tonic), or :free (anything but real)
+  #   dominant with the tonic), or :free (any kind, said outright)
   # transposition: the interval of imitation, or a list of them, each a
   #   number from 1 to 8, an interval, or an interval name. Compared by
   #   simple number in either direction, so a twelfth above and a fifth
@@ -107,7 +107,6 @@ class HeadMusic::Style::Guideline
       case kind
       when :real then imitation.exact_match * (imitation.unchanged? ? 1 : HeadMusic::PENALTY_FACTOR)
       when :tonal then (imitation.kind == :tonal) ? 1 : HeadMusic::PENALTY_FACTOR
-      when :free then (imitation.kind == :real) ? HeadMusic::PENALTY_FACTOR : 1
       else 1
       end
     end

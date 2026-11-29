@@ -76,8 +76,8 @@ describe HeadMusic::Style::Guides::FreeSpeciesWithImitationHarmony do
       expect(grades.last).to be < 1
     end
 
-    it "grades a real imitation lower when free imitation is asked for" do
-      expect(described_class.with(kind: :free).assess(imitative.voices.first).fitness).to be < 1
+    it "grades a real imitation lower when a tonal answer is asked for" do
+      expect(described_class.with(kind: :tonal).assess(imitative.voices.first).fitness).to be < 1
     end
 
     it "grades the octave lower when the fifth is asked for" do
