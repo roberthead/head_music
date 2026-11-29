@@ -49,7 +49,7 @@ None of the translations written so far has been read by a native speaker, and t
 - Translated templates use digits for counts. `Template.number_word` spells eight counts in feminine forms, which is wrong for a bar in German and Russian.
 - A guide, its English strings, and its translations have to land in one commit, or the guard fails in between.
 - Vocabulary already chosen in each locale file (see the glossary in the translations story's plan) should be reused, and several coined terms are still waiting on a native reader.
-- Vocabulary settled on 2026-11-29: the final of a mode is `Finalis` in German and `финалис` in Russian (`la finale`, `la finale`, `la final` elsewhere), not a gloss such as `Schlusston`; the double neighbor is `опевание` in Russian. The coined "free species" terms and the words for "texture" stand as provisional.
+- Vocabulary settled on 2026-11-29: the final of a mode is `Finalis` in German and `финалис` in Russian (`la finale`, `la finale`, `la final` elsewhere), not a gloss such as `Schlusston`; the double neighbor is `опевание` in Russian. Russian non-chord tones are `проходящий звук`, `вспомогательный звук`, `брошенный вспомогательный звук` (textbook usage), while the leading tone stays `вводный тон`. The coined "free species" terms and the words for "texture" stand as provisional.
 
 ### Display names
 
