@@ -576,7 +576,7 @@ de:
           violations:
             default: "Imitierend beginnen: Die später einsetzende Stimme soll mit dem Anfang der ersten beginnen."
             loose: "Der führenden Stimme genauer folgen: die Imitation mit dem ersten Ton der einsetzenden Stimme beginnen und Intervalle und Rhythmus der führenden Stimme länger beibehalten."
-            missed_setting: "Im verlangten Intervall, nach dem verlangten Abstand und so streng wie verlangt imitieren."
+            missed_setting: "Im verlangten Intervall, im verlangten Abstand und so streng wie verlangt imitieren."
         independent_textures:
           name: "unabhängige Satzweisen"
           instruction: "Den Stimmen unterschiedliche Satzweisen geben; die Satzweise einer Gattung sollen sie höchstens zwei Takte lang teilen."

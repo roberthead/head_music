@@ -557,7 +557,7 @@ it:
           violations:
             default: "Iniziare in imitazione: la voce che entra per seconda deve riprendere l'inizio della prima."
             loose: "Seguire più da vicino la voce che guida: iniziare l'imitazione dalla prima nota della voce che entra e mantenere più a lungo gli intervalli e il ritmo della prima."
-            missed_setting: "Imitare all'intervallo, dopo la distanza e con il rigore richiesti."
+            missed_setting: "Imitare all'intervallo, alla distanza e con il rigore richiesti."
         independent_textures:
           name: "scritture indipendenti"
           instruction: "Dare alle voci scritture diverse; non lasciare che condividano la scrittura di una stessa specie per più di due battute."
