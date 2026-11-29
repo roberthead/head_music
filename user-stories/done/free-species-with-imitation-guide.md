@@ -3,8 +3,8 @@ metadata:
   created_at:   2026-11-15T14:57:30-05:00
   activated_at: 2026-11-28T18:36:22-08:00
   planned_at:   2026-11-28T18:55:24-08:00
-  finished_at:
-  updated_at:   2026-11-28T19:52:00-08:00
+  finished_at:  2026-11-28T19:47:07-08:00
+  updated_at:   2026-11-28T19:47:07-08:00
 -->
 
 # Story: Free Species with Imitation Guide
@@ -524,3 +524,28 @@ At `329745b8`:
 - `bundle exec rake validate`: exit 0. 19900 examples, 0 failures; RuboCop clean on 1481 files; no vulnerabilities; RubyCritic 83.27, no D or F file.
 - `bundle exec rake spec`: exit 0. 19900 examples, 0 failures; line coverage 99.78%, branch 95.39%.
 - `bundle exec rake oracles`: exit 0. As the shell stood, 289 examples, 282 pending: no oracle that sweeps the kern fixtures had its tool configured. With `MUSESCORE_FIXTURES=1` (MuseScore 4 is installed): exit 0, 289 examples, 0 failures, 205 pending, and MuseScore reads the three new kern fixtures back as the pitches they sound. Still pending for want of a local file or tool: the MEI schema (`MEI_SCHEMA`), the MusicXML schema (`MUSICXML_XSD`), Verovio, and the three corpora.
+
+## Learnings
+
+### What went well
+
+- **A throwaway prototype in `user-stories/tmp/` settled the four open questions with numbers before planning.** Candidate counts on Invention 1, retrograde noise across the fifteen inventions, and chance matches in the 44 cantus firmus exercises each decided a question that argument alone would not have. The plan then carried exact expectations into the specs.
+- **Kern fixtures of copyrighted Humdrum encodings can be made clean.** The Humdrum inventions are Huron's, with derivative formats reserved, and Mutopia's public-domain LilyPond is in a dialect the gem's reader refuses. A small relative-pitch converter in the scratchpad turned the Mutopia text into ABC, the gem's kern writer wrote the fixture, and a note-by-note comparison against the Humdrum parse, kept outside the repository, checked it. The invention and sequence stories can extend these fixtures the same way.
+- **A composite holds guides, not items, so adding one primary item to a guide takes a registered leaf.** `free_species_with_imitation_harmony` is `FreeSpeciesHarmony` plus `ImitativeOpening`, composed with `free_species_melody`. A third member guide holding only the item would have weighed it as much as all of harmony. The sequence guide will need the same shape.
+
+### What was surprising
+
+- **A prototype's expectations prove little when the built code agrees with them.** The plan's Bach entries, delays, and counts came from a prototype of the same algorithm, so a passing spec was circular. Only the review's bar-by-bar read of the scores (the LilyPond fixture for No. 1, a fresh download of the Mutopia sources for the others) made them evidence.
+- **A bridged change let a scale run pass the variety rule.** The rule checked the leader's whole passage, and one bridged skip gave that passage a second interval while every move the follower kept was the same step. A rule about what a match contains has to read the agreeing moves, not the passage around them.
+- **That fix falsified the reason for the default minimum.** With the bridged scale gone, five notes, not six, became the first length with no unchanged chance imitation. Six survived on a different reason (nothing matches in full), and the constant's comment, the corpus spec, and the CHANGELOG all had to be rewritten to say so.
+- **Counting interval steps around the octave makes the octave zero steps from the unison.** The plan's transposition distance would have let `transposition: 1` accept an octave in full. An unlisted interval now costs at least one penalty factor.
+- **`DiatonicInterval.get` is unsafe on bad input**, alongside the factories LEARNINGS already names: `get(:fifth)` answers a fourth, and `get("zzz")` raises `NoMethodError` from inside the parser. The settings accept a name only when it round-trips to the interval's `name` or `shorthand`, and still rescue `NoMethodError`, which the parser should fix by refusing the word.
+- **Two value classes split along flog lines, not design lines.** `Imitation` reached flog 189 and was split into `Imitation::Passage`; `Matcher` became three classes in one file at 178. A result value with a dozen readers per side approaches RubyCritic's D at 200, so plan the split up front.
+- **The delay of an imitation is "at the distance", not "after" it**: `im Abstand`, `alla distanza`, `a la distancia`, `на расстоянии`. The plan's German and Italian sentences read "after the distance". French still says `après le délai`, which is grammatical; the idiom is `à la distance de`.
+
+### What to do differently next time
+
+- **Mark plan expectations that a prototype produced, and check them against the score before writing the specs**, not in review.
+- **When a fix moves a measured count, find every claim built on it.** The default's justification lived in a constant's comment, a corpus spec, a CHANGELOG line, and the story's decisions; only the first three are code.
+- **Run `rubocop -a` on `lib` and `spec`, not the whole repository.** A bare run autocorrects the untracked prototype in `user-stories/tmp/`.
+- **Run `rake oracles` with `MUSESCORE_FIXTURES=1` when adding fixtures to a directory other specs sweep.** Without the tools configured, every oracle over the kern fixtures was pending and the run exited 0, which proved nothing. A `musicxml.xsd` inside a local music21 clone is not the schema `MUSICXML_XSD` expects; it fails every example, old and new.
