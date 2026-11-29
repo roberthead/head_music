@@ -1,10 +1,10 @@
 <!--
 metadata:
   created_at:   2026-11-15T19:12:18-05:00
-  activated_at:
+  activated_at: 2026-11-28T21:27:57-08:00
   planned_at:
   finished_at:
-  updated_at:   2026-11-24T16:08:13-08:00
+  updated_at:   2026-11-28T21:27:57-08:00
 -->
 
 # Story: Eighteenth-Century Two-Voice Counterpoint Guide
