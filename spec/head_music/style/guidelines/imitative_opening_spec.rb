@@ -238,6 +238,10 @@ describe HeadMusic::Style::Guidelines::ImitativeOpening do
       expect(described_class.with.config).to eq(offset: nil, kind: nil, transposition: [1, 4, 5, 8])
     end
 
+    it "names the kinds it accepts" do
+      expect { described_class.with(kind: :strict) }.to raise_error(ArgumentError, "kind: :strict is not one of real, free")
+    end
+
     it "takes a DiatonicInterval" do
       interval = HeadMusic::Analysis::DiatonicInterval.get("major sixth")
       expect(described_class.with(transposition: interval).config[:transposition]).to eq [6]

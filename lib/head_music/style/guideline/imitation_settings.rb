@@ -21,9 +21,17 @@ class HeadMusic::Style::Guideline
 
     attr_reader :offset, :kind, :transposition
 
+    # One of the allowed names as a Symbol, or nil for any.
+    def self.choice(setting, value, allowed)
+      return value if value.nil?
+      return value.to_sym if allowed.include?(value.to_s.to_sym)
+
+      raise ArgumentError, "#{setting}: #{value.inspect} is not one of #{allowed.join(", ")}"
+    end
+
     def initialize(offset: nil, kind: nil, transposition: nil)
       @offset = normalized_offset(offset)
-      @kind = normalized_kind(kind)
+      @kind = self.class.choice(:kind, kind, KINDS)
       @transposition = normalized_transposition(transposition)
     end
 
@@ -53,13 +61,6 @@ class HeadMusic::Style::Guideline
       end
 
       value.to_r
-    end
-
-    def normalized_kind(value)
-      return value if value.nil?
-      return value.to_sym if KINDS.include?(value.to_s.to_sym)
-
-      raise ArgumentError, "kind: #{value.inspect} is not one of #{KINDS.join(", ")}"
     end
 
     def normalized_transposition(value)
