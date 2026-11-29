@@ -605,7 +605,7 @@ de:
         free_species_harmony:
           instruction: "Zwei Stimmen ohne Cantus firmus gemeinsam schreiben, jede Dissonanz zwischen ihnen begründen, ihre Satzweisen auseinanderhalten und mit der Clausula vera schließen."
         free_species_melody:
-          instruction: "Jede Stimme in den Notenwerten der Gattungen schreiben, jeden von ihnen in jedem beliebigen Takt, und schrittweise auf der Tonika schließen."
+          instruction: "Jede Stimme in den Notenwerten der Gattungen schreiben, wobei jeder von ihnen in jedem Takt stehen darf, und schrittweise auf der Tonika schließen."
         fux_cantus_firmus:
           instruction: "Einen Cantus firmus schreiben: eine singbare Linie aus acht bis vierzehn Ganzen, die auf der Tonika beginnt und endet."
         second_species:
