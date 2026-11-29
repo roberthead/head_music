@@ -3,9 +3,10 @@ module HeadMusic::Style; end
 class HeadMusic::Style::Guideline
   # The ornamental figures a dissonant note can belong to in one line: passing
   # tone, neighbor tone, nota cambiata, double neighbor, escape tone,
-  # anticipation, and any dissonance that resolves by step. The line is given as its notes and melodic intervals; the dissonance test is
-  # given as a callable, so the same figures can be read in a voice moving
-  # against a cantus firmus or against another moving voice.
+  # anticipation, and any dissonance that resolves by step. The line is given
+  # as its notes and melodic intervals; the dissonance test is given as a
+  # callable, so the same figures can be read in a voice moving against a
+  # cantus firmus or against another moving voice.
   class DissonanceFigures
     attr_reader :notes, :melodic_intervals
 
