@@ -487,12 +487,14 @@ fr:
     style:
       guidelines:
         allow_free_species_rhythmic_values:
+          name: "valeurs de notes de l'espèce libre"
           instruction: "Écrire en rondes, blanches, noires et croches conjointes appariées sur les temps faibles."
           instruction_with_dotted_rhythms: "Écrire en rondes, blanches, noires et croches conjointes appariées sur les temps faibles. Une blanche ou une ronde peut être pointée, et une noire pointée peut être suivie d'une seule croche qui avance par degré conjoint."
           violations:
             default: "N'employer que des rondes, des blanches, des noires et des croches conjointes appariées sur les temps faibles."
             with_dotted_rhythms: "N'employer que des rondes, des blanches, des noires et des croches conjointes appariées sur les temps faibles, des blanches et des rondes pointées, et une noire pointée suivie d'une seule croche qui avance par degré conjoint."
         allow_fifth_species_rhythmic_values:
+          name: "valeurs de notes de la cinquième espèce"
           instruction: "Écrire en blanches, noires et croches conjointes appariées sur les temps faibles, en réservant la ronde à la mesure finale."
           violations:
             default: "N'employer que des rondes à la mesure finale, des blanches, des noires et des croches conjointes appariées sur les temps faibles."
@@ -501,6 +503,41 @@ fr:
           instruction: "Écrire en rondes, blanches et noires."
           violations:
             default: "N'employer que des rondes, des blanches et des noires."
+        bar_count:
+          name: "longueur en mesures"
+          instruction:
+            exact:
+              one: "Écrire %{count} mesure."
+              other: "Écrire %{count} mesures."
+            at_least:
+              one: "Écrire au moins %{count} mesure."
+              other: "Écrire au moins %{count} mesures."
+            at_most:
+              one: "Écrire au plus %{count} mesure."
+              other: "Écrire au plus %{count} mesures."
+            between: "Écrire entre %{minimum_bars} et %{maximum_bars} mesures."
+          violations:
+            exact:
+              one: "Écrire %{count} mesure."
+              other: "Écrire %{count} mesures."
+            at_least:
+              one: "Écrire au moins %{count} mesure."
+              other: "Écrire au moins %{count} mesures."
+            at_most:
+              one: "Écrire au plus %{count} mesure."
+              other: "Écrire au plus %{count} mesures."
+            between: "Écrire entre %{minimum_bars} et %{maximum_bars} mesures."
+        clausula_vera:
+          name: "clausula vera"
+          instruction: "Conclure sur la tonique à l'octave ou à l'unisson, une voix montant par degré conjoint depuis la sensible tandis que l'autre descend par degré conjoint depuis le deuxième degré."
+          violations:
+            default: "Conclure par la clausula vera : la sensible et le deuxième degré, à distance de tierce mineure ou de sixte majeure, rejoignent par degré conjoint et en mouvement contraire la tonique à l'octave ou à l'unisson."
+            unraised: "Hausser la sensible pour qu'elle monte d'un demi-ton vers la finale."
+        embellished_suspension_treatment:
+          name: "traitement des retards ornés"
+          instruction: "Préparer chaque retard par une consonance, puis le résoudre en descendant par degré conjoint au milieu de la mesure, de quelque manière que la résolution soit différée ou ornée."
+          violations:
+            default: "Préparer chaque retard par une consonance et le résoudre en descendant par degré conjoint au milieu de la mesure, de quelque manière que la résolution soit différée ou ornée."
         first_bar_half_notes:
           name: "blanches à la première mesure"
           instruction: "Ouvrir la première mesure par des blanches, ou entrer après une demi-pause."
@@ -516,12 +553,38 @@ fr:
           instruction: "Ouvrir la première mesure par une ronde."
           violations:
             default: "Commencer la première mesure par une ronde."
+        florid_dissonance_treatment:
+          name: "traitement de la dissonance en contrepoint fleuri"
+          instruction: "Hors du temps fort, atteindre chaque dissonance comme note de passage, broderie, cambiata ou double broderie."
+          violations:
+            default: "Traiter chaque dissonance comme note de passage, broderie, cambiata ou double broderie."
+        free_dissonance_treatment:
+          name: "traitement libre de la dissonance"
+          instruction: "Justifier chaque dissonance entre les deux voix : comme note de passage, broderie, cambiata ou double broderie dans l'une ou l'autre voix, ou comme retard préparé et résolu en descendant par degré conjoint. N'attaquer aucune dissonance sur un temps fort."
+          violations:
+            default: "Justifier chaque dissonance comme figure dans l'une ou l'autre voix ou comme retard préparé qui se résout en descendant par degré conjoint ; n'attaquer aucune dissonance sur un temps fort."
+        independent_textures:
+          name: "textures indépendantes"
+          instruction: "Donner aux voix des textures différentes ; ne les laisser partager la texture d'une même espèce que pendant deux mesures au plus."
+          violations:
+            default: "Donner aux voix des textures différentes ; elles ne peuvent partager la texture d'une même espèce que pendant deux mesures au plus."
+        mix_species_textures:
+          name: "mélange des textures des espèces"
+          instruction: "Mêler les textures des quatre premières espèces ; n'en laisser aucune se prolonger au-delà de deux mesures."
+          violations:
+            default: "Mêler les textures des quatre premières espèces ; aucune ne peut se prolonger au-delà de deux mesures."
         note_count_per_bar:
           name: "%{number} %{rhythmic_unit} par mesure"
           instruction: "Dans chaque mesure intermédiaire, écrire %{number} %{rhythmic_unit}."
           violations:
             default: "Dans chaque mesure intermédiaire, employer %{number} %{rhythmic_unit}."
       guides:
+        fifth_species:
+          instruction: "Écrire un contrepoint fleuri contre le cantus firmus, en mêlant valeurs de notes et liaisons de prolongation selon ce que la ligne demande et en traitant chaque dissonance comme sa figure l'exige."
+        fifth_species_harmony:
+          instruction: "Écrire un contrepoint fleuri contre le cantus firmus, en traitant chaque dissonance comme sa figure l'exige."
+        fifth_species_melody:
+          instruction: "Écrire un contrepoint fleuri : mêler valeurs de notes et liaisons de prolongation selon ce que la ligne demande."
         first_species:
           instruction: "Écrire une ronde contre chaque note du cantus firmus, consonante avec elle et le plus souvent en mouvement contraire."
         first_species_melody:
@@ -530,6 +593,12 @@ fr:
           instruction: "Combiner rondes, blanches et noires dans une même ligne, en gardant chaque temps fort consonant à mesure que le rythme change."
         first_three_species_melody:
           instruction: "Combiner rondes, blanches et noires dans une même ligne, en changeant de rythme entre les phrases."
+        free_species:
+          instruction: "Composer deux voix ensemble selon les techniques des espèces. Aucun cantus firmus n'est donné : là où le contrepoint par espèces oppose une ligne à un chant donné, il s'agit ici d'écrire les deux lignes, en mêlant librement les valeurs de notes et en traitant chaque dissonance entre elles comme sa figure l'exige. (« Espèce libre » est le nom propre à ce guide.)"
+        free_species_harmony:
+          instruction: "Écrire deux lignes ensemble sans cantus firmus, en justifiant chaque dissonance entre elles, en gardant leurs textures distinctes et en concluant par la clausula vera."
+        free_species_melody:
+          instruction: "Écrire chaque ligne dans les valeurs de notes des espèces, n'importe laquelle dans n'importe quelle mesure, en concluant par degré conjoint sur la tonique."
         fux_cantus_firmus:
           instruction: "Écrire un cantus firmus : une ligne chantable de huit à quatorze rondes qui commence et finit sur la tonique."
         second_species:

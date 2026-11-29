@@ -494,12 +494,14 @@ de:
     style:
       guidelines:
         allow_free_species_rhythmic_values:
+          name: "Notenwerte der freien Gattung"
           instruction: "In Ganzen, Halben, Vierteln und paarweise schrittweisen Achteln auf leichten Zählzeiten schreiben."
           instruction_with_dotted_rhythms: "In Ganzen, Halben, Vierteln und paarweise schrittweisen Achteln auf leichten Zählzeiten schreiben; Halbe und Ganze dürfen punktiert sein, und auf eine punktierte Viertel darf eine einzelne Achtel folgen, die schrittweise weitergeht."
           violations:
             default: "Nur Ganze, Halbe, Viertel und paarweise schrittweise Achtel auf leichten Zählzeiten verwenden."
             with_dotted_rhythms: "Nur Ganze, Halbe, Viertel und paarweise schrittweise Achtel auf leichten Zählzeiten verwenden, dazu punktierte Halbe und Ganze und eine punktierte Viertel mit einer einzelnen, schrittweise weitergehenden Achtel."
         allow_fifth_species_rhythmic_values:
+          name: "Notenwerte der fünften Gattung"
           instruction: "In Halben, Vierteln und paarweise schrittweisen Achteln auf leichten Zählzeiten schreiben und die Ganze für den Schlusstakt aufsparen."
           violations:
             default: "Im Schlusstakt nur Ganze verwenden, sonst Halbe, Viertel und paarweise schrittweise Achtel auf leichten Zählzeiten."
@@ -508,6 +510,41 @@ de:
           instruction: "In Ganzen, Halben und Vierteln schreiben."
           violations:
             default: "Nur Ganze, Halbe und Viertel verwenden."
+        bar_count:
+          name: "Länge in Takten"
+          instruction:
+            exact:
+              one: "%{count} Takt schreiben."
+              other: "%{count} Takte schreiben."
+            at_least:
+              one: "Mindestens %{count} Takt schreiben."
+              other: "Mindestens %{count} Takte schreiben."
+            at_most:
+              one: "Höchstens %{count} Takt schreiben."
+              other: "Höchstens %{count} Takte schreiben."
+            between: "%{minimum_bars} bis %{maximum_bars} Takte schreiben."
+          violations:
+            exact:
+              one: "%{count} Takt schreiben."
+              other: "%{count} Takte schreiben."
+            at_least:
+              one: "Mindestens %{count} Takt schreiben."
+              other: "Mindestens %{count} Takte schreiben."
+            at_most:
+              one: "Höchstens %{count} Takt schreiben."
+              other: "Höchstens %{count} Takte schreiben."
+            between: "%{minimum_bars} bis %{maximum_bars} Takte schreiben."
+        clausula_vera:
+          name: "Clausula vera"
+          instruction: "Auf der Tonika in Oktave oder Einklang schließen, wobei eine Stimme schrittweise vom Leitton aufsteigt und die andere schrittweise von der zweiten Stufe absteigt."
+          violations:
+            default: "Mit der Clausula vera schließen: Leitton und zweite Stufe, im Abstand einer kleinen Terz oder großen Sexte, gehen schrittweise und in Gegenbewegung zur Tonika in Oktave oder Einklang."
+            unraised: "Den Leitton erhöhen, sodass er mit einem Halbtonschritt in den Schlusston steigt."
+        embellished_suspension_treatment:
+          name: "Behandlung verzierter Vorhalte"
+          instruction: "Jeden Vorhalt als Konsonanz vorbereiten und dann in der Taktmitte schrittweise abwärts auflösen, wie auch immer die Auflösung verzögert oder verziert wird."
+          violations:
+            default: "Jeden Vorhalt als Konsonanz vorbereiten und in der Taktmitte schrittweise abwärts auflösen, wie auch immer die Auflösung verzögert oder verziert wird."
         first_bar_half_notes:
           name: "Halbe im ersten Takt"
           instruction: "Den ersten Takt mit Halben eröffnen oder nach einer halben Pause einsetzen."
@@ -523,12 +560,38 @@ de:
           instruction: "Im ersten Takt mit einer Ganzen eröffnen."
           violations:
             default: "Im ersten Takt mit einer Ganzen beginnen."
+        florid_dissonance_treatment:
+          name: "Dissonanzbehandlung im blühenden Kontrapunkt"
+          instruction: "Abseits der schweren Zählzeit jede Dissonanz als Durchgangsnote, Wechselnote, Cambiata oder doppelte Wechselnote erreichen."
+          violations:
+            default: "Jede Dissonanz als Durchgangsnote, Wechselnote, Cambiata oder doppelte Wechselnote behandeln."
+        free_dissonance_treatment:
+          name: "freie Dissonanzbehandlung"
+          instruction: "Jede Dissonanz zwischen den beiden Stimmen begründen: als Durchgangsnote, Wechselnote, Cambiata oder doppelte Wechselnote in einer der beiden Stimmen oder als vorbereiteten, schrittweise abwärts aufgelösten Vorhalt. Keine Dissonanz auf einer schweren Zählzeit anschlagen."
+          violations:
+            default: "Jede Dissonanz als Figur in einer der beiden Stimmen oder als vorbereiteten, schrittweise abwärts aufgelösten Vorhalt begründen; keine Dissonanz auf einer schweren Zählzeit anschlagen."
+        independent_textures:
+          name: "unabhängige Satzweisen"
+          instruction: "Den Stimmen unterschiedliche Satzweisen geben; die Satzweise einer Gattung sollen sie höchstens zwei Takte lang teilen."
+          violations:
+            default: "Den Stimmen unterschiedliche Satzweisen geben; die Satzweise einer Gattung dürfen sie höchstens zwei Takte lang teilen."
+        mix_species_textures:
+          name: "gemischte Satzweisen der Gattungen"
+          instruction: "Die Satzweisen der ersten vier Gattungen mischen; keine von ihnen länger als zwei Takte fortführen."
+          violations:
+            default: "Die Satzweisen der ersten vier Gattungen mischen; keine von ihnen darf länger als zwei Takte andauern."
         note_count_per_bar:
           name: "%{number} %{rhythmic_unit} pro Takt"
           instruction: "In jedem mittleren Takt %{number} %{rhythmic_unit} schreiben."
           violations:
             default: "In jedem mittleren Takt %{number} %{rhythmic_unit} verwenden."
       guides:
+        fifth_species:
+          instruction: "Einen blühenden Kontrapunkt gegen den Cantus firmus schreiben, Notenwerte und Überbindungen so mischen, wie die Stimme es erfordert, und jede Dissonanz so behandeln, wie ihre Figur es verlangt."
+        fifth_species_harmony:
+          instruction: "Einen blühenden Kontrapunkt gegen den Cantus firmus schreiben und jede Dissonanz so behandeln, wie ihre Figur es verlangt."
+        fifth_species_melody:
+          instruction: "Einen blühenden Kontrapunkt schreiben: Notenwerte und Überbindungen so mischen, wie die Stimme es erfordert."
         first_species:
           instruction: "Gegen jede Note des Cantus firmus eine Ganze schreiben, konsonant zu ihr und überwiegend in Gegenbewegung."
         first_species_melody:
@@ -537,6 +600,12 @@ de:
           instruction: "Ganze, Halbe und Viertel in einer Stimme verbinden und dabei jede schwere Zählzeit konsonant halten, während sich der Rhythmus ändert."
         first_three_species_melody:
           instruction: "Ganze, Halbe und Viertel in einer Stimme verbinden und den Rhythmus zwischen den Phrasen wechseln."
+        free_species:
+          instruction: "Zwei Stimmen gemeinsam in den Techniken der Gattungen komponieren. Ein Cantus firmus ist nicht gegeben: Wo der Gattungskontrapunkt eine Stimme gegen einen festen Gesang setzt, sind hier beide Stimmen selbst zu schreiben, die Notenwerte frei zu mischen und jede Dissonanz zwischen den Stimmen so zu behandeln, wie ihre Figur es verlangt. („Freie Gattung“ ist die eigene Bezeichnung dieses Leitfadens.)"
+        free_species_harmony:
+          instruction: "Zwei Stimmen ohne Cantus firmus gemeinsam schreiben, jede Dissonanz zwischen ihnen begründen, ihre Satzweisen auseinanderhalten und mit der Clausula vera schließen."
+        free_species_melody:
+          instruction: "Jede Stimme in den Notenwerten der Gattungen schreiben, jeden von ihnen in jedem beliebigen Takt, und schrittweise auf der Tonika schließen."
         fux_cantus_firmus:
           instruction: "Einen Cantus firmus schreiben: eine singbare Linie aus acht bis vierzehn Ganzen, die auf der Tonika beginnt und endet."
         second_species:

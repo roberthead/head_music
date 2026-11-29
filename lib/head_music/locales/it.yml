@@ -475,12 +475,14 @@ it:
     style:
       guidelines:
         allow_free_species_rhythmic_values:
+          name: "valori di nota della specie libera"
           instruction: "Scrivere in semibrevi, minime, semiminime e crome congiunte appaiate sui tempi deboli."
           instruction_with_dotted_rhythms: "Scrivere in semibrevi, minime, semiminime e crome congiunte appaiate sui tempi deboli; una minima o una semibreve può essere puntata, e una semiminima puntata può essere seguita da una sola croma che proceda per grado congiunto."
           violations:
             default: "Usare solo semibrevi, minime, semiminime e crome congiunte appaiate sui tempi deboli."
             with_dotted_rhythms: "Usare solo semibrevi, minime, semiminime e crome congiunte appaiate sui tempi deboli, minime e semibrevi puntate, e una semiminima puntata seguita da una sola croma che proceda per grado congiunto."
         allow_fifth_species_rhythmic_values:
+          name: "valori di nota della quinta specie"
           instruction: "Scrivere in minime, semiminime e crome congiunte appaiate sui tempi deboli, riservando la semibreve alla battuta finale."
           violations:
             default: "Usare solo semibrevi nella battuta finale, e minime, semiminime e crome congiunte appaiate sui tempi deboli."
@@ -489,6 +491,41 @@ it:
           instruction: "Scrivere in semibrevi, minime e semiminime."
           violations:
             default: "Usare solo semibrevi, minime e semiminime."
+        bar_count:
+          name: "lunghezza in battute"
+          instruction:
+            exact:
+              one: "Scrivere %{count} battuta."
+              other: "Scrivere %{count} battute."
+            at_least:
+              one: "Scrivere almeno %{count} battuta."
+              other: "Scrivere almeno %{count} battute."
+            at_most:
+              one: "Scrivere non più di %{count} battuta."
+              other: "Scrivere non più di %{count} battute."
+            between: "Scrivere da %{minimum_bars} a %{maximum_bars} battute."
+          violations:
+            exact:
+              one: "Scrivere %{count} battuta."
+              other: "Scrivere %{count} battute."
+            at_least:
+              one: "Scrivere almeno %{count} battuta."
+              other: "Scrivere almeno %{count} battute."
+            at_most:
+              one: "Scrivere non più di %{count} battuta."
+              other: "Scrivere non più di %{count} battute."
+            between: "Scrivere da %{minimum_bars} a %{maximum_bars} battute."
+        clausula_vera:
+          name: "clausula vera"
+          instruction: "Chiudere sulla tonica all'ottava o all'unisono, con una voce che sale per grado congiunto dalla sensibile mentre l'altra scende per grado congiunto dal secondo grado."
+          violations:
+            default: "Chiudere con la clausula vera: la sensibile e il secondo grado, a distanza di terza minore o di sesta maggiore, raggiungono per grado congiunto e per moto contrario la tonica all'ottava o all'unisono."
+            unraised: "Innalzare la sensibile, così che salga di un semitono alla finale."
+        embellished_suspension_treatment:
+          name: "trattamento dei ritardi ornati"
+          instruction: "Preparare ogni ritardo come consonanza, poi risolverlo scendendo per grado congiunto a metà battuta, comunque la risoluzione sia differita o ornata."
+          violations:
+            default: "Preparare ogni ritardo come consonanza e risolverlo scendendo per grado congiunto a metà battuta, comunque la risoluzione sia differita o ornata."
         first_bar_half_notes:
           name: "minime nella prima battuta"
           instruction: "Aprire la prima battuta con minime, oppure entrare dopo una pausa di minima."
@@ -504,12 +541,38 @@ it:
           instruction: "Aprire la prima battuta con una semibreve."
           violations:
             default: "Iniziare la prima battuta con una semibreve."
+        florid_dissonance_treatment:
+          name: "trattamento della dissonanza nel contrappunto fiorito"
+          instruction: "Fuori dal tempo forte, raggiungere ogni dissonanza come nota di passaggio, nota di volta, nota cambiata o doppia nota di volta."
+          violations:
+            default: "Trattare ogni dissonanza come nota di passaggio, nota di volta, nota cambiata o doppia nota di volta."
+        free_dissonance_treatment:
+          name: "trattamento libero della dissonanza"
+          instruction: "Giustificare ogni dissonanza tra le due voci: come nota di passaggio, nota di volta, nota cambiata o doppia nota di volta in una delle due voci, oppure come ritardo preparato e risolto scendendo per grado congiunto. Non attaccare alcuna dissonanza su un tempo forte."
+          violations:
+            default: "Giustificare ogni dissonanza come figura in una delle due voci o come ritardo preparato che risolve scendendo per grado congiunto; non attaccare alcuna dissonanza su un tempo forte."
+        independent_textures:
+          name: "scritture indipendenti"
+          instruction: "Dare alle voci scritture diverse; non lasciare che condividano la scrittura di una stessa specie per più di due battute."
+          violations:
+            default: "Dare alle voci scritture diverse; possono condividere la scrittura di una stessa specie per non più di due battute."
+        mix_species_textures:
+          name: "mescolanza delle scritture delle specie"
+          instruction: "Mescolare le scritture delle prime quattro specie; non lasciare che una di esse prosegua per più di due battute."
+          violations:
+            default: "Mescolare le scritture delle prime quattro specie; nessuna di esse può proseguire per più di due battute."
         note_count_per_bar:
           name: "%{number} %{rhythmic_unit} per battuta"
           instruction: "In ogni battuta intermedia, scrivere %{number} %{rhythmic_unit}."
           violations:
             default: "In ogni battuta intermedia, usare %{number} %{rhythmic_unit}."
       guides:
+        fifth_species:
+          instruction: "Scrivere un contrappunto fiorito contro il cantus firmus, mescolando valori di nota e legature di valore come richiede la linea e trattando ogni dissonanza come richiede la sua figura."
+        fifth_species_harmony:
+          instruction: "Scrivere un contrappunto fiorito contro il cantus firmus, trattando ogni dissonanza come richiede la sua figura."
+        fifth_species_melody:
+          instruction: "Scrivere un contrappunto fiorito: mescolare valori di nota e legature di valore come richiede la linea."
         first_species:
           instruction: "Scrivere una semibreve contro ogni nota del cantus firmus, consonante con essa e per lo piu in moto contrario."
         first_species_melody:
@@ -518,6 +581,12 @@ it:
           instruction: "Combinare semibrevi, minime e semiminime in una sola linea, mantenendo consonante ogni tempo forte mentre il ritmo cambia."
         first_three_species_melody:
           instruction: "Combinare semibrevi, minime e semiminime in una sola linea, cambiando ritmo tra le frasi."
+        free_species:
+          instruction: "Comporre due voci insieme con le tecniche delle specie. Non è dato alcun cantus firmus: dove il contrappunto per specie oppone una linea a un canto dato, qui vanno scritte entrambe le linee, mescolando liberamente i valori di nota e trattando ogni dissonanza tra di esse come richiede la sua figura. («Specie libera» è il nome proprio di questa guida.)"
+        free_species_harmony:
+          instruction: "Scrivere due linee insieme senza cantus firmus, giustificando ogni dissonanza tra di esse, tenendo distinte le loro scritture e chiudendo con la clausula vera."
+        free_species_melody:
+          instruction: "Scrivere ogni linea nei valori di nota delle specie, uno qualsiasi in qualsiasi battuta, chiudendo per grado congiunto sulla tonica."
         fux_cantus_firmus:
           instruction: "Scrivere un cantus firmus: una linea cantabile da otto a quattordici semibrevi che inizia e termina sulla tonica."
         second_species:

@@ -477,12 +477,14 @@ es:
     style:
       guidelines:
         allow_free_species_rhythmic_values:
+          name: "valores de nota de la especie libre"
           instruction: "Escribir en redondas, blancas, negras y corcheas conjuntas apareadas en tiempos débiles."
           instruction_with_dotted_rhythms: "Escribir en redondas, blancas, negras y corcheas conjuntas apareadas en tiempos débiles; una blanca o una redonda puede llevar puntillo, y una negra con puntillo puede ir seguida de una sola corchea que avance por grado conjunto."
           violations:
             default: "Emplear solo redondas, blancas, negras y corcheas conjuntas apareadas en tiempos débiles."
             with_dotted_rhythms: "Emplear solo redondas, blancas, negras y corcheas conjuntas apareadas en tiempos débiles, blancas y redondas con puntillo, y una negra con puntillo seguida de una sola corchea que avance por grado conjunto."
         allow_fifth_species_rhythmic_values:
+          name: "valores de nota de la quinta especie"
           instruction: "Escribir en blancas, negras y corcheas conjuntas apareadas en tiempos débiles, reservando la redonda para el compás final."
           violations:
             default: "Emplear solo redondas en el compás final, y blancas, negras y corcheas conjuntas apareadas en tiempos débiles."
@@ -491,6 +493,41 @@ es:
           instruction: "Escribir en redondas, blancas y negras."
           violations:
             default: "Emplear solo redondas, blancas y negras."
+        bar_count:
+          name: "extensión en compases"
+          instruction:
+            exact:
+              one: "Escribir %{count} compás."
+              other: "Escribir %{count} compases."
+            at_least:
+              one: "Escribir al menos %{count} compás."
+              other: "Escribir al menos %{count} compases."
+            at_most:
+              one: "Escribir como máximo %{count} compás."
+              other: "Escribir como máximo %{count} compases."
+            between: "Escribir entre %{minimum_bars} y %{maximum_bars} compases."
+          violations:
+            exact:
+              one: "Escribir %{count} compás."
+              other: "Escribir %{count} compases."
+            at_least:
+              one: "Escribir al menos %{count} compás."
+              other: "Escribir al menos %{count} compases."
+            at_most:
+              one: "Escribir como máximo %{count} compás."
+              other: "Escribir como máximo %{count} compases."
+            between: "Escribir entre %{minimum_bars} y %{maximum_bars} compases."
+        clausula_vera:
+          name: "clausula vera"
+          instruction: "Concluir en la tónica a la octava o al unísono, con una voz que asciende por grado conjunto desde la sensible mientras la otra desciende por grado conjunto desde el segundo grado."
+          violations:
+            default: "Concluir con la clausula vera: la sensible y el segundo grado, a distancia de tercera menor o de sexta mayor, alcanzan por grado conjunto y en movimiento contrario la tónica a la octava o al unísono."
+            unraised: "Elevar la sensible para que ascienda un semitono hacia la final."
+        embellished_suspension_treatment:
+          name: "tratamiento de los retardos ornamentados"
+          instruction: "Preparar cada retardo como consonancia y luego resolverlo descendiendo por grado conjunto a mitad del compás, sea cual sea la demora o el adorno de la resolución."
+          violations:
+            default: "Preparar cada retardo como consonancia y resolverlo descendiendo por grado conjunto a mitad del compás, sea cual sea la demora o el adorno de la resolución."
         first_bar_half_notes:
           name: "blancas en el primer compás"
           instruction: "Abrir el primer compás con blancas, o entrar tras un silencio de blanca."
@@ -506,12 +543,38 @@ es:
           instruction: "Abrir el primer compás con una redonda."
           violations:
             default: "Comenzar el primer compás con una redonda."
+        florid_dissonance_treatment:
+          name: "tratamiento de la disonancia en el contrapunto florido"
+          instruction: "Fuera del tiempo fuerte, alcanzar cada disonancia como nota de paso, bordadura, cambiata o doble bordadura."
+          violations:
+            default: "Tratar cada disonancia como nota de paso, bordadura, cambiata o doble bordadura."
+        free_dissonance_treatment:
+          name: "tratamiento libre de la disonancia"
+          instruction: "Justificar cada disonancia entre las dos voces: como nota de paso, bordadura, cambiata o doble bordadura en cualquiera de las voces, o como retardo preparado y resuelto descendiendo por grado conjunto. No atacar ninguna disonancia en un tiempo fuerte."
+          violations:
+            default: "Justificar cada disonancia como figura en cualquiera de las voces o como retardo preparado que resuelve descendiendo por grado conjunto; no atacar ninguna disonancia en un tiempo fuerte."
+        independent_textures:
+          name: "texturas independientes"
+          instruction: "Dar a las voces texturas distintas; no dejar que compartan la textura de una misma especie durante más de dos compases."
+          violations:
+            default: "Dar a las voces texturas distintas; pueden compartir la textura de una misma especie durante dos compases como máximo."
+        mix_species_textures:
+          name: "mezcla de las texturas de las especies"
+          instruction: "Mezclar las texturas de las cuatro primeras especies; no dejar que ninguna se prolongue más de dos compases."
+          violations:
+            default: "Mezclar las texturas de las cuatro primeras especies; ninguna puede prolongarse más de dos compases."
         note_count_per_bar:
           name: "%{number} %{rhythmic_unit} por compás"
           instruction: "En cada compás intermedio, escribir %{number} %{rhythmic_unit}."
           violations:
             default: "En cada compás intermedio, emplear %{number} %{rhythmic_unit}."
       guides:
+        fifth_species:
+          instruction: "Escribir un contrapunto florido contra el cantus firmus, mezclando valores de nota y ligaduras de prolongación según lo requiera la línea y tratando cada disonancia como exige su figura."
+        fifth_species_harmony:
+          instruction: "Escribir un contrapunto florido contra el cantus firmus, tratando cada disonancia como exige su figura."
+        fifth_species_melody:
+          instruction: "Escribir un contrapunto florido: mezclar valores de nota y ligaduras de prolongación según lo requiera la línea."
         first_species:
           instruction: "Escribir una redonda contra cada nota del cantus firmus, consonante con ella y en movimiento contrario la mayor parte del tiempo."
         first_species_melody:
@@ -520,6 +583,12 @@ es:
           instruction: "Combinar redondas, blancas y negras en una misma línea, manteniendo consonante cada tiempo fuerte a medida que cambia el ritmo."
         first_three_species_melody:
           instruction: "Combinar redondas, blancas y negras en una misma línea, cambiando de ritmo entre frases."
+        free_species:
+          instruction: "Componer dos voces a la vez con las técnicas de las especies. No se da ningún cantus firmus: donde el contrapunto por especies opone una línea a un canto dado, aquí hay que escribir las dos líneas, mezclando libremente los valores de nota y tratando cada disonancia entre ellas como exige su figura. («Especie libre» es el nombre propio de esta guía.)"
+        free_species_harmony:
+          instruction: "Escribir dos líneas a la vez sin cantus firmus, justificando cada disonancia entre ellas, manteniendo distintas sus texturas y concluyendo con la clausula vera."
+        free_species_melody:
+          instruction: "Escribir cada línea en los valores de nota de las especies, cualquiera de ellos en cualquier compás, concluyendo por grado conjunto en la tónica."
         fux_cantus_firmus:
           instruction: "Escribir un cantus firmus: una línea cantable de ocho a catorce redondas que empieza y termina en la tónica."
         second_species:

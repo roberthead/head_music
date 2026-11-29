@@ -88,6 +88,12 @@ LOCALE_NOTE_VOCABULARY = {
   de: :german, fr: :french, it: :italian, ru: :russian, es: :spanish
 }.freeze
 
+# The guides whose primary tier, what each one teaches, is carried by every
+# translated locale rather than left to fall back to English.
+TAUGHT_LEAF_GUIDES = %w[free_species_melody free_species_harmony fifth_species_melody fifth_species_harmony].freeze
+TAUGHT_GUIDES = (TAUGHT_LEAF_GUIDES + %w[free_species fifth_species]).freeze
+TRANSLATED_LOCALES = %i[de es fr it ru].freeze
+
 describe HeadMusic::Style::Guide do
   let(:guides) { HeadMusic::Style::Guide::ALL }
   let(:items) { guides.flat_map(&:guide_items).uniq }
@@ -395,6 +401,91 @@ describe HeadMusic::Style::Guide do
     expect(unnamed_vocabulary(english: english, british: british)).to eq ["rest_values.eighth"]
   end
 
+  # BarCount is in no registered guide, so it is named here. The trailing dot
+  # keeps guides.free_species. from matching guides.free_species_melody.
+  def taught_template_keys
+    guidelines = TAUGHT_LEAF_GUIDES
+      .flat_map { |key| described_class.get(key).items_by_tier[:primary] }
+      .map { |item| item.guideline.template_key }.uniq + ["bar_count"]
+    prefixes = guidelines.map { |key| "guidelines.#{key}." } + TAUGHT_GUIDES.map { |key| "guides.#{key}." }
+    english_template_keys.select { |key| key.start_with?(*prefixes) }
+  end
+
+  it "carries what the free and fifth species guides teach in every translated locale" do
+    missing = TRANSLATED_LOCALES.flat_map do |locale|
+      (taught_template_keys - template_keys(locale)).map { |key| "#{locale}: #{key}" }
+    end
+
+    expect(missing).to be_empty
+  end
+
+  # A canary: a guideline promoted into either guide's primary tier changes it.
+  it "checks every taught string" do
+    expect(taught_template_keys.size).to eq 42
+  end
+
+  it "would catch a taught string left to fall back" do
+    unraised = "guidelines.clausula_vera.violations.unraised"
+
+    expect(taught_template_keys - (template_keys(:de) - [unraised])).to eq [unraised]
+  end
+
+  # No registered guide carries BarCount, so the registry sweep never renders
+  # it. Digits rather than words in these locales: a spelled numeral would need
+  # the gender and case of each language's word for "bar".
+  describe "the configured bar counts" do
+    let(:bar_count) { HeadMusic::Style::Guidelines::BarCount }
+    let(:limits) { [1, 2, 5, 21, 8.., ..12, ..1, 8..12] }
+
+    def bar_count_sentences(locale, bars)
+      item = bar_count.with(bars)
+      I18n.with_locale(locale) { [item.instruction, *item.violation_previews] }
+    end
+
+    def bar_count_faults(locale)
+      limits.flat_map do |bars|
+        name = I18n.with_locale(locale) { bar_count.with(bars).name }
+        [name, *bar_count_sentences(locale, bars)].filter_map { |string| fault_in(string, "#{locale} #{bars.inspect}") }
+      end
+    end
+
+    def exact_wording(count)
+      bar_count_sentences(:ru, count).first.delete("0-9")
+    end
+
+    TRANSLATED_LOCALES.each do |locale|
+      it "renders every form in #{locale}" do
+        expect(bar_count_faults(locale)).to be_empty
+      end
+
+      it "states every limit in digits in #{locale}" do
+        sentences = limits.flat_map { |bars| bar_count_sentences(locale, bars) }
+
+        expect(sentences).to all match(/\d/)
+      end
+
+      it "takes its own name and sentences from #{locale}" do
+        english = I18n.with_locale(:en) { bar_count.with(8..12).then { |item| [item.name, item.instruction] } }
+        rendered = I18n.with_locale(locale) { bar_count.with(8..12).then { |item| [item.name, item.instruction] } }
+
+        expect(rendered & english).to be_empty
+      end
+    end
+
+    it "needs the Ruby plural fallback in no translated locale" do
+      HeadMusic::Style::Template.fell_back_to_ruby.clear
+
+      TRANSLATED_LOCALES.each { |locale| bar_count_faults(locale) }
+
+      expect(HeadMusic::Style::Template.fell_back_to_ruby).to be_empty
+    end
+
+    it "declines the Russian noun by the count" do
+      expect([1, 2, 5].map { |count| exact_wording(count) }.uniq.size).to eq 3
+      expect(exact_wording(21)).to eq exact_wording(1)
+    end
+  end
+
   # Read from the files rather than the backend, which merges en_GB into en.
   def template_keys(locale)
     tree = YAML.load_file(File.expand_path("../../../lib/head_music/locales/#{locale}.yml", __dir__))
@@ -620,10 +711,10 @@ describe HeadMusic::Style::Guide do
     expect(resolved).to all eq :en_GB
   end
 
-  # German carries 32 of the 224 style leaves, so most of what a German reader
+  # German carries 75 of the 298 style leaves, so most of what a German reader
   # sees is still English -- and which English depends on whether en_GB happens
   # to override that entry. Pinned rather than left implicit: shipping a locale
-  # that is 15% translated is a decision, and so is the day it changes.
+  # that is a quarter translated is a decision, and so is the day it changes.
   it "still falls through German for the entries it does not carry" do
     template = HeadMusic::Style::Template
 
