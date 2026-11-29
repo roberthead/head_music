@@ -574,7 +574,7 @@ it:
         fifth_species_melody:
           instruction: "Scrivere un contrappunto fiorito: mescolare valori di nota e legature di valore come richiede la linea."
         first_species:
-          instruction: "Scrivere una semibreve contro ogni nota del cantus firmus, consonante con essa e per lo piu in moto contrario."
+          instruction: "Scrivere una semibreve contro ogni nota del cantus firmus, consonante con essa e per lo più in moto contrario."
         first_species_melody:
           instruction: "Scrivere una semibreve contro ogni nota del cantus firmus."
         first_three_species:
