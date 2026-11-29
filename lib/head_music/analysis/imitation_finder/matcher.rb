@@ -118,7 +118,10 @@ class HeadMusic::Analysis::ImitationFinder
       end
 
       def imitation_for(run, offset)
-        return unless run.agreeing_moves >= @minimum_moves && varied?(run) && !own_inversion?(run)
+        return unless run.agreeing_moves >= @minimum_moves
+
+        kept = (run.first_move..run.last_move).select { |move| agree?(move, move - offset) }
+        return unless varied?(kept) && !own_inversion?(kept)
 
         first_move = entry_move(run.first_move, offset)
         leader_notes = @leader_notes[first_move..(run.last_move + 1)]
@@ -129,15 +132,15 @@ class HeadMusic::Analysis::ImitationFinder
       end
 
       # One interval in one note value (a scale run, a repeated note) matches
-      # every passage like it.
-      def varied?(run)
-        moves = (run.first_move..run.last_move)
-        moves.map { |move| [@leader_steps[move], @leader_spans[move]] }.uniq.length > 1
+      # every passage like it. Judged on the moves the follower kept, so a
+      # bridged change does not lend a scale run its variety.
+      def varied?(kept)
+        kept.map { |move| [@leader_steps[move], @leader_spans[move]] }.uniq.length > 1
       end
 
       # Repeated notes are their own inversion, and are reported unchanged.
-      def own_inversion?(run)
-        @inverted && (run.first_move..run.last_move).all? { |move| @leader_steps[move].zero? }
+      def own_inversion?(kept)
+        @inverted && kept.all? { |move| @leader_steps[move].zero? }
       end
 
       # Reaches back from the passage over moves that keep the rhythm, to a

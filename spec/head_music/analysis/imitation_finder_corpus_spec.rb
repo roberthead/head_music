@@ -5,11 +5,13 @@ require "spec_helper"
 # exercises that show an imitation by chance, and those that show an unchanged
 # one, at each minimum:
 #
-#   four notes: 9 exercises, 7 with an unchanged imitation
-#   five notes: 3 exercises, 1 with an unchanged imitation (Fux figure 23)
-#   six notes:  1 exercise,  none unchanged
+#   four notes: 8 exercises, 6 with an unchanged imitation
+#   five notes: 2 exercises, none unchanged, both with an inversion that
+#               matches in full
+#   six notes:  1 exercise, a loose inverted diminution
 #
-# Six is the shortest length at which chance stops producing plain imitation.
+# Six is the shortest length at which chance stops producing an imitation
+# that matches in full.
 describe HeadMusic::Analysis::ImitationFinder do
   example_groups = %i[
     fux_first_species_examples clendinning_first_species_examples davis_and_lybbert_first_species_examples
@@ -47,8 +49,18 @@ describe HeadMusic::Analysis::ImitationFinder do
     expect([imitation.changes, imitation.length, imitation.interval_match]).to eq [%i[inversion diminution], 9, 0.75]
   end
 
-  it "would find unchanged imitation by chance at five notes" do
+  it "finds no imitation that matches in full at the default minimum" do
+    found = exercises.flat_map { |exercise| described_class.new(exercise.flow).candidates }
+    expect(found.select { |imitation| imitation.match == 1 }).to be_empty
+  end
+
+  it "would find imitation that matches in full by chance at five notes" do
     found = exercises.flat_map { |exercise| described_class.new(exercise.flow, minimum_notes: 5).candidates }
+    expect(found.select { |imitation| imitation.match == 1 }.map(&:changes)).to eq [[:inversion], %i[inversion diminution]]
+  end
+
+  it "would find unchanged imitation by chance at four notes" do
+    found = exercises.flat_map { |exercise| described_class.new(exercise.flow, minimum_notes: 4).candidates }
     expect(found.select(&:unchanged?)).not_to be_empty
   end
 

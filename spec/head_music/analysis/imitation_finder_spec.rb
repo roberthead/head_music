@@ -172,11 +172,27 @@ describe HeadMusic::Analysis::ImitationFinder do
     end
   end
 
+  context "with a scale that skips once, answered by a plain scale" do
+    let(:flow) { flow_for(upper: "c d e f|a b c' d'|e'4|]", lower: "z4|C D E F|G A B c|d4|]") }
+
+    it "finds nothing, since what the follower keeps is one interval in one note value" do
+      expect(finder.candidates).to be_empty
+    end
+  end
+
   context "with repeated notes in a varied rhythm" do
     let(:flow) { flow_for(upper: "c2 c c|c2 c2|c c c2|c4|]", lower: "z4|G2 G G|G2 G2|G G G2|G4|]") }
 
     it "reports them once, unchanged" do
       expect(finder.candidates.map(&:changes)).to eq [[]]
+    end
+
+    context "when the leader leaves the note once" do
+      let(:flow) { flow_for(upper: "c2 c c|c2 d2|d d d2|d4|]", lower: "z4|G2 G G|G2 G2|G G G2|G4|]") }
+
+      it "still reports them once, unchanged" do
+        expect(finder.candidates.map(&:changes)).to eq [[]]
+      end
     end
   end
 

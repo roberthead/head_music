@@ -15,8 +15,9 @@ module HeadMusic::Analysis; end
 # is no delay to report.
 class HeadMusic::Analysis::ImitationFinder
   # The shortest length at which the cantus firmus exercises of the species
-  # literature, where nothing is imitated on purpose, stop showing unchanged
-  # imitation by chance. See imitation_finder_corpus_spec.rb.
+  # literature, where nothing is imitated on purpose, stop showing an
+  # imitation that matches in full by chance. See
+  # imitation_finder_corpus_spec.rb.
   MINIMUM_NOTES = 6
   SMALLEST_MINIMUM = 3
   TRANSFORMATIONS = %i[none inversion].freeze
