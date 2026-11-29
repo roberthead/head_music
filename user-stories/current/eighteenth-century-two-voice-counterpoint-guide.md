@@ -4,7 +4,7 @@ metadata:
   activated_at: 2026-11-28T21:27:57-08:00
   planned_at:   2026-11-28T21:55:22-08:00
   finished_at:
-  updated_at:   2026-11-28T21:55:22-08:00
+  updated_at:   2026-11-28T23:09:14-08:00
 -->
 
 # Story: Eighteenth-Century Two-Voice Counterpoint Guide
@@ -505,3 +505,104 @@ MUSESCORE_FIXTURES=1 bundle exec rake oracles
 - **`base_spec.rb` exempts two guides by key.** The exemption is the decision that this guide does not inherit the species cores; the two written-out lists are what keeps it from hiding a dropped rule.
 - **Raw count against rate.** See Decision 8. If whole inventions are what BardTheory grades, a rate may serve better; it is one `fitness_denominator` and a change to what "cleanly" pins.
 - **Translations are unreviewed**, as in the three stories before this one.
+
+## Review
+
+Reviewed 2026-11-28 at `e102d1da` by a reader who neither planned nor built the story. The diff is `git diff $(git merge-base main HEAD)`; nothing was uncommitted but the untracked scratch in `user-stories/tmp/`.
+
+### Acceptance criteria
+
+| Criterion | Verdict | Evidence |
+| --- | --- | --- |
+| Registered composite of two registered leaves, either voice, no cantus firmus | ✅ | `lib/head_music/style/guide.rb` (`GUIDE_CLASSES`, `COMPOSITE_MEMBERS`); `spec/head_music/style/guides/composite_guide_spec.rb`; both voices of seven Bach passages graded |
+| `.with(bars: 8..12)` reaches the harmony leaf | ✅ | `lib/head_music/style/guides/eighteenth_century_harmony.rb:17`; `composite_guide_spec.rb` |
+| Every guideline has a cited source; species cores not inherited | ⚠️ | Kennan's pages hold for every quotation (see below). One clause had no source: the parallel seconds and sevenths. A source was found and cited in review. `spec/head_music/style/guides/base_spec.rb` writes out both leaves |
+| Nothing disqualifies | ✅ | 3,000 random passages through the composite: no exception from this branch, lowest fitness 0.47. A voice with no notes, or no companion, grades 0.0 at the gates, as it does under `free_species` |
+| `AllowEighteenthCenturyRhythmicValues`, values and placement by the meter | ✅ | `allow_eighteenth_century_rhythmic_values.rb`; probed in 4/4, 6/8, 9/8, 4/2 |
+| `EighteenthCenturyDissonanceTreatment`, each way of explaining a dissonance | ⚠️ | Every figure probed and correct but one: a note struck again read as an anticipation of itself (finding 1, fixed in review) |
+| Essential intervals | ✅ | `ESSENTIAL_INTERVALS`; the instruction named fewer intervals than the code accepts (finding 3, fixed in review) |
+| A rest breaks a figure; every voice that attacked is marked | ✅ | `Guideline::Phrases`; spec "rests" |
+| `AuthenticCadence` | ✅ | `authentic_cadence.rb`; major, minor raised and unraised, 6/8, crossed voices, and a Picardy third after the arrival all probed |
+| Implied harmony as far as two voices spell it | ✅ | as the criterion says; no chord is named |
+| Strings in every locale, held by the guard | ✅ | `TAUGHT_LEAF_GUIDES` in `spec/head_music/style/guide_strings_spec.rb`; 65 strings read |
+| Seven Bach passages, read through the gem's readers | ✅ | `spec/head_music/style/guide_eighteenth_century_inventions_spec.rb`; the three closing fixtures equal the Mutopia text note for note |
+| "Cleanly" | ✅ | no rhythm mark, four named dissonance moments, cadence verdicts, 1.0 on the three closes |
+| CHANGELOG entry | ✅ | `CHANGELOG.md:31-35` |
+
+### Sources
+
+- **Kennan.** Every quotation in a comment, a spec description, the CHANGELOG, and the story was found in the archive.org text, word for word. The running heads confirm pp. 12-34, 40, 42-48, and 64-72. Pages 45 and 68, which the implementer could only bracket, are confirmed: the scan joins those two heads to their chapter title on one line ("TWO-VOICE EXERCISES, 1:1, 2:1 45", "68 TWO-VOICE EXERCISES (CONCLUDED)"), and each quotation follows its head before the next.
+- **The soprano in the cadence.** The sentence quoted from p. 27 asks only for V to I with the dominant in root position. The upper voice's arrival on the tonic has its source on the same page: of the last cadence in Example 16 Kennan says it has "a perfect authentic cadence at the end".
+
+### Music theory, rule by rule
+
+(a) **Parallel seconds and sevenths.** Kennan has no sentence on parallel dissonances; his pages on parallelism (19-20, 47, 64) speak only of octaves, unisons, and fifths. The clause does follow from his definition of an unessential interval, which "resolves to a harmony note or becomes harmonic itself as the other voice moves" (p. 30): in two sevenths in a row neither happens. A sentence that states the rule outright is Salzer and Schachter's, of two voices passing at once: "the species voices, being in note-against-note texture, must at all times be consonant with each other" (*Counterpoint in Composition*, p. 332, read on the page image). It is a strict-counterpoint source, and the clause is narrower than it, since Bach passes in parallel fourths. The rule is sound and is now cited (finding 2).
+
+(b) **"Any tritone is essential."** It stands, as a measured simplification, and it is looser than Kennan in two ways a student can use. A tritone attacked and left by leap in both voices is unmarked. And a dissonance may "resolve" by step into a tritone and stop there: `e f2 f` over `C2 B,2` is unmarked, and so is a diminished fifth moving to a perfect fifth, which Kennan calls bad because "the dissonant diminished 5th is not resolved" (p. 20). Not fixed: the plan measured 136 unexplained moments in the inventions instead of 69 when the tritone must be explained, and a resolution check has to read broken chords. Logged.
+
+(c) **Essential fourth, minor seventh, major second.** The code is Kennan's list (pp. 30, 32, 44) and is wider than his conditions. He allows the fourth "on a weak beat in a fast tempo or with a short time value" and the second and seventh "very rarely"; the code allows all three on a downbeat in half notes, so a bare six-four leapt into and out of is unmarked (`e2 g2|c'2 e2` over `C2 E2|G2 C2`). A note with no neighbor counts as leapt to and from, so a passage may open or close on a fourth or a ninth unmarked. The instruction said "a fourth or seventh" where the code takes a perfect fourth, a minor seventh, or a major second; the strings now say what the code does (finding 3). The width is logged as a judgment call.
+
+(d) **An unresolved tied suspension marks only the other voice.** Confirmed: `e2 c2-|c2 g2|e4` over `C2 E2|D2 G,2|C4` marks the bass D and not the held C, though the C is the note that failed to resolve. It is what the criterion says. Graded as a pair the fault is always charged to someone; a consumer who grades one voice sees nothing in the voice that held. `FreeDissonanceTreatment` marks the suspension. Left as the criterion has it and logged.
+
+(e) **The figures.** Appoggiatura, accented passing tone, retardation, weak anticipation, escape tone off the strong beat, and changing tones are each unmarked; an anticipation stronger than its note, an escape tone on a strong beat, a neighbor before a rest, and changing tones that do not return are each marked. One defect: a note struck again was read as an anticipation of its own next attack, so a repeated bass note excused any dissonance leapt into and out of above it (finding 1).
+
+(f) **The cadence.** The definition is the perfect authentic cadence and behaves as stated in major and in minor; the unraised leading tone gets its own sentence. Invention 6 fails it for a different reason from the one recorded. Its bass does go from the fifth degree to the tonic, at bar 60, but the upper voice arrives there on the third degree, and two and a half bars of tonic figuration with neighbor notes follow: an imperfect cadence and a coda, not a bass that passes through the third. Also outside the definition, and logged: the leading tone suspended over the arrival and resolving a beat late.
+
+### The Bach expectations
+
+Each of the four moments was read in the score.
+
+- **No. 1, 8:4:000 and 8:4:480.** Upper `d b c a` over lower `c8 d`: D5 and then C5 over C4 and then D4, in the dominant seventh of G. A limit of the rule: an essential seventh in lines that move by step.
+- **No. 1, 21:4:240.** Upper `d c' f, b` over `g8 g,`: C5 over G3, resolving to B4 after the F4 of the lower strand. A limit of the rule: an appoggiatura whose resolution is delayed, which the guideline reads only of suspensions.
+- **No. 4 opening, 17:3:240.** Upper `f g g8. f16` over `d bes c8 c,`: the last F4 anticipates the `f8` of bar 18. A fixture artifact.
+
+None is a bug. The three closing fixtures were compared with a fresh download of the Mutopia text through a resolver written for this review: every pitch and duration of both voices agrees. No Humdrum text is in the diff.
+
+### Findings
+
+1. **A repeated note is read as an anticipation of itself.** `e b g2` over `C C C2` is unmarked where the same passage over a held `C4` marks the B. The bass C on beat 2 has the next C's pitch, that C is consonant, and it falls on a stronger beat, so `weak_anticipation?` excused the moment. An anticipation arrives from another pitch. Confirmed by probe.
+2. **The parallel clause had no cited source.** See (a).
+3. **The instruction and the code named different essential intervals.** See (c). Seven locale entries.
+4. **The order-dependent failure is a defect in the gem, not in a spec.** `DiatonicInterval::Localization#table` reads `I18n.backend.translations`, which answers an empty table until the backend's first lookup. `spec/head_music_spec.rb` loads `lib/head_music.rb` again, `I18n.load_path +=` resets the backend, and when the two "tierce majeure" examples run next, before any lookup, they read nothing and fall back to English. It reproduces every time with `rspec spec/head_music_spec.rb spec/head_music/analysis/diatonic_interval/localization_spec.rb --order defined`. An application that adds to `I18n.load_path` after requiring the gem gets English interval names the same way. It predates this story (`a6c79094`).
+5. **`DissonanceFigures`' class comment** has a line that runs past the wrap.
+
+### Refactor
+
+`FreeDissonanceTreatment` lost 42 lines to `VoicePairDissonance` and its spec file is untouched; the corpus snapshot adds 588 rows and changes none. `Phrases` and `Departure` are small objects the guideline and the figures delegate to. `VoicePairDissonance` is a mixin, as `FigurePlacement` beside it already is.
+
+### Translations and specs
+
+The 65 strings read as grammatical in each language and use the established terms: `Vorhalt`, `Wechselnote`, `Durchgangsnote`, `abspringende Nebennote`; `retard`, `broderie`, `appoggiature`, `échappée`, `cadence parfaite`; `ritardo`, `nota di volta`, `anticipazione`, `cadenza perfetta`; `retardo`, `bordadura`, `apoyatura`, `anticipación`; `задержание`, `предъём`, `апподжиатура`, `брошенный вспомогательный тон`. French keeps its no-break space before the colon. Two choices are logged for a native reader: German `Vorschlag` for the appoggiatura, where harmony texts say `freier Vorhalt`, and `Antizipation` beside the older `Vorausnahme`. No spec asserts console output, and each describes its rule with Kennan's page.
+
+### Fixed in review
+
+| Finding | Commit | What changed |
+| --- | --- | --- |
+| 4 | `b80f7727` | `Localization#table` asks the backend to load before reading it; an example resets the backend first and fails without the change |
+| 1 | `a3e27ecc` | an anticipation must be reached from another pitch; two examples, the repeated bass and the same passage over a held note. No mark moves in the Bach passages or the corpus snapshot |
+| 2 | `d77fcddf` | the parallel clause's comment, its example, and the CHANGELOG cite Kennan p. 30 and Salzer and Schachter p. 332 |
+| 5 | `043bfc96` | the comment rewrapped |
+| 3 | `86021c8c` | "a fourth, minor seventh, or major second" in en, en_GB, de, es, fr, it, and ru; English snapshot regenerated, two entries changed |
+
+### Left as judgment calls
+
+Logged in `user-stories/tmp/free-species-notes.md`, none blocking:
+
+- the tritone is never a dissonance, so one may be leapt into and out of, and a dissonance may resolve into one (b)
+- essential intervals on strong beats and long notes, and beside a missing neighbor (c)
+- the held note of an unresolved suspension is unmarked (d)
+- the cadence must be perfect: Invention 6's imperfect cadence with a coda, and a leading tone suspended over the arrival, are marked (f)
+- an appoggiatura's resolution may not be delayed, only a suspension's (No. 1, bar 21)
+- the thin melody leaf, and the raw count that gives No. 1's upper voice 0.236 for three marks in 238 notes: neither should be changed inside this story. The first waits on the background-craft follow-up; the second is a scoring decision shared with every dissonance guideline and should be settled before BardTheory grades whole inventions
+- German `Vorschlag` and `Antizipation`
+- pre-existing, found by the fuzzer and shared with `FreeDissonanceTreatment`: an interval with no quality (E♯2 against C♭5) raises `ActiveSupport::DelegationError` in the consonance classification
+
+### Validation
+
+Run at `86021c8c`, after the fixes.
+
+- `bundle exec rake validate`: exit 0. RuboCop 1,513 files clean, no vulnerabilities, 20,379 examples and 0 failures, RubyCritic 83.28.
+- `bundle exec rake spec`: exit 0. 20,379 examples, 0 failures; line coverage 99.79%, branch 95.42%.
+- `MUSESCORE_FIXTURES=1 bundle exec rake oracles`: exit 0. 295 examples, 0 failures, 208 pending for oracles not set up on this machine.
+
+Nothing blocks `finish`.
