@@ -52,6 +52,11 @@ class HeadMusic::Analysis::ImitationFinder
     Matcher.new(*lines, minimum_notes: minimum_notes, transformations: transformations, duration_scales: duration_scales).imitations
   end
 
+  # The voice as the matcher reads it, one line per voice.
+  def line_for(voice)
+    @lines[voice] ||= Line.new(voice, meter_scale)
+  end
+
   private
 
   def validate!
@@ -65,10 +70,6 @@ class HeadMusic::Analysis::ImitationFinder
     return if duration_scales.all? { |scale| scale.is_a?(Numeric) && scale.real? && scale.positive? }
 
     raise ArgumentError, "duration_scales: must be positive numbers"
-  end
-
-  def line_for(voice)
-    @lines[voice] ||= Line.new(voice, meter_scale)
   end
 
   def meter_scale

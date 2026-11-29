@@ -336,6 +336,18 @@ describe HeadMusic::Analysis::ImitationFinder do
     end
   end
 
+  describe "#line_for" do
+    let(:flow) { flow_for(upper: "c2 z d|e4|]", lower: "C4|G,4|]") }
+
+    it "answers the voice's notes as the matcher reads them" do
+      expect(finder.line_for(upper).notes.map(&:voice_event)).to eq upper.notes
+    end
+
+    it "builds one line per voice" do
+      expect(finder.line_for(upper)).to equal finder.line_for(upper)
+    end
+  end
+
   describe "validation" do
     let(:flow) { flow_for(upper: subject_line, lower: "C4|]") }
 
