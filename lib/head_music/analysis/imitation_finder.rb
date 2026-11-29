@@ -8,8 +8,8 @@ module HeadMusic::Analysis; end
 # Each voice is reduced to its moves (diatonic steps and the time to the next
 # note), and one line is slid along the other; a stretch where the moves agree
 # is an imitation. A changed note is bridged when the passage agrees on both
-# sides of it, and a changed note at the follower's entry (a tonal answer) is
-# taken into the passage.
+# sides of it, and the changed head of a tonal answer is taken into the
+# passage.
 #
 # Retrograde is not supported: in a crab canon neither voice leads, so there
 # is no delay to report.

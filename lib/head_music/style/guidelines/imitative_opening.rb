@@ -6,10 +6,10 @@ module HeadMusic::Style::Guidelines; end
 # may lead, and both are marked alike.
 #
 # "The opening" has no fixed end. Of the imitations between the two voices,
-# the one graded is the one that scores best, and every note either voice
-# plays before its passage begins costs it a penalty factor, so an imitation
-# between the two entries counts in full and one that first appears late
-# counts for almost nothing. A loose imitation, a short one, and one under
+# the one graded is the one that scores best, and every note its passage
+# begins late costs it a penalty factor, counted in whichever voice has
+# played more, so an imitation between the two entries counts in full and
+# one that first appears late counts for little. A loose imitation, a short one, and one under
 # which the leader falls silent each lower the grade in proportion.
 #
 # Configured with offset:, kind:, transposition:, and changes:, as
@@ -107,7 +107,7 @@ class HeadMusic::Style::Guidelines::ImitativeOpening < HeadMusic::Style::Guideli
   end
 
   def lead_in(imitation)
-    HeadMusic::PENALTY_FACTOR**(imitation.leader_index + imitation.follower_index)
+    HeadMusic::PENALTY_FACTOR**[imitation.leader_index, imitation.follower_index].max
   end
 
   def continuation(imitation)

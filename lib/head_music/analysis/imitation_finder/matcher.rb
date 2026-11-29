@@ -123,9 +123,15 @@ class HeadMusic::Analysis::ImitationFinder
         kept = (run.first_move..run.last_move).select { |move| agree?(move, move - offset) }
         return unless varied?(kept) && !own_inversion?(kept)
 
-        first_move = entry_move(run.first_move, offset)
-        leader_notes = @leader_notes[first_move..(run.last_move + 1)]
-        follower_notes = @follower_notes[(first_move - offset)..(run.last_move + 1 - offset)]
+        from_entry = passage(entry_move(run.first_move, offset), run.last_move, offset)
+        return from_entry if @same_line || from_entry&.tonal?
+
+        passage(run.first_move, run.last_move, offset)
+      end
+
+      def passage(first_move, last_move, offset)
+        leader_notes = @leader_notes[first_move..(last_move + 1)]
+        follower_notes = @follower_notes[(first_move - offset)..(last_move + 1 - offset)]
         return unless follower_notes.first.onset > leader_notes.first.onset
 
         HeadMusic::Analysis::Imitation.new(leader_notes, follower_notes, inverted: @inverted, duration_scale: @scale)
@@ -144,7 +150,9 @@ class HeadMusic::Analysis::ImitationFinder
       end
 
       # Reaches back from the passage over moves that keep the rhythm, to a
-      # note the follower enters on.
+      # note the follower enters on. Between two voices the reach is kept
+      # only when it makes a tonal answer; any other changed head is a late
+      # start. A line restating itself keeps it, for a pickup.
       def entry_move(first_move, offset)
         (1..ENTRY_REACH).each do |reach|
           leader_move = first_move - reach

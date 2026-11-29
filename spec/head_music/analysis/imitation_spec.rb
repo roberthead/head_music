@@ -114,16 +114,18 @@ describe HeadMusic::Analysis::Imitation do
       it { is_expected.to eq :tonal }
     end
 
+    # The finder takes a changed head into the passage only for a tonal
+    # answer, so these begin where the lines agree and are real from there.
     context "when the head gives some other note for the dominant" do
       let(:answer) { "g2 b2|e' d' c' b|a g a b|c'4|]" }
 
-      it { is_expected.to eq :free }
+      it { is_expected.to eq :real }
     end
 
     context "when the head lowers a note that is not the dominant" do
       let(:answer) { "f2 d'2|e' d' c' b|a g a b|c'4|]" }
 
-      it { is_expected.to eq :free }
+      it { is_expected.to eq :real }
     end
 
     context "when the changed head answers at the octave" do

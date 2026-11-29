@@ -62,12 +62,12 @@ describe HeadMusic::Style::Guidelines::ImitativeOpening do
   context "with an answer whose head is changed some other way" do
     let(:found) { assessments(changed_head) }
 
-    it "scores its match in both voices alike" do
-      expect(found.map(&:fitness)).to eq [0.9, 0.9]
+    it "counts the imitation from where the lines agree, two notes late" do
+      expect(found.map(&:fitness)).to eq [penalty**2, penalty**2]
     end
 
     it "marks each voice's own passage" do
-      expect(found.map { |assessment| assessment.marks.first.to_s }).to eq ["3:1:000 to 7:1:000", "1:1:000 to 4:3:000"]
+      expect(found.map { |assessment| assessment.marks.first.to_s }).to eq ["4:1:000 to 7:1:000", "2:1:000 to 4:3:000"]
     end
 
     it "asks the follower to keep closer" do
@@ -94,8 +94,8 @@ describe HeadMusic::Style::Guidelines::ImitativeOpening do
   context "with an imitation that first appears in bar 4" do
     let(:flow) { flow_for(upper: "e4|d4|c4|#{subject_line}", lower: "C4|B,4|C4|z4|C2 D2|E F G2|A2 G2|F2 D2|C4|]") }
 
-    it "scores next to nothing, but not nothing" do
-      expect(fitnesses(flow)).to all(be_between(0.01, 0.1))
+    it "costs a penalty factor for each note it is late, counted once for the two voices" do
+      expect(fitnesses(flow)).to eq [penalty**3, penalty**3]
     end
   end
 
@@ -209,11 +209,7 @@ describe HeadMusic::Style::Guidelines::ImitativeOpening do
     end
 
     it "discounts a changed head that is no tonal answer by one penalty factor more when one is asked for" do
-      expect(fitnesses(changed_head, kind: :tonal)).to eq [0.9 * penalty, 0.9 * penalty]
-    end
-
-    it "accepts a changed head as free at its own match" do
-      expect(fitnesses(changed_head, kind: :free)).to eq [0.9, 0.9]
+      expect(fitnesses(changed_head, kind: :tonal)).to eq [penalty**3, penalty**3]
     end
 
     it "permits a real imitation when free imitation is asked for" do

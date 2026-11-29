@@ -74,6 +74,14 @@ describe HeadMusic::Analysis::ImitationFinder do
       end
     end
 
+    context "when the head is changed some other way" do
+      let(:flow) { flow_for(upper: "z4|z4|g2 b2|e' d' c' b|a g a b|c'4|]", lower: "C2 G2|A G F E|D C D E|F2 D2|G2 G,2|C4|]") }
+
+      it "starts the passage where the lines agree" do
+        expect([found.leader_index, found.follower_index, found.length, found.interval_match]).to eq [2, 2, 9, 1.0]
+      end
+    end
+
     context "when the head changes the rhythm too" do
       let(:flow) { flow_for(upper: "z4|z4|g3 c'|e' d' c' b|a g a b|c'4|]", lower: "C2 G2|A G F E|D C D E|F2 D2|G2 G,2|C4|]") }
 
