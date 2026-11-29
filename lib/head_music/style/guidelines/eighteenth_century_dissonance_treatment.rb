@@ -33,7 +33,11 @@ class HeadMusic::Style::Guidelines::EighteenthCenturyDissonanceTreatment < HeadM
   end
 
   # Two voices moving on together into another second or seventh resolve
-  # nothing, though each steps on to a consonance after it.
+  # nothing, though each steps on to a consonance after it: the interval
+  # neither "resolves to a harmony note" nor "becomes harmonic itself as the
+  # other voice moves" (Kennan, p. 30). Voices passing at once "must at all
+  # times be consonant with each other" (Salzer and Schachter, Counterpoint in
+  # Composition, p. 332).
   def parallel_dissonance_follows?(position)
     onward = next_moment[position.to_s]
     return false unless onward && sounding_notes(onward).all? { |note| note.position == onward }

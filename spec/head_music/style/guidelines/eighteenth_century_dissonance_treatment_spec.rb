@@ -129,6 +129,8 @@ describe HeadMusic::Style::Guidelines::EighteenthCenturyDissonanceTreatment do
       end
     end
 
+    # Salzer and Schachter, Counterpoint in Composition, p. 332: voices that
+    # pass at once "must at all times be consonant with each other".
     context "with three sevenths in a row" do
       let(:upper) { "e a g f|e4|]" }
       let(:lower) { "C B, A, G,|C4|]" }
