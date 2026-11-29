@@ -553,7 +553,7 @@ de:
             unraised: "Den Leitton erhöhen, sodass er mit einem Halbtonschritt in den Schlusston steigt."
         eighteenth_century_dissonance_treatment:
           name: "Dissonanzbehandlung des 18. Jahrhunderts"
-          instruction: "Jede Dissonanz zwischen den beiden Stimmen begründen. Auf jeder Zählzeit darf sie sich schrittweise auflösen, als Durchgangsnote, Wechselnote, Vorschlag, Vorhalt oder aufwärts aufgelöster Vorhalt. Außerhalb der schweren Zählzeit darf sie eine abspringende Nebennote oder eine Antizipation sein. Sie darf zu einer doppelten Wechselnote gehören oder zum Akkord: ein Tritonus, oder eine Quarte oder Septime zwischen Tönen, die beide im Sprung erreicht und verlassen werden."
+          instruction: "Jede Dissonanz zwischen den beiden Stimmen begründen. Auf jeder Zählzeit darf sie sich schrittweise auflösen, als Durchgangsnote, Wechselnote, Vorschlag, Vorhalt oder aufwärts aufgelöster Vorhalt. Außerhalb der schweren Zählzeit darf sie eine abspringende Nebennote oder eine Antizipation sein. Sie darf zu einer doppelten Wechselnote gehören oder zum Akkord: ein Tritonus, oder eine Quarte, kleine Septime oder große Sekunde zwischen Tönen, die beide im Sprung erreicht und verlassen werden."
           violations:
             default: "Diese Dissonanz schrittweise auflösen oder sie zu einer abspringenden Nebennote oder Antizipation außerhalb der schweren Zählzeit, zum Teil einer doppelten Wechselnote oder zu einem Intervall des Akkords machen."
         embellished_suspension_treatment:

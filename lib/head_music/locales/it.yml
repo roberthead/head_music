@@ -534,7 +534,7 @@ it:
             unraised: "Innalzare la sensibile, così che salga di un semitono alla finale."
         eighteenth_century_dissonance_treatment:
           name: "trattamento della dissonanza nel Settecento"
-          instruction: "Giustificare ogni dissonanza tra le due voci. Su qualsiasi tempo può risolvere per grado congiunto, come nota di passaggio, nota di volta, appoggiatura, ritardo o ritardo ascendente. Fuori dal tempo forte può essere una nota di sfuggita o un'anticipazione. Può appartenere a una doppia nota di volta, o all'accordo: un tritono, oppure una quarta o una settima tra note raggiunte e lasciate per salto."
+          instruction: "Giustificare ogni dissonanza tra le due voci. Su qualsiasi tempo può risolvere per grado congiunto, come nota di passaggio, nota di volta, appoggiatura, ritardo o ritardo ascendente. Fuori dal tempo forte può essere una nota di sfuggita o un'anticipazione. Può appartenere a una doppia nota di volta, o all'accordo: un tritono, oppure una quarta, una settima minore o una seconda maggiore tra note raggiunte e lasciate per salto."
           violations:
             default: "Risolvere questa dissonanza per grado congiunto, oppure farne una nota di sfuggita o un'anticipazione fuori dal tempo forte, parte di una doppia nota di volta o un intervallo dell'accordo."
         embellished_suspension_treatment:

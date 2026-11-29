@@ -893,7 +893,7 @@ en:
             default: "Change melodic direction regularly."
         eighteenth_century_dissonance_treatment:
           name: "Eighteenth-century dissonance treatment"
-          instruction: "Explain every dissonance between the two voices. On any beat it may resolve by step, as a passing tone, neighbor tone, appoggiatura, suspension, or retardation. Off the strong beat it may be an escape tone or an anticipation. It may belong to changing tones, or to the chord: a tritone, or a fourth or seventh between notes that are each reached and left by leap."
+          instruction: "Explain every dissonance between the two voices. On any beat it may resolve by step, as a passing tone, neighbor tone, appoggiatura, suspension, or retardation. Off the strong beat it may be an escape tone or an anticipation. It may belong to changing tones, or to the chord: a tritone, or a fourth, minor seventh, or major second between notes that are each reached and left by leap."
           violations:
             default: "Resolve this dissonance by step, or make it an escape tone or an anticipation off the strong beat, one of a pair of changing tones, or an interval of the chord."
         embellished_suspension_treatment:

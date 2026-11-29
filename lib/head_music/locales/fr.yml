@@ -546,7 +546,7 @@ fr:
             unraised: "Hausser la sensible pour qu'elle monte d'un demi-ton vers la finale."
         eighteenth_century_dissonance_treatment:
           name: "traitement de la dissonance au XVIIIe siècle"
-          instruction: "Justifier chaque dissonance entre les deux voix. Sur n'importe quel temps, elle peut se résoudre par degré conjoint, comme note de passage, broderie, appoggiature, retard ou retard ascendant. Hors du temps fort, elle peut être une échappée ou une anticipation. Elle peut appartenir à une double broderie, ou à l'accord : un triton, ou une quarte ou une septième entre des notes atteintes et quittées par saut."
+          instruction: "Justifier chaque dissonance entre les deux voix. Sur n'importe quel temps, elle peut se résoudre par degré conjoint, comme note de passage, broderie, appoggiature, retard ou retard ascendant. Hors du temps fort, elle peut être une échappée ou une anticipation. Elle peut appartenir à une double broderie, ou à l'accord : un triton, ou une quarte, une septième mineure ou une seconde majeure entre des notes atteintes et quittées par saut."
           violations:
             default: "Résoudre cette dissonance par degré conjoint, ou en faire une échappée ou une anticipation hors du temps fort, l'élément d'une double broderie, ou un intervalle de l'accord."
         embellished_suspension_treatment:
