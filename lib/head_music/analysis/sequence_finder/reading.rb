@@ -43,9 +43,21 @@ class HeadMusic::Analysis::SequenceFinder
         if statement
           chains.last << statement
         else
-          chains << [Statement.new(slice)]
+          chains << chain_after(chains.last, slice)
         end
       end
+    end
+
+    # A statement belongs to one sequence. Repetition is not a sequence, so
+    # the last statement of one can be the model of what follows.
+    def chain_after(ended, slice)
+      model = Statement.new(ended.last.line_notes)
+      statement = restatement(slice, [model]) if repetition?(ended)
+      statement ? [model, statement] : [Statement.new(slice)]
+    end
+
+    def repetition?(chain)
+      chain.length > 1 && (chain.last.steps % STEPS_PER_OCTAVE).zero?
     end
 
     # A changed step or distance ends the chain, and so does a slice that

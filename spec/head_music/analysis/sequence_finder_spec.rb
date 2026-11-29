@@ -265,6 +265,18 @@ describe HeadMusic::Analysis::SequenceFinder do
     end
   end
 
+  describe "a figure repeated and then moved" do
+    it "takes the repetition as the model, at the unison" do
+      found = described_class.new(flow_for("c e d c|c e d c|d f e d|e g f e|c4|]")).sequences
+      expect(found.map { |sequence| [sequence.position.to_s, *shape(sequence), sequence.match] }).to eq [["2:1:000", 3, 4, "major second", :ascending, 1.0]]
+    end
+
+    it "takes the repetition as the model, at the octave" do
+      found = described_class.new(flow_for("C E D C|c e d c|d f e d|e g f e|c4|]")).sequences
+      expect(found.map { |sequence| [sequence.position.to_s, *shape(sequence)] }).to eq [["2:1:000", 3, 4, "major second", :ascending]]
+    end
+  end
+
   context "with rests between statements" do
     let(:flow) { flow_for("c e d z|d f e z|e g f z|c4|]") }
 
