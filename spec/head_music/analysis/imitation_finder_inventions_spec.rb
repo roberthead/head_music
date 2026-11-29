@@ -6,8 +6,8 @@ require "spec_helper"
 # No. 1, BWV 772, whole: music_xml/bach_invention_01.head_music.musicxml, the
 # gem's render of lily_pond/bach_invention_01.ly.
 #
-# Nos. 4 (BWV 775, bars 1-8), 8 (BWV 779, bars 1-9), and 10 (BWV 781, bars
-# 1-5): kern/bach_invention_NN_opening.krn, transcribed from the Mutopia
+# Nos. 4 (BWV 775, bars 1-17), 8 (BWV 779, bars 1-9), and 10 (BWV 781, bars
+# 1-8): kern/bach_invention_NN_opening.krn, transcribed from the Mutopia
 # Project's LilyPond sources (Allen Garvin, public domain) and written by the
 # gem's kern writer. Notes and rests only: the ornaments are left out, and the
 # left hand of No. 8 stays in the bass clef through bars 4-7. Every note's
@@ -56,7 +56,7 @@ describe HeadMusic::Analysis::ImitationFinder do
     },
     "No. 4 in D minor, answered after two bars at the octave" => {
       flow: kern_flow(fixtures, "04"),
-      note_counts: [42, 24],
+      note_counts: [81, 70],
       facts: {
         leader: :first, leader_span: %w[1:1:000 4:1:000], follower_span: %w[3:1:000 6:1:000], length: 15,
         delay: Rational(3, 4), delay_in_bars: 2, transposition: ["perfect octave", :descending],
@@ -76,7 +76,7 @@ describe HeadMusic::Analysis::ImitationFinder do
     },
     "No. 10 in G major, answered after one bar a fourth below" => {
       flow: kern_flow(fixtures, "10"),
-      note_counts: [44, 35],
+      note_counts: [71, 56],
       facts: {
         leader: :first, leader_span: %w[1:1:000 3:2:000], follower_span: %w[2:1:000 4:2:000], length: 18,
         delay: Rational(9, 8), delay_in_bars: 1, transposition: ["perfect eleventh", :descending],

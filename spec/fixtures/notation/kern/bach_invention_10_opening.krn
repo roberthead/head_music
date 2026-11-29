@@ -1,5 +1,5 @@
 !!!COM: Johann Sebastian Bach
-!!!OTL: Invention 10, BWV 781, bars 1-5
+!!!OTL: Invention 10, BWV 781, bars 1-8
 **kern	**kern
 *clefF4	*clefG2
 *k[f#]	*k[f#]
@@ -56,5 +56,35 @@
 8E	8dd
 8F#	8cc
 8G	8b
+=6	=6
+8A	8cc
+8c	8a
+8A	8f#
+8F#	8d
+8A	8f#
+8F#	8a
+8D	8cc
+8E	8b
+8F#	8a
+=7	=7
+[4.G	8b
+.	8cc
+.	8dd
+8G]	8ee
+8F#	8b
+8E	8gg
+8D	8ee
+8E	8b
+8C#	8gg
+=8	=8
+[4.F#	8a
+.	8b
+.	8cc#
+8F#]	8dd
+8E	8a
+8D	8ff#
+8C#	8dd
+8D	8a
+8BB	8ff#
 ==	==
 *-	*-
