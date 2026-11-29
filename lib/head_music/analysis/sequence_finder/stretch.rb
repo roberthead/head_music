@@ -29,8 +29,14 @@ class HeadMusic::Analysis::SequenceFinder
     # runs on for as long as the line keeps the moves of the first model.
     def run_on(moves)
       stop = first + length
-      stop += 1 while stop <= moves.length && kept?(moves[stop - 1], moves[first + (stop - 1 - first) % lag])
+      stop += 1 while stop <= moves.length && kept?(moves, stop - 1)
       with(length: stop - first)
+    end
+
+    # The notes of the first model that a changed move leads to, counted
+    # from the first, as far as two whole statements still follow.
+    def changed_starts(moves)
+      (1..[length - 2 * lag, lag - 1].min).reject { |start| kept?(moves, first + start - 1 + lag) }
     end
 
     def continued_by?(other)
@@ -43,7 +49,10 @@ class HeadMusic::Analysis::SequenceFinder
 
     private
 
-    def kept?(move, model_move)
+    # Whether a move is the move at its place in the first model.
+    def kept?(moves, index)
+      move = moves[index]
+      model_move = moves[first + (index - first) % lag]
       move.steps == model_move.steps && move.span == model_move.span
     end
   end

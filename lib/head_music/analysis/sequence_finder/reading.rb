@@ -14,17 +14,8 @@ class HeadMusic::Analysis::SequenceFinder
     # the model does.
     def self.all(line, stretch)
       notes = line.notes[stretch.first, stretch.length]
-      [0, *changed_starts(line.moves, stretch)].map { |start| new(notes.drop(start), stretch.lag) }
+      [0, *stretch.changed_starts(line.moves)].map { |start| new(notes.drop(start), stretch.lag) }
     end
-
-    def self.changed_starts(moves, stretch)
-      lag = stretch.lag
-      (1..[stretch.length - 2 * lag, lag - 1].min).select do |start|
-        move, later = moves.values_at(stretch.first + start - 1, stretch.first + start - 1 + lag)
-        [move.steps, move.span] != [later.steps, later.span]
-      end
-    end
-    private_class_method :changed_starts
 
     def initialize(notes, model_length)
       @model_length = model_length
