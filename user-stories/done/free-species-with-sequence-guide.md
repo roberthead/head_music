@@ -3,8 +3,8 @@ metadata:
   created_at:   2026-11-15T15:20:00-05:00
   activated_at: 2026-11-28T19:48:23-08:00
   planned_at:   2026-11-28T20:18:58-08:00
-  finished_at:
-  updated_at:   2026-11-28T21:27:00-08:00
+  finished_at:  2026-11-28T21:26:58-08:00
+  updated_at:   2026-11-28T21:26:58-08:00
 -->
 
 # Story: Free Species with Sequence Guide
@@ -641,3 +641,24 @@ At `4e92ffd4`:
 - `bundle exec rake validate`: **exit 1**, from RuboCop alone. Its eleven offenses are all in the untracked planning scratch under `user-stories/tmp/sequence-prototype/`, which the task lints because it lints the working tree. The specs passed (20,148 examples, 0 failures). The steps it did not reach were run by hand: RuboCop over every tracked file, no offenses; `rake bundle:audit:check`, exit 0; `rake rubycritic`, exit 0, score 83.26, no file graded D or F.
 - `bundle exec rake spec`: exit 0. Line coverage 99.79%, branch 95.42%.
 - `MUSESCORE_FIXTURES=1 bundle exec rake oracles`: exit 0. 289 examples, 0 failures, 205 pending.
+
+## Learnings
+
+### What went well
+
+- **Checking the prototype's Bach rows in the score before writing the specs**, as the imitation story asked, made them evidence: all twelve held, and the built finder agreed with every row on its first run.
+- **A fuzzer of constructed sequences found what the hand examples and the inventions did not.** About 6,500 random models (three to seven notes, two to five statements, steps of a second to a fourth either way, unrelated lead-in notes) exposed five misreadings of plain three-statement sequences, each a few lines to fix, with every pinned Bach reading and the corpus snapshot unchanged. Run it while implementing a finder, not in review.
+- **Mutation fail-checks caught dead plan logic.** The plan's model choice sorted by whole statements, then notes in them, then model length; with the first key tied the second decides the third, so the third could never apply. "Every slice already in the chain is whole" was unreachable too. Removing each changed nothing, so both went.
+
+### What was surprising
+
+- **Building on `ImitationFinder`'s matcher leaves seam artifacts.** The matcher compares each statement with the one before, not with the model, so a whole statement after an altered one is lost, and a pickup that keeps its pitch is one sequence with rests between statements and none without them, because of `Matcher::Sweep#entry_move`. The remaining fix is matching against the model, which the story's "no second matcher" rule kept out.
+- **Mean match and summed match choose different readings.** Ranking readings by mean match preferred two exact statements to two exact and a cut-short third, and unpinned Invention 1's bars 9 to 11. The sum, the quantity `SequenceSettings#statements_fit` counts, keeps them.
+- **Joining every pair of touching stretches made whole restatements out of fragments**, breaking Invention 1 and the corpus counts. A join holds decision 4 only when each stretch already holds a whole restatement.
+- **Adding a guideline can raise a grade.** Four corpus rows graded higher on the new harmony leaf than on `free_species_harmony`: the always-adherent `AvoidOverlongSequences` joined a secondary tier of items scoring 0.02 to 0.24, and a partly met sequence item scored above weak primaries. Predict a new leaf's grades against the tier means, not as a uniform drop.
+- **`rake validate` lints the whole working tree, untracked files included.** It exited 1 on eleven offenses in the planning prototypes under `user-stories/tmp/`, though every tracked file was clean. `.rubocop.yml` now excludes `user-stories/tmp/**/*` (`26334e2d`), which also makes a bare `rubocop -a` safe for that scratch.
+
+### What to do differently next time
+
+- **Plan the comparison a repeated-pattern finder makes against its model**, not only against the statement before; an analysis built on a pairwise matcher inherits the matcher's view of what continues.
+- **For every sort key or clause in a plan, name the example it decides** before building it; a key that no example can reach is a sign the ordering was not thought through.
