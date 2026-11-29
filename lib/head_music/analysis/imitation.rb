@@ -11,6 +11,8 @@ module HeadMusic::Analysis; end
 # voice restates itself, as in a sequence.
 class HeadMusic::Analysis::Imitation
   DIRECTIONS = {1 => :ascending, 0 => :none, -1 => :descending}.freeze
+  INVERTIBLE = (2..7)
+  INVERSION_SUM = 9
 
   Agreement = Data.define(:steps, :span, :exact)
 
@@ -51,6 +53,13 @@ class HeadMusic::Analysis::Imitation
   def transposition_direction
     leader_note, follower_note = level_pair
     DIRECTIONS.fetch(follower_note.pitch <=> leader_note.pitch)
+  end
+
+  # The simple number of the level the follower answers at, counted upward:
+  # a fourth below and a fifth above both answer at the fifth.
+  def transposition_number
+    number = transposition.simple_number
+    (transposition_direction == :descending && INVERTIBLE.cover?(number)) ? INVERSION_SUM - number : number
   end
 
   def inverted? = @inverted

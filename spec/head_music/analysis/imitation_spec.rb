@@ -139,6 +139,28 @@ describe HeadMusic::Analysis::Imitation do
     end
   end
 
+  describe "#transposition_number" do
+    subject(:number) { imitations_in(flow_for(upper: "c2 d2|e f g2|a2 g2|c4|c4|]", lower: "z4|#{answer}")).first.transposition_number }
+
+    {
+      "a fourth below" => ["G,2 A,2|B, C D2|E2 D2|G,4|]", 5],
+      "a fifth below" => ["F,2 G,2|A, _B, C2|D2 C2|F,4|]", 4],
+      "an octave below" => ["C2 D2|E F G2|A2 G2|C4|]", 8],
+      "a seventh below" => ["D2 E2|F G A2|B2 A2|D4|]", 2]
+    }.each do |level, (answer, expected)|
+      context "when the follower answers #{level}" do
+        let(:answer) { answer }
+
+        it { is_expected.to eq expected }
+      end
+    end
+
+    it "counts upward as written when the follower answers above" do
+      flow = flow_for(upper: "z4|g2 a2|b c' d'2|e'2 d'2|g4|]", lower: "C2 D2|E F G2|A2 G2|C4|C4|]")
+      expect(imitations_in(flow).first.transposition_number).to eq 5
+    end
+  end
+
   context "with an imitation at the unison" do
     subject(:imitation) { imitations_in(flow).first }
 

@@ -198,15 +198,29 @@ describe HeadMusic::Style::Guidelines::ImitativeOpening do
   end
 
   describe "transposition:" do
-    {
+    answers = {
       "unison" => "z4|c2 d2|e f g2|a2 g2|f2 d2|c4|]",
       "octave" => "z4|C2 D2|E F G2|A2 G2|F2 D2|C4|]",
       "fifth" => "z4|G,2 A,2|B, C D2|E2 D2|F2 D2|C4|]",
       "fourth" => "z4|F,2 G,2|A, _B, C2|D2 C2|F2 D2|C4|]"
-    }.each do |interval, answer|
+    }
+
+    answers.each do |interval, answer|
       it "accepts imitation at the #{interval} by default" do
         expect(assessments(flow_for(upper: subject_line, lower: answer))).to all(be_adherent)
       end
+    end
+
+    # Named for the level answered at: an answer on G is at the fifth whether
+    # it lies a fifth above the subject or a fourth below.
+    it "reads an answer a fourth below as the fifth" do
+      flow = flow_for(upper: subject_line, lower: answers.fetch("fifth"))
+      expect([fitnesses(flow, transposition: 5), fitnesses(flow, transposition: 4)]).to eq [[1, 1], [penalty, penalty]]
+    end
+
+    it "reads an answer a fifth below as the fourth" do
+      flow = flow_for(upper: subject_line, lower: answers.fetch("fourth"))
+      expect([fitnesses(flow, transposition: 4), fitnesses(flow, transposition: 5)]).to eq [[1, 1], [penalty, penalty]]
     end
 
     it "discounts imitation at the second by one penalty factor by default" do

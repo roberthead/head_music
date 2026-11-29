@@ -16,6 +16,9 @@ class HeadMusic::Analysis::Sequence
 
   alias_method :step, :transposition
   alias_method :step_direction, :transposition_direction
+
+  # A sequence's step keeps its direction, which has a setting of its own.
+  def transposition_number = transposition.simple_number
   alias_method :delay, :offset
   alias_method :delay_in_bars, :offset_in_bars
 

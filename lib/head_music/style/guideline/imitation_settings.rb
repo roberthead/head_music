@@ -11,8 +11,8 @@ class HeadMusic::Style::Guideline
   #   dominant with the tonic), or :free (any kind, said outright)
   # transposition: the interval of imitation, or a list of them, each a
   #   number from 1 to 8, an interval, or an interval name. Compared by
-  #   simple number in either direction, so a twelfth above and a fifth
-  #   below are both the fifth.
+  #   the level answered at, so a twelfth above and a fourth below are both
+  #   the fifth, and a fifth below is the fourth.
   #
   # A setting left nil accepts anything.
   class ImitationSettings
@@ -112,7 +112,7 @@ class HeadMusic::Style::Guideline
     end
 
     def transposition_fit(imitation)
-      number = imitation.transposition.simple_number
+      number = imitation.transposition_number
       return 1 if transposition.nil? || transposition.include?(number)
 
       HeadMusic::PENALTY_FACTOR**transposition.map { |listed| steps_between(number, listed) }.min
