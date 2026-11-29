@@ -418,7 +418,7 @@ describe HeadMusic::Style::Guide do
     english_template_keys.select { |key| key.start_with?(*prefixes) }
   end
 
-  it "carries what the free and fifth species guides teach in every translated locale" do
+  it "carries what the free species, fifth species, and eighteenth-century guides teach in every translated locale" do
     missing = TRANSLATED_LOCALES.flat_map do |locale|
       (taught_template_keys - template_keys(locale)).map { |key| "#{locale}: #{key}" }
     end
