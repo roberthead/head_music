@@ -1,0 +1,124 @@
+module HeadMusic::Style; end
+
+class HeadMusic::Style::Guideline
+  # What an exercise may ask of an imitation, and how nearly an imitation
+  # gives it:
+  #
+  # offset: the delay between the two entries, a number of bars (1, 0.5) or a
+  #   rhythmic duration ("half", :dotted_half)
+  # kind: :real (the leader's intervals copied exactly, by semitones as well
+  #   as by steps) or :free (a tonal answer, or changed intervals or rhythm)
+  # transposition: the interval of imitation, or a list of them, each a
+  #   number from 1 to 8, an interval, or an interval name. Compared by
+  #   simple number in either direction, so a twelfth above and a fifth
+  #   below are both the fifth.
+  #
+  # A setting left nil accepts anything.
+  class ImitationSettings
+    KINDS = %i[real free].freeze
+    SIMPLE_NUMBERS = (1..8)
+    STEPS_PER_OCTAVE = 7
+
+    attr_reader :offset, :kind, :transposition
+
+    def initialize(offset: nil, kind: nil, transposition: nil)
+      @offset = normalized_offset(offset)
+      @kind = normalized_kind(kind)
+      @transposition = normalized_transposition(transposition)
+    end
+
+    def to_h
+      {offset: offset, kind: kind, transposition: transposition}
+    end
+
+    # 1 when the imitation gives everything asked for, and less in
+    # proportion to how far it misses.
+    def fit(imitation)
+      offset_fit(imitation) * kind_fit(imitation) * transposition_fit(imitation)
+    end
+
+    private
+
+    def normalized_offset(value)
+      return value if value.nil?
+      return positive_bars(value) if value.is_a?(Numeric)
+
+      HeadMusic::Rudiment::RhythmicDuration.get(value) ||
+        raise(ArgumentError, "offset: #{value.inspect} is neither a number of bars nor a rhythmic duration")
+    end
+
+    def positive_bars(value)
+      raise ArgumentError, "offset: must be greater than zero, got #{value.inspect}" unless value.real? && value.positive?
+
+      value.to_r
+    end
+
+    def normalized_kind(value)
+      return value if value.nil?
+      return value.to_sym if KINDS.include?(value.to_s.to_sym)
+
+      raise ArgumentError, "kind: #{value.inspect} is not one of #{KINDS.join(", ")}"
+    end
+
+    def normalized_transposition(value)
+      return value if value.nil?
+      raise ArgumentError, "transposition: needs at least one interval, or nil for any" if Array(value).empty?
+
+      Array(value).map { |entry| simple_number(entry) }.uniq.sort.freeze
+    end
+
+    def simple_number(entry)
+      number =
+        case entry
+        when Integer then entry
+        when HeadMusic::Analysis::DiatonicInterval then entry.simple_number
+        when String, Symbol then named_interval(entry)&.simple_number
+        end
+      return number if SIMPLE_NUMBERS.cover?(number)
+
+      raise ArgumentError, "transposition: #{entry.inspect} is not an interval number from 1 to 8, an interval, or an interval name"
+    end
+
+    # The interval parser answers some interval for most words (a fourth for
+    # "fifth") and fails inside itself on the rest, so a name counts only
+    # when the interval it yields has that name.
+    def named_interval(entry)
+      name = entry.to_s.tr("_", " ")
+      interval = HeadMusic::Analysis::DiatonicInterval.get(name)
+      interval if [interval.name, interval.shorthand].include?(name)
+    rescue NoMethodError
+      nil
+    end
+
+    # The smaller delay over the larger, so half the delay asked for and
+    # twice it miss alike.
+    def offset_fit(imitation)
+      return 1 if offset.nil?
+
+      actual, wanted = offset.is_a?(Rational) ? [imitation.delay_in_bars, offset] : [imitation.delay, offset.fraction]
+      [actual, wanted].min.fdiv([actual, wanted].max)
+    end
+
+    def kind_fit(imitation)
+      case kind
+      when :real then imitation.exact_match * (imitation.unchanged? ? 1 : HeadMusic::PENALTY_FACTOR)
+      when :free then (imitation.kind == :free) ? 1 : HeadMusic::PENALTY_FACTOR
+      else 1
+      end
+    end
+
+    def transposition_fit(imitation)
+      number = imitation.transposition.simple_number
+      return 1 if transposition.nil? || transposition.include?(number)
+
+      HeadMusic::PENALTY_FACTOR**transposition.map { |listed| steps_between(number, listed) }.min
+    end
+
+    # Counted around the octave, so a seventh is a step from an octave. An
+    # octave where only the unison was asked for is a step away too.
+    def steps_between(number, listed)
+      distance = (number - listed) % STEPS_PER_OCTAVE
+      [distance, STEPS_PER_OCTAVE - distance].min.clamp(1..)
+    end
+  end
+end

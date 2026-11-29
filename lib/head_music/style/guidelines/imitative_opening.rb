@@ -1,0 +1,118 @@
+# Module for style guidelines.
+module HeadMusic::Style::Guidelines; end
+
+# An opening in imitation: one voice begins alone, and the other enters with
+# the same opening after a delay while the first keeps going. Either voice
+# may lead, and both are marked alike.
+#
+# "The opening" has no fixed end. Of the imitations between the two voices,
+# the one graded is the one that scores best, and every note either voice
+# plays before its passage begins costs it a penalty factor, so an imitation
+# between the two entries counts in full and one that first appears late
+# counts for almost nothing. A loose imitation, a short one, and one under
+# which the leader falls silent each lower the grade in proportion.
+#
+# Configured with offset:, kind:, and transposition:, as ImitationSettings
+# reads them. By default any delay and either kind will do, at the unison,
+# octave, fifth, or fourth.
+class HeadMusic::Style::Guidelines::ImitativeOpening < HeadMusic::Style::Guideline
+  DEFAULT_TRANSPOSITIONS = [1, 4, 5, 8].freeze
+  KINDS = HeadMusic::Style::Guideline::ImitationSettings::KINDS
+  SETTING_NAMES = %i[offset kind transposition].freeze
+  # Shorter than the finder's own minimum, so a brief imitation at the entry
+  # is a near miss and not an absence.
+  MINIMUM_NOTES = 4
+  FULL_LENGTH = HeadMusic::Analysis::ImitationFinder::MINIMUM_NOTES
+  VIOLATIONS = %w[default loose missed_setting].freeze
+
+  # One imitation read as an opening: how closely it follows, and how nearly
+  # it gives what the settings ask for.
+  Reading = Data.define(:imitation, :closeness, :fit) do
+    def score = closeness * fit
+  end
+
+  def self.with(offset: nil, kind: nil, transposition: DEFAULT_TRANSPOSITIONS, **options)
+    super(**settings(offset: offset, kind: kind, transposition: transposition).to_h, **options)
+  end
+
+  def self.settings(transposition: DEFAULT_TRANSPOSITIONS, **options)
+    HeadMusic::Style::Guideline::ImitationSettings.new(transposition: transposition, **options)
+  end
+
+  def self.violation_keys(_config = {})
+    VIOLATIONS.map { |violation| "guidelines.#{template_key}.violations.#{violation}" }
+  end
+
+  def self.template_values(_config) = {}
+
+  def marks
+    return [] unless gradable? && score < 1
+
+    HeadMusic::Style::Mark.for_all(marked_notes, fitness: score)
+  end
+
+  # Three ways to fail: no imitation, one that follows loosely or late, and
+  # one that follows well but not as the settings ask.
+  def violation_key
+    keys = self.class.violation_keys
+    return keys.first unless gradable? && opening
+
+    (opening.closeness < 1) ? keys[1] : keys.last
+  end
+
+  private
+
+  def companion
+    cantus_firmus
+  end
+
+  def gradable?
+    notes.any? && companion&.notes&.any?
+  end
+
+  def score
+    opening ? opening.score : 0
+  end
+
+  def opening
+    return @opening if defined?(@opening)
+
+    @opening = readings.max_by(&:score)
+  end
+
+  def readings
+    finder = HeadMusic::Analysis::ImitationFinder.new(flow, minimum_notes: MINIMUM_NOTES)
+    imitations = finder.between(voice, companion) + finder.between(companion, voice)
+    imitations.map { |imitation| Reading.new(imitation: imitation, closeness: closeness(imitation), fit: settings.fit(imitation)) }
+  end
+
+  def settings
+    @settings ||= self.class.settings(**options.slice(*SETTING_NAMES))
+  end
+
+  def closeness(imitation)
+    imitation.match * length_share(imitation) * lead_in(imitation) * continuation(imitation)
+  end
+
+  def length_share(imitation)
+    [imitation.length.fdiv(FULL_LENGTH), 1].min
+  end
+
+  def lead_in(imitation)
+    HeadMusic::PENALTY_FACTOR**(imitation.leader_index + imitation.follower_index)
+  end
+
+  def continuation(imitation)
+    sounding = imitation.leader.notes.any? do |note|
+      note.position < imitation.follower_end_position && note.next_position > imitation.follower_position
+    end
+    sounding ? 1 : HeadMusic::PENALTY_FACTOR
+  end
+
+  def marked_notes
+    return notes.first(FULL_LENGTH) unless opening
+
+    imitation = opening.imitation
+    imitation.leader.equal?(voice) ? imitation.leader_notes : imitation.follower_notes
+  end
+end

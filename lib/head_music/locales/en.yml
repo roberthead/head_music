@@ -663,6 +663,13 @@ en:
         "8": "an octave"
         "10": "a tenth"
       guidelines:
+        imitative_opening:
+          name: "Imitative opening"
+          instruction: "Open in imitation: let one voice begin alone, then bring in the other with the same opening while the first continues."
+          violations:
+            default: "Open in imitation: the second voice to enter should begin with the first voice's opening."
+            loose: "Follow the leading voice more closely: begin the imitation on the entering voice's first note, and keep the leader's intervals and rhythm for longer."
+            missed_setting: "Imitate at the interval, after the delay, and with the strictness asked for."
         independent_textures:
           name: "Independent textures"
           instruction: "Give the voices different textures; let them share one species texture for no more than two bars."
