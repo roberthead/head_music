@@ -94,10 +94,11 @@ class HeadMusic::Style::Guidelines::ImitativeOpening < HeadMusic::Style::Guideli
     faithfulness(imitation) * length_share(imitation) * lead_in(imitation) * continuation(imitation)
   end
 
-  # A tonal answer changes its head because it should, so it follows in full
-  # unless a real answer was asked for.
+  # A tonal answer changes its head because it should. Where a real answer
+  # was asked for, the setting charges every move that is not exact, which
+  # takes in every move the match would charge.
   def faithfulness(imitation)
-    (imitation.tonal? && settings.kind != :real) ? 1 : imitation.match
+    (imitation.tonal? || settings.kind == :real) ? 1 : imitation.match
   end
 
   def length_share(imitation)

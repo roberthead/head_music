@@ -167,8 +167,8 @@ describe HeadMusic::Style::Guidelines::ImitativeOpening do
       expect(assessments(answered_at_the_octave, kind: :real)).to all(be_adherent)
     end
 
-    it "scores a tonal answer at its match and its exact share when real imitation is asked for" do
-      expect(fitnesses(tonal_answer, kind: :real)).to eq [0.9 * 0.8, 0.9 * 0.8]
+    it "scores a tonal answer at its exact share, charged once, when real imitation is asked for" do
+      expect(fitnesses(tonal_answer, kind: :real)).to eq [0.8, 0.8]
     end
 
     it "accepts a tonal answer in full when tonal or free imitation is asked for" do
