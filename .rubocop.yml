@@ -13,6 +13,7 @@ AllCops:
   Exclude:
     - public/**/*
     - vendor/**/*
+    - user-stories/tmp/**/*
   TargetRubyVersion: 3.3.0
 
 # Off in standard's config, so the lint job missed them; the security
