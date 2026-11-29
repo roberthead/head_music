@@ -64,10 +64,10 @@ describe HeadMusic::Analysis::Sequence::Statement do
   end
 
   context "with a changed rhythm" do
-    let(:statements) { statements_in("c e d c B c d e|d f e d c d2 f|e g f e d e f g|c'8|]", unit: "1/8") }
+    let(:statements) { statements_in("c e d c B c d e|d f e d c3/2 d/2 e f|e g f e d e f g|c'8|]", unit: "1/8") }
 
-    it "lowers the share of durations" do
-      expect(statements[1].duration_match).to be < 1
+    it "lowers the share of durations and keeps the intervals" do
+      expect([statements[1].duration_match, statements[1].interval_match]).to eq [5 / 7.0, 1.0]
     end
   end
 end

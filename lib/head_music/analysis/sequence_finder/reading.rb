@@ -8,9 +8,27 @@ class HeadMusic::Analysis::SequenceFinder
     Statement = HeadMusic::Analysis::Sequence::Statement
     private_constant :Statement
 
-    def initialize(line, imitation)
-      @model_length = imitation.lag
-      @slices = line.notes[imitation.leader_index, imitation.lag + imitation.length].each_slice(imitation.lag).to_a
+    # A reading from the first note, and from each note of the first model
+    # that a changed move leads to. The notes before a sequence can echo the
+    # end of its model at another level, and the stretch then begins before
+    # the model does.
+    def self.all(line, imitation)
+      stretch = line.notes[imitation.leader_index, imitation.lag + imitation.length]
+      [0, *changed_starts(line.moves, imitation)].map { |start| new(stretch.drop(start), imitation.lag) }
+    end
+
+    def self.changed_starts(moves, imitation)
+      lag = imitation.lag
+      (1..[imitation.length - lag, lag - 1].min).select do |start|
+        move, later = moves.values_at(imitation.leader_index + start - 1, imitation.leader_index + start - 1 + lag)
+        [move.steps, move.span] != [later.steps, later.span]
+      end
+    end
+    private_class_method :changed_starts
+
+    def initialize(notes, model_length)
+      @model_length = model_length
+      @slices = notes.each_slice(model_length).to_a
     end
 
     def sequences

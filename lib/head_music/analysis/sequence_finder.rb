@@ -45,7 +45,7 @@ class HeadMusic::Analysis::SequenceFinder
   # Every reading that moves to a new pitch level, before the model is chosen.
   def candidates(voice)
     line = @imitation_finder.line_for(voice)
-    @imitation_finder.between(voice, voice).flat_map { |imitation| Reading.new(line, imitation).sequences }
+    @imitation_finder.between(voice, voice).flat_map { |imitation| Reading.all(line, imitation).flat_map(&:sequences) }
       .reject { |sequence| (sequence.steps % STEPS_PER_OCTAVE).zero? }
   end
 
@@ -54,9 +54,11 @@ class HeadMusic::Analysis::SequenceFinder
   # The most whole statements first, which is the shortest model: the same
   # passage read at double its model has half the statements. Then the most
   # notes, so a figure and its restatement inside a longer model lose to it.
+  # Then the statements that match the model most, which is the reading
+  # that begins where the model does.
   def chosen(candidates)
     ranked = candidates.sort_by do |sequence|
-      [-sequence.statements.count(&:complete?), -sequence.model_length, sequence.index]
+      [-sequence.statements.count(&:complete?), -sequence.model_length, -sequence.statements.sum(&:match), sequence.index]
     end
     ranked.each_with_object([]) do |sequence, kept|
       kept << sequence if kept.none? { |other| mostly_inside?(sequence, other) }

@@ -255,6 +255,16 @@ describe HeadMusic::Analysis::SequenceFinder do
     end
   end
 
+  # G F E leads in, and is also how the model ends, so the line follows
+  # itself from the lead-in on.
+  context "with a lead-in that echoes the end of the model" do
+    let(:flow) { flow_for("g f e c e g f e|d f a g f e g b|a g c'6|]", unit: "1/8") }
+
+    it "begins the model where the pattern begins" do
+      expect(sequences.map { |sequence| [sequence.position.to_s, *shape(sequence), sequence.match] }).to eq [["1:2:480", 3, 5, "major second", :ascending, 1.0]]
+    end
+  end
+
   context "with rests between statements" do
     let(:flow) { flow_for("c e d z|d f e z|e g f z|c4|]") }
 
