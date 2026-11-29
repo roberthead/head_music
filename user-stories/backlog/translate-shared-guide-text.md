@@ -40,16 +40,16 @@ The gates and secondary craft are shared across the species guides, so translati
 
 About 200 guideline keys in each of five locales. Planning should split the work by tier or guideline group so each part can be reviewed on its own.
 
-### The review gap comes first
+### No native reader
 
-None of the translations written so far has been read by a native speaker, and this story would add roughly a thousand more strings with the same weakness. Getting the existing ones read ranks above starting this.
+No native speaker will review these translations (decided 2026-11-29). The translator is the authority: choose the term established in each language's counterpoint teaching, commit to it, and have a second pass check each sentence for meaning. The translations story's review found a German sentence that passed every spec and said the wrong thing.
 
 ### Carry over from the free species stories
 
 - Translated templates use digits for counts. `Template.number_word` spells eight counts in feminine forms, which is wrong for a bar in German and Russian.
 - A guide, its English strings, and its translations have to land in one commit, or the guard fails in between.
-- Vocabulary already chosen in each locale file (see the glossary in the translations story's plan) should be reused, and several coined terms are still waiting on a native reader.
-- Vocabulary settled on 2026-11-29: the final of a mode is `Finalis` in German and `финалис` in Russian (`la finale`, `la finale`, `la final` elsewhere), not a gloss such as `Schlusston`; the double neighbor is `опевание` in Russian. Russian non-chord tones are `проходящий звук`, `вспомогательный звук`, `брошенный вспомогательный звук` (textbook usage), while the leading tone stays `вводный тон`. The coined "free species" terms and the words for "texture" stand as provisional.
+- Vocabulary already chosen in each locale file (see the glossary in the translations story's plan) should be reused.
+- Vocabulary settled on 2026-11-29: the final of a mode is `Finalis` in German and `финалис` in Russian (`la finale`, `la finale`, `la final` elsewhere), not a gloss such as `Schlusston`; the double neighbor is `опевание` in Russian. Russian non-chord tones are `проходящий звук`, `вспомогательный звук`, `брошенный вспомогательный звук` (textbook usage), while the leading tone stays `вводный тон`. The coined "free species" terms (`freie Gattung`, `espèce libre`, `specie libera`, `especie libre`, `свободный разряд`) and the words for "texture" (`Satzweise`, `texture`, `scrittura`, `textura`, `фактура`) stand. Russian keeps `против cantus firmus`.
 
 ### Display names
 
