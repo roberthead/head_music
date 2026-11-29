@@ -442,7 +442,7 @@ describe HeadMusic::Style::Guide do
   # the gender and case of each language's word for "bar".
   describe "the configured bar counts" do
     let(:bar_count) { HeadMusic::Style::Guidelines::BarCount }
-    let(:limits) { [1, 2, 5, 21, 8.., ..12, ..1, 8..12] }
+    let(:limits) { [1, 2, 5, 21, 8.., 2.., 21.., ..12, ..3, ..1, 8..12] }
 
     def bar_count_sentences(locale, bars)
       item = bar_count.with(bars)
@@ -456,9 +456,11 @@ describe HeadMusic::Style::Guide do
       end
     end
 
-    def exact_wording(count)
-      bar_count_sentences(:ru, count).first.delete("0-9")
+    def russian_wording(bars)
+      bar_count_sentences(:ru, bars).first.delete("0-9")
     end
+
+    def exact_wording(count) = russian_wording(count)
 
     TRANSLATED_LOCALES.each do |locale|
       it "renders every form in #{locale}" do
@@ -490,6 +492,18 @@ describe HeadMusic::Style::Guide do
     it "declines the Russian noun by the count" do
       expect([1, 2, 5].map { |count| exact_wording(count) }.uniq.size).to eq 3
       expect(exact_wording(21)).to eq exact_wording(1)
+    end
+
+    # After «не менее» and «не более» the noun is genitive: singular for 1 and
+    # 21, plural for the rest.
+    [[:at_least, ->(count) { count.. }], [:at_most, ->(count) { ..count }]].each do |form, limit|
+      it "declines the Russian noun after a limit in the #{form} form" do
+        wording = ->(count) { russian_wording(limit.call(count)) }
+
+        expect(wording.call(2)).not_to eq wording.call(1)
+        expect(wording.call(5)).to eq wording.call(2)
+        expect(wording.call(21)).to eq wording.call(1)
+      end
     end
   end
 
