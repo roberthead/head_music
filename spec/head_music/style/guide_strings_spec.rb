@@ -150,8 +150,8 @@ describe HeadMusic::Style::Guide do
   # A canary: meant to fail when a guide or item is added, so the addition
   # gets swept. Update the numbers; do not loosen them.
   it "covers every registry entry" do
-    expect(guides.size).to eq 33
-    expect(items.size).to eq 78
+    expect(guides.size).to eq 35
+    expect(items.size).to eq 79
   end
 
   # display_name, not name: the name methods return Ruby class names. Shared

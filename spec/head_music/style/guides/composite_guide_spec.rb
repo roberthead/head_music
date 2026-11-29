@@ -18,7 +18,8 @@ describe HeadMusic::Style::Guides::CompositeGuide do
       "fourth_species" => %w[fourth_species_melody fourth_species_harmony],
       "fifth_species" => %w[fifth_species_melody fifth_species_harmony],
       "first_three_species" => %w[first_three_species_melody first_three_species_harmony],
-      "free_species" => %w[free_species_melody free_species_harmony]
+      "free_species" => %w[free_species_melody free_species_harmony],
+      "free_species_with_imitation" => %w[free_species_melody free_species_with_imitation_harmony]
     }
 
     expected_members.each do |key, member_keys|
@@ -30,7 +31,7 @@ describe HeadMusic::Style::Guides::CompositeGuide do
       end
     end
 
-    it "registers one composite per species and no more" do
+    it "registers these composites and no more" do
       composites = HeadMusic::Style::Guide.all.select(&:composite?)
 
       expect(composites.map(&:key)).to match_array expected_members.keys
@@ -209,6 +210,43 @@ describe HeadMusic::Style::Guides::CompositeGuide do
 
     it "raises for a species composite whose members take no configuration" do
       expect { guide.with(bars: 8) }.to raise_error(ArgumentError, /bars/)
+    end
+
+    context "with the free species with imitation guide" do
+      let(:with_imitation) { HeadMusic::Style::Guide.get!("free_species_with_imitation") }
+      let(:configured) do
+        with_imitation.with(offset: 1, kind: :real, transposition: :perfect_fifth, bars: 8..12, dotted_rhythms: true)
+      end
+
+      it "routes each option to the member that takes it" do
+        expect(configured.guides).to eq [
+          HeadMusic::Style::Guides::FreeSpeciesMelody.with(dotted_rhythms: true),
+          HeadMusic::Style::Guides::FreeSpeciesWithImitationHarmony.with(offset: 1, kind: :real, transposition: :perfect_fifth, bars: 8..12)
+        ]
+      end
+
+      it "passes the imitation settings through to the guideline" do
+        imitative_opening = configured.items_by_tier[:primary].detect do |item|
+          item.guideline == HeadMusic::Style::Guidelines::ImitativeOpening
+        end
+        expect(imitative_opening.config).to eq(offset: 1, kind: :real, transposition: [5])
+      end
+
+      it "keeps the registered guide's display name and instruction" do
+        expect([configured.display_name, configured.instruction]).to eq ["Free Species With Imitation", with_imitation.instruction]
+      end
+
+      it "has no key" do
+        expect(configured.key).to be_nil
+      end
+
+      it "raises for an option no member takes, naming it" do
+        expect { with_imitation.with(contour: :arch) }.to raise_error(ArgumentError, /takes no option: contour/)
+      end
+
+      it "raises for a setting the guideline cannot read" do
+        expect { with_imitation.with(kind: :strict) }.to raise_error(ArgumentError, /kind:/)
+      end
     end
   end
 end

@@ -24,7 +24,8 @@ class HeadMusic::Style::Guide
     HeadMusic::Style::Guides::FifthSpeciesMelody,
     HeadMusic::Style::Guides::FifthSpeciesHarmony,
     HeadMusic::Style::Guides::FreeSpeciesMelody,
-    HeadMusic::Style::Guides::FreeSpeciesHarmony
+    HeadMusic::Style::Guides::FreeSpeciesHarmony,
+    HeadMusic::Style::Guides::FreeSpeciesWithImitationHarmony
   ].freeze
 
   # Why the registry is an explicit list: no inherited hook or constant scan
@@ -54,7 +55,8 @@ class HeadMusic::Style::Guide
     "fourth_species" => %w[fourth_species_melody fourth_species_harmony],
     "fifth_species" => %w[fifth_species_melody fifth_species_harmony],
     "first_three_species" => %w[first_three_species_melody first_three_species_harmony],
-    "free_species" => %w[free_species_melody free_species_harmony]
+    "free_species" => %w[free_species_melody free_species_harmony],
+    "free_species_with_imitation" => %w[free_species_melody free_species_with_imitation_harmony]
   }.freeze
 
   # Two passes, because a composite names entries the first pass built. Merged

@@ -13,8 +13,8 @@ describe HeadMusic::Style::Guides::Base do
     expect(melodic_guides.length).to eq 17
   end
 
-  it "recognizes eight harmonic guides" do
-    expect(harmonic_guides.length).to eq 8
+  it "recognizes nine harmonic guides" do
+    expect(harmonic_guides.length).to eq 9
   end
 
   # Guards the explicit registry list against drift when a guide class is added.
@@ -129,6 +129,13 @@ describe HeadMusic::Style::Guides::Base do
         ApproachPerfectionContrarily AvoidCrossingVoices AvoidOverlappingVoices BeginCambiataOnDownbeat
         ClausulaVera ConsonantDownbeats ContinueAfterDoubleNeighbor FreeDissonanceTreatment IndependentTextures
         MinimumNotes NoParallelPerfectAcrossBarline NoParallelPerfectOnDownbeats
+        NoParallelPerfectWithSyncopation NoStrongBeatUnisons PreferContraryMotion PreferImperfect
+        SetAgainstAnotherVoice
+      ],
+      "free_species_with_imitation_harmony" => %w[
+        ApproachPerfectionContrarily AvoidCrossingVoices AvoidOverlappingVoices BeginCambiataOnDownbeat
+        ClausulaVera ConsonantDownbeats ContinueAfterDoubleNeighbor FreeDissonanceTreatment ImitativeOpening
+        IndependentTextures MinimumNotes NoParallelPerfectAcrossBarline NoParallelPerfectOnDownbeats
         NoParallelPerfectWithSyncopation NoStrongBeatUnisons PreferContraryMotion PreferImperfect
         SetAgainstAnotherVoice
       ]
