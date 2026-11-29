@@ -16,26 +16,9 @@ module HeadMusic::Style::Guidelines; end
 # lines stepping in parallel dissonances explain nothing.
 class HeadMusic::Style::Guidelines::FreeDissonanceTreatment < HeadMusic::Style::Guideline
   include HeadMusic::Style::Guideline::FigurePlacement
-
-  def marks
-    return [] unless companion&.notes&.any?
-
-    HeadMusic::Style::Mark.for_each(faulty_notes.select { |note| note.voice == voice }.uniq.sort_by(&:position))
-  end
+  include HeadMusic::Style::Guideline::VoicePairDissonance
 
   private
-
-  def companion
-    cantus_firmus
-  end
-
-  def faulty_notes
-    dissonant_positions.flat_map { |position| faults_at(position) }
-  end
-
-  def dissonant_positions
-    positions.select { |position| dissonant_at?(position) }
-  end
 
   def faults_at(position)
     sounding = sounding_notes(position)
@@ -46,10 +29,6 @@ class HeadMusic::Style::Guidelines::FreeDissonanceTreatment < HeadMusic::Style::
     return (properly_suspended?(suspended, position) ? [] : [suspended]) if suspended
 
     attackers
-  end
-
-  def sounding_notes(position)
-    [voice, companion].filter_map { |part| part.note_at(position) }
   end
 
   # Held into a strong beat from a weaker one, or struck again there.
@@ -75,11 +54,7 @@ class HeadMusic::Style::Guidelines::FreeDissonanceTreatment < HeadMusic::Style::
   # strong beat after the suspension. Whatever comes between is judged as a
   # dissonance of its own.
   def resolution(note, position)
-    deadline = next_strong_beat(next_strong_beat(position))
-    line = note.voice.notes
-    line[(line.index(note) + 1)..]
-      .take_while { |later| later.position <= deadline }
-      .detect { |later| resolves?(note, later) }
+    notes_within_two_strong_beats(note.voice.notes, note, position).detect { |later| resolves?(note, later) }
   end
 
   def resolves?(suspension, later)
@@ -104,20 +79,5 @@ class HeadMusic::Style::Guidelines::FreeDissonanceTreatment < HeadMusic::Style::
       melodic_intervals: line.melodic_intervals,
       dissonant: ->(note) { !consonant_note?(note) }
     )
-  end
-
-  def consonant_note?(note)
-    !dissonant_between?(note.voice, note.position)
-  end
-
-  def dissonant_at?(position)
-    dissonant_between?(voice, position)
-  end
-
-  # Nil-safe: where either voice is silent, nothing is dissonant.
-  def dissonant_between?(line, position)
-    other = (line == voice) ? companion : voice
-    interval = HeadMusic::Analysis::HarmonicInterval.new(other, line, position)
-    interval.notes.length == 2 && interval.dissonance?(:two_part_harmony)
   end
 end
