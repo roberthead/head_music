@@ -12,46 +12,34 @@ module HeadMusic::Analysis; end
 class HeadMusic::Analysis::Imitation
   DIRECTIONS = {1 => :ascending, 0 => :none, -1 => :descending}.freeze
 
-  attr_reader :leader_notes, :follower_notes, :duration_scale, :transposition
+  Agreement = Data.define(:steps, :span, :exact)
+
+  attr_reader :duration_scale, :transposition
+
+  delegate :voice, :notes, :position, :end_position, :index, :end_index, to: :leader_passage, prefix: :leader
+  delegate :voice, :notes, :position, :end_position, :index, :end_index, to: :follower_passage, prefix: :follower
+
+  alias_method :leader, :leader_voice
+  alias_method :follower, :follower_voice
 
   def initialize(leader_line_notes, follower_line_notes, inverted: false, duration_scale: 1)
-    @leader_line_notes = leader_line_notes.freeze
-    @follower_line_notes = follower_line_notes.freeze
-    @leader_notes = leader_line_notes.map(&:voice_event).freeze
-    @follower_notes = follower_line_notes.map(&:voice_event).freeze
+    @leader_passage = Passage.new(leader_line_notes)
+    @follower_passage = Passage.new(follower_line_notes)
     @inverted = inverted
     @duration_scale = duration_scale.to_r
-    @agreements = move_pairs.map { |pair| agreement(*pair) }.freeze
+    @agreements = leader_passage.moves.zip(follower_passage.moves).map { |pair| agreement(*pair) }.freeze
     @transposition = HeadMusic::Analysis::DiatonicInterval.new(*level_pair.map(&:pitch))
     freeze
   end
 
-  def leader = leader_notes.first.voice
-
-  def follower = follower_notes.first.voice
-
   def length = leader_notes.length
-
-  def leader_position = leader_notes.first.position
-
-  def follower_position = follower_notes.first.position
-
-  def leader_end_position = leader_notes.last.next_position
-
-  def follower_end_position = follower_notes.last.next_position
-
-  def leader_index = @leader_line_notes.first.index
-
-  def follower_index = @follower_line_notes.first.index
-
-  def follower_end_index = @follower_line_notes.last.index
 
   # For one voice against itself, the length of the model in notes.
   def lag = follower_index - leader_index
 
   # In whole notes, so it compares with RhythmicDuration#fraction.
   def delay
-    Rational(@follower_line_notes.first.onset - @leader_line_notes.first.onset, HeadMusic::Rudiment::Rhythm::SUBTICKS_PER_WHOLE)
+    Rational(follower_passage.onset - leader_passage.onset, HeadMusic::Rudiment::Rhythm::SUBTICKS_PER_WHOLE)
   end
 
   def delay_in_bars
@@ -101,12 +89,7 @@ class HeadMusic::Analysis::Imitation
 
   private
 
-  Agreement = Data.define(:steps, :span, :exact)
-
-  def move_pairs
-    line = HeadMusic::Analysis::ImitationFinder::Line
-    line.moves(@leader_line_notes).zip(line.moves(@follower_line_notes))
-  end
+  attr_reader :leader_passage, :follower_passage
 
   def agreement(leader_move, follower_move)
     sign = inverted? ? -1 : 1
