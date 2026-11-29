@@ -34,6 +34,10 @@ describe HeadMusic::Style::Guideline::SequenceSettings do
     end
   end
 
+  it "takes no tonal kind, which belongs to an answer and not to a sequence" do
+    expect { described_class.new(kind: :tonal) }.to raise_error(ArgumentError, "kind: :tonal is not one of real, free")
+  end
+
   it "names the directions it accepts" do
     expect { described_class.new(direction: :sideways) }.to raise_error(ArgumentError, "direction: :sideways is not one of ascending, descending")
   end

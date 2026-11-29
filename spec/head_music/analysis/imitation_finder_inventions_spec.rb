@@ -80,7 +80,7 @@ describe HeadMusic::Analysis::ImitationFinder do
       facts: {
         leader: :first, leader_span: %w[1:1:000 3:2:000], follower_span: %w[2:1:000 4:2:000], length: 18,
         delay: Rational(9, 8), delay_in_bars: 1, transposition: ["perfect eleventh", :descending],
-        changes: [], shares: [16 / 17.0, 1.0], kind: :free
+        changes: [], shares: [16 / 17.0, 1.0], kind: :tonal
       },
       leader_pitches: %w[G4 B4 D5 B4 G4 D5 B4 G4 G5 F♯5 D5 A5 F♯5 D5 A5 F♯5 D5 G5]
     }

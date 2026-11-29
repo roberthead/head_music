@@ -29,6 +29,7 @@ class HeadMusic::Analysis::Imitation
     @duration_scale = duration_scale.to_r
     @agreements = leader_passage.moves.zip(follower_passage.moves).map { |pair| agreement(*pair) }.freeze
     @transposition = HeadMusic::Analysis::DiatonicInterval.new(*level_pair.map(&:pitch))
+    @tonal = tonal_answer?
     freeze
   end
 
@@ -74,7 +75,15 @@ class HeadMusic::Analysis::Imitation
 
   def real? = unchanged? && @agreements.all?(&:exact)
 
-  def kind = real? ? :real : :free
+  # The proper answer at the fifth: the subject's dominant answered by the
+  # tonic at the head, and nothing else changed.
+  def tonal? = @tonal
+
+  def kind
+    return :real if real?
+
+    tonal? ? :tonal : :free
+  end
 
   def self_imitation? = leader.equal?(follower)
 
@@ -100,6 +109,13 @@ class HeadMusic::Analysis::Imitation
 
   def share(aspect)
     @agreements.count(&aspect).fdiv(@agreements.length)
+  end
+
+  def tonal_answer?
+    return false unless unchanged? && duration_match == 1 && !real?
+
+    level = level_pair.map(&:pitch).then { |leader_pitch, follower_pitch| leader_pitch.steps_to(follower_pitch) }
+    TonalAnswer.new(leader_notes, follower_notes, level: level).tonal?
   end
 
   # The notes at the first move the follower keeps whole, so a tonal answer

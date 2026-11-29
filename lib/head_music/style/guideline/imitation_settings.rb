@@ -7,7 +7,8 @@ class HeadMusic::Style::Guideline
   # offset: the delay between the two entries, a number of bars (1, 0.5) or a
   #   rhythmic duration ("half", :dotted_half)
   # kind: :real (the leader's intervals copied exactly, by semitones as well
-  #   as by steps) or :free (a tonal answer, or changed intervals or rhythm)
+  #   as by steps), :tonal (an answer at the fifth whose head answers the
+  #   dominant with the tonic), or :free (anything but real)
   # transposition: the interval of imitation, or a list of them, each a
   #   number from 1 to 8, an interval, or an interval name. Compared by
   #   simple number in either direction, so a twelfth above and a fifth
@@ -15,7 +16,7 @@ class HeadMusic::Style::Guideline
   #
   # A setting left nil accepts anything.
   class ImitationSettings
-    KINDS = %i[real free].freeze
+    KINDS = %i[real tonal free].freeze
     SIMPLE_NUMBERS = (1..8)
     STEPS_PER_OCTAVE = 7
 
@@ -105,7 +106,8 @@ class HeadMusic::Style::Guideline
     def kind_fit(imitation)
       case kind
       when :real then imitation.exact_match * (imitation.unchanged? ? 1 : HeadMusic::PENALTY_FACTOR)
-      when :free then (imitation.kind == :free) ? 1 : HeadMusic::PENALTY_FACTOR
+      when :tonal then (imitation.kind == :tonal) ? 1 : HeadMusic::PENALTY_FACTOR
+      when :free then (imitation.kind == :real) ? HeadMusic::PENALTY_FACTOR : 1
       else 1
       end
     end

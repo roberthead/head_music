@@ -26,6 +26,7 @@ describe HeadMusic::Style::Guidelines::ImitativeOpening do
   let(:subject_line) { "c2 d2|e f g2|a2 g2|f e d2|c4|]" }
   let(:answered_at_the_octave) { flow_for(upper: subject_line, lower: "z4|C2 D2|E F G2|A2 G2|F2 D2|C4|]") }
   let(:tonal_answer) { flow_for(upper: "z4|z4|g2 c'2|e' d' c' b|a g a b|c'4|]", lower: "C2 G2|A G F E|D C D E|F2 D2|G2 G,2|C4|]") }
+  let(:changed_head) { flow_for(upper: "z4|z4|g2 b2|e' d' c' b|a g a b|c'4|]", lower: "C2 G2|A G F E|D C D E|F2 D2|G2 G,2|C4|]") }
   let(:answered_after_two_bars) { flow_for(upper: "c2 d2|e f g2|a2 g2|f e d2|c4|c4|]", lower: "z4|z4|C2 D2|E F G2|A2 G2|C4|]") }
   let(:answered_at_the_second) { flow_for(upper: subject_line, lower: "z4|d2 e2|f g a2|b2 a2|f2 d2|c4|]") }
   let(:without_imitation) { flow_for(upper: "c4|d4|e4|c4|]", lower: "C4|B,4|G,4|C4|]") }
@@ -53,7 +54,13 @@ describe HeadMusic::Style::Guidelines::ImitativeOpening do
   end
 
   context "with a tonal answer" do
-    let(:found) { assessments(tonal_answer) }
+    it "marks neither voice" do
+      expect(assessments(tonal_answer)).to all(be_adherent)
+    end
+  end
+
+  context "with an answer whose head is changed some other way" do
+    let(:found) { assessments(changed_head) }
 
     it "scores its match in both voices alike" do
       expect(found.map(&:fitness)).to eq [0.9, 0.9]
@@ -160,12 +167,24 @@ describe HeadMusic::Style::Guidelines::ImitativeOpening do
       expect(assessments(answered_at_the_octave, kind: :real)).to all(be_adherent)
     end
 
-    it "scores a tonal answer lower when real imitation is asked for" do
-      expect(fitnesses(tonal_answer, kind: :real).first).to be < fitnesses(tonal_answer).first
+    it "scores a tonal answer at its match and its exact share when real imitation is asked for" do
+      expect(fitnesses(tonal_answer, kind: :real)).to eq [0.9 * 0.8, 0.9 * 0.8]
     end
 
-    it "accepts a tonal answer as free at its own match" do
-      expect(fitnesses(tonal_answer, kind: :free)).to eq [0.9, 0.9]
+    it "accepts a tonal answer in full when tonal or free imitation is asked for" do
+      expect(%i[tonal free].map { |kind| fitnesses(tonal_answer, kind: kind) }).to all eq [1, 1]
+    end
+
+    it "discounts a real imitation by one penalty factor when a tonal answer is asked for" do
+      expect(fitnesses(answered_at_the_octave, kind: :tonal)).to eq [penalty, penalty]
+    end
+
+    it "discounts a changed head that is no tonal answer by one penalty factor more when one is asked for" do
+      expect(fitnesses(changed_head, kind: :tonal)).to eq [0.9 * penalty, 0.9 * penalty]
+    end
+
+    it "accepts a changed head as free at its own match" do
+      expect(fitnesses(changed_head, kind: :free)).to eq [0.9, 0.9]
     end
 
     it "discounts a real imitation by one penalty factor when free imitation is asked for" do
@@ -239,7 +258,7 @@ describe HeadMusic::Style::Guidelines::ImitativeOpening do
     end
 
     it "names the kinds it accepts" do
-      expect { described_class.with(kind: :strict) }.to raise_error(ArgumentError, "kind: :strict is not one of real, free")
+      expect { described_class.with(kind: :strict) }.to raise_error(ArgumentError, "kind: :strict is not one of real, tonal, free")
     end
 
     it "takes a DiatonicInterval" do
@@ -319,14 +338,10 @@ describe HeadMusic::Style::Guidelines::ImitativeOpening do
       expect(fitnesses(invention_one, offset: 1)).to eq [0.5, 0.5]
     end
 
-    %w[04 08].each do |number|
+    %w[04 08 10].each do |number|
       it "accepts the opening of No. #{number.to_i}" do
         expect(assessments(kern_opening(fixtures, number))).to all(be_adherent)
       end
-    end
-
-    it "scores the tonal answer of No. 10 at its match" do
-      expect(fitnesses(kern_opening(fixtures, "10"))).to eq [(16 / 17.0 + 1) / 2] * 2
     end
   end
 end

@@ -80,6 +80,65 @@ describe HeadMusic::Analysis::Imitation do
     it { is_expected.not_to be_real }
   end
 
+  describe "a tonal answer" do
+    subject(:kind) { imitations_in(flow).first.kind }
+
+    let(:subject_line) { "C2 G2|A G F E|D C D E|F2 D2|G2 G,2|C4|]" }
+    let(:flow) { flow_for(upper: "z4|z4|#{answer}", lower: subject_line) }
+
+    context "when the answer at the fifth gives the tonic for the subject's dominant at its head" do
+      let(:answer) { "g2 c'2|e' d' c' b|a g a b|c'4|]" }
+
+      it { is_expected.to eq :tonal }
+    end
+
+    context "when it answers a fourth below" do
+      let(:flow) { flow_for(upper: "c2 g2|a g f e|d c d e|f2 d2|g4|c4|]", lower: "z4|z4|G,2 C2|E D C B,|A, G, A, B,|C4|]") }
+
+      it { is_expected.to eq :tonal }
+    end
+
+    context "when the subject begins on the dominant" do
+      let(:subject_line) { "G2 F2|E D C D|E F G E|F2 D2|G2 G,2|C4|]" }
+      let(:answer) { "c'2 c'2|b a g a|b c' d' b|c'4|]" }
+
+      it { is_expected.to eq :tonal }
+    end
+
+    # Bach's Invention 10: the subject turns to the dominant and the answer
+    # comes home, a fourth above from there to its end.
+    context "when the answer drops to the fourth and stays there" do
+      let(:subject_line) { "C E G E|c B G d|B G c2|C4|C4|C4|]" }
+      let(:answer) { "g b d' b|g' e' c' g'|e' c' f'2|c'4|]" }
+
+      it { is_expected.to eq :tonal }
+    end
+
+    context "when the head gives some other note for the dominant" do
+      let(:answer) { "g2 b2|e' d' c' b|a g a b|c'4|]" }
+
+      it { is_expected.to eq :free }
+    end
+
+    context "when the head lowers a note that is not the dominant" do
+      let(:answer) { "f2 d'2|e' d' c' b|a g a b|c'4|]" }
+
+      it { is_expected.to eq :free }
+    end
+
+    context "when the changed head answers at the octave" do
+      let(:answer) { "c'2 f'2|a' g' f' e'|d' c' d' e'|c'4|]" }
+
+      it { is_expected.to eq :free }
+    end
+
+    context "when the answer at the fifth changes nothing" do
+      let(:answer) { "g2 d'2|e' d' c' b|a g a b|c'4|]" }
+
+      it { is_expected.to eq :real }
+    end
+  end
+
   context "with an imitation at the unison" do
     subject(:imitation) { imitations_in(flow).first }
 

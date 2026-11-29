@@ -13,7 +13,7 @@ module HeadMusic::Style::Guidelines; end
 # which the leader falls silent each lower the grade in proportion.
 #
 # Configured with offset:, kind:, and transposition:, as ImitationSettings
-# reads them. By default any delay and either kind will do, at the unison,
+# reads them. By default any delay and any kind will do, at the unison,
 # octave, fifth, or fourth.
 class HeadMusic::Style::Guidelines::ImitativeOpening < HeadMusic::Style::Guideline
   DEFAULT_TRANSPOSITIONS = [1, 4, 5, 8].freeze
@@ -91,7 +91,13 @@ class HeadMusic::Style::Guidelines::ImitativeOpening < HeadMusic::Style::Guideli
   end
 
   def closeness(imitation)
-    imitation.match * length_share(imitation) * lead_in(imitation) * continuation(imitation)
+    faithfulness(imitation) * length_share(imitation) * lead_in(imitation) * continuation(imitation)
+  end
+
+  # A tonal answer changes its head because it should, so it follows in full
+  # unless a real answer was asked for.
+  def faithfulness(imitation)
+    (imitation.tonal? && settings.kind != :real) ? 1 : imitation.match
   end
 
   def length_share(imitation)

@@ -59,7 +59,7 @@ describe HeadMusic::Analysis::ImitationFinder do
     end
 
     it "lowers the share of intervals and keeps the share of durations" do
-      expect([found.interval_match, found.duration_match, found.kind]).to eq [0.8, 1.0, :free]
+      expect([found.interval_match, found.duration_match, found.kind]).to eq [0.8, 1.0, :tonal]
     end
 
     it "reports the level of the body, not of the changed head" do

@@ -9,6 +9,7 @@ class HeadMusic::Style::Guideline
     DEFAULT_STATEMENTS = 3
     SMALLEST_STATEMENTS = 2
     DIRECTIONS = %i[ascending descending].freeze
+    KINDS = %i[real free].freeze
 
     attr_reader :statements, :direction
 
@@ -17,6 +18,7 @@ class HeadMusic::Style::Guideline
     def initialize(statements: DEFAULT_STATEMENTS, direction: nil, offset: nil, kind: nil, transposition: nil)
       @statements = normalized_statements(statements)
       @direction = HeadMusic::Style::Guideline::ImitationSettings.choice(:direction, direction, DIRECTIONS)
+      kind = HeadMusic::Style::Guideline::ImitationSettings.choice(:kind, kind, KINDS)
       @shared = HeadMusic::Style::Guideline::ImitationSettings.new(offset: offset, kind: kind, transposition: transposition)
     end
 
