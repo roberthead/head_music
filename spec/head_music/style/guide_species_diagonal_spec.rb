@@ -42,12 +42,12 @@ describe HeadMusic::Style::Guide do
     [own, others]
   end
 
-  # first_three_species is a union of species rather than one, and free_species
-  # and free_species_with_imitation set no cantus firmus, so none of them has a
-  # diagonal to sit on.
+  # first_three_species is a union of species rather than one, and free_species,
+  # free_species_with_imitation, and free_species_with_sequence set no cantus
+  # firmus, so none of them has a diagonal to sit on.
   it "has a fixture for every species composite" do
     expect(fixtures_by_species.keys.sort)
-      .to eq((described_class::COMPOSITE_MEMBERS.keys - %w[first_three_species free_species free_species_with_imitation]).sort)
+      .to eq((described_class::COMPOSITE_MEMBERS.keys - %w[first_three_species free_species free_species_with_imitation free_species_with_sequence]).sort)
   end
 
   fixtures_by_species.each_key do |species|

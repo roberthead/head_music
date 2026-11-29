@@ -19,7 +19,8 @@ describe HeadMusic::Style::Guides::CompositeGuide do
       "fifth_species" => %w[fifth_species_melody fifth_species_harmony],
       "first_three_species" => %w[first_three_species_melody first_three_species_harmony],
       "free_species" => %w[free_species_melody free_species_harmony],
-      "free_species_with_imitation" => %w[free_species_melody free_species_with_imitation_harmony]
+      "free_species_with_imitation" => %w[free_species_melody free_species_with_imitation_harmony],
+      "free_species_with_sequence" => %w[free_species_melody free_species_with_sequence_harmony]
     }
 
     expected_members.each do |key, member_keys|
@@ -246,6 +247,50 @@ describe HeadMusic::Style::Guides::CompositeGuide do
 
       it "raises for a setting the guideline cannot read" do
         expect { with_imitation.with(kind: :strict) }.to raise_error(ArgumentError, /kind:/)
+      end
+    end
+
+    context "with the free species with sequence guide" do
+      let(:with_sequence) { HeadMusic::Style::Guide.get!("free_species_with_sequence") }
+      let(:settings) { {statements: 4, offset: 1, kind: :real, transposition: :major_second, direction: :descending} }
+      let(:configured) { with_sequence.with(**settings, bars: 8..12, dotted_rhythms: true) }
+
+      it "routes each option to the member that takes it" do
+        expect(configured.guides).to eq [
+          HeadMusic::Style::Guides::FreeSpeciesMelody.with(dotted_rhythms: true),
+          HeadMusic::Style::Guides::FreeSpeciesWithSequenceHarmony.with(**settings, bars: 8..12)
+        ]
+      end
+
+      it "passes the sequence settings through to the guideline" do
+        sequential_passage = configured.items_by_tier[:primary].detect do |item|
+          item.guideline == HeadMusic::Style::Guidelines::SequentialPassage
+        end
+        expect(sequential_passage.config).to eq(statements: 4, offset: 1, kind: :real, transposition: [2], direction: :descending)
+      end
+
+      it "keeps the registered guide's display name and instruction" do
+        expect([configured.display_name, configured.instruction]).to eq ["Free Species With Sequence", with_sequence.instruction]
+      end
+
+      it "says that it asks for what the species guides avoid" do
+        expect(with_sequence.instruction).to include("The species guides have you avoid sequences; this guide asks for one on purpose.")
+      end
+
+      it "has no key" do
+        expect(configured.key).to be_nil
+      end
+
+      it "raises for an option no member takes, naming it" do
+        expect { with_sequence.with(contour: :arch) }.to raise_error(ArgumentError, /takes no option: contour/)
+      end
+
+      it "raises for too few statements" do
+        expect { with_sequence.with(statements: 1) }.to raise_error(ArgumentError, /statements:/)
+      end
+
+      it "raises for a direction the guideline cannot read" do
+        expect { with_sequence.with(direction: :sideways) }.to raise_error(ArgumentError, /direction:/)
       end
     end
   end

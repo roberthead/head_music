@@ -14,7 +14,7 @@ describe HeadMusic::Style::Guides::Base do
   end
 
   it "recognizes nine harmonic guides" do
-    expect(harmonic_guides.length).to eq 9
+    expect(harmonic_guides.length).to eq 10
   end
 
   # Guards the explicit registry list against drift when a guide class is added.
@@ -138,6 +138,13 @@ describe HeadMusic::Style::Guides::Base do
         IndependentTextures MinimumNotes NoParallelPerfectAcrossBarline NoParallelPerfectOnDownbeats
         NoParallelPerfectWithSyncopation NoStrongBeatUnisons PreferContraryMotion PreferImperfect
         SetAgainstAnotherVoice
+      ],
+      "free_species_with_sequence_harmony" => %w[
+        ApproachPerfectionContrarily AvoidCrossingVoices AvoidOverlappingVoices AvoidOverlongSequences
+        BeginCambiataOnDownbeat ClausulaVera ConsonantDownbeats ContinueAfterDoubleNeighbor FreeDissonanceTreatment
+        IndependentTextures MinimumNotes NoParallelPerfectAcrossBarline NoParallelPerfectOnDownbeats
+        NoParallelPerfectWithSyncopation NoStrongBeatUnisons PreferContraryMotion PreferImperfect
+        SequentialPassage SetAgainstAnotherVoice
       ]
     }.freeze
 

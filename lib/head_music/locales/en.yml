@@ -1096,6 +1096,8 @@ en:
           instruction: "Compose two voices together in the techniques of the species. No cantus firmus is given: where species counterpoint sets a line against a fixed song, here you write both lines, mixing note values freely and treating every dissonance between them as its figure demands. (\"Free species\" is this guide's own name.)"
         free_species_with_imitation:
           instruction: "Compose two voices together in the techniques of the species, opening in imitation: one voice begins alone and the other enters with the same opening. No cantus firmus is given; you write both lines, mixing note values freely and treating every dissonance between them as its figure demands."
+        free_species_with_sequence:
+          instruction: "Compose two voices together in the techniques of the species, and work a sequence into one of them: a pattern restated at once at a new pitch level. The species guides have you avoid sequences; this guide asks for one on purpose. No cantus firmus is given; you write both lines, mixing note values freely and treating every dissonance between them as its figure demands."
         first_species:
           instruction: "Write one whole note against each note of the cantus firmus, consonant with it and moving mostly in contrary motion."
         first_three_species:
@@ -1158,6 +1160,8 @@ en:
           instruction: "Write two lines together with no cantus firmus, explaining every dissonance between them, keeping their textures apart, and closing with the clausula vera."
         free_species_with_imitation_harmony:
           instruction: "Write two lines together with no cantus firmus, opening in imitation, explaining every dissonance between them, keeping their textures apart, and closing with the clausula vera."
+        free_species_with_sequence_harmony:
+          instruction: "Write two lines together with no cantus firmus, working a sequence into one of them (which the species guides have you avoid), explaining every dissonance between them, keeping their textures apart, and closing with the clausula vera."
         arch_contour_melody:
           instruction: "Write a melody that rises to a single peak and falls back."
         ascending_contour_melody:
