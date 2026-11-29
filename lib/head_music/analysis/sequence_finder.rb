@@ -45,7 +45,7 @@ class HeadMusic::Analysis::SequenceFinder
   # Every reading that moves to a new pitch level, before the model is chosen.
   def candidates(voice)
     line = @imitation_finder.line_for(voice)
-    @imitation_finder.between(voice, voice).flat_map { |imitation| Reading.all(line, imitation).flat_map(&:sequences) }
+    Stretch.joined(@imitation_finder.between(voice, voice)).flat_map { |stretch| Reading.all(line, stretch).flat_map(&:sequences) }
       .reject { |sequence| (sequence.steps % STEPS_PER_OCTAVE).zero? }
   end
 

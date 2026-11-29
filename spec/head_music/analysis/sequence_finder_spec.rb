@@ -229,6 +229,36 @@ describe HeadMusic::Analysis::SequenceFinder do
     end
   end
 
+  # Each statement agrees with the one before it only from its second note,
+  # so the matcher finds the first pair and the second pair apart.
+  context "with a pickup that keeps its pitch through three statements" do
+    let(:flow) { flow_for("G c e d z4|G d f e z4|G e g f z4|c8|]", unit: "1/8") }
+
+    it "reads one sequence of three statements" do
+      expect(sequences.map { |sequence| shape(sequence) }).to eq [[3, 4, "major second", :ascending]]
+    end
+
+    it "counts the pickup as each restatement's changed note" do
+      expect(found.statements.map(&:interval_match)).to eq [1.0, 2 / 3.0, 2 / 3.0]
+    end
+  end
+
+  describe "two sequences of one model length" do
+    it "stay apart when the second is cut at another note" do
+      found = described_class.new(flow_for("c e d c d f e d|e g f e a g g f|b a c'6|]", unit: "1/8")).sequences
+      expect(found.map { |sequence| [sequence.position.to_s, *shape(sequence)] }).to eq [
+        ["1:1:000", 3, 4, "major second", :ascending], ["2:2:000", 2, 4, "major second", :ascending]
+      ]
+    end
+
+    it "stay apart when other notes lie between them" do
+      found = described_class.new(flow_for("c e d c d f e d|G2 A2 B2 G2|g f e c g f e d|a g f e b a g2|c8|]", unit: "1/8")).sequences
+      expect(found.map { |sequence| [sequence.position.to_s, *shape(sequence)] }).to eq [
+        ["1:1:000", 2, 4, "major second", :ascending], ["3:2:480", 3, 4, "major second", :ascending]
+      ]
+    end
+  end
+
   context "with a change of step" do
     let(:flow) { flow_for("c e d c|d f e d|e g f e|a c' b a|g4|]") }
 

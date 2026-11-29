@@ -2,8 +2,8 @@
 module HeadMusic::Analysis; end
 
 class HeadMusic::Analysis::SequenceFinder
-  # One self-imitation of a line cut into statements one model apart, and the
-  # runs of statements that keep one step at one distance.
+  # A stretch of a line cut into statements one model apart, and the runs of
+  # statements that keep one step at one distance.
   class Reading
     Statement = HeadMusic::Analysis::Sequence::Statement
     private_constant :Statement
@@ -12,15 +12,15 @@ class HeadMusic::Analysis::SequenceFinder
     # that a changed move leads to. The notes before a sequence can echo the
     # end of its model at another level, and the stretch then begins before
     # the model does.
-    def self.all(line, imitation)
-      stretch = line.notes[imitation.leader_index, imitation.lag + imitation.length]
-      [0, *changed_starts(line.moves, imitation)].map { |start| new(stretch.drop(start), imitation.lag) }
+    def self.all(line, stretch)
+      notes = line.notes[stretch.first, stretch.length]
+      [0, *changed_starts(line.moves, stretch)].map { |start| new(notes.drop(start), stretch.lag) }
     end
 
-    def self.changed_starts(moves, imitation)
-      lag = imitation.lag
-      (1..[imitation.length - lag, lag - 1].min).select do |start|
-        move, later = moves.values_at(imitation.leader_index + start - 1, imitation.leader_index + start - 1 + lag)
+    def self.changed_starts(moves, stretch)
+      lag = stretch.lag
+      (1..[stretch.length - 2 * lag, lag - 1].min).select do |start|
+        move, later = moves.values_at(stretch.first + start - 1, stretch.first + start - 1 + lag)
         [move.steps, move.span] != [later.steps, later.span]
       end
     end
