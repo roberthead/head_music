@@ -812,6 +812,11 @@ en:
           instruction: "Move neither voice past the note the other has just left."
           violations:
             default: "Avoid overlapping voices. Maintain the high-low relationship between voices even for adjacent notes."
+        avoid_overlong_sequences:
+          name: "No overlong sequences"
+          instruction: "State the pattern of a sequence no more than three times in a row."
+          violations:
+            default: "Break off the sequence after its third statement: a pattern heard a fourth time in a row turns mechanical."
         bar_count:
           name: "Length in bars"
           instruction:
@@ -1015,6 +1020,13 @@ en:
           instruction: "Where the syncopated texture has to break, break it with a passing tone, and rarely."
           violations:
             default: "Use only passing tones when breaking the syncopated texture, and break it rarely."
+        sequential_passage:
+          name: "Sequence"
+          instruction: "Include a sequence: state a pattern of three or more notes, then restate it at once, each time a step or more higher or lower."
+          violations:
+            default: "Include a sequence: no pattern of three or more notes is restated at once at a new pitch level."
+            short: "Carry the sequence further: restate the whole pattern as many times as asked."
+            missed_setting: "Move the pattern by the interval, in the direction, at the distance, and with the strictness asked for."
         set_against_another_voice:
           name: "Set against another voice"
           instruction: "Write this voice against another."
