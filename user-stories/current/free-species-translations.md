@@ -4,7 +4,7 @@ metadata:
   activated_at: 2026-11-28T18:04:49-08:00
   planned_at:   2026-11-28T18:12:47-08:00
   finished_at:
-  updated_at:   2026-11-28T18:12:47-08:00
+  updated_at:   2026-11-28T18:33:21-08:00
 -->
 
 # Story: Free Species Translations
@@ -247,3 +247,40 @@ Judge `rake validate` by its exit status. Then confirm the guards fail for the r
 - **Guide display names stay English.** No locale carries a `guides.<key>.name`, so `display_name` reads "Free Species" in every language while the German instruction quotes the translated term. Translating the names of all 33 guides at once is left to its own story.
 - **The gates and secondary craft stay English**, in these guides as in every other.
 - **`it.yml` has an existing typo outside this story's keys**: `per lo piu` in `guides.first_species.instruction` lacks its accent (`più`). Fix it in passing only if step 5's review touches the file's guide sentences; it is not one of the 36 keys.
+
+## Review
+
+Reviewed 2026-11-28 at `e074467c` by a reader who neither planned nor implemented the story. The diff is `git diff $(git merge-base main HEAD)`; nothing was uncommitted. The fixes below landed afterwards as `4b34e3bf` and `8515365a`.
+
+### Acceptance criteria
+
+| Criterion | Verdict | Evidence |
+| --- | --- | --- |
+| Guide instructions for the six guides in de, es, fr, it, ru | ✅ | `style.guides.{free_species,free_species_melody,free_species_harmony,fifth_species,fifth_species_melody,fifth_species_harmony}.instruction` in each of `lib/head_music/locales/{de,es,fr,it,ru}.yml`; `guide_strings_spec.rb:414` reads the files |
+| Names, instructions, violations, and variants for the eight primary guidelines and `BarCount` | ✅ | same files under `style.guidelines`; `guide_strings_spec.rb:414` derives the list from `items_by_tier[:primary]`, and the canary at `:423` holds it at 42 keys |
+| Russian carries one, few, many; the others one, other | ✅ | six `bar_count` hashes per file; the existing example "gives every pluralized entry the exact set of forms its locale uses" named `ru: guidelines.bar_count.instruction.exact` when `few` was renamed `other` |
+| A `BarCount` sentence reads correctly for any number of bars | ✅ | digits throughout (`%{count}`, `%{minimum_bars}`, `%{maximum_bars}`); Russian nominative `такт/такта/тактов` in the exact form and genitive `такта/тактов/тактов` after «не менее» and «не более», both correct; `guide_strings_spec.rb:456-487` |
+| `free_species` keeps its framing | ✅ | each instruction says no cantus firmus is given, both lines are the student's, and the quoted name is the guide's own; the quoted term matches `allow_free_species_rhythmic_values.name` in every locale |
+| `guide_strings_spec.rb` fails on a missing key and renders `BarCount` in each locale | ✅ | reproduced: deleting `clausula_vera.violations.unraised` from `it.yml` failed `:414` naming exactly `it: guidelines.clausula_vera.violations.unraised` |
+| Existing note-value translations reviewed against the glossary | ✅ | the twelve sentences per locale use the glossary's words for weak beat and by step; read again here and nothing changed |
+| CHANGELOG entry under Unreleased | ✅ | `CHANGELOG.md`, two entries under `### Added`, both accurate against the diff |
+
+### Findings
+
+1. **German `guides.free_species_melody.instruction` said the wrong thing (fixed, `4b34e3bf`).** "jeden von ihnen in jedem beliebigen Takt" reads as "each of them in any bar", as if every bar had to hold every note value, and set an accusative beside the dative "in den Notenwerten". Now "wobei jeder von ihnen in jedem Takt stehen darf".
+2. **Italian `guides.first_species.instruction` had `per lo piu` (fixed, `8515365a`).** Pre-existing and outside the 36 keys, but a plain spelling error in a file this story edits.
+3. **No other error of grammar, agreement, or plural form found** in the 42 leaves of de, es, fr, it or the 48 of ru. The five renderings of each English sentence carry the same content; nothing is dropped or added. The Russian cases hold for 1, 2, 5, 11, 21, and 22.
+4. **The guards prove what they claim.** The key-presence example reads the YAML files, not the backend, so a fallback cannot satisfy it. The French example failed on an ordinary space before a colon. No example asserts console output. Minor: "declines the Russian noun by the count" pins only the exact form; the genitive forms after «не менее» and «не более» are held by the plural-set example alone, which checks that `few` exists, not what it says.
+5. **`BarCount.between_values` is correct.** It is reached only for a bounded range, the English templates name neither new value, and an exclusive end is reduced before it arrives (`bar_count_spec.rb`).
+
+### Terms
+
+Confirmed as the established term: `Vorhalt`, `retard`, `ritardo`, `retardo`, `задержание` with `приготовлять` and `разрешать`; `Überbindungen`; `liaisons de prolongation`, `legature di valore`, `ligaduras de prolongación`, `связующие лиги`; `contrepoint fleuri`, `contrappunto fiorito`, `contrapunto florido`, `цветистый контрапункт`; `double broderie`, `doppia nota di volta`; `chant donné`, `canto dato`, `canto dado` for the fixed song; `разряд` for species.
+
+Judgment calls, left as written and listed with alternatives in `user-stories/tmp/free-species-notes.md`: "free species" in all five (coined, and each instruction says so); `Satzweise` and `scrittura` for texture; `blühender Kontrapunkt`; `Schlusston` and `заключительный тон` where the modal `Finalis` and `финалис` exist; `двойной вспомогательный тон`, which a Russian reader may take for neighbors in two voices at once; `Leitfaden` and `руководство`.
+
+### Validation
+
+At `8515365a`: `bundle exec rake validate` exited 0 (RubyCritic score 83.36). `bundle exec rake spec` exited 0: 19648 examples, 0 failures, line coverage 99.78%, branch coverage 95.34%. Nothing pre-existing turned up.
+
+Nothing blocks `finish`.
