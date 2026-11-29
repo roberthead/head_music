@@ -553,7 +553,7 @@ de:
             unraised: "Den Leitton erhöhen, sodass er mit einem Halbtonschritt in die Finalis steigt."
         eighteenth_century_dissonance_treatment:
           name: "Dissonanzbehandlung des 18. Jahrhunderts"
-          instruction: "Jede Dissonanz zwischen den beiden Stimmen begründen. Auf jeder Zählzeit darf sie sich schrittweise auflösen, als Durchgangsnote, Wechselnote, Vorschlag, Vorhalt oder aufwärts aufgelöster Vorhalt. Außerhalb der schweren Zählzeit darf sie eine abspringende Nebennote oder eine Antizipation sein. Sie darf zu einer doppelten Wechselnote gehören oder zum Akkord: ein Tritonus, oder eine Quarte, kleine Septime oder große Sekunde zwischen Tönen, die beide im Sprung erreicht und verlassen werden."
+          instruction: "Jede Dissonanz zwischen den beiden Stimmen begründen. Auf jeder Zählzeit darf sie sich schrittweise auflösen, als Durchgangsnote, Wechselnote, Vorhalt, freier Vorhalt oder aufwärts aufgelöster Vorhalt. Außerhalb der schweren Zählzeit darf sie eine abspringende Nebennote oder eine Antizipation sein. Sie darf zu einer doppelten Wechselnote gehören oder zum Akkord: ein Tritonus, oder eine Quarte, kleine Septime oder große Sekunde zwischen Tönen, die beide im Sprung erreicht und verlassen werden."
           violations:
             default: "Diese Dissonanz schrittweise auflösen oder sie zu einer abspringenden Nebennote oder Antizipation außerhalb der schweren Zählzeit, zum Teil einer doppelten Wechselnote oder zu einem Intervall des Akkords machen."
         embellished_suspension_treatment:
@@ -587,7 +587,7 @@ de:
           violations:
             default: "Jede Dissonanz als Figur in einer der beiden Stimmen oder als vorbereiteten, schrittweise abwärts aufgelösten Vorhalt begründen; keine Dissonanz auf einer schweren Zählzeit anschlagen."
         imitative_opening:
-          name: "imitierender Beginn"
+          name: "imitatorischer Beginn"
           instruction: "Imitierend beginnen: eine Stimme allein anfangen lassen und die andere mit demselben Anfang einsetzen lassen, während die erste weitergeht."
           violations:
             default: "Imitierend beginnen: Die später einsetzende Stimme soll mit dem Anfang der ersten beginnen."
