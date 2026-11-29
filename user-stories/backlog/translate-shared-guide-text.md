@@ -4,7 +4,7 @@ metadata:
   activated_at:
   planned_at:
   finished_at:
-  updated_at:   2026-11-29T10:44:30-08:00
+  updated_at:   2026-11-29T10:52:00-08:00
 -->
 
 # Story: Translate Shared Guide Text
@@ -21,6 +21,7 @@ SO THAT feedback on an exercise does not switch to English whenever it leaves th
 - The configured variants of those guidelines, including the `*_with_restruck_suspensions` strings of `always_move` and `consonant_downbeats`
 - `AvoidOverlongSequences`, which the sequence story left in English because it is secondary
 - Guide instructions for the guides that have none in the five locales (21 of 33 when this story was written)
+- A display name (`guides.<key>.name`) for every registered guide in the five locales, so `display_name` no longer reads "Free Species" above a German instruction that calls the guide "freie Gattung"
 - Russian plural forms (one, few, many) wherever a string pluralizes on a count, with the wording of each form pinned, not only its presence
 - `guide_strings_spec.rb` fails on any missing key: the guard widens from the primary tier of `TAUGHT_LEAF_GUIDES` to the tiers this story covers
 - CHANGELOG entry under Unreleased
@@ -48,7 +49,10 @@ None of the translations written so far has been read by a native speaker, and t
 - Translated templates use digits for counts. `Template.number_word` spells eight counts in feminine forms, which is wrong for a bar in German and Russian.
 - A guide, its English strings, and its translations have to land in one commit, or the guard fails in between.
 - Vocabulary already chosen in each locale file (see the glossary in the translations story's plan) should be reused, and several coined terms are still waiting on a native reader.
-- Guide display names are a separate question: no locale has a `guides.<key>.name`.
+
+### Display names
+
+No locale has a `guides.<key>.name`, so every guide's `display_name` is derived from its key and reads in English everywhere. The free species stories left the names alone on purpose: a picker with a few translated names among thirty English ones is worse than none. They belong here because they need the same vocabulary settled, including each locale's word for "species", for "guide" (`Leitfaden` and `руководство` are placeholders in one parenthesis so far), and the coined "free species" terms. Names show in pickers and headings, so planning may want them as the first part to ship.
 
 ## Implementation Plan
 
