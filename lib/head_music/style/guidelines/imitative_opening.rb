@@ -12,13 +12,14 @@ module HeadMusic::Style::Guidelines; end
 # counts for almost nothing. A loose imitation, a short one, and one under
 # which the leader falls silent each lower the grade in proportion.
 #
-# Configured with offset:, kind:, and transposition:, as ImitationSettings
-# reads them. By default any delay and any kind will do, at the unison,
-# octave, fifth, or fourth.
+# Configured with offset:, kind:, transposition:, and changes:, as
+# ImitationSettings reads them. By default any delay and any kind will do,
+# at the unison, octave, fifth, or fourth, with the opening unchanged.
 class HeadMusic::Style::Guidelines::ImitativeOpening < HeadMusic::Style::Guideline
   DEFAULT_TRANSPOSITIONS = [1, 4, 5, 8].freeze
   KINDS = HeadMusic::Style::Guideline::ImitationSettings::KINDS
-  SETTING_NAMES = %i[offset kind transposition].freeze
+  DEFAULT_CHANGES = [].freeze
+  SETTING_NAMES = %i[offset kind transposition changes].freeze
   # Shorter than the finder's own minimum, so a brief imitation at the entry
   # is a near miss and not an absence.
   MINIMUM_NOTES = 4
@@ -31,12 +32,12 @@ class HeadMusic::Style::Guidelines::ImitativeOpening < HeadMusic::Style::Guideli
     def score = closeness * fit
   end
 
-  def self.with(offset: nil, kind: nil, transposition: DEFAULT_TRANSPOSITIONS, **options)
-    super(**settings(offset: offset, kind: kind, transposition: transposition).to_h, **options)
+  def self.with(offset: nil, kind: nil, transposition: DEFAULT_TRANSPOSITIONS, changes: DEFAULT_CHANGES, **options)
+    super(**settings(offset: offset, kind: kind, transposition: transposition, changes: changes).to_h, **options)
   end
 
-  def self.settings(transposition: DEFAULT_TRANSPOSITIONS, **options)
-    HeadMusic::Style::Guideline::ImitationSettings.new(transposition: transposition, **options)
+  def self.settings(transposition: DEFAULT_TRANSPOSITIONS, changes: DEFAULT_CHANGES, **options)
+    HeadMusic::Style::Guideline::ImitationSettings.new(transposition: transposition, changes: changes, **options)
   end
 
   def self.violation_keys(_config = {})

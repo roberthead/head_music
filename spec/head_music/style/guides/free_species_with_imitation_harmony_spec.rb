@@ -46,14 +46,14 @@ describe HeadMusic::Style::Guides::FreeSpeciesWithImitationHarmony do
       expect(tier(described_class.with(bars: 8..12), :secondary)).to include(guidelines::BarCount)
     end
 
-    it "asks by default for any delay and kind at the unison, octave, fifth, or fourth" do
-      expect(imitative_opening_of(described_class).config).to eq(offset: nil, kind: nil, transposition: [1, 4, 5, 8])
+    it "asks by default for any delay and kind at the unison, octave, fifth, or fourth, unchanged" do
+      expect(imitative_opening_of(described_class).config).to eq(offset: nil, kind: nil, transposition: [1, 4, 5, 8], changes: [])
     end
 
     it "passes its settings to the guideline" do
-      configured = described_class.with(offset: "whole", kind: :free, transposition: nil)
+      configured = described_class.with(offset: "whole", kind: :free, transposition: nil, changes: [:inversion])
       expect(imitative_opening_of(configured).config)
-        .to eq(offset: HeadMusic::Rudiment::RhythmicDuration.get("whole"), kind: :free, transposition: nil)
+        .to eq(offset: HeadMusic::Rudiment::RhythmicDuration.get("whole"), kind: :free, transposition: nil, changes: [:inversion])
     end
 
     it "refuses a setting the guideline cannot read" do

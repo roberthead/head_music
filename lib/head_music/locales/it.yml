@@ -573,7 +573,7 @@ it:
           violations:
             default: "Iniziare in imitazione: la voce che entra per seconda deve riprendere l'inizio della prima."
             loose: "Seguire più da vicino la voce che guida: iniziare l'imitazione dalla prima nota della voce che entra e mantenere più a lungo gli intervalli e il ritmo della prima."
-            missed_setting: "Imitare all'intervallo, alla distanza e con il rigore richiesti."
+            missed_setting: "Imitare all'intervallo, alla distanza, nella forma e con il rigore richiesti."
         sequential_passage:
           name: "progressione"
           instruction: "Inserire una progressione: esporre un modello di almeno tre note e ripeterlo subito, ogni volta un grado o più sopra o sotto."

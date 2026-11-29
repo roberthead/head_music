@@ -13,14 +13,17 @@ class HeadMusic::Style::Guideline
   #   number from 1 to 8, an interval, or an interval name. Compared by
   #   the level answered at, so a twelfth above and a fourth below are both
   #   the fifth, and a fifth below is the fourth.
+  # changes: how the follower restates the passage, a list from :inversion,
+  #   :augmentation, and :diminution; an empty list asks for it unchanged
   #
   # A setting left nil accepts anything.
   class ImitationSettings
     KINDS = %i[real tonal free].freeze
+    CHANGES = %i[inversion augmentation diminution].freeze
     SIMPLE_NUMBERS = (1..8)
     STEPS_PER_OCTAVE = 7
 
-    attr_reader :offset, :kind, :transposition
+    attr_reader :offset, :kind, :transposition, :changes
 
     # One of the allowed names as a Symbol, or nil for any.
     def self.choice(setting, value, allowed)
@@ -30,20 +33,21 @@ class HeadMusic::Style::Guideline
       raise ArgumentError, "#{setting}: #{value.inspect} is not one of #{allowed.join(", ")}"
     end
 
-    def initialize(offset: nil, kind: nil, transposition: nil)
+    def initialize(offset: nil, kind: nil, transposition: nil, changes: nil)
       @offset = normalized_offset(offset)
       @kind = self.class.choice(:kind, kind, KINDS)
       @transposition = normalized_transposition(transposition)
+      @changes = normalized_changes(changes)
     end
 
     def to_h
-      {offset: offset, kind: kind, transposition: transposition}
+      {offset: offset, kind: kind, transposition: transposition, changes: changes}
     end
 
     # 1 when the imitation gives everything asked for, and less in
     # proportion to how far it misses.
     def fit(imitation)
-      offset_fit(imitation) * kind_fit(imitation) * transposition_fit(imitation)
+      offset_fit(imitation) * kind_fit(imitation) * transposition_fit(imitation) * changes_fit(imitation)
     end
 
     private
@@ -69,6 +73,12 @@ class HeadMusic::Style::Guideline
       raise ArgumentError, "transposition: needs at least one interval, or nil for any" if Array(value).empty?
 
       Array(value).map { |entry| simple_number(entry) }.uniq.sort.freeze
+    end
+
+    def normalized_changes(value)
+      return value if value.nil?
+
+      Array(value).map { |change| self.class.choice(:changes, change, CHANGES) }.uniq.sort.freeze
     end
 
     def simple_number(entry)
@@ -105,10 +115,19 @@ class HeadMusic::Style::Guideline
 
     def kind_fit(imitation)
       case kind
-      when :real then imitation.exact_match * (imitation.unchanged? ? 1 : HeadMusic::PENALTY_FACTOR)
+      when :real then imitation.exact_match
       when :tonal then (imitation.kind == :tonal) ? 1 : HeadMusic::PENALTY_FACTOR
       else 1
       end
+    end
+
+    # A penalty factor for each change made that was not asked for, and for
+    # each asked for and not made.
+    def changes_fit(imitation)
+      return 1 if changes.nil?
+
+      made = imitation.changes
+      HeadMusic::PENALTY_FACTOR**((made - changes) + (changes - made)).length
     end
 
     def transposition_fit(imitation)

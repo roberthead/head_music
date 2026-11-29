@@ -45,7 +45,7 @@ GUIDE_ITEM_STRINGS = [
   ["FourPerBar", {}, "Use four quarter notes in each middle bar."],
   ["FreeDissonanceTreatment", {}, "Explain each dissonance as a figure in either voice or as a prepared suspension resolving down by step; attack no dissonance on a downbeat."],
   ["FrequentDirectionChanges", {}, "Change melodic direction frequently."],
-  ["ImitativeOpening", {offset: nil, kind: nil, transposition: [1, 4, 5, 8]}, "Open in imitation: the second voice to enter should begin with the first voice's opening."],
+  ["ImitativeOpening", {offset: nil, kind: nil, transposition: [1, 4, 5, 8], changes: []}, "Open in imitation: the second voice to enter should begin with the first voice's opening."],
   ["IndependentTextures", {}, "Give the voices different textures; they may share one species texture for no more than two bars."],
   ["LargeLeaps", {violation_key: "guidelines.large_leaps.violations.fux_cantus_firmus", minimum: :perfect_fourth, descending: {minimum: :perfect_fourth, forbidden: :minor_sixth}, recovery: [:consonant_triad, :opposite_step]}, "Recover large leaps by step in the opposite direction."],
   ["LargeLeaps", {minimum: :perfect_fourth, recovery: [:consonant_triad, :any_step, :repetition, :opposite_leap_within]}, "Recover leaps by step, repetition, opposite direction, or spelling triad."],

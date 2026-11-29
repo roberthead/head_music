@@ -7,18 +7,19 @@ module HeadMusic::Style::Guides; end
 # with free_species_melody.
 #
 # Configured with bars:, as FreeSpeciesHarmony is, and with offset:, kind:,
-# and transposition:, which go to ImitativeOpening.
+# transposition:, and changes:, which go to ImitativeOpening.
 class HeadMusic::Style::Guides::FreeSpeciesWithImitationHarmony < HeadMusic::Style::Guides::FreeSpeciesHarmony
   def self.items_by_tier(
     bars: nil, offset: nil, kind: nil,
-    transposition: HeadMusic::Style::Guidelines::ImitativeOpening::DEFAULT_TRANSPOSITIONS
+    transposition: HeadMusic::Style::Guidelines::ImitativeOpening::DEFAULT_TRANSPOSITIONS,
+    changes: HeadMusic::Style::Guidelines::ImitativeOpening::DEFAULT_CHANGES
   )
     inherited = super(bars: bars)
     normalize(
       gate: inherited[:gate],
       primary: [
         *inherited[:primary],
-        HeadMusic::Style::Guidelines::ImitativeOpening.with(offset: offset, kind: kind, transposition: transposition)
+        HeadMusic::Style::Guidelines::ImitativeOpening.with(offset: offset, kind: kind, transposition: transposition, changes: changes)
       ],
       secondary: inherited[:secondary]
     )

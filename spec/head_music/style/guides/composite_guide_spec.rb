@@ -231,7 +231,7 @@ describe HeadMusic::Style::Guides::CompositeGuide do
         imitative_opening = configured.items_by_tier[:primary].detect do |item|
           item.guideline == HeadMusic::Style::Guidelines::ImitativeOpening
         end
-        expect(imitative_opening.config).to eq(offset: 1, kind: :real, transposition: [5])
+        expect(imitative_opening.config).to eq(offset: 1, kind: :real, transposition: [5], changes: [])
       end
 
       it "keeps the registered guide's display name and instruction" do

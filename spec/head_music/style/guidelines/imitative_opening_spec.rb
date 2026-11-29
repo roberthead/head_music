@@ -122,8 +122,37 @@ describe HeadMusic::Style::Guidelines::ImitativeOpening do
   context "with an inversion" do
     let(:flow) { flow_for(upper: subject_line, lower: "z4|g2 f2|e d c2|B2 c2|d2 B2|c4|]") }
 
-    it "counts in full" do
-      expect(assessments(flow)).to all(be_adherent)
+    it "costs one penalty factor where the opening is asked for unchanged, as it is by default" do
+      expect(fitnesses(flow)).to eq [penalty, penalty]
+    end
+  end
+
+  describe "changes:" do
+    let(:inverted) { flow_for(upper: subject_line, lower: "z4|g2 f2|e d c2|B2 c2|d2 B2|c4|]") }
+    let(:inverted_diminution) { flow_for(upper: "C2 D2|E2 F2|D2 E2|C2 G2|A4|c4|]", lower: "z4|z4|g f e d|f e g c|B c d e|c4|]") }
+
+    it "accepts an inversion when one is asked for" do
+      expect(assessments(inverted, changes: :inversion)).to all(be_adherent)
+    end
+
+    it "costs the unchanged opening one penalty factor when an inversion is asked for" do
+      expect(fitnesses(answered_at_the_octave, changes: [:inversion])).to eq [penalty, penalty]
+    end
+
+    it "costs one penalty factor for each change made and not asked for, and each asked for and not made" do
+      found = [[], [:inversion], [:augmentation], %i[inversion diminution]].map do |changes|
+        (fitnesses(inverted_diminution, changes: changes, transposition: nil).first / fitnesses(inverted_diminution, changes: nil, transposition: nil).first).round(6)
+      end
+      expect(found).to eq [penalty**2, penalty, penalty**3, 1].map { |factor| factor.round(6) }
+    end
+
+    it "accepts any change when nil" do
+      expect(assessments(inverted, changes: nil)).to all(be_adherent)
+    end
+
+    it "names the changes it accepts" do
+      expect { described_class.with(changes: [:retrograde]) }
+        .to raise_error(ArgumentError, "changes: :retrograde is not one of inversion, augmentation, diminution")
     end
   end
 
@@ -260,15 +289,15 @@ describe HeadMusic::Style::Guidelines::ImitativeOpening do
   describe ".with" do
     it "normalizes its settings" do
       config = described_class.with(offset: 0.5, kind: "real", transposition: [:perfect_twelfth, "P4", 8]).config
-      expect(config).to eq(offset: Rational(1, 2), kind: :real, transposition: [4, 5, 8])
+      expect(config).to eq(offset: Rational(1, 2), kind: :real, transposition: [4, 5, 8], changes: [])
     end
 
     it "reads a duration" do
       expect(described_class.with(offset: :dotted_half).config[:offset]).to eq HeadMusic::Rudiment::RhythmicDuration.get("dotted half")
     end
 
-    it "defaults to any delay and kind at the unison, octave, fifth, or fourth" do
-      expect(described_class.with.config).to eq(offset: nil, kind: nil, transposition: [1, 4, 5, 8])
+    it "defaults to any delay and kind at the unison, octave, fifth, or fourth, unchanged" do
+      expect(described_class.with.config).to eq(offset: nil, kind: nil, transposition: [1, 4, 5, 8], changes: [])
     end
 
     it "names the kinds it accepts" do

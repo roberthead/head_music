@@ -669,7 +669,7 @@ en:
           violations:
             default: "Open in imitation: the second voice to enter should begin with the first voice's opening."
             loose: "Follow the leading voice more closely: begin the imitation on the entering voice's first note, and keep the leader's intervals and rhythm for longer."
-            missed_setting: "Imitate at the interval, after the delay, and with the strictness asked for."
+            missed_setting: "Imitate at the interval, after the delay, in the form, and with the strictness asked for."
         independent_textures:
           name: "Independent textures"
           instruction: "Give the voices different textures; let them share one species texture for no more than two bars."

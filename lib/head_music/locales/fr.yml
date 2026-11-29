@@ -585,7 +585,7 @@ fr:
           violations:
             default: "Commencer en imitation : la voix qui entre en second doit reprendre le début de la première."
             loose: "Suivre de plus près la voix qui mène : commencer l'imitation sur la première note de la voix qui entre et garder plus longtemps les intervalles et le rythme de la première."
-            missed_setting: "Imiter à l'intervalle, à la distance et avec la rigueur demandés."
+            missed_setting: "Imiter à l'intervalle, à la distance, sous la forme et avec la rigueur demandés."
         sequential_passage:
           name: "marche mélodique"
           instruction: "Introduire une marche : exposer un modèle d'au moins trois notes, puis le reprendre aussitôt, chaque fois un degré ou plus au-dessus ou au-dessous."

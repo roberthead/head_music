@@ -592,7 +592,7 @@ de:
           violations:
             default: "Imitierend beginnen: Die später einsetzende Stimme soll mit dem Anfang der ersten beginnen."
             loose: "Der führenden Stimme genauer folgen: die Imitation mit dem ersten Ton der einsetzenden Stimme beginnen und Intervalle und Rhythmus der führenden Stimme länger beibehalten."
-            missed_setting: "Im verlangten Intervall, im verlangten Abstand und so streng wie verlangt imitieren."
+            missed_setting: "Im verlangten Intervall, im verlangten Abstand, in der verlangten Gestalt und so streng wie verlangt imitieren."
         sequential_passage:
           name: "Sequenz"
           instruction: "Eine Sequenz einbauen: ein Modell aus mindestens drei Tönen aufstellen und es unmittelbar danach wiederholen, jedes Mal um eine Stufe oder mehr höher oder tiefer."
