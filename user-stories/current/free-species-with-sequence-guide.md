@@ -1,10 +1,10 @@
 <!--
 metadata:
   created_at:   2026-11-15T15:20:00-05:00
-  activated_at:
+  activated_at: 2026-11-28T19:48:23-08:00
   planned_at:
   finished_at:
-  updated_at:   2026-11-15T19:12:18-05:00
+  updated_at:   2026-11-28T19:48:23-08:00
 -->
 
 # Story: Free Species with Sequence Guide
