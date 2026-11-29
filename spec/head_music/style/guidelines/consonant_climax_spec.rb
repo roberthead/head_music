@@ -145,6 +145,41 @@ describe HeadMusic::Style::Guidelines::ConsonantClimax do
     end
   end
 
+  context "with an extreme that steps to a final on the tonic" do
+    def climax_marks(*pitches)
+      pitches.each.with_index(1) { |pitch, bar| voice.place("#{bar}:1", :whole, pitch) }
+      assess(described_class, voice).marks.map(&:code)
+    end
+
+    it "accepts a line that rises an octave and closes from the second above" do
+      expect(climax_marks(*%w[C4 D4 F4 E4 G4 A4 G4 B4 D5 C5])).to be_empty
+    end
+
+    it "accepts a line that falls an octave and closes from the leading tone below" do
+      expect(climax_marks(*%w[C5 B4 G4 A4 F4 E4 D4 C4 B3 C4])).to be_empty
+    end
+
+    it "accepts a line that opens on its top tonic, falls, and closes from the second above" do
+      expect(climax_marks(*%w[C5 B4 G4 A4 F4 E4 G4 B4 D5 C5])).to be_empty
+    end
+
+    it "marks the same second where the line reached it earlier" do
+      expect(climax_marks(*%w[C4 E4 G4 D5 B4 A4 B4 D5 C5])).to eq ["4:1:000 to 5:1:000"]
+    end
+
+    it "marks a final the line had already reached, two notes before" do
+      expect(climax_marks(*%w[C4 D4 F4 E4 G4 A4 C5 B4 D5 C5])).to eq ["7:1:000 to 8:1:000", "10:1:000 to 11:1:000"]
+    end
+
+    it "marks a leading tone that steps to a final off the tonic" do
+      expect(climax_marks(*%w[C4 E4 G4 A4 G4 B4 A4])).to eq ["6:1:000 to 7:1:000"]
+    end
+
+    it "marks a leading tone that leaps to the final" do
+      expect(climax_marks(*%w[C4 E4 G4 F4 A4 G4 B4 C4])).to eq ["7:1:000 to 8:1:000"]
+    end
+  end
+
   context "with a descending melody that fails at its low point" do
     before do
       %w[C4 B3 G3 D3 E3 G3 B3 C4].each.with_index(1) { |pitch, bar| voice.place("#{bar}:1", :whole, pitch) }

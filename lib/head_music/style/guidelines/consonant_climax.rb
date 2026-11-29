@@ -63,15 +63,27 @@ class HeadMusic::Style::Guidelines::ConsonantClimax < HeadMusic::Style::Guidelin
   end
 
   def high_point
-    @high_point ||= extreme(notes.map(&:pitch).max)
+    @high_point ||= extreme(climax_notes.map(&:pitch).max)
   end
 
   def low_point
-    @low_point ||= extreme(notes.map(&:pitch).min)
+    @low_point ||= extreme(climax_notes.map(&:pitch).min)
   end
 
   def extreme(pitch)
-    Extreme.new(notes.select { |note| note.pitch == pitch }, notes, tonic_pitch)
+    Extreme.new(climax_notes.select { |note| note.pitch == pitch }, notes, tonic_pitch)
+  end
+
+  # A tone that steps to a final on the tonic closes the line. It is the
+  # cadence and not the climax, however far it reaches.
+  def climax_notes
+    @climax_notes ||= notes.reject { |note| note.equal?(cadential_neighbor) }
+  end
+
+  def cadential_neighbor
+    return if notes.length < 2 || last_note.spelling != tonic_spelling
+
+    notes[-2] if HeadMusic::Analysis::MelodicInterval.new(notes[-2], last_note).step?
   end
 
   def descending_melody?

@@ -842,7 +842,7 @@ en:
             unraised: "Raise the leading tone so it rises a half step into the final."
         consonant_climax:
           name: "Single consonant climax"
-          instruction: "Give the line one clear peak, or beneath another voice one clear low point, consonant with the tonic and sounded once, or twice with a step between."
+          instruction: "Give the line one clear peak, or beneath another voice one clear low point, consonant with the tonic and sounded once, or twice with a step between. A note that steps to a final on the tonic is the cadence and not the peak."
           violations:
             default: "Peak once, or twice with a step between."
             dissonant: "Peak on a note that is consonant with the tonic."
