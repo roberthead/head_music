@@ -101,24 +101,33 @@ module HeadMusic::Style::Template
   # a student. Narrow deliberately: rescuing MissingTemplate too would swallow
   # an unfilled interpolation, which is the failure verify! exists to catch.
   def pluralize(key, count:, scope: SCOPE, **values)
+    entry = ruled_plural_entry(key, scope)
+    form = PLURAL_RULES[I18n.locale].call(count) if entry
+    return render("#{key}.#{form}", count: count, scope: scope, **values) if entry&.key?(form)
+
+    record_plural_fallback(key) if entry
     render(key, count: count, scope: scope, **values)
   rescue I18n::InvalidPluralizationData => error
-    known = known_plural_form(error.entry, count)
-    return render("#{key}.#{known}", count: count, scope: scope, **values) if known
-
     form = ruby_plural_form(error.entry, count)
     raise MissingTemplate, "#{key} has no plural form to fall back to" if form.nil?
 
-    fell_back_to_ruby << key unless fell_back_to_ruby.include?(key)
+    record_plural_fallback(key)
     render("#{key}.#{form}", count: count, scope: scope, **values)
   end
 
-  # Applying a rule the gem knows is not a fallback, so it is not recorded as
-  # one -- otherwise every Russian sentence would report a plural gap and the
-  # guard that watches for real ones would have to be loosened.
-  def known_plural_form(entry, count)
-    form = PLURAL_RULES[I18n.locale]&.call(count)
-    form if form && entry.key?(form)
+  # The gem's own rule chooses before the backend does: the backend reads
+  # `other` for every count but one, so an entry carrying it would say 5 and 21
+  # in the wrong form without raising. Only the locale's own entry is ruled; one
+  # reached through the fallback chain has another language's forms.
+  def ruled_plural_entry(key, scope)
+    return unless PLURAL_RULES.key?(I18n.locale)
+
+    entry = I18n.t(key, scope: scope, fallback: false, default: nil)
+    entry if entry.is_a?(Hash)
+  end
+
+  def record_plural_fallback(key)
+    fell_back_to_ruby << key unless fell_back_to_ruby.include?(key)
   end
 
   # English's rule first, then whatever the entry carries. Reading the singular

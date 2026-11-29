@@ -143,8 +143,8 @@ describe HeadMusic::Style::Template do
   end
 
   # I18n's Simple backend implements English's one/other and nothing else, so a
-  # Russian entry carrying one/few/many renders `other` for counts 2, 3 and 5 --
-  # or raises when `other` is absent, which is the seam this uses.
+  # Russian entry carrying one/few/many raises there, and one that also carries
+  # `other` reads it for every count but 1. The gem's rule chooses first.
   describe "a locale whose plural rule the backend does not implement" do
     # Under a probe key, never over a shipped one. Storing these three words on
     # rhythmic_units.half replaced Russian's note names with the numerals one,
@@ -190,6 +190,37 @@ describe HeadMusic::Style::Template do
       form_for(2)
 
       expect(described_class.fell_back_to_ruby).to be_empty
+    end
+
+    context "when the entry also carries the form the backend would read" do
+      before do
+        I18n.backend.store_translations(:ru, {head_music: {rudiments: {rhythmic_units: {plural_probe: {other: "две"}}}}})
+      end
+
+      it "still chooses by the count" do
+        expect([form_for(5), form_for(21)]).to eq ["пять", "одна"]
+      end
+    end
+
+    context "when the entry lacks the form the count needs" do
+      let(:key) { "rhythmic_units.thin_probe" }
+
+      before do
+        I18n.backend.store_translations(
+          :ru, {head_music: {rudiments: {rhythmic_units: {thin_probe: {one: "одна", other: "две", many: "пять"}}}}}
+        )
+      end
+
+      it "keeps the sentence and records the gap" do
+        expect(form_for(2)).to eq "две"
+        expect(described_class.fell_back_to_ruby).to eq [key]
+      end
+
+      it "records nothing for a count whose form is there" do
+        form_for(5)
+
+        expect(described_class.fell_back_to_ruby).to be_empty
+      end
     end
 
     # Under a key of its own: every shipped entry is now complete, so a real one
