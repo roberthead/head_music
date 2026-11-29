@@ -245,6 +245,16 @@ describe HeadMusic::Analysis::SequenceFinder do
     end
   end
 
+  # Cut every three notes, the same stretch reads F G F, G A G, and then
+  # A G A and B A B, which turn the figure upside down.
+  context "with a pattern of five notes that a shorter cut would read as four statements" do
+    let(:flow) { flow_for("f g f g f g a g|a g a b a b a2|c8|]", unit: "1/8") }
+
+    it "takes no slice that keeps none of the model's intervals as a statement" do
+      expect(sequences.map { |sequence| shape(sequence) }).to eq [[3, 5, "major second", :ascending]]
+    end
+  end
+
   context "with rests between statements" do
     let(:flow) { flow_for("c e d z|d f e z|e g f z|c4|]") }
 

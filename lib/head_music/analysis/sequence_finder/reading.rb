@@ -30,13 +30,14 @@ class HeadMusic::Analysis::SequenceFinder
       end
     end
 
-    # A changed step or distance ends the chain. Only the last slice can be
-    # short, so only a chain's last statement is cut short.
+    # A changed step or distance ends the chain, and so does a slice that
+    # keeps none of the model's intervals. Only the last slice can be short,
+    # so only a chain's last statement is cut short.
     def restatement(slice, chain)
       return unless long_enough?(slice)
 
       statement = Statement.new(slice, model: chain.first, previous: chain.last)
-      statement if chain.one? || continues?(chain, statement)
+      statement if statement.interval_match.positive? && (chain.one? || continues?(chain, statement))
     end
 
     def long_enough?(slice)
