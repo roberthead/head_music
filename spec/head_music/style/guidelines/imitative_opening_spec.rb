@@ -247,6 +247,7 @@ describe HeadMusic::Style::Guidelines::ImitativeOpening do
       "an unknown kind" => {kind: :strict},
       "an offset of zero" => {offset: 0},
       "a negative offset" => {offset: -1},
+      "an endless offset" => {offset: Float::INFINITY},
       "an unreadable duration" => {offset: "zzz"},
       "a word the interval parser misreads" => {transposition: :fifth},
       "an unreadable interval" => {transposition: "zzz"},

@@ -48,7 +48,9 @@ class HeadMusic::Style::Guideline
     end
 
     def positive_bars(value)
-      raise ArgumentError, "offset: must be greater than zero, got #{value.inspect}" unless value.real? && value.positive?
+      unless value.real? && value.finite? && value.positive?
+        raise ArgumentError, "offset: must be a finite number greater than zero, got #{value.inspect}"
+      end
 
       value.to_r
     end
