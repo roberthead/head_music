@@ -4,7 +4,7 @@ metadata:
   activated_at: 2026-11-28T19:48:23-08:00
   planned_at:   2026-11-28T20:18:58-08:00
   finished_at:
-  updated_at:   2026-11-28T20:18:58-08:00
+  updated_at:   2026-11-28T21:27:00-08:00
 -->
 
 # Story: Free Species with Sequence Guide
@@ -558,3 +558,86 @@ MUSESCORE_FIXTURES=1 bundle exec rake oracles
 - **Float fitness.** A score of exactly 1 must produce no mark. `statements_fit` is capped with `min`, and every other factor is 1 in the adherent case.
 - **Cost.** `SequentialPassage` and `AvoidOverlongSequences` each build a finder for each voice graded. On an exercise that is milliseconds; measure CPU time on Invention 1 before deciding whether to share one.
 - **Eighteenth-century guide.** Its open question asks whether the imitation and sequence guides get versions on its base. Both sequence guidelines are plain items any harmony leaf can add; nothing here ties them to free species.
+
+## Review
+
+Reviewed 2026-11-28 at `4304d3dc` by an independent reader who neither planned nor built the story. Fixes from the review run through `4e92ffd4`. Nothing blocks `finish`.
+
+### Acceptance criteria
+
+| Criterion | Verdict | Evidence |
+| --- | --- | --- |
+| `SequenceFinder` and `Sequence` report model, statements, offset, step, real or free, in key, match | ✅ | `lib/head_music/analysis/sequence.rb:9`, `sequence/statement.rb:8`, `sequence_finder.rb:11`; `spec/head_music/analysis/sequence_finder_spec.rb:36`, `sequence_spec.rb`, `sequence/statement_spec.rb` |
+| Two statements are enough | ✅ | `sequence_finder/reading.rb` (`sequences`); `sequence_finder_spec.rb:97` |
+| Model of three notes, two pitches, the shortest the passage repeats | ✅ | `sequence_finder.rb:60` (`chosen`), `:76` (`model_enough?`); `sequence_finder_spec.rb:80`, `:161` |
+| Unison and octave are repetition; trill, Alberti, repeated notes, scale, two-note figures are not sequences | ✅ | `sequence_finder.rb:50`; `sequence_finder_spec.rb:112`, `:139`. Probed again with a fuzzer: see below |
+| Melodic and contrapuntal sequences; companions named with the statements they share | ✅ | `sequence_finder/accompaniment.rb`; `sequence_finder_spec.rb:339` to `:461` |
+| Statements follow one another directly | ✅ | `sequence_finder/reading.rb` (`continues?`); `sequence_finder_spec.rb` "restated after other material", `:279` |
+| Cut-short last statement from the third on; a changed note lowers the match; a broken-off second statement leaves nothing | ✅ | `sequence_finder_spec.rb:182`, `:204` |
+| Any voice, any number of voices | ✅ | `sequence_finder_spec.rb:469` |
+| Bach's inventions 1, 4, 8, and 10 through the gem's readers | ✅ | `spec/head_music/analysis/sequence_finder_inventions_spec.rb`; every row checked against the scores, below |
+| `SequentialPassage.with(statements:, offset:, kind:, transposition:, direction:)`, proportional, nothing disqualifies | ✅ | `lib/head_music/style/guidelines/sequential_passage.rb:17`, `guideline/sequence_settings.rb`; `sequential_passage_spec.rb`, `sequence_settings_spec.rb` |
+| A melodic sequence over a free bass earns full credit | ✅ | `sequential_passage_spec.rb:25` |
+| Both voices marked alike | ✅ | `sequential_passage.rb:63`; `sequential_passage_spec.rb:35`, `:57` |
+| `AvoidOverlongSequences` from the fourth statement, citing Kennan | ✅ | `avoid_overlong_sequences.rb:10`; its spec's header. The quotation and page 16 match the archive.org text |
+| Composite `free_species_with_sequence` and leaf `free_species_with_sequence_harmony`, options passed through | ✅ | `lib/head_music/style/guide.rb:29`, `:61`; `guides/free_species_with_sequence_harmony.rb`; `composite_guide_spec.rb:254`. The story's own `.with(...)` call runs |
+| The instruction says the guide asks for a sequence on purpose | ✅ | `lib/head_music/locales/en.yml` (`guides.free_species_with_sequence.instruction`) |
+| Strings in every locale, held by `TAUGHT_LEAF_GUIDES` | ✅ | `spec/head_music/style/guide_strings_spec.rb:93`; the five locale files. One Russian sentence reworded in review |
+| CHANGELOG entry under Unreleased | ✅ | `CHANGELOG.md`, extended in review for the finder fixes |
+
+### The Bach expectations
+
+Read independently of the planning prototype. No. 1 from the repository's LilyPond source; Nos. 4, 8, and 10 from a fresh download of the Mutopia sources, decoded with a small relative-pitch reader written for this review and compared with the kern fixtures note by note: pitch, bar, and duration are equal in both voices of all three (81 and 70, 87 and 76, 71 and 56 notes). The kern files carry only the gem writer's two reference records and no Humdrum-encoded text.
+
+All twelve pinned rows hold as a musician hears them:
+
+- No. 1, bars 3 to 4: the eight-note model off the beat is the inverted motive itself, which begins after a sixteenth. Four statements, each a third lower.
+- No. 1, bars 9 to 11: two whole statements a step higher and a third that dissolves into the next sequence, whose model it becomes.
+- No. 4, bars 5 to 10: three statements two bars long, a step lower each. The model starts on the second sixteenth because bar 5 opens with the subject's own D where bars 7 and 9 open with a different note; a listener hears three two-bar statements either way.
+- No. 4, bars 11 to 16, lower: down a second and then down a fourth. Two statements, as decision 3 has it.
+- No. 8, bars 4 to 6 and 5 to 7: the bar is the model; the beat repeats at one pitch.
+- No. 10, bars 4 to 6: both voices, three statements.
+
+One thing a caller should know and no spec pins: the step's quality is read at the first move two statements share. The lower voice of No. 4 from bar 6 is reported as an augmented second down (C♯4 to B♭3) where the sequence falls by major seconds. The guideline compares by simple number, so it does not matter there.
+
+### Findings fixed
+
+Each was reproduced first, and each fix leaves every pinned Bach reading and the corpus snapshot unchanged.
+
+1. **A slice that keeps none of the model's intervals was taken as a statement** (`9bfe2e7d`). Three statements of F G F G F were read as four statements of F G F, the last two upside down, and `AvoidOverlongSequences` marked a fourth statement that is not there.
+2. **A lead-in that echoes the end of the model lost the sequence** (`1720118c`). `g f e | c e g f e | d f a g f | e g b a g` was reported as two statements of six notes down a second and three of four up a third. The stretch began at the lead-in and was cut from there. A stretch is now also read from each note a changed move leads to, and of equal readings the one whose statements match the model most is kept. The statement spec's "changed rhythm" example dropped a note and was measuring a different pattern; it now changes the rhythm only.
+3. **A figure repeated and then moved** (`61a8bd0f`). `c e d c | c e d c | d f e d | e g f e` was read as two statements of the pair, which `SequentialPassage` scored at 0.64. The last statement of a repetition can now be the model of what follows.
+4. **Artifact 1, the pickup that keeps its pitch** (`968ca3af`). Reproduced at 0.611. Two stretches of one model length that share notes, are cut at the same notes, and each hold a model and a whole restatement are now one stretch. Three statements score 0.889; the remaining discount is the pickup, a changed note in each restatement.
+5. **Artifact 2, the whole statement after a changed one** (`268db137`). Reproduced: the third statement cut at six of eight notes, match 0.71. A stretch now runs on while the line keeps the moves of its first model. The third statement is whole at 1.0 and the passage scores 0.952.
+6. **Russian** (`3505c653`): "это требует её намеренно" left "это" standing for the guide.
+7. `d794bc5f` puts the two move comparisons in `Stretch`; `4e92ffd4` extends the CHANGELOG.
+
+The first join attempt for artifact 1 joined every pair of touching stretches and broke No. 1's bars 9 to 11 and the corpus counts, by making whole restatements out of fragments. Requiring each stretch to hold a whole restatement is what keeps decision 4.
+
+Cost in CPU time after the fixes: every sequence of Invention 1 in 0.07 s, and 800 notes of Alberti figuration in 0.7 s, as before. Reading a stretch from every note of its model took 26 s on the figuration and was replaced by the changed-move rule.
+
+### Findings left as judgment calls
+
+1. **A pickup that keeps its pitch, with no rests.** `G c e d | G d f e | G e g f` holds no sequence. Half of each statement's moves disagree, so the matcher never holds a whole restatement, and completing one from three notes of four is what decision 4 measured and refused.
+2. **An altered statement followed by more.** In `c e d c | d f e d | e g e e | f a g f` the fourth statement is whole and is not found: nothing compares it with the model once the third has broken the stretch. Fixing it means matching against the model, a second matcher.
+3. **A changed rhythm in a short model.** `c3 d e2 | d2 e2 f2 | e3 f g2` holds no sequence, because a move agrees only when its span does.
+4. **A lead-in at the sequence's own level joins it.** `d c B | c e d c | d f e d | e g f e` is four statements, the last cut short, and trips `AvoidOverlongSequences`. A listener may hear three and a lead-in.
+5. **`transposition: 1` and `8` are accepted and can never be met.**
+6. **The flay block (mass 32) between `ImitationFinder#preferred` and `SequenceFinder#chosen`.** Fine as is: three lines each, with different ranking and covering rules.
+7. **`ImitationSettings.choice` is a general validator living on the imitation settings.** It reads oddly from `SequenceSettings` and is not worth a class of its own.
+
+### The four corpus rows that grade higher
+
+Harmless. In `fux_first_species_examples-7` the counterpoint does state A3 B♭3 G3 A3 and then E3 F3 D3 E3, a real two-statement pattern, credited two thirds, which is the mean of that exercise's primaries; the grade rises by 0.003 because the adherent `AvoidOverlongSequences` joins a secondary tier holding a 0.146. In the triple-meter exercise the sequence item scores 0.833 for the chance sequence the corpus spec excludes by name, and the rise again comes mostly from the added adherent secondary item beside items at 0.02 to 0.24. Neither is credit for a sequence that is not in the notes.
+
+### Probes
+
+A fuzzer built about 6,500 constructed sequences (a random model of three to seven notes, two to five statements, steps of a second to a fourth either way, with up to three unrelated notes before). After the fixes every miss is by design: two statements of a scale fragment, a two-note model, one pitch, or a model that is itself a figure and its restatement at the sequence's own step, which is read at the figure. Hand probes covered scales, broken thirds, trills, Alberti figures, repeated notes, rests, ties, cut-short and altered statements, changes of step, real and free, keys, three voices, and companions.
+
+### Validation
+
+At `4e92ffd4`:
+
+- `bundle exec rake validate`: **exit 1**, from RuboCop alone. Its eleven offenses are all in the untracked planning scratch under `user-stories/tmp/sequence-prototype/`, which the task lints because it lints the working tree. The specs passed (20,148 examples, 0 failures). The steps it did not reach were run by hand: RuboCop over every tracked file, no offenses; `rake bundle:audit:check`, exit 0; `rake rubycritic`, exit 0, score 83.26, no file graded D or F.
+- `bundle exec rake spec`: exit 0. Line coverage 99.79%, branch 95.42%.
+- `MUSESCORE_FIXTURES=1 bundle exec rake oracles`: exit 0. 289 examples, 0 failures, 205 pending.
