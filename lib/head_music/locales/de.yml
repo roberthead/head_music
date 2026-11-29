@@ -550,7 +550,7 @@ de:
           instruction: "Auf der Tonika in Oktave oder Einklang schließen, wobei eine Stimme schrittweise vom Leitton aufsteigt und die andere schrittweise von der zweiten Stufe absteigt."
           violations:
             default: "Mit der Clausula vera schließen: Leitton und zweite Stufe, im Abstand einer kleinen Terz oder großen Sexte, gehen schrittweise und in Gegenbewegung zur Tonika in Oktave oder Einklang."
-            unraised: "Den Leitton erhöhen, sodass er mit einem Halbtonschritt in den Schlusston steigt."
+            unraised: "Den Leitton erhöhen, sodass er mit einem Halbtonschritt in die Finalis steigt."
         eighteenth_century_dissonance_treatment:
           name: "Dissonanzbehandlung des 18. Jahrhunderts"
           instruction: "Jede Dissonanz zwischen den beiden Stimmen begründen. Auf jeder Zählzeit darf sie sich schrittweise auflösen, als Durchgangsnote, Wechselnote, Vorschlag, Vorhalt oder aufwärts aufgelöster Vorhalt. Außerhalb der schweren Zählzeit darf sie eine abspringende Nebennote oder eine Antizipation sein. Sie darf zu einer doppelten Wechselnote gehören oder zum Akkord: ein Tritonus, oder eine Quarte, kleine Septime oder große Sekunde zwischen Tönen, die beide im Sprung erreicht und verlassen werden."
