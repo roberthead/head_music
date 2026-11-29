@@ -2,9 +2,10 @@
 module HeadMusic::Style::Guidelines; end
 
 # Note values for eighteenth-century free counterpoint: the whole note through
-# the thirty-second, with at most one dot, tied freely. "The use in both voices
-# of the same values (sixteenth notes, eighth notes, and an occasional quarter
-# note) gives the two a high degree of rhythmic unity" (Kennan, p. 21).
+# the thirty-second, with at most one dot, tied freely. In Bach "the use in
+# both voices of the same values (sixteenth notes, eighth notes, and an
+# occasional quarter note) gives the two a high degree of rhythmic unity"
+# (Kennan, p. 21).
 #
 # A dotted or tied note followed directly by a shorter one begins on a
 # position at least as strong as that note's, "so that the length of the note
