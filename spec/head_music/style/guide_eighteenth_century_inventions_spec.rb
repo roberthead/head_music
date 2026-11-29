@@ -1,0 +1,121 @@
+require "spec_helper"
+
+# Seven passages from Bach's two-part inventions, from the Bach-Gesellschaft
+# text, graded as eighteenth-century counterpoint. Each named exception was
+# read in the score.
+#
+# No. 1, BWV 772, whole: music_xml/bach_invention_01.head_music.musicxml, the
+# gem's render of lily_pond/bach_invention_01.ly.
+#
+# Nos. 4 (BWV 775), 8 (BWV 779), and 10 (BWV 781): kern/bach_invention_NN_opening.krn
+# (bars 1-17, 1-9, and 1-8) and kern/bach_invention_NN_close.krn (bars 49-52,
+# 32-34, and 30-32, each numbered from 1 in its fixture), transcribed from the
+# Mutopia Project's LilyPond sources (Allen Garvin, public domain) and written
+# by the gem's kern writer. Notes and rests only.
+describe HeadMusic::Style::Guide do
+  fixtures = File.expand_path("../../fixtures/notation", __dir__)
+  kern = ->(name) { -> { HeadMusic::Notation::Kern.parse(File.read(File.join(fixtures, "kern", "bach_invention_#{name}.krn"))) } }
+
+  flows = {
+    "No. 1" => -> { HeadMusic::Notation::MusicXML.parse(File.read(File.join(fixtures, "music_xml", "bach_invention_01.head_music.musicxml"))) },
+    "No. 4, opening" => kern.call("04_opening"),
+    "No. 8, opening" => kern.call("08_opening"),
+    "No. 10, opening" => kern.call("10_opening"),
+    "No. 4, close" => kern.call("04_close"),
+    "No. 8, close" => kern.call("08_close"),
+    "No. 10, close" => kern.call("10_close")
+  }
+  closes = ["No. 4, close", "No. 8, close", "No. 10, close"]
+  endings = ["No. 1", *closes]
+
+  let(:guidelines) { HeadMusic::Style::Guidelines }
+  let(:guide) { described_class.get!("eighteenth_century_counterpoint") }
+
+  # Upper voice first.
+  def voices_of(flow)
+    flow.voices.sort_by { |voice| -voice.notes.sum { |note| note.pitch.to_i } / voice.notes.length.to_f }
+  end
+
+  def marked_positions(guideline, voice)
+    assess(guideline, voice).marks.map { |mark| mark.start_position.to_s }
+  end
+
+  def faulted_guidelines(voice)
+    guide.assess(voice).assessments.flat_map(&:guide_item_assessments).reject(&:adherent?).map(&:guideline)
+  end
+
+  # Every dissonance the guideline cannot explain in the seven passages, upper
+  # voice then lower.
+  #
+  # No. 1, bar 8, beat 4: D5 then C5 over C4 then D4. The lower voice's C4 is
+  # a neighbor between two D4s, and returns under C5, the seventh of the
+  # dominant of G: an essential seventh in a line that moves by step. The gem
+  # names no chord.
+  #
+  # No. 1, bar 21: C5 over G3, leapt to from D4 and left for F4 before the B4
+  # it resolves to. A compound line, the fourth over the dominant resolving in
+  # its upper strand.
+  #
+  # No. 4, bar 17: F4 over C2, the fixture's last note. It anticipates the F4
+  # of bar 18, which the fixture stops short of.
+  unexplained = {
+    "No. 1" => [%w[8:4:000 8:4:480 21:4:240], %w[8:4:000 8:4:480]],
+    "No. 4, opening" => [%w[17:3:240], []]
+  }
+
+  flows.each do |name, load|
+    context "with #{name}" do
+      let(:flow) { load.call }
+      let(:voices) { voices_of(flow) }
+
+      it "finds every note value and its placement in style" do
+        marks = voices.map { |voice| marked_positions(guidelines::AllowEighteenthCenturyRhythmicValues, voice) }
+
+        expect(marks).to eq [[], []]
+      end
+
+      it "leaves unexplained exactly the dissonances named above" do
+        marks = voices.map { |voice| marked_positions(guidelines::EighteenthCenturyDissonanceTreatment, voice) }
+
+        expect(marks).to eq unexplained.fetch(name, [[], []])
+      end
+
+      if endings.include?(name)
+        it "hears the authentic cadence" do
+          expect(voices.map { |voice| assess(guidelines::AuthenticCadence, voice).marks }).to eq [[], []]
+        end
+      else
+        it "hears no cadence where the passage stops in mid-phrase" do
+          expect(voices.map { |voice| assess(guidelines::AuthenticCadence, voice).marks.length }).to eq [1, 1]
+        end
+      end
+
+      if closes.include?(name)
+        it "grades both voices perfectly" do
+          assessments = voices.map { |voice| guide.assess(voice) }
+
+          expect(assessments.map(&:fitness)).to eq [1.0, 1.0]
+          expect(assessments).to all be_adherent
+        end
+      end
+    end
+  end
+
+  context "with No. 1 whole" do
+    let(:voices) { voices_of(flows.fetch("No. 1").call) }
+
+    it "faults nothing but the dissonances named above" do
+      expect(voices.map { |voice| faulted_guidelines(voice) })
+        .to eq [[guidelines::EighteenthCenturyDissonanceTreatment], [guidelines::EighteenthCenturyDissonanceTreatment]]
+    end
+
+    # What the guide is for: species rules mark Bach's accented dissonances
+    # throughout.
+    it "marks three notes of the upper voice where free species treatment marks more than forty" do
+      upper = voices.first
+
+      expect(marked_positions(guidelines::FreeDissonanceTreatment, upper).length).to be > 40
+      expect(marked_positions(guidelines::EighteenthCenturyDissonanceTreatment, upper).length).to eq 3
+    end
+  end
+end

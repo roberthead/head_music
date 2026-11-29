@@ -1,0 +1,32 @@
+!!!COM: Johann Sebastian Bach
+!!!OTL: Invention 4, BWV 775, bars 49-52
+**kern	**kern
+*clefF4	*clefG2
+*k[b-]	*k[b-]
+*d:	*d:
+*M3/8	*M3/8
+*MM120	*MM120
+=1-	=1-
+8.BB-	16dd
+.	16cc
+.	16b-
+16C	16a
+16BB-	16g
+16AA	16f
+=2	=2
+16GG	16b-
+16B-	16c#
+16A	16d
+16G	16e
+16F	16f
+16E	16g
+=3	=3
+16F	16a
+16G	16dd
+8A	8f
+8AA	16e
+.	16d
+=4	=4
+4.DD	4.d
+==	==
+*-	*-
