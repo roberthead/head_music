@@ -49,8 +49,19 @@ class HeadMusic::Style::Guidelines::BarCount < HeadMusic::Style::Guideline
     case form(config)
     when :exact, :at_least then count_values(minimum)
     when :at_most then count_values(maximum)
-    else {minimum: HeadMusic::Style::Template.number_word(minimum), maximum: HeadMusic::Style::Template.number_word(maximum)}
+    else between_values(minimum, maximum)
     end
+  end
+
+  # The words serve a sentence that spells its numerals; the integers serve one
+  # that cannot, where the word would need the gender of the noun for "bar".
+  def self.between_values(minimum, maximum)
+    {
+      minimum: HeadMusic::Style::Template.number_word(minimum),
+      maximum: HeadMusic::Style::Template.number_word(maximum),
+      minimum_bars: minimum,
+      maximum_bars: maximum
+    }
   end
 
   def marks

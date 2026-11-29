@@ -68,6 +68,16 @@ describe HeadMusic::Style::Guidelines::BarCount do
     end
   end
 
+  describe ".template_values" do
+    it "gives a range its limits as integers beside the words" do
+      expect(described_class.template_values(bars: 8..12)).to include(minimum_bars: 8, maximum_bars: 12)
+    end
+
+    it "counts an exclusive end as one bar less" do
+      expect(described_class.template_values(bars: 8...13)).to include(maximum_bars: 12)
+    end
+  end
+
   describe "wording" do
     {
       8 => "Write eight bars.",
