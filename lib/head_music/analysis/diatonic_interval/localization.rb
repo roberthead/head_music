@@ -27,7 +27,7 @@ class HeadMusic::Analysis::DiatonicInterval
     end
 
     def table
-      translations = I18n.backend.translations[locale_code]
+      translations = I18n.backend.translations(do_init: true)[locale_code]
       translations && translations[:head_music]
     end
 

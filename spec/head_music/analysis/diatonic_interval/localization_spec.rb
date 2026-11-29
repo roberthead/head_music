@@ -17,6 +17,17 @@ describe HeadMusic::Analysis::DiatonicInterval::Localization do
     its(:name) { is_expected.to eq "tierce majeure" }
   end
 
+  # Adding to I18n.load_path empties the backend until its next lookup.
+  context "when the backend has not loaded its translations yet" do
+    let(:locale_code) { :fr }
+
+    before { I18n.backend.reload! }
+
+    after { I18n.backend.send(:init_translations) }
+
+    its(:name) { is_expected.to eq "tierce majeure" }
+  end
+
   context "when the locale is loaded but has no entry for the name" do
     let(:locale_code) { :en_GB }
 

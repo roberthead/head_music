@@ -59,6 +59,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`DiatonicInterval#name(locale_code:)` answers in the locale asked for even before I18n's first lookup.** It read the backend's table without loading it, so after anything that reset the backend, such as an application adding to `I18n.load_path`, `name(locale_code: :fr)` answered "major third" until some other translation had been looked up.
 - **`ConsonantClimax` marks the low point of a line that fails there.** A line that opens on its tonic at the top is judged by its low point, but a failure was marked on every sounding of the high tonic, so `C4 B3 G3 D3 E3 G3 B3 C4` earned two marks, on its first and last notes, for the one D it falls to. The mark now sits on the low point. Of the 6,468 pinned rows, 25 rise and none fall, all on the counterpoint of Fux's fifth-species figure 84a, which opens on E5, returns to it twice, and falls once to D4: one mark where it had three, and 0.9676 to 0.9784 on `fifth_species_melody`.
 
 ## [24.0.0] - 2026-11-16
