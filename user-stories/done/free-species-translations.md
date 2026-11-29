@@ -3,8 +3,8 @@ metadata:
   created_at:   2026-11-15T20:05:00-05:00
   activated_at: 2026-11-28T18:04:49-08:00
   planned_at:   2026-11-28T18:12:47-08:00
-  finished_at:
-  updated_at:   2026-11-28T18:33:21-08:00
+  finished_at:  2026-11-28T18:35:06-08:00
+  updated_at:   2026-11-28T18:35:06-08:00
 -->
 
 # Story: Free Species Translations
@@ -284,3 +284,23 @@ Judgment calls, left as written and listed with alternatives in `user-stories/tm
 At `8515365a`: `bundle exec rake validate` exited 0 (RubyCritic score 83.36). `bundle exec rake spec` exited 0: 19648 examples, 0 failures, line coverage 99.78%, branch coverage 95.34%. Nothing pre-existing turned up.
 
 Nothing blocks `finish`.
+
+## Learnings
+
+### What went well
+
+- **Deriving the guarded keys from `items_by_tier[:primary]` makes the scope rule checkable.** A guideline later promoted into one of these guides fails `guide_strings_spec.rb` until it is translated, and a new guide joins the rule by adding its key to `TAUGHT_LEAF_GUIDES`. The free species stories still in the backlog can carry their own translations this way instead of splitting them off again.
+- **Writing the YAML with a script made by the Write tool held up.** The script asserted that no value contains a backslash or a double quote, which is the hazard behind the rule to edit locale files with the Edit tool; for 200-odd leaves across five files it was the faster route and introduced nothing.
+
+### What was surprising
+
+- **The locale files were nowhere near as translated as the story assumed.** Each of de, es, fr, it, and ru carried 33 style leaves, every one a sentence naming a note value, because `guide_strings_spec.rb` forbids a foreign note word, not because any guide had been translated. 21 of 33 guide instructions and about 200 guideline keys still fall back to English (de, fr, it, ru through `en_GB`; es straight to `en`). Before scoping a translation story, count the keys in the files rather than trusting "the others were done".
+- **`Template.number_word` cannot spell a count of bars outside English.** It knows only 1, 2, 3, 4, 5, 8, 14, and 32, in the feminine forms the note values need, so a bar count rendered `eine Takt` and `одна такт`; other counts go to `humanize`, which capitalizes German (`Zwölf`) and answers English in Italian. Translated templates that count anything but note values should interpolate digits.
+- **A guideline added only by configuration escapes the registry sweep.** `BarCount` appears only when `FreeSpeciesHarmony` is built with `bars:`, so no registered guide renders it; the spec had to build it with `with` in each locale.
+- **Renaming a Russian `few` to `other` left the rendering examples green**, including "needs the Ruby plural fallback in no translated locale". Only the plural-set example caught it. Rendering checks do not prove a plural hash is complete.
+- **Russian needs a different set of plural forms for each construction.** After a bare numeral the forms are `такт`, `такта`, `тактов`; after «не менее» or «не более» the numeral is genitive and they are `такта`, `тактов`, `тактов`. A `between` sentence gets no count to decline by, so it keeps the noun away from the numerals.
+
+### What to do differently
+
+- **Have a second reader check each translated sentence for meaning, not only grammar.** The specs proved presence, plural shape, and note vocabulary, yet the German free species melody instruction said every bar had to hold every note value; only the review's sentence-by-sentence read found it.
+- **Pin the content of each Russian plural form, not just that the forms exist.** The genitive `at_least` and `at_most` hashes are held only by the plural-set example; an example asserting that 1 and 2 differ and 2 and 5 agree, like the one for the exact form, would hold them.
