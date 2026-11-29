@@ -59,8 +59,10 @@ class HeadMusic::Style::Guidelines::EighteenthCenturyDissonanceTreatment < HeadM
     !note.position.strong? && figures.escape_tone?(note)
   end
 
+  # A note struck again arrives from nowhere and anticipates nothing.
   def weak_anticipation?(figures, note)
-    figures.anticipation?(note) && note.position.strength < following(note).position.strength
+    figures.anticipation?(note) && preceding(note)&.pitch != note.pitch &&
+      note.position.strength < following(note).position.strength
   end
 
   def suspended?(note, position)

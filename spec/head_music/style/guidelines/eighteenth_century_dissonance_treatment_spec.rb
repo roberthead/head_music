@@ -274,6 +274,21 @@ describe HeadMusic::Style::Guidelines::EighteenthCenturyDissonanceTreatment do
       end
     end
 
+    context "with a note struck again under a dissonance leapt to and from" do
+      let(:upper) { "e b g2|]" }
+      let(:lower) { "C C C2|]" }
+
+      it "marks both, the repeated note anticipating nothing" do
+        expect(marked_positions).to eq [["1:2:000"], ["1:2:000"]]
+      end
+
+      it "marks the leaping voice alone when the note is held instead" do
+        held = HeadMusic::Notation::ABC.parse("X:1\nM:4/4\nL:1/4\nK:C\nV:upper\ne b g2|]\nV:lower\nC4|]\n")
+
+        expect(held.voices.map { |voice| positions_marked_in(voice) }).to eq [["1:2:000"], []]
+      end
+    end
+
     context "with a rest before the note it anticipates" do
       let(:upper) { "b2 c' z|c'4|]" }
       let(:lower) { "D4|A,4|]" }
