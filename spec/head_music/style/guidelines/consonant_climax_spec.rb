@@ -145,6 +145,16 @@ describe HeadMusic::Style::Guidelines::ConsonantClimax do
     end
   end
 
+  context "with a descending melody that fails at its low point" do
+    before do
+      %w[C4 B3 G3 D3 E3 G3 B3 C4].each.with_index(1) { |pitch, bar| voice.place("#{bar}:1", :whole, pitch) }
+    end
+
+    it "marks the low point and not the tonic the line opens and closes on" do
+      expect(assess(described_class, voice).marks.map(&:code)).to eq ["4:1:000 to 5:1:000"]
+    end
+  end
+
   # Salzer and Schachter: "The high point of a line should never be repeated"
   # (p. 8), and in the moving species "the climax itself should not be
   # repeated" (p. 43). No species-tradition source clears either shape.
@@ -153,8 +163,8 @@ describe HeadMusic::Style::Guidelines::ConsonantClimax do
       assess(described_class, fux_fifth_species_example(figure).counterpoint_voice).marks.map(&:code)
     end
 
-    it "marks figure 84a, whose phrygian line opens and closes on its peak" do
-      expect(climax_marks("84a")).to eq ["1:3:000 to 2:2:000", "8:3:000 to 9:3:000", "10:1:000 to 11:1:000"]
+    it "marks figure 84a, which opens on its peak and falls to D4, a seventh under the final's pitch class" do
+      expect(climax_marks("84a")).to eq ["3:4:000 to 4:1:000"]
     end
 
     it "marks figure 87 upper, whose peak is re-approached by leap within one bar" do
