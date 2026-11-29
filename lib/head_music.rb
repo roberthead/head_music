@@ -309,6 +309,7 @@ require "head_music/style/mark"
 # style guidelines
 require "head_music/style/guidelines/always_move"
 require "head_music/style/guidelines/approach_perfection_contrarily"
+require "head_music/style/guidelines/authentic_cadence"
 require "head_music/style/guidelines/minimum_threshold"
 require "head_music/style/guidelines/minimum_melodic_intervals"
 require "head_music/style/guidelines/minimum_notes"
