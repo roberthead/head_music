@@ -3,8 +3,8 @@ metadata:
   created_at:   2026-11-15T19:12:18-05:00
   activated_at: 2026-11-28T21:27:57-08:00
   planned_at:   2026-11-28T21:55:22-08:00
-  finished_at:
-  updated_at:   2026-11-28T23:09:14-08:00
+  finished_at:  2026-11-28T23:11:12-08:00
+  updated_at:   2026-11-28T23:11:12-08:00
 -->
 
 # Story: Eighteenth-Century Two-Voice Counterpoint Guide
@@ -606,3 +606,25 @@ Run at `86021c8c`, after the fixes.
 - `MUSESCORE_FIXTURES=1 bundle exec rake oracles`: exit 0. 295 examples, 0 failures, 208 pending for oracles not set up on this machine.
 
 Nothing blocks `finish`.
+
+## Learnings
+
+### What went well
+
+- **Reporting which clause excused each dissonant moment of random passages** found three deviations from the plan that neither the constructed examples nor Bach showed. A guideline with half a dozen ways to excuse a fault hides a wrong excuse behind a right verdict; the per-clause readout of 1,200 random two-voice passages, read sample by sample, exposed them.
+- **A freshly written Mutopia resolver checked the closing fixtures.** The relative-pitch converter from the imitation story loses ties and chords past the opening bars, so it is not enough for later excerpts. A new bar-by-bar resolver compared every pitch and duration with the kern the gem wrote, without touching Humdrum.
+
+### What was surprising
+
+- **When either voice may explain a dissonance, two voices in parallel dissonance explain each other.** With the chain-of-two passing rule, two parallel sevenths that then stepped to a consonance were unmarked, each read as a passing tone to another passing tone. The guard has to cover only seconds and sevenths: applied to every interval it marked parallel fourths that Bach writes between a neighbor and a passing bass.
+- **Repeated notes fooled the figure predicates three separate ways.** A note struck again read as an anticipation of itself (found in review), a restruck note counted as a suspension with no consonant preparation, and a note reached by step and then repeated counted as leapt to, which made an unresolved seventh essential. Every predicate that looks at a neighbor note has to decide what a repeated pitch is.
+- **`MelodicInterval#step?` counts an augmented second as a step.** Kennan's passing tone moves "by whole or half step", so `resolved_by_step?` refuses it. Other uses in this guideline (the approach to the cadence, the delayed resolution, "reached and left by leap") still use the looser test.
+- **The order-dependent "tierce majeure" failure was a gem defect, not a spec leak.** `spec/head_music_spec.rb` loads the entry point again, `I18n.load_path +=` resets the backend, and `DiatonicInterval::Localization` read the empty translations table before any lookup. Implementation tried seeds and found nothing; `rspec spec/head_music_spec.rb <failing spec> --order defined` reproduced it every time. An application that adds to `I18n.load_path` after requiring the gem would have seen the same English fallback.
+- **A guide's English strings, its translations, and the guide itself have to land in one commit.** The registry verifies every string at load, and the note-vocabulary sweep fails when a locale falls back to English note names, so the plan's separate strings and translations steps could not each be green.
+- **RuboCop's `RSpec/SpecFilePathFormat` refused the planned spec path** for a spec that describes `Style::Guide`. It became `spec/head_music/style/guide_eighteenth_century_inventions_spec.rb`. Plan a spec's path from the class it describes.
+- **Kennan's archive.org text seems to lack some running heads, but it doesn't.** For pp. 45 and 68 the head is joined to the chapter title on one line ("TWO-VOICE EXERCISES, 1:1, 2:1 45", "68 TWO-VOICE EXERCISES (CONCLUDED)"). Search for the chapter title before calling a page number unconfirmed.
+
+### What to do differently next time
+
+- **When a criterion says "every voice that attacked into it is marked", check who gets charged for a held note.** An unresolved tied suspension marks only the voice that moved under it, so a consumer grading the holding voice alone sees nothing. Say in the criterion which voice owns each fault.
+- **Write each positive figure example so only one clause can excuse it.** Several of the plan's constructed examples passed for a second reason: anticipation and escape tones over a leaping bass were also essential sevenths, and a bass that stepped under a suspension resolved the dissonance on its own. Mutation found them; choosing a held or stepwise companion voice from the start avoids them.
