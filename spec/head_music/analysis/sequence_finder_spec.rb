@@ -215,6 +215,15 @@ describe HeadMusic::Analysis::SequenceFinder do
     it "keeps its durations" do
       expect(found.statements[1].duration_match).to eq 1.0
     end
+
+    it "reads the whole statement after it against the model, not against the changed one" do
+      expect(found.statements.map { |statement| [statement.length, statement.match] }.last).to eq [8, 1.0]
+    end
+
+    it "reads that statement whole when the line ends with it" do
+      found = described_class.new(flow_for("c e d c B c d e|d f e d c d f f|e g f e d e f g|]", unit: "1/8")).sequences.first
+      expect(found.statements.map(&:length)).to eq [8, 8, 8]
+    end
   end
 
   context "with a pickup that keeps its pitch while the pattern moves" do

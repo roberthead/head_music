@@ -24,12 +24,27 @@ class HeadMusic::Analysis::SequenceFinder
 
     def restated? = length >= 2 * lag
 
+    # The matcher compares a statement with the one before it, so a whole
+    # statement after a changed one is cut where the change was. The stretch
+    # runs on for as long as the line keeps the moves of the first model.
+    def run_on(moves)
+      stop = first + length
+      stop += 1 while stop <= moves.length && kept?(moves[stop - 1], moves[first + (stop - 1 - first) % lag])
+      with(length: stop - first)
+    end
+
     def continued_by?(other)
       other.lag == lag && other.first < first + length && ((other.first - first) % lag).zero?
     end
 
     def through(other)
       with(length: other.first + other.length - first)
+    end
+
+    private
+
+    def kept?(move, model_move)
+      move.steps == model_move.steps && move.span == model_move.span
     end
   end
 end
