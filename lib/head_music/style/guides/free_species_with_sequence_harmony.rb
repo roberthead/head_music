@@ -4,7 +4,8 @@ module HeadMusic::Style::Guides; end
 # Free species harmony that also asks for a sequence, which the species
 # guides have the student avoid (Salzer and Schachter, Counterpoint in
 # Composition, pp. 9, 353). A guide of its own, because a composite holds
-# guides and not items.
+# guides and not items. A guide that asks for more statements than Kennan's
+# three allows as many.
 class HeadMusic::Style::Guides::FreeSpeciesWithSequenceHarmony < HeadMusic::Style::Guides::FreeSpeciesHarmony
   def self.items_by_tier(
     bars: nil, statements: HeadMusic::Style::Guideline::SequenceSettings::DEFAULT_STATEMENTS,
@@ -19,7 +20,12 @@ class HeadMusic::Style::Guides::FreeSpeciesWithSequenceHarmony < HeadMusic::Styl
           statements: statements, offset: offset, kind: kind, transposition: transposition, direction: direction
         )
       ],
-      secondary: [*inherited[:secondary], HeadMusic::Style::Guidelines::AvoidOverlongSequences]
+      secondary: [*inherited[:secondary], overlong_limit(statements)]
     )
+  end
+
+  def self.overlong_limit(statements)
+    guideline = HeadMusic::Style::Guidelines::AvoidOverlongSequences
+    guideline.with(limit: [statements, guideline::DEFAULT_LIMIT].max)
   end
 end

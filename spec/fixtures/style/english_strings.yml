@@ -394,8 +394,8 @@ en:
 - Move the pattern by the interval asked for.
 - No overlong sequences
 - State the pattern of a sequence no more than three times in a row.
-- 'Break off the sequence after its third statement: a pattern heard a fourth time
-  in a row turns mechanical.'
+- 'Break off the sequence after three statements: a pattern heard once more in a row
+  turns mechanical.'
 - Eighteenth-century note values
 - Write in whole, half, quarter, eighth, sixteenth, and thirty-second notes, dotted
   or tied as the line needs. Begin a dotted or tied note on a beat at least as strong
@@ -874,8 +874,8 @@ en_GB:
 - Move the pattern by the interval asked for.
 - No overlong sequences
 - State the pattern of a sequence no more than three times in a row.
-- 'Break off the sequence after its third statement: a pattern heard a fourth time
-  in a row turns mechanical.'
+- 'Break off the sequence after three statements: a pattern heard once more in a row
+  turns mechanical.'
 - Eighteenth-century note values
 - Write in semibreves, minims, crotchets, quavers, semiquavers, and demisemiquavers,
   dotted or tied as the line needs. Begin a dotted or tied note on a beat at least

@@ -21,7 +21,7 @@ GUIDE_ITEM_STRINGS = [
   ["AuthenticCadence", {}, "Close with an authentic cadence: bring the lower voice from the fifth degree to the tonic under an upper voice that steps to the tonic from the second degree or the leading tone, and follow it with nothing but notes of the tonic chord."],
   ["AvoidCrossingVoices", {}, "Avoid crossing voices. Maintain the high-low relationship between voices."],
   ["AvoidOverlappingVoices", {}, "Avoid overlapping voices. Maintain the high-low relationship between voices even for adjacent notes."],
-  ["AvoidOverlongSequences", {}, "Break off the sequence after its third statement: a pattern heard a fourth time in a row turns mechanical."],
+  ["AvoidOverlongSequences", {limit: 3}, "Break off the sequence after three statements: a pattern heard once more in a row turns mechanical."],
   ["BeginCambiataOnDownbeat", {}, "Begin the nota cambiata on the downbeat."],
   ["ClausulaVera", {}, "Close with the clausula vera: the leading tone and the second degree, a minor third or major sixth apart, stepping in contrary motion to the tonic in an octave or unison."],
   ["ConsonantClimax", {}, "Peak once, or twice with a step between."],

@@ -42,6 +42,13 @@ describe HeadMusic::Style::Guides::FreeSpeciesWithSequenceHarmony do
       expect(tier(described_class, :secondary)).to eq [*tier(free_species_harmony, :secondary), guidelines::AvoidOverlongSequences]
     end
 
+    it "lets a sequence run as long as the guide asks, and never shorter than three statements" do
+      limits = [2, 3, 5].map do |statements|
+        described_class.with(statements: statements).items_by_tier[:secondary].detect { |item| item.guideline == guidelines::AvoidOverlongSequences }.config
+      end
+      expect(limits).to eq [{limit: 3}, {limit: 3}, {limit: 5}]
+    end
+
     it "keeps the gates of free species harmony" do
       expect(described_class.items_by_tier[:gate]).to eq free_species_harmony.items_by_tier[:gate]
     end

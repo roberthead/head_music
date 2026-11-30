@@ -829,9 +829,9 @@ en:
             default: "Avoid overlapping voices. Maintain the high-low relationship between voices even for adjacent notes."
         avoid_overlong_sequences:
           name: "No overlong sequences"
-          instruction: "State the pattern of a sequence no more than three times in a row."
+          instruction: "State the pattern of a sequence no more than %{number} times in a row."
           violations:
-            default: "Break off the sequence after its third statement: a pattern heard a fourth time in a row turns mechanical."
+            default: "Break off the sequence after %{number} statements: a pattern heard once more in a row turns mechanical."
         bar_count:
           name: "Length in bars"
           instruction:

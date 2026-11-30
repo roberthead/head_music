@@ -34,9 +34,37 @@ describe HeadMusic::Style::Guidelines::AvoidOverlongSequences do
       expect(found.fitness).to eq penalty
     end
 
-    it "says to break off after the third" do
-      expect(found.message).to start_with("Break off the sequence after its third statement")
+    it "says to break off after three" do
+      expect(found.message).to start_with("Break off the sequence after three statements")
     end
+
+    it "accepts them under a limit of four" do
+      voice = voices_of("c e d c|d f e d|e g f e|f a g f|c'4|]").first
+      expect(described_class.with(limit: 4).assess(voice, :secondary)).to be_adherent
+    end
+  end
+
+  context "with a limit of two" do
+    let(:found) { described_class.with(limit: 2).assess(voices_of("c e d c|d f e d|e g f e|c'4|]").first, :secondary) }
+
+    it "marks the third statement and names the limit" do
+      expect([spans(found), found.message]).to eq [
+        ["3:1:000 to 4:1:000"], "Break off the sequence after two statements: a pattern heard once more in a row turns mechanical."
+      ]
+    end
+  end
+
+  [1, 2.5, "3", nil].each do |limit|
+    it "refuses a limit of #{limit.inspect}" do
+      expect { described_class.with(limit: limit) }.to raise_error(ArgumentError, "limit: must be an Integer of at least 2")
+    end
+  end
+
+  it "states the limit in its instruction" do
+    expect([described_class.with.instruction, described_class.with(limit: 4).instruction]).to eq [
+      "State the pattern of a sequence no more than three times in a row.",
+      "State the pattern of a sequence no more than four times in a row."
+    ]
   end
 
   context "with five statements" do
