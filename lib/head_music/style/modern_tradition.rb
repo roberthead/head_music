@@ -4,7 +4,7 @@ class HeadMusic::Style::ModernTradition < HeadMusic::Style::Tradition
     interval_mod = interval.simple_semitones
 
     # Check for augmented or diminished intervals (except diminished fifth/augmented fourth)
-    if (interval.augmented? || interval.diminished?) && interval_mod != 6
+    if interval.altered? && interval_mod != 6
       return HeadMusic::Rudiment::Consonance::DISSONANCE
     end
 

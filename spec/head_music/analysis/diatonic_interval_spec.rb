@@ -31,6 +31,27 @@ I18n.describe HeadMusic::Analysis::DiatonicInterval do
     specify { expect(described_class.new(c_flat_4, c_5).name).to eq aug8.name }
   end
 
+  describe "an interval altered more than once" do
+    def between(lower, higher) = described_class.new(lower, higher)
+
+    it "has a name however far its accidentals pull" do
+      names = [%w[C#4 Ebb4], %w[E#2 Cb5], %w[C##4 Ebb4], %w[B##3 Fbb4], %w[Fbb4 B##4]].map { |pitches| between(*pitches).name }
+      expect(names).to eq [
+        "doubly diminished third", "two octaves and a doubly diminished sixth", "triply diminished third",
+        "quintuply diminished fifth", "quintuply augmented fourth"
+      ]
+    end
+
+    it "is a dissonance whatever it sounds like" do
+      intervals = [%w[C4 F##4], %w[C#4 Ebb4], %w[E#2 Cb5], %w[C##4 Ebb4]].map { |pitches| between(*pitches) }
+      expect(intervals.map { |interval| interval.consonance.to_s }.uniq).to eq ["dissonance"]
+    end
+
+    it "is a dissonance in the renaissance tradition too" do
+      expect(between("C4", "F##4").consonance(:renaissance_counterpoint).to_s).to eq "dissonance"
+    end
+  end
+
   describe ".get" do
     describe "when passed a known descriptive string" do
       it "recognizes the interval" do

@@ -13,6 +13,10 @@ class HeadMusic::Rudiment::Quality < HeadMusic::Rudiment::Base
     doubly_augmented: "AA"
   }.freeze
   NAMES = SHORTHAND.keys
+  UNALTERED = %i[perfect major minor].freeze
+  # Two double accidentals pulling against each other reach no further.
+  MULTIPLES = %w[doubly triply quadruply quintuply].freeze
+  MULTIPLE = /\A(#{MULTIPLES.join("|")})_(diminished|augmented)\z/
 
   PERFECT_INTERVAL_MODIFICATION = {
     -2 => :doubly_diminished,
@@ -32,7 +36,7 @@ class HeadMusic::Rudiment::Quality < HeadMusic::Rudiment::Base
 
   def self.get(identifier)
     identifier = key(identifier)
-    fetch_or_register(identifier) if NAMES.include?(identifier)
+    fetch_or_register(identifier) if NAMES.include?(identifier) || MULTIPLE.match?(identifier)
   end
 
   def self.key(identifier)
@@ -41,12 +45,12 @@ class HeadMusic::Rudiment::Quality < HeadMusic::Rudiment::Base
   private_class_method :key
 
   def self.from(starting_quality, delta)
-    case starting_quality
-    when :perfect
-      PERFECT_INTERVAL_MODIFICATION[delta].to_s.gsub(/_+/, " ")
-    when :major
-      MAJOR_INTERVAL_MODIFICATION[delta].to_s.gsub(/_+/, " ")
-    end
+    return unless %i[perfect major].include?(starting_quality)
+    return starting_quality.to_s if delta.zero?
+    return "minor" if starting_quality == :major && delta == -1
+
+    size = (starting_quality == :major && delta.negative?) ? -delta - 1 : delta.abs
+    [(MULTIPLES.fetch(size - 2) if size > 1), delta.negative? ? "diminished" : "augmented"].compact.join(" ")
   end
 
   attr_reader :name
@@ -64,7 +68,14 @@ class HeadMusic::Rudiment::Quality < HeadMusic::Rudiment::Base
   end
 
   def shorthand
-    SHORTHAND[name]
+    SHORTHAND.fetch(name) do
+      multiple, alteration = name.to_s.split("_")
+      SHORTHAND.fetch(alteration.to_sym) * (MULTIPLES.index(multiple) + 2)
+    end
+  end
+
+  def altered?
+    !UNALTERED.include?(name)
   end
 
   def article

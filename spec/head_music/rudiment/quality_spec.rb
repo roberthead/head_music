@@ -34,6 +34,41 @@ describe HeadMusic::Rudiment::Quality do
     end
   end
 
+  describe ".from, past the first alteration" do
+    it "names a major interval narrowed past minor" do
+      expect((-5..-2).map { |delta| described_class.from(:major, delta) }).to eq [
+        "quadruply diminished", "triply diminished", "doubly diminished", "diminished"
+      ]
+    end
+
+    it "names a perfect interval narrowed or widened" do
+      expect([-5, -3, -2, 2, 3, 5].map { |delta| described_class.from(:perfect, delta) }).to eq [
+        "quintuply diminished", "triply diminished", "doubly diminished", "doubly augmented", "triply augmented", "quintuply augmented"
+      ]
+    end
+
+    it "names a major interval widened" do
+      expect([1, 2, 4].map { |delta| described_class.from(:major, delta) }).to eq ["augmented", "doubly augmented", "quadruply augmented"]
+    end
+  end
+
+  describe "a quality past doubly altered" do
+    it "is a quality with a shorthand" do
+      expect(%w[triply_diminished quintuply_augmented].map { |name| described_class.get(name).shorthand }).to eq %w[ddd AAAAA]
+    end
+
+    it "is not found under a word that is no multiple" do
+      expect(described_class.get(:triply_major)).to be_nil
+    end
+  end
+
+  describe "#altered?" do
+    it "is false of perfect, major, and minor, and true of the rest" do
+      altered = %i[perfect major minor diminished augmented doubly_diminished triply_augmented].map { |name| described_class.get(name).altered? }
+      expect(altered).to eq [false, false, false, true, true, true, true]
+    end
+  end
+
   describe "equality" do
     specify { expect(described_class.get(:major)).to eq :major }
     specify { expect(described_class.get(:doubly_diminished)).to eq "doubly diminished" }

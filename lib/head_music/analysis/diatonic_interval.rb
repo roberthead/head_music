@@ -44,7 +44,10 @@ class HeadMusic::Analysis::DiatonicInterval
 
   attr_reader :lower_pitch, :higher_pitch
 
-  delegate :perfect?, :major?, :minor?, :diminished?, :augmented?, :doubly_diminished?, :doubly_augmented?, to: :quality
+  delegate(
+    :perfect?, :major?, :minor?, :diminished?, :augmented?, :doubly_diminished?, :doubly_augmented?, :altered?,
+    to: :quality
+  )
 
   delegate :step?, :skip?, :leap?, :large_leap?, to: :category
   delegate(
