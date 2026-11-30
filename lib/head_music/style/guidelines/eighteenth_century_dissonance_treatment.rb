@@ -6,7 +6,8 @@ module HeadMusic::Style::Guidelines; end
 # voice explains it: by stepping to a consonance; as an escape tone off the
 # strong beat, an anticipation weaker than its note, or a changing tone; or as
 # a suspension whose resolution is delayed no further than the second strong
-# beat. Then every voice that attacked into it is marked.
+# beat. Then every voice that attacked into it is marked, and a note held
+# into it from a weaker beat.
 #
 # A tritone is never a dissonance here, nor is a fourth, minor seventh, or
 # major second between notes each reached and left by leap. A rest ends a
@@ -33,7 +34,7 @@ class HeadMusic::Style::Guidelines::EighteenthCenturyDissonanceTreatment < HeadM
     sounding = sounding_notes(position)
     return [] if essential_interval?(sounding) || sounding.any? { |note| treated?(note, position) }
 
-    sounding.select { |note| note.position == position }
+    sounding.select { |note| note.position == position || note.position.strength < position.strength }
   end
 
   def treated?(note, position)

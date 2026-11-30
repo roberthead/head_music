@@ -233,7 +233,7 @@ describe HeadMusic::Style::Guidelines::EighteenthCenturyDissonanceTreatment do
 
     context "with one on a strong beat" do
       let(:upper) { "z a b g|]" }
-      let(:lower) { "z C2 E|]" }
+      let(:lower) { "C3 E|]" }
 
       it "marks it" do
         expect(marked_positions).to eq [["1:3:000"], []]
@@ -253,8 +253,29 @@ describe HeadMusic::Style::Guidelines::EighteenthCenturyDissonanceTreatment do
       let(:upper) { "a b2 g|]" }
       let(:lower) { "D2 C2|]" }
 
-      it "marks the voice that attacked the dissonance" do
-        expect(marked_positions).to eq [[], ["1:3:000"]]
+      it "marks both voices, the held note as a suspension left unresolved" do
+        expect(marked_positions).to eq [["1:2:000"], ["1:3:000"]]
+      end
+    end
+  end
+
+  describe "a suspension left unresolved" do
+    let(:lower) { "C2 E2|D2 G,2|C4|]" }
+
+    context "with the note held into a stronger beat" do
+      let(:upper) { "e2 c2-|c2 g2|e4|]" }
+
+      it "marks the held note and the note that moved under it" do
+        expect(marked_positions).to eq [["1:3:000"], ["2:1:000"]]
+      end
+    end
+
+    context "with the note held from a beat as strong" do
+      let(:upper) { "c4-|c2 g2|e4|]" }
+      let(:lower) { "C4|D2 G,2|C4|]" }
+
+      it "marks only the note that moved under it" do
+        expect(marked_positions).to eq [[], ["2:1:000"]]
       end
     end
   end
