@@ -673,6 +673,7 @@ en:
             missed_kind: "Give the kind of answer asked for, real or tonal."
             missed_offset: "Bring in the second voice after the delay asked for."
             missed_transposition: "Imitate at the interval asked for."
+            silent_leader: "Keep the first voice moving while the second enters."
         independent_textures:
           name: "Independent textures"
           instruction: "Give the voices different textures; let them share one species texture for no more than two bars."

@@ -589,6 +589,7 @@ fr:
             missed_kind: "Donner le type de réponse demandé, réelle ou tonale."
             missed_offset: "Faire entrer la seconde voix à la distance demandée."
             missed_transposition: "Imiter à l'intervalle demandé."
+            silent_leader: "Poursuivre la première voix pendant que la seconde entre."
         sequential_passage:
           name: "marche mélodique"
           instruction: "Introduire une marche : exposer un modèle d'au moins trois notes, puis le reprendre aussitôt, chaque fois un degré ou plus au-dessus ou au-dessous."

@@ -24,7 +24,7 @@ class HeadMusic::Style::Guidelines::ImitativeOpening < HeadMusic::Style::Guideli
   # is a near miss and not an absence.
   MINIMUM_NOTES = 4
   FULL_LENGTH = HeadMusic::Analysis::ImitationFinder::MINIMUM_NOTES
-  VIOLATIONS = %w[default loose missed_offset missed_kind missed_transposition missed_changes].freeze
+  VIOLATIONS = %w[default loose silent_leader missed_offset missed_kind missed_transposition missed_changes].freeze
 
   # One imitation read as an opening: how closely it follows, and how nearly
   # it gives what the settings ask for.
@@ -52,9 +52,9 @@ class HeadMusic::Style::Guidelines::ImitativeOpening < HeadMusic::Style::Guideli
     HeadMusic::Style::Mark.for_all(marked_notes, fitness: score)
   end
 
-  # Three ways to fail: no imitation, one that follows loosely or late, and
-  # one that follows well but not as the settings ask, which names the
-  # setting it misses furthest.
+  # Four ways to fail: no imitation, one that follows loosely or late, one
+  # under which the leader falls silent, and one that follows well but not
+  # as the settings ask, which names the setting it misses furthest.
   def violation_key
     "guidelines.#{self.class.template_key}.violations.#{violation}"
   end
@@ -63,6 +63,7 @@ class HeadMusic::Style::Guidelines::ImitativeOpening < HeadMusic::Style::Guideli
 
   def violation
     return "default" unless gradable? && opening
+    return "silent_leader" if continuation(opening.imitation) < following(opening.imitation)
     return "loose" if opening.closeness < 1
 
     "missed_#{settings.furthest_miss(opening.imitation)}"
@@ -97,7 +98,11 @@ class HeadMusic::Style::Guidelines::ImitativeOpening < HeadMusic::Style::Guideli
   end
 
   def closeness(imitation)
-    faithfulness(imitation) * length_share(imitation) * lead_in(imitation) * continuation(imitation)
+    following(imitation) * continuation(imitation)
+  end
+
+  def following(imitation)
+    faithfulness(imitation) * length_share(imitation) * lead_in(imitation)
   end
 
   # A tonal answer changes its head because it should. Where a real answer

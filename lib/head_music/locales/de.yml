@@ -596,6 +596,7 @@ de:
             missed_kind: "Die verlangte Art der Beantwortung geben, real oder tonal."
             missed_offset: "Die zweite Stimme im verlangten Abstand einsetzen lassen."
             missed_transposition: "Im verlangten Intervall imitieren."
+            silent_leader: "Die erste Stimme weiterführen, während die zweite einsetzt."
         sequential_passage:
           name: "Sequenz"
           instruction: "Eine Sequenz einbauen: ein Modell aus mindestens drei Tönen aufstellen und es unmittelbar danach wiederholen, jedes Mal um eine Stufe oder mehr höher oder tiefer."

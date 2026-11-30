@@ -428,7 +428,7 @@ describe HeadMusic::Style::Guide do
 
   # A canary: a guideline promoted into either guide's primary tier changes it.
   it "checks every taught string" do
-    expect(taught_template_keys.size).to eq 75
+    expect(taught_template_keys.size).to eq 76
   end
 
   it "would catch a taught string left to fall back" do

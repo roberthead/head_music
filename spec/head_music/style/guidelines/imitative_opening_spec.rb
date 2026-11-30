@@ -106,8 +106,13 @@ describe HeadMusic::Style::Guidelines::ImitativeOpening do
       expect(fitnesses(flow)).to eq [penalty, penalty]
     end
 
-    it "asks the follower to keep closer" do
-      expect(assessments(flow).first.message).to start_with("Follow the leading voice more closely")
+    it "asks the first voice to keep moving" do
+      expect(assessments(flow).first.message).to eq "Keep the first voice moving while the second enters."
+    end
+
+    it "says so only where the silence costs more than the looseness" do
+      late = flow_for(upper: "c2 d2|e f g2|a2 g2|z4|z4|z4|z4|z4|]", lower: "z4|z4|z4|z4|B,2 A,2|C2 D2|E F G2|A2 G2|]")
+      expect(assessments(late).first.message).to start_with("Follow the leading voice more closely")
     end
   end
 
@@ -338,7 +343,7 @@ describe HeadMusic::Style::Guidelines::ImitativeOpening do
   describe "the sentences" do
     it "renders each violation" do
       expect(described_class.render_violations({}).map { |sentence| sentence.split(/[:,]/).first }).to eq [
-        "Open in imitation", "Follow the leading voice more closely", "Bring in the second voice after the delay asked for.",
+        "Open in imitation", "Follow the leading voice more closely", "Keep the first voice moving while the second enters.", "Bring in the second voice after the delay asked for.",
         "Give the kind of answer asked for", "Imitate at the interval asked for.", "Restate the opening in the form asked for"
       ]
     end

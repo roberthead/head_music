@@ -577,6 +577,7 @@ it:
             missed_kind: "Dare il tipo di risposta richiesto, reale o tonale."
             missed_offset: "Far entrare la seconda voce alla distanza richiesta."
             missed_transposition: "Imitare all'intervallo richiesto."
+            silent_leader: "Far proseguire la prima voce mentre entra la seconda."
         sequential_passage:
           name: "progressione"
           instruction: "Inserire una progressione: esporre un modello di almeno tre note e ripeterlo subito, ogni volta un grado o più sopra o sotto."
