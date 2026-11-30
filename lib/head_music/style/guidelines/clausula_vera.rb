@@ -20,7 +20,7 @@ class HeadMusic::Style::Guidelines::ClausulaVera < HeadMusic::Style::Guideline
   def self.with(forms: FORMS, **options)
     unsupported = Array(forms) - FORMS
     if unsupported.any?
-      raise ArgumentError, "ClausulaVera does not yet support the #{unsupported.join(", ")} cadence form; supported: #{FORMS.join(", ")}"
+      raise ArgumentError, "ClausulaVera has no #{unsupported.join(", ")} form (supported: #{FORMS.join(", ")}); the authentic cadence is AuthenticCadence"
     end
 
     super(forms: Array(forms), **options)

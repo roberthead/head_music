@@ -135,9 +135,9 @@ describe HeadMusic::Style::Guidelines::ClausulaVera do
       expect(described_class.with.config).to eq(forms: [:clausula_vera])
     end
 
-    it "names a form it does not yet support" do
+    it "names a form it does not have, and where the authentic cadence is" do
       expect { described_class.with(forms: [:authentic]) }
-        .to raise_error(ArgumentError, /does not yet support the authentic cadence form/)
+        .to raise_error(ArgumentError, "ClausulaVera has no authentic form (supported: clausula_vera); the authentic cadence is AuthenticCadence")
     end
   end
 end
