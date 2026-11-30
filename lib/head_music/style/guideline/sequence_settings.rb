@@ -7,6 +7,7 @@ class HeadMusic::Style::Guideline
     SMALLEST_STATEMENTS = 2
     DIRECTIONS = %i[ascending descending].freeze
     KINDS = %i[real free].freeze
+    REPETITIONS = [1, 8].freeze
 
     attr_reader :statements, :direction
 
@@ -17,6 +18,7 @@ class HeadMusic::Style::Guideline
       @direction = HeadMusic::Style::Guideline::ImitationSettings.choice(:direction, direction, DIRECTIONS)
       kind = HeadMusic::Style::Guideline::ImitationSettings.choice(:kind, kind, KINDS)
       @shared = HeadMusic::Style::Guideline::ImitationSettings.new(offset: offset, kind: kind, transposition: transposition)
+      refuse_repetition
     end
 
     def to_h
@@ -44,6 +46,14 @@ class HeadMusic::Style::Guideline
       return value if value.is_a?(Integer) && value >= SMALLEST_STATEMENTS
 
       raise ArgumentError, "statements: must be an Integer of at least #{SMALLEST_STATEMENTS}"
+    end
+
+    # A pattern restated at the unison or the octave is repetition, which
+    # the finder never reports, so a step of either could not be met.
+    def refuse_repetition
+      return unless (Array(transposition) & REPETITIONS).any?
+
+      raise ArgumentError, "transposition: a sequence moves to a new pitch level, so not by a unison or an octave"
     end
 
     def direction_fit(sequence)

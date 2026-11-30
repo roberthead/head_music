@@ -27,7 +27,9 @@ describe HeadMusic::Style::Guideline::SequenceSettings do
     "an unknown direction" => {direction: :sideways},
     "an unknown kind" => {kind: :strict},
     "an offset of zero" => {offset: 0},
-    "an unreadable interval" => {transposition: "zzz"}
+    "an unreadable interval" => {transposition: "zzz"},
+    "a unison, which is repetition" => {transposition: 1},
+    "an octave among the steps" => {transposition: [2, :perfect_octave]}
   }.each do |description, settings|
     it "refuses #{description}" do
       expect { described_class.new(**settings) }.to raise_error(ArgumentError, /#{settings.keys.first}:/)
