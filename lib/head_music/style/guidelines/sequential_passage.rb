@@ -1,15 +1,9 @@
 # Module for style guidelines.
 module HeadMusic::Style::Guidelines; end
 
-# A passage in sequence: a pattern restated at once at a new pitch level.
-# Either voice may carry it, and both are marked alike. Of the sequences in
-# the two voices the one that best fits the settings is graded.
-#
-# For free counterpoint only: the species guides have the student avoid
-# sequences (Salzer and Schachter, Counterpoint in Composition, pp. 9, 353).
-#
-# Configured with statements:, offset:, kind:, transposition:, and
-# direction:, as SequenceSettings reads them.
+# A passage in sequence, in either voice. For free counterpoint only: the
+# species guides have the student avoid sequences (Salzer and Schachter,
+# Counterpoint in Composition, pp. 9, 353).
 class HeadMusic::Style::Guidelines::SequentialPassage < HeadMusic::Style::Guideline
   SETTING_NAMES = %i[statements offset kind transposition direction].freeze
   VIOLATIONS = %w[default short missed_direction missed_offset missed_kind missed_transposition].freeze

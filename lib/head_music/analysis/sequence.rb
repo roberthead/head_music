@@ -1,11 +1,8 @@
 # A module for musical analysis
 module HeadMusic::Analysis; end
 
-# A pattern one voice states and at once restates at a new pitch level, each
-# statement the same step from the one before. Built by SequenceFinder.
-#
-# A sequence is a voice imitating itself, so it also answers to an
-# imitation's names: delay, transposition, unchanged?.
+# A pattern one voice states and at once restates at a new pitch level. It
+# answers to an imitation's names too: delay, transposition, unchanged?.
 class HeadMusic::Analysis::Sequence
   attr_reader :statements, :companions
 

@@ -1,22 +1,10 @@
 module HeadMusic::Style; end
 
 class HeadMusic::Style::Guideline
-  # What an exercise may ask of an imitation, and how nearly an imitation
-  # gives it:
-  #
-  # offset: the delay between the two entries, a number of bars (1, 0.5) or a
-  #   rhythmic duration ("half", :dotted_half)
-  # kind: :real (the leader's intervals copied exactly, by semitones as well
-  #   as by steps), :tonal (an answer at the fifth whose head answers the
-  #   dominant with the tonic), or :free (any kind, said outright)
-  # transposition: the interval of imitation, or a list of them, each a
-  #   number from 1 to 8, an interval, or an interval name. Compared by
-  #   the level answered at, so a twelfth above and a fourth below are both
-  #   the fifth, and a fifth below is the fourth.
-  # changes: how the follower restates the passage, a list from :inversion,
-  #   :augmentation, and :diminution; an empty list asks for it unchanged
-  #
-  # A setting left nil accepts anything.
+  # What an exercise may ask of an imitation. A setting left nil accepts
+  # anything, and kind: :free says so outright. transposition: is compared by
+  # the level answered at, so a twelfth above and a fourth below are both the
+  # fifth.
   class ImitationSettings
     KINDS = %i[real tonal free].freeze
     CHANGES = %i[inversion augmentation diminution].freeze

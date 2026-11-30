@@ -1,13 +1,8 @@
 # Module for guides
 module HeadMusic::Style::Guides; end
 
-# Free species harmony that also teaches the imitative opening: the second
-# voice enters with the first voice's opening. A guide of its own, because a
-# composite holds guides and not items; free_species_with_imitation pairs it
-# with free_species_melody.
-#
-# Configured with bars:, as FreeSpeciesHarmony is, and with offset:, kind:,
-# transposition:, and changes:, which go to ImitativeOpening.
+# Free species harmony that also asks for an imitative opening. A guide of
+# its own, because a composite holds guides and not items.
 class HeadMusic::Style::Guides::FreeSpeciesWithImitationHarmony < HeadMusic::Style::Guides::FreeSpeciesHarmony
   def self.items_by_tier(
     bars: nil, offset: nil, kind: nil,

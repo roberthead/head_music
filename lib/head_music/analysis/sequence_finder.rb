@@ -2,12 +2,8 @@
 module HeadMusic::Analysis; end
 
 # Finds the sequences in each voice of a flow: a pattern restated at once at
-# a new pitch level, each statement the same step from the last.
-#
-# A sequence is a voice imitating itself unchanged, so each voice is matched
-# against itself and every stretch is cut into statements one model apart.
-# Of the readings of one passage the shortest model is kept; restatement at
-# the unison or the octave is repetition and is refused.
+# a new pitch level. Restatement at the unison or the octave is repetition
+# and is refused.
 class HeadMusic::Analysis::SequenceFinder
   # Kennan calls a restated two-note figure "not enough to qualify as a
   # sequence" (Counterpoint, 3rd ed., p. 126), and Salzer and Schachter's

@@ -1,10 +1,7 @@
 module HeadMusic::Style; end
 
 class HeadMusic::Style::Guideline
-  # What an exercise may ask of a sequence, and how nearly a sequence gives
-  # it. offset:, kind:, and transposition: are read as ImitationSettings
-  # reads them; statements: is the least number of statements, the model
-  # among them, and direction: is :ascending or :descending.
+  # What an exercise may ask of a sequence. statements: counts the model.
   class SequenceSettings
     DEFAULT_STATEMENTS = 3
     SMALLEST_STATEMENTS = 2

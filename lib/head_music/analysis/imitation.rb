@@ -1,14 +1,8 @@
 # A module for musical analysis
 module HeadMusic::Analysis; end
 
-# One voice following another: a passage of the leader and the passage of the
-# follower that restates it later, note for note. The follower may transpose
-# the passage, turn it upside down, or play it in longer or shorter values,
-# and may change some of its intervals or durations; the shares say how much
-# of the passage it kept.
-#
-# Built by ImitationFinder. When leader and follower are the same voice, the
-# voice restates itself, as in a sequence.
+# A passage of the leader and the follower's later restatement of it. When
+# both are the same voice, the voice restates itself, as in a sequence.
 class HeadMusic::Analysis::Imitation
   DIRECTIONS = {1 => :ascending, 0 => :none, -1 => :descending}.freeze
   INVERTIBLE = (2..7)

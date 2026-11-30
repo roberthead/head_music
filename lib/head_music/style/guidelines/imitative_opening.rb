@@ -2,19 +2,10 @@
 module HeadMusic::Style::Guidelines; end
 
 # An opening in imitation: one voice begins alone, and the other enters with
-# the same opening after a delay while the first keeps going. Either voice
-# may lead, and both are marked alike.
+# the same opening while the first keeps going. Either voice may lead.
 #
-# "The opening" has no fixed end. Of the imitations between the two voices,
-# the one graded is the one that scores best, and every note its passage
-# begins late costs it a penalty factor, counted in whichever voice has
-# played more, so an imitation between the two entries counts in full and
-# one that first appears late counts for little. A loose imitation, a short one, and one under
-# which the leader falls silent each lower the grade in proportion.
-#
-# Configured with offset:, kind:, transposition:, and changes:, as
-# ImitationSettings reads them. By default any delay and any kind will do,
-# at the unison, octave, fifth, or fourth, with the opening unchanged.
+# "The opening" has no fixed end: the imitation that scores best is graded,
+# and each note it begins late costs a penalty factor.
 class HeadMusic::Style::Guidelines::ImitativeOpening < HeadMusic::Style::Guideline
   DEFAULT_TRANSPOSITIONS = [1, 4, 5, 8].freeze
   KINDS = HeadMusic::Style::Guideline::ImitationSettings::KINDS

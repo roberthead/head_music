@@ -1,15 +1,8 @@
 # A module for musical analysis
 module HeadMusic::Analysis; end
 
-# Finds where one voice of a flow imitates another: a passage restated later
-# in another voice, at any transposition and after any delay, unchanged,
-# inverted, augmented, or diminished.
-#
-# Each voice is reduced to its moves (diatonic steps and the time to the next
-# note), and one line is slid along the other; a stretch where the moves agree
-# is an imitation. A changed note is bridged when the passage agrees on both
-# sides of it, and the changed head of a tonal answer is taken into the
-# passage.
+# Finds where one voice of a flow imitates another, at any transposition and
+# after any delay: unchanged, inverted, augmented, or diminished.
 #
 # Retrograde is not supported: in a crab canon neither voice leads, so there
 # is no delay to report.
