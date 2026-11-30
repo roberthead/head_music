@@ -4,7 +4,7 @@ metadata:
   activated_at:
   planned_at:
   finished_at:
-  updated_at:   2026-11-29T17:20:09-08:00
+  updated_at:   2026-11-29T19:40:00-08:00
 -->
 
 # Story: Eighteenth-Century Background Craft
@@ -28,14 +28,6 @@ Each has a page in Kennan and is measured on the fifteen inventions before it is
 - Two large leaps in one direction (p. 14). None in the inventions.
 - The melodic augmented second (p. 12)
 
-### Dissonance tightenings
-
-Three places where `EighteenthCenturyDissonanceTreatment` is looser than Kennan, measured together on the fifteen inventions:
-
-- A dissonance may not resolve into a tritone and stop. The tritone itself stays unmarked. (Kennan p. 20: "the dissonant diminished 5th is not resolved".)
-- The essential fourth, minor seventh, and major second are refused where `Position#strong?` is true. (Kennan pp. 32, 44: the fourth "on a weak beat in a fast tempo or with a short time value", the second and seventh "very rarely".)
-- A note with no neighbor on one side does not count as leapt to and from, so a passage cannot open or close on a fourth or a ninth unmarked.
-
 ### All of it
 
 - No pinned Bach reading changes without the change being named in the spec
@@ -53,6 +45,10 @@ The melody leaf holds `AllowEighteenthCenturyRhythmicValues` and `EndOnTonic` an
 ### Left out on purpose
 
 `AvoidCrossingVoices`: Bach crosses in five of the fifteen inventions, and Kennan's only words on it are an exercise direction (p. 37).
+
+### Already done
+
+The dissonance tightenings the reviewer proposed were settled on 2026-11-29. A dissonance stepping into a phrase-final tritone is unresolved, and essential intervals are refused on strong beats. Refusing an essential interval at the edge of a phrase was measured and dropped: it marks Bach seven times, once in the final cadence of Invention 10.
 
 ### Measuring
 

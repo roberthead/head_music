@@ -9,9 +9,10 @@ module HeadMusic::Style::Guidelines; end
 # beat. Then every voice that attacked into it is marked, and a note held
 # into it from a weaker beat.
 #
-# A tritone is never a dissonance here, nor is a fourth, minor seventh, or
-# major second between notes each reached and left by leap. A rest ends a
-# phrase, and no figure reaches across one.
+# A tritone is never a dissonance here, though a phrase that stops on one has
+# resolved nothing (p. 20). Nor, off the strong beat, is a fourth, minor
+# seventh, or major second between notes each reached and left by leap
+# (pp. 32, 44). A rest ends a phrase, and no figure reaches across one.
 class HeadMusic::Style::Guidelines::EighteenthCenturyDissonanceTreatment < HeadMusic::Style::Guideline
   include HeadMusic::Style::Guideline::VoicePairDissonance
 
@@ -32,7 +33,7 @@ class HeadMusic::Style::Guidelines::EighteenthCenturyDissonanceTreatment < HeadM
 
   def faults_at(position)
     sounding = sounding_notes(position)
-    return [] if essential_interval?(sounding) || sounding.any? { |note| treated?(note, position) }
+    return [] if essential_interval?(sounding, position) || sounding.any? { |note| treated?(note, position) }
 
     sounding.select { |note| note.position == position || note.position.strength < position.strength }
   end
@@ -92,8 +93,8 @@ class HeadMusic::Style::Guidelines::EighteenthCenturyDissonanceTreatment < HeadM
       .any? { |later| step_between?(note, later) && consonant_note?(later) }
   end
 
-  def essential_interval?(sounding)
-    return false unless sounding.all? { |note| leapt_to_and_from?(note) }
+  def essential_interval?(sounding, position)
+    return false if position.strong? || sounding.any? { |note| !leapt_to_and_from?(note) }
 
     interval = HeadMusic::Analysis::DiatonicInterval.new(*sounding.map(&:pitch).sort)
     quality = ESSENTIAL_INTERVALS[interval.simple_number]
@@ -125,13 +126,17 @@ class HeadMusic::Style::Guidelines::EighteenthCenturyDissonanceTreatment < HeadM
     (interval.simple_number == 4 && interval.augmented?) || (interval.simple_number == 5 && interval.diminished?)
   end
 
+  def stopped_tritone?(note)
+    following(note).nil? && tritone?(interval_at(note.position))
+  end
+
   def figures_for(note)
     phrase = phrase_of(note)
     @figures ||= {}.compare_by_identity
     @figures[phrase] ||= HeadMusic::Style::Guideline::DissonanceFigures.new(
       notes: phrase,
       melodic_intervals: phrase.each_cons(2).map { |pair| HeadMusic::Analysis::MelodicInterval.new(*pair) },
-      dissonant: ->(candidate) { !consonant_note?(candidate) }
+      dissonant: ->(candidate) { !consonant_note?(candidate) || stopped_tritone?(candidate) }
     )
   end
 

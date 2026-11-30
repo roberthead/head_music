@@ -106,11 +106,20 @@ describe HeadMusic::Style::Guidelines::EighteenthCenturyDissonanceTreatment do
       it_behaves_like "no marks in either voice"
     end
 
-    context "with a passing tone that resolves to a tritone" do
+    context "with a passing tone that resolves to a tritone which moves on" do
+      let(:upper) { "d e f2|d4|]" }
+      let(:lower) { "B,4|B,4|]" }
+
+      it_behaves_like "no marks in either voice"
+    end
+
+    context "with a passing tone that resolves to a tritone and stops (p. 20)" do
       let(:upper) { "d e f2|]" }
       let(:lower) { "B,4|]" }
 
-      it_behaves_like "no marks in either voice"
+      it "marks the passing tone and not the tritone" do
+        expect(marked_positions).to eq [["1:2:000"], []]
+      end
     end
 
     context "with a passing tone under a held note" do
@@ -360,6 +369,15 @@ describe HeadMusic::Style::Guidelines::EighteenthCenturyDissonanceTreatment do
       let(:lower) { "G, D B,2|]" }
 
       it_behaves_like "no marks in either voice"
+    end
+
+    context "with a fourth between two broken chords on a strong beat" do
+      let(:upper) { "z e g d'|b4|]" }
+      let(:lower) { "z G, D B,|G,4|]" }
+
+      it "marks both voices" do
+        expect(marked_positions).to eq [["1:3:000"], ["1:3:000"]]
+      end
     end
 
     context "with a minor seventh between two broken chords" do
