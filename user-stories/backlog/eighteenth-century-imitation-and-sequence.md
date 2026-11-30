@@ -4,7 +4,7 @@ metadata:
   activated_at:
   planned_at:
   finished_at:
-  updated_at:   2026-11-29T17:20:09-08:00
+  updated_at:   2026-11-29T19:05:00-08:00
 -->
 
 # Story: Eighteenth-Century Imitation and Sequence
@@ -22,7 +22,6 @@ SO THAT one guide can state what an invention needs, where today only the free s
 - With `sequence:`, `AvoidOverlongSequences` joins the secondary tier with its limit raised to the statements asked for, as `free_species_with_sequence_harmony` does
 - A guide configured with neither is the guide as it is today
 - A repertoire check of `SequenceFinder` on a whole invention, including an episode built on the tail of a subject
-- The opening fixture of Invention 4 gains bar 18, so the dissonance at 17:3:240 is no longer marked for lack of the note it anticipates
 - Both guidelines' strings are already translated; any new string follows the `TAUGHT_LEAF_GUIDES` rule
 - CHANGELOG entry under Unreleased
 
@@ -37,6 +36,10 @@ Separate leaves, as the free species guides have, cannot ask for both, and an in
 ### What is already done
 
 `AvoidOverlongSequences.with(limit:)` exists and the free species sequence guide uses it (2026-11-29). `ImitativeOpening` takes `kind: :tonal` and scores a tonal answer in full.
+
+### Tried and dropped
+
+Adding bar 18 to the opening fixture of Invention 4 (2026-11-29). It explains the F4 at 17:3:240, and the fixture's new last note, the bass D2 at 18:3:240, is then marked instead: a passing tone to the E2 of bar 19. Bars 19 to 26 offer no stop where both voices come to rest, so the excerpt keeps its one named exception.
 
 ### Known limits to plan around
 
