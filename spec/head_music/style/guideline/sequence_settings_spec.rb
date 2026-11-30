@@ -34,6 +34,10 @@ describe HeadMusic::Style::Guideline::SequenceSettings do
     end
   end
 
+  it "reads a number name alone as the perfect interval" do
+    expect(described_class.new(transposition: [:fifth, "P4"]).transposition).to eq [4, 5]
+  end
+
   it "takes no tonal kind, which belongs to an answer and not to a sequence" do
     expect { described_class.new(kind: :tonal) }.to raise_error(ArgumentError, "kind: :tonal is not one of real, free")
   end

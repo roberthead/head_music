@@ -1,10 +1,14 @@
+# Reads an interval from its name ("minor third", :perfect_fifth) or its
+# shorthand ("m3", "P5"), and refuses anything it cannot read.
 class HeadMusic::Analysis::DiatonicInterval::Parser
   NUMBER_NAMES = HeadMusic::Analysis::DiatonicInterval::NUMBER_NAMES
-
-  attr_reader :identifier
+  QUALITY_ABBREVIATIONS = HeadMusic::Analysis::DiatonicInterval::QUALITY_ABBREVIATIONS
+  SHORTHAND = /\A([A-Za-z]{1,2})(\d{1,2})\z/
+  DOUBLED = /\A([Ad])\1\z/
 
   def initialize(identifier)
-    @identifier = expand(identifier)
+    @identifier = identifier
+    @words = expand(identifier.to_s.strip).split(/[_ ]+/)
   end
 
   # The interval the identifier names, voiced from middle C upward. Every
@@ -14,53 +18,55 @@ class HeadMusic::Analysis::DiatonicInterval::Parser
     HeadMusic::Analysis::DiatonicInterval.new(middle_c, higher_pitch)
   end
 
+  private
+
   def higher_pitch
-    HeadMusic::Rudiment::Pitch.from_number_and_letter(middle_c + semitones, higher_letter)
+    HeadMusic::Rudiment::Pitch.from_number_and_letter(middle_c + semitones, middle_c.letter_name.steps_up(steps))
   end
 
   def semitones
-    HeadMusic::Analysis::DiatonicInterval::Semitones.new(degree_name.to_sym, quality_name).count
+    qualities.fetch(quality) { refuse }
   end
 
-  def words
-    identifier.to_s.split(/[_ ]+/)
+  def qualities
+    HeadMusic::Analysis::DiatonicInterval::Semitones.degree_quality_semitones.fetch(degree.to_sym) { refuse }
   end
 
-  def quality_name
-    words[0..-2].join(" ").to_sym
+  # A number named alone is perfect where it can be. A third or a sixth
+  # named alone could be either of two, so it is refused.
+  def quality
+    named = @words[0..-2].join("_")
+    named.empty? ? :perfect : named.to_sym
   end
 
-  def degree_name
-    words.last
+  def degree
+    @words.last.to_s
   end
 
   def steps
-    NUMBER_NAMES.index(degree_name)
-  end
-
-  def higher_letter
-    middle_c.letter_name.steps_up(steps)
+    NUMBER_NAMES.index(degree)
   end
 
   def middle_c
     HeadMusic::Rudiment::Pitch.middle_c
   end
 
-  def expand(identifier)
-    if /[A-Z]\d{1,2}/i.match?(identifier)
-      number = NUMBER_NAMES[identifier.gsub(/[A-Z]/i, "").to_i - 1]
-      return [quality_for(identifier[0]), number].join("_").to_sym
-    end
-    identifier
+  def expand(text)
+    letters, number = SHORTHAND.match(text)&.captures
+    return text.downcase unless letters
+
+    "#{quality_for(letters) || refuse} #{NUMBER_NAMES[number.to_i - 1] if number.to_i.positive?}"
   end
 
-  def quality_abbreviations
-    HeadMusic::Analysis::DiatonicInterval::QUALITY_ABBREVIATIONS
+  def quality_for(letters)
+    return "doubly #{quality_for(letters[0])}" if DOUBLED.match?(letters)
+
+    QUALITY_ABBREVIATIONS[letters.to_sym] ||
+      QUALITY_ABBREVIATIONS[letters.upcase.to_sym] ||
+      QUALITY_ABBREVIATIONS[letters.downcase.to_sym]
   end
 
-  def quality_for(abbreviation)
-    quality_abbreviations[abbreviation.to_sym] ||
-      quality_abbreviations[abbreviation.upcase.to_sym] ||
-      quality_abbreviations[abbreviation.downcase.to_sym]
+  def refuse
+    raise ArgumentError, "#{@identifier.inspect} is not the name of an interval"
   end
 end

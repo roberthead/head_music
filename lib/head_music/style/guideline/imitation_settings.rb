@@ -105,14 +105,9 @@ class HeadMusic::Style::Guideline
       raise ArgumentError, "transposition: #{entry.inspect} is not an interval number from 1 to 8, an interval, or an interval name"
     end
 
-    # The interval parser answers some interval for most words (a fourth for
-    # "fifth") and fails inside itself on the rest, so a name counts only
-    # when the interval it yields has that name.
     def named_interval(entry)
-      name = entry.to_s.tr("_", " ")
-      interval = HeadMusic::Analysis::DiatonicInterval.get(name)
-      interval if [interval.name, interval.shorthand].include?(name)
-    rescue NoMethodError
+      HeadMusic::Analysis::DiatonicInterval.get(entry)
+    rescue ArgumentError
       nil
     end
 

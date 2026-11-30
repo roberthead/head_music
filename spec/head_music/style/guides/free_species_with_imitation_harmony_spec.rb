@@ -57,7 +57,7 @@ describe HeadMusic::Style::Guides::FreeSpeciesWithImitationHarmony do
     end
 
     it "refuses a setting the guideline cannot read" do
-      expect { described_class.with(transposition: :fifth) }.to raise_error(ArgumentError, /transposition:/)
+      expect { described_class.with(transposition: :third) }.to raise_error(ArgumentError, /transposition:/)
     end
 
     it "is registered under its own key" do

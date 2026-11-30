@@ -324,7 +324,7 @@ describe HeadMusic::Style::Guidelines::ImitativeOpening do
       "a negative offset" => {offset: -1},
       "an endless offset" => {offset: Float::INFINITY},
       "an unreadable duration" => {offset: "zzz"},
-      "a word the interval parser misreads" => {transposition: :fifth},
+      "a number name that could be major or minor" => {transposition: :third},
       "an unreadable interval" => {transposition: "zzz"},
       "a compound interval number" => {transposition: 9},
       "an empty list of intervals" => {transposition: []}

@@ -69,6 +69,43 @@ I18n.describe HeadMusic::Analysis::DiatonicInterval do
       specify { expect(described_class.get("M10").name).to eq "major tenth" }
     end
 
+    describe "when passed a doubled abbreviation" do
+      specify { expect(described_class.get("AA4").name).to eq "doubly augmented fourth" }
+      specify { expect(described_class.get("dd5").name).to eq "doubly diminished fifth" }
+    end
+
+    describe "when passed a doubly altered name" do
+      specify { expect(described_class.get(:doubly_augmented_fourth).shorthand).to eq "AA4" }
+      specify { expect(described_class.get("doubly diminished fifth").shorthand).to eq "dd5" }
+    end
+
+    describe "when passed a name in capitals" do
+      specify { expect(described_class.get("Major Third")).to eq maj3 }
+    end
+
+    describe "when passed a number name alone" do
+      it "reads the perfect interval of that number" do
+        expect(%w[unison fourth fifth octave twelfth].map { |name| described_class.get(name).shorthand }).to eq %w[P1 P4 P5 P8 P12]
+      end
+
+      %w[second third sixth seventh tenth].each do |name|
+        it "refuses a #{name}, which could be major or minor" do
+          expect { described_class.get(name) }.to raise_error(ArgumentError, "#{name.inspect} is not the name of an interval")
+        end
+      end
+    end
+
+    describe "when passed something it cannot read" do
+      [
+        "zzz", "", "tritone", "banana third", "perfect third", "major fifth", "doubly major third",
+        "x5", "MM3", "PP5", "P0", "M0", "P99", :perfect
+      ].each do |identifier|
+        it "refuses #{identifier.inspect} by name" do
+          expect { described_class.get(identifier) }.to raise_error(ArgumentError, "#{identifier.inspect} is not the name of an interval")
+        end
+      end
+    end
+
     describe "when passed a DiatonicInterval" do
       it "returns that object" do
         interval = described_class.get(:major_third)
