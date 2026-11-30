@@ -585,14 +585,20 @@ fr:
           violations:
             default: "Commencer en imitation : la voix qui entre en second doit reprendre le début de la première."
             loose: "Suivre de plus près la voix qui mène : commencer l'imitation sur la première note de la voix qui entre et garder plus longtemps les intervalles et le rythme de la première."
-            missed_setting: "Imiter à l'intervalle, à la distance, sous la forme et avec la rigueur demandés."
+            missed_changes: "Reprendre le début sous la forme demandée : sans changement, par mouvement contraire ou en valeurs plus longues ou plus courtes."
+            missed_kind: "Donner le type de réponse demandé, réelle ou tonale."
+            missed_offset: "Faire entrer la seconde voix à la distance demandée."
+            missed_transposition: "Imiter à l'intervalle demandé."
         sequential_passage:
           name: "marche mélodique"
           instruction: "Introduire une marche : exposer un modèle d'au moins trois notes, puis le reprendre aussitôt, chaque fois un degré ou plus au-dessus ou au-dessous."
           violations:
             default: "Introduire une marche : aucun modèle d'au moins trois notes n'est repris aussitôt sur un autre degré."
             short: "Poursuivre la marche : reprendre le modèle entier autant de fois que demandé."
-            missed_setting: "Déplacer le modèle de l'intervalle, dans le sens, à la distance et avec la rigueur demandés."
+            missed_direction: "Déplacer le modèle dans le sens demandé."
+            missed_kind: "Reprendre le modèle exactement, en gardant la grandeur de chaque intervalle."
+            missed_offset: "Reprendre le modèle à la distance demandée."
+            missed_transposition: "Déplacer le modèle de l'intervalle demandé."
         independent_textures:
           name: "textures indépendantes"
           instruction: "Donner aux voix des textures différentes ; ne les laisser partager la texture d'une même espèce que pendant deux mesures au plus."

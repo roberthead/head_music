@@ -12,7 +12,7 @@ module HeadMusic::Style::Guidelines; end
 # direction:, as SequenceSettings reads them.
 class HeadMusic::Style::Guidelines::SequentialPassage < HeadMusic::Style::Guideline
   SETTING_NAMES = %i[statements offset kind transposition direction].freeze
-  VIOLATIONS = %w[default short missed_setting].freeze
+  VIOLATIONS = %w[default short missed_direction missed_offset missed_kind missed_transposition].freeze
 
   def self.with(
     statements: HeadMusic::Style::Guideline::SequenceSettings::DEFAULT_STATEMENTS,
@@ -39,15 +39,20 @@ class HeadMusic::Style::Guidelines::SequentialPassage < HeadMusic::Style::Guidel
   end
 
   # Three ways to fail: no sequence, one with too few statements, and one
-  # that does not move as the settings ask.
+  # that does not move as the settings ask, which names the setting it
+  # misses furthest.
   def violation_key
-    keys = self.class.violation_keys
-    return keys.first unless sequence
-
-    (settings.statements_fit(sequence) < 1) ? keys[1] : keys.last
+    "guidelines.#{self.class.template_key}.violations.#{violation}"
   end
 
   private
+
+  def violation
+    return "default" unless sequence
+    return "short" if settings.statements_fit(sequence) < 1
+
+    "missed_#{settings.furthest_miss(sequence)}"
+  end
 
   def score
     sequence ? settings.fit(sequence) : 0

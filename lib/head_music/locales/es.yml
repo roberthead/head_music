@@ -575,14 +575,20 @@ es:
           violations:
             default: "Comenzar en imitación: la voz que entra en segundo lugar debe retomar el comienzo de la primera."
             loose: "Seguir más de cerca a la voz que guía: comenzar la imitación en la primera nota de la voz que entra y mantener durante más tiempo los intervalos y el ritmo de la primera."
-            missed_setting: "Imitar al intervalo, a la distancia, en la forma y con el rigor que se piden."
+            missed_changes: "Retomar el comienzo en la forma que se pide: sin cambios, por movimiento contrario o en valores más largos o más cortos."
+            missed_kind: "Dar el tipo de respuesta que se pide, real o tonal."
+            missed_offset: "Hacer entrar la segunda voz a la distancia que se pide."
+            missed_transposition: "Imitar al intervalo que se pide."
         sequential_passage:
           name: "progresión"
           instruction: "Incluir una progresión: exponer un modelo de al menos tres notas y repetirlo enseguida, cada vez un grado o más por encima o por debajo."
           violations:
             default: "Incluir una progresión: ningún modelo de al menos tres notas se repite enseguida en otro grado."
             short: "Continuar la progresión: repetir el modelo entero tantas veces como se pide."
-            missed_setting: "Desplazar el modelo al intervalo, en la dirección, a la distancia y con el rigor que se piden."
+            missed_direction: "Desplazar el modelo en la dirección que se pide."
+            missed_kind: "Repetir el modelo con exactitud, conservando el tamaño de cada intervalo."
+            missed_offset: "Repetir el modelo a la distancia que se pide."
+            missed_transposition: "Desplazar el modelo al intervalo que se pide."
         independent_textures:
           name: "texturas independientes"
           instruction: "Dar a las voces texturas distintas; no dejar que compartan la textura de una misma especie durante más de dos compases."

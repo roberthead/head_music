@@ -592,14 +592,20 @@ de:
           violations:
             default: "Imitierend beginnen: Die später einsetzende Stimme soll mit dem Anfang der ersten beginnen."
             loose: "Der führenden Stimme genauer folgen: die Imitation mit dem ersten Ton der einsetzenden Stimme beginnen und Intervalle und Rhythmus der führenden Stimme länger beibehalten."
-            missed_setting: "Im verlangten Intervall, im verlangten Abstand, in der verlangten Gestalt und so streng wie verlangt imitieren."
+            missed_changes: "Den Anfang in der verlangten Gestalt wiederholen: unverändert, in der Umkehrung oder in längeren oder kürzeren Notenwerten."
+            missed_kind: "Die verlangte Art der Beantwortung geben, real oder tonal."
+            missed_offset: "Die zweite Stimme im verlangten Abstand einsetzen lassen."
+            missed_transposition: "Im verlangten Intervall imitieren."
         sequential_passage:
           name: "Sequenz"
           instruction: "Eine Sequenz einbauen: ein Modell aus mindestens drei Tönen aufstellen und es unmittelbar danach wiederholen, jedes Mal um eine Stufe oder mehr höher oder tiefer."
           violations:
             default: "Eine Sequenz einbauen: Kein Modell aus mindestens drei Tönen wird unmittelbar auf einer anderen Stufe wiederholt."
             short: "Die Sequenz weiterführen: das ganze Modell so oft wiederholen wie verlangt."
-            missed_setting: "Das Modell im verlangten Intervall, in der verlangten Richtung, im verlangten Abstand und so streng wie verlangt versetzen."
+            missed_direction: "Das Modell in der verlangten Richtung versetzen."
+            missed_kind: "Das Modell genau wiederholen und die Größe jedes Intervalls beibehalten."
+            missed_offset: "Das Modell im verlangten Abstand wiederholen."
+            missed_transposition: "Das Modell um das verlangte Intervall versetzen."
         independent_textures:
           name: "unabhängige Satzweisen"
           instruction: "Den Stimmen unterschiedliche Satzweisen geben; die Satzweise einer Gattung sollen sie höchstens zwei Takte lang teilen."

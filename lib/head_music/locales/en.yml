@@ -669,7 +669,10 @@ en:
           violations:
             default: "Open in imitation: the second voice to enter should begin with the first voice's opening."
             loose: "Follow the leading voice more closely: begin the imitation on the entering voice's first note, and keep the leader's intervals and rhythm for longer."
-            missed_setting: "Imitate at the interval, after the delay, in the form, and with the strictness asked for."
+            missed_changes: "Restate the opening in the form asked for: unchanged, inverted, or in longer or shorter notes."
+            missed_kind: "Give the kind of answer asked for, real or tonal."
+            missed_offset: "Bring in the second voice after the delay asked for."
+            missed_transposition: "Imitate at the interval asked for."
         independent_textures:
           name: "Independent textures"
           instruction: "Give the voices different textures; let them share one species texture for no more than two bars."
@@ -1042,7 +1045,10 @@ en:
           violations:
             default: "Include a sequence: no pattern of three or more notes is restated at once at a new pitch level."
             short: "Carry the sequence further: restate the whole pattern as many times as asked."
-            missed_setting: "Move the pattern by the interval, in the direction, at the distance, and with the strictness asked for."
+            missed_direction: "Move the pattern in the direction asked for."
+            missed_kind: "Restate the pattern exactly, keeping the size of every interval."
+            missed_offset: "Restate the pattern at the distance asked for."
+            missed_transposition: "Move the pattern by the interval asked for."
         set_against_another_voice:
           name: "Set against another voice"
           instruction: "Write this voice against another."

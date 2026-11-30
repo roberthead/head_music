@@ -139,6 +139,10 @@ describe HeadMusic::Style::Guidelines::ImitativeOpening do
       expect(fitnesses(answered_at_the_octave, changes: [:inversion])).to eq [penalty, penalty]
     end
 
+    it "names the miss" do
+      expect(assessments(answered_at_the_octave, changes: [:inversion]).first.message).to start_with("Restate the opening in the form asked for")
+    end
+
     it "costs one penalty factor for each change made and not asked for, and each asked for and not made" do
       found = [[], [:inversion], [:augmentation], %i[inversion diminution]].map do |changes|
         (fitnesses(inverted_diminution, changes: changes, transposition: nil).first / fitnesses(inverted_diminution, changes: nil, transposition: nil).first).round(6)
@@ -187,7 +191,7 @@ describe HeadMusic::Style::Guidelines::ImitativeOpening do
     end
 
     it "names the miss" do
-      expect(assessments(answered_at_the_octave, offset: 2).first.message).to start_with("Imitate at the interval, after the delay")
+      expect(assessments(answered_at_the_octave, offset: 2).first.message).to eq "Bring in the second voice after the delay asked for."
     end
   end
 
@@ -198,6 +202,10 @@ describe HeadMusic::Style::Guidelines::ImitativeOpening do
 
     it "scores a tonal answer at its exact share, charged once, when real imitation is asked for" do
       expect(fitnesses(tonal_answer, kind: :real)).to eq [0.8, 0.8]
+    end
+
+    it "names the miss" do
+      expect(assessments(tonal_answer, kind: :real).first.message).to eq "Give the kind of answer asked for, real or tonal."
     end
 
     it "accepts a tonal answer in full when tonal or free imitation is asked for" do
@@ -256,6 +264,11 @@ describe HeadMusic::Style::Guidelines::ImitativeOpening do
       expect(fitnesses(answered_at_the_octave, transposition: 5)).to eq [penalty**3, penalty**3]
     end
 
+    it "names the setting missed furthest where more than one is missed" do
+      messages = [[5, 2], [7, 8]].map { |interval, bars| assessments(answered_at_the_octave, transposition: interval, offset: bars).first.message }
+      expect(messages).to eq ["Imitate at the interval asked for.", "Bring in the second voice after the delay asked for."]
+    end
+
     it "counts a seventh as a step from the octave" do
       flow = flow_for(upper: subject_line, lower: "z4|D2 E2|F G A2|B2 A2|F2 D2|C4|]")
       expect(fitnesses(flow)).to eq [penalty, penalty]
@@ -278,7 +291,7 @@ describe HeadMusic::Style::Guidelines::ImitativeOpening do
     end
 
     it "names the miss" do
-      expect(assessments(answered_at_the_second).first.message).to start_with("Imitate at the interval")
+      expect(assessments(answered_at_the_second).first.message).to eq "Imitate at the interval asked for."
     end
   end
 
@@ -323,9 +336,10 @@ describe HeadMusic::Style::Guidelines::ImitativeOpening do
   end
 
   describe "the sentences" do
-    it "renders each of the three violations" do
+    it "renders each violation" do
       expect(described_class.render_violations({}).map { |sentence| sentence.split(/[:,]/).first }).to eq [
-        "Open in imitation", "Follow the leading voice more closely", "Imitate at the interval"
+        "Open in imitation", "Follow the leading voice more closely", "Bring in the second voice after the delay asked for.",
+        "Give the kind of answer asked for", "Imitate at the interval asked for.", "Restate the opening in the form asked for"
       ]
     end
 

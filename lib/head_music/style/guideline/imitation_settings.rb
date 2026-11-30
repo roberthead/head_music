@@ -47,7 +47,19 @@ class HeadMusic::Style::Guideline
     # 1 when the imitation gives everything asked for, and less in
     # proportion to how far it misses.
     def fit(imitation)
-      offset_fit(imitation) * kind_fit(imitation) * transposition_fit(imitation) * changes_fit(imitation)
+      fits(imitation).values.reduce(:*)
+    end
+
+    def fits(imitation)
+      {
+        offset: offset_fit(imitation), kind: kind_fit(imitation),
+        transposition: transposition_fit(imitation), changes: changes_fit(imitation)
+      }
+    end
+
+    # The setting missed furthest, the first of them where two miss alike.
+    def furthest_miss(imitation)
+      fits(imitation).min_by(&:last).first
     end
 
     private

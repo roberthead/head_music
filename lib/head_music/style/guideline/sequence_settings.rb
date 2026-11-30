@@ -30,6 +30,11 @@ class HeadMusic::Style::Guideline
       statements_fit(sequence) * direction_fit(sequence) * @shared.fit(sequence)
     end
 
+    # The setting missed furthest other than the number of statements.
+    def furthest_miss(sequence)
+      {direction: direction_fit(sequence), **@shared.fits(sequence)}.min_by(&:last).first
+    end
+
     # A statement counts for as much as it matches the model, so a loose or
     # shortened one costs credit only when the count falls short.
     def statements_fit(sequence)

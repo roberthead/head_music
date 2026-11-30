@@ -90,6 +90,10 @@ describe HeadMusic::Style::Guidelines::SequentialPassage do
     it "scores the smaller offset over the larger" do
       expect(fitnesses(three_statements, offset: 0.5)).to eq [0.5, 0.5]
     end
+
+    it "names the miss" do
+      expect(assessments(three_statements, offset: 0.5).map(&:message)).to all eq("Restate the pattern at the distance asked for.")
+    end
   end
 
   describe "transposition:" do
@@ -99,6 +103,10 @@ describe HeadMusic::Style::Guidelines::SequentialPassage do
 
     it "costs a penalty factor a step away" do
       expect(fitnesses(three_statements, transposition: 3)).to eq [penalty, penalty]
+    end
+
+    it "names the miss" do
+      expect(assessments(three_statements, transposition: 3).map(&:message)).to all eq("Move the pattern by the interval asked for.")
     end
   end
 
@@ -113,14 +121,22 @@ describe HeadMusic::Style::Guidelines::SequentialPassage do
       expect(found.map(&:fitness)).to eq [penalty, penalty]
     end
 
-    it "says the pattern does not move as asked" do
-      expect(found.map(&:message)).to all start_with("Move the pattern by the interval")
+    it "names the direction as the miss" do
+      expect(found.map(&:message)).to all eq("Move the pattern in the direction asked for.")
     end
   end
 
   describe "kind:" do
     it "scores a diatonic sequence by the semitones it keeps when a real one is asked" do
       expect(fitnesses(three_statements, kind: :real)).to eq [1 / 3.0, 1 / 3.0]
+    end
+
+    it "names the miss" do
+      expect(assessments(three_statements, kind: :real).map(&:message)).to all start_with("Restate the pattern exactly")
+    end
+
+    it "names the setting missed furthest where more than one is missed" do
+      expect(assessments(three_statements, kind: :real, direction: :ascending).map(&:message)).to all start_with("Restate the pattern exactly")
     end
 
     it "accepts a real sequence when one is asked" do
@@ -214,9 +230,10 @@ describe HeadMusic::Style::Guidelines::SequentialPassage do
   end
 
   describe "the sentences" do
-    it "renders each of the three violations" do
+    it "renders each violation" do
       expect(described_class.render_violations({}).map { |sentence| sentence.split(/[:,]/).first }).to eq [
-        "Include a sequence", "Carry the sequence further", "Move the pattern by the interval"
+        "Include a sequence", "Carry the sequence further", "Move the pattern in the direction asked for.",
+        "Restate the pattern at the distance asked for.", "Restate the pattern exactly", "Move the pattern by the interval asked for."
       ]
     end
 
