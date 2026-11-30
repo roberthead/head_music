@@ -16,6 +16,16 @@ class HeadMusic::Style::Guidelines::EighteenthCenturyDissonanceTreatment < HeadM
 
   ESSENTIAL_INTERVALS = {4 => :perfect?, 7 => :minor?, 2 => :major?}.freeze
   PARALLEL_FAULTS = [2, 7].freeze
+  BARS_PER_FULL_PENALTY = 10
+
+  protected
+
+  # A long piece is not sunk by its length alone: past ten bars a fault costs
+  # in proportion to the bars it is found in.
+  def fitness_denominator
+    bars = voices.flat_map(&:notes).map { |note| note.position.bar_number }
+    (bars.max - bars.min + 1).fdiv(BARS_PER_FULL_PENALTY)
+  end
 
   private
 

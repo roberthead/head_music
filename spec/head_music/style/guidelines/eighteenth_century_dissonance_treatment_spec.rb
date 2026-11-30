@@ -416,5 +416,25 @@ describe HeadMusic::Style::Guidelines::EighteenthCenturyDissonanceTreatment do
       fitness = assess(described_class, upper_voice).fitness
       expect(fitness).to be_within(0.001).of(HeadMusic::PENALTY_FACTOR**2)
     end
+
+    context "with the same two faults in twenty bars" do
+      let(:upper) { "g b e2|g b e2|#{"c4|" * 18}]" }
+      let(:lower) { "E C G,2|E C G,2|#{"C4|" * 18}]" }
+
+      it "discounts each fault by half as much" do
+        fitness = assess(described_class, upper_voice).fitness
+        expect(fitness).to be_within(0.001).of(HeadMusic::PENALTY_FACTOR)
+      end
+    end
+
+    context "with the same two faults in ten bars" do
+      let(:upper) { "g b e2|g b e2|#{"c4|" * 8}]" }
+      let(:lower) { "E C G,2|E C G,2|#{"C4|" * 8}]" }
+
+      it "discounts each fault in full" do
+        fitness = assess(described_class, upper_voice).fitness
+        expect(fitness).to be_within(0.001).of(HeadMusic::PENALTY_FACTOR**2)
+      end
+    end
   end
 end

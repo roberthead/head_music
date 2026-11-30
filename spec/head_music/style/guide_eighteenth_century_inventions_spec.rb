@@ -117,5 +117,11 @@ describe HeadMusic::Style::Guide do
       expect(marked_positions(guidelines::FreeDissonanceTreatment, upper).length).to be > 40
       expect(marked_positions(guidelines::EighteenthCenturyDissonanceTreatment, upper).length).to eq 3
     end
+
+    it "spreads those three marks over its twenty-two bars" do
+      fitness = assess(guidelines::EighteenthCenturyDissonanceTreatment, voices.first).fitness
+
+      expect(fitness).to be_within(0.001).of(HeadMusic::PENALTY_FACTOR**(3 / 2.2))
+    end
   end
 end
