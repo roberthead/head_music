@@ -22,21 +22,50 @@ class HeadMusic::Analysis::SequenceFinder
       end
     end
 
-    def restated? = length >= 2 * lag
-
-    # The matcher compares a statement with the one before it, so a whole
-    # statement after a changed one is cut where the change was. The stretch
-    # runs on for as long as the line keeps the moves of the first model.
-    def run_on(moves)
-      stop = first + length
-      stop += 1 while stop <= moves.length && kept?(moves, stop - 1)
-      with(length: stop - first)
+    # The matcher compares a statement with the one before it, so one
+    # changed statement breaks its stretch twice. These are read instead
+    # from each note within a model's length of where the voice restates
+    # itself, and measured against their own first model.
+    def self.measured(imitations, moves)
+      starts = imitations.flat_map do |imitation|
+        earliest = [imitation.leader_index - imitation.lag + 1, 0].max
+        (earliest..imitation.leader_index + imitation.lag - 1).map { |first| [first, imitation.lag] }
+      end
+      starts.uniq
+        .map { |first, lag| new(first: first, length: lag, lag: lag).measured_on(moves) }.select { |stretch| stretch.sequential?(moves) }
     end
 
-    # The notes of the first model that a changed move leads to, counted
-    # from the first, as far as two whole statements still follow.
-    def changed_starts(moves)
-      (1..[length - 2 * lag, lag - 1].min).reject { |start| kept?(moves, first + start - 1 + lag) }
+    # Changed statements count beside one that restates the model whole,
+    # or where each of two or more changes the model at the same notes.
+    def sequential?(moves)
+      kept = (1...length / lag).map do |statement|
+        start = first + statement * lag
+        (start...start + lag - 1).map { |index| kept?(moves, index) }
+      end
+      kept.any?(&:all?) || (kept.length > 1 && kept.uniq.one?)
+    end
+
+    def restated? = length >= 2 * lag
+
+    # Runs on while the line keeps the first model's moves, through changed
+    # moves as the imitation matcher bridges them, and ends at the last
+    # move kept. A move that keeps its interval in another rhythm neither
+    # adds nor costs.
+    def measured_on(moves)
+      score = best = 0
+      stop = first + lag
+      (first + lag...moves.length).each do |index|
+        break if score <= best - HeadMusic::Analysis::ImitationFinder::Matcher::Run::TOLERANCE
+
+        kept = kept?(moves, index)
+        score += if kept
+          1
+        else
+          (steps_kept?(moves, index) ? 0 : -1)
+        end
+        best, stop = score, index + 2 if kept && score >= best
+      end
+      with(length: stop - first)
     end
 
     def continued_by?(other)
@@ -51,9 +80,15 @@ class HeadMusic::Analysis::SequenceFinder
 
     # Whether a move is the move at its place in the first model.
     def kept?(moves, index)
-      move = moves[index]
-      model_move = moves[first + (index - first) % lag]
-      move.steps == model_move.steps && move.span == model_move.span
+      steps_kept?(moves, index) && moves[index].span == model_move(moves, index).span
+    end
+
+    def steps_kept?(moves, index)
+      moves[index].steps == model_move(moves, index).steps
+    end
+
+    def model_move(moves, index)
+      moves[first + (index - first) % lag]
     end
   end
 end

@@ -294,6 +294,60 @@ describe HeadMusic::Analysis::SequenceFinder do
     end
   end
 
+  describe "a statement measured against the model" do
+    def matches(body)
+      described_class.new(flow_for(body)).sequences.map { |sequence| [sequence.position.to_s, sequence.statements.map { |statement| statement.match.round(2) }] }
+    end
+
+    it "keeps a pickup's pitch as each restatement's changed note where no rest sets the pattern off" do
+      expect(matches("G c e d|G d f e|G e g f|c4|]")).to eq [["1:1:000", [1.0, 0.83, 0.83]]]
+    end
+
+    it "finds a whole statement after one with a changed note" do
+      expect(matches("c e d c|d f e d|e g e e|f a g f|c'4|]")).to eq [["1:1:000", [1.0, 1.0, 0.67, 1.0]]]
+    end
+
+    it "keeps a last statement whose rhythm changes" do
+      expect(matches("c e d c|d f e d|e>g f e|c4|]")).to eq [["1:1:000", [1.0, 1.0, 0.67]]]
+    end
+
+    it "keeps a middle statement whose rhythm changes" do
+      expect(matches("c e d c|d>f e d|e g f e|c4|]")).to eq [["1:1:000", [1.0, 0.67, 1.0]]]
+    end
+
+    it "ends at a statement with two changed notes and nothing whole after it" do
+      expect(matches("c e d c|d f e d|e a c e|c4|]")).to eq [["1:1:000", [1.0, 1.0]]]
+    end
+
+    it "counts no three statements where each changes the model at another note" do
+      expect(matches("A d A B|c G A d|B4|]")).to eq [["1:2:000", [1.0, 1.0]]]
+    end
+
+    it "finds none in two statements whose second is changed and then followed by the model's next move" do
+      expect(matches("c e d c|d f e B|c4|]")).to be_empty
+    end
+  end
+
+  # Three notes lead in at the level of the sequence, so the passage reads
+  # as well from the lead-in, with a fourth statement cut short.
+  describe "a lead-in at the level of the sequence" do
+    it "begins the model on the downbeat" do
+      found = described_class.new(flow_for("z d c B|c e d c|d f e d|e g f e|c4|]")).sequences
+      expect(found.map { |sequence| [sequence.position.to_s, *shape(sequence)] }).to eq [["2:1:000", 3, 4, "major second", :ascending]]
+    end
+
+    it "takes a downbeat for the first of the bar, not a later part of its first beat" do
+      body = "z d c B A c B A|c e d c B d c B|d f e d c e d c|e g f e d f e d|c8|]"
+      found = described_class.new(flow_for(body, unit: "1/8")).sequences
+      expect(found.map { |sequence| [sequence.position.to_s, sequence.statements.map(&:length)] }).to include ["2:1:000", [8, 8, 8]]
+    end
+
+    it "reads a last statement cut short where the model began on the downbeat" do
+      found = described_class.new(flow_for("c e d c|d f e d|e g f e|f a c2|]")).sequences
+      expect(found.map { |sequence| [sequence.position.to_s, sequence.statements.map(&:length)] }).to eq [["1:1:000", [4, 4, 4, 2]]]
+    end
+  end
+
   # G F E leads in, and is also how the model ends, so the line follows
   # itself from the lead-in on.
   context "with a lead-in that echoes the end of the model" do

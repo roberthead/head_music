@@ -17,8 +17,8 @@ describe HeadMusic::Analysis::SequenceFinder do
     schenker_fifth_species_examples
   ]
 
-  # Written for this suite, not taken from the literature: D5 E5 D5 from
-  # bar 8, twice a step lower, the third statement cut short.
+  # Written for this suite, not taken from the literature: E5 D5 E5 from
+  # the last beat of bar 7, twice a step lower.
   chance_sequences = ["Constructed triple-meter third species on Fux's D dorian cantus firmus"]
 
   let(:exercises) { example_groups.flat_map { |group| send(group) } }
@@ -44,9 +44,9 @@ describe HeadMusic::Analysis::SequenceFinder do
     expect(exercises_with(3).map(&:source)).to eq chance_sequences
   end
 
-  it "finds that one to be cut short" do
+  it "finds that one's three statements whole" do
     found = sequences_at(described_class::MINIMUM_MODEL_NOTES).detect { |sequence| sequence.statement_count == 3 }
-    expect([found.model.notes.map { |note| note.pitch.to_s }, found.position.to_s, found.statements.map(&:length)]).to eq [%w[D5 E5 D5], "8:1:000", [3, 3, 2]]
+    expect([found.model.notes.map { |note| note.pitch.to_s }, found.position.to_s, found.statements.map(&:length)]).to eq [%w[E5 D5 E5], "7:3:000", [3, 3, 3]]
   end
 
   it "finds two statements by chance in about one voice in six" do

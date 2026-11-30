@@ -8,13 +8,8 @@ class HeadMusic::Analysis::SequenceFinder
     Statement = HeadMusic::Analysis::Sequence::Statement
     private_constant :Statement
 
-    # A reading from the first note, and from each note of the first model
-    # that a changed move leads to. The notes before a sequence can echo the
-    # end of its model at another level, and the stretch then begins before
-    # the model does.
-    def self.all(line, stretch)
-      notes = line.notes[stretch.first, stretch.length]
-      [0, *stretch.changed_starts(line.moves)].map { |start| new(notes.drop(start), stretch.lag) }
+    def self.of(line, stretch)
+      new(line.notes[stretch.first, stretch.length], stretch.lag)
     end
 
     def initialize(notes, model_length)

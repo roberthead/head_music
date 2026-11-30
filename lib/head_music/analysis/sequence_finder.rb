@@ -41,8 +41,9 @@ class HeadMusic::Analysis::SequenceFinder
   # Every reading that moves to a new pitch level, before the model is chosen.
   def candidates(voice)
     line = @imitation_finder.line_for(voice)
-    stretches = Stretch.joined(@imitation_finder.between(voice, voice)).map { |stretch| stretch.run_on(line.moves) }
-    stretches.flat_map { |stretch| Reading.all(line, stretch) }.flat_map(&:sequences)
+    imitations = @imitation_finder.between(voice, voice)
+    stretches = Stretch.joined(imitations) + Stretch.measured(imitations, line.moves)
+    stretches.flat_map { |stretch| Reading.of(line, stretch).sequences }
       .reject { |sequence| (sequence.steps % STEPS_PER_OCTAVE).zero? }
   end
 
@@ -51,15 +52,22 @@ class HeadMusic::Analysis::SequenceFinder
   # The most whole statements first, which is the shortest model: the same
   # passage read at double its model has half the statements. Then the most
   # notes, so a figure and its restatement inside a longer model lose to it.
-  # Then the statements that match the model most, which is the reading
-  # that begins where the model does.
+  # Then the whole statements that match the model most, which is the
+  # reading that begins where the model does. Between readings still equal,
+  # a lead-in and a last statement cut short are the same notes read two
+  # ways, and the one whose model begins on a downbeat is kept.
   def chosen(candidates)
     ranked = candidates.sort_by do |sequence|
-      [-sequence.statements.count(&:complete?), -sequence.model_length, -sequence.statements.sum(&:match), sequence.index]
+      whole = sequence.statements.select(&:complete?)
+      [-whole.length, -sequence.model_length, -whole.sum(&:match), on_downbeat?(sequence) ? 0 : 1, -sequence.statements.sum(&:match), sequence.index]
     end
     ranked.each_with_object([]) do |sequence, kept|
       kept << sequence if kept.none? { |other| mostly_inside?(sequence, other) }
     end
+  end
+
+  def on_downbeat?(sequence)
+    sequence.position.count == 1 && sequence.position.tick.zero?
   end
 
   def mostly_inside?(sequence, other)
