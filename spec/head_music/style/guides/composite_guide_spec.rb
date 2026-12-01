@@ -347,6 +347,20 @@ describe HeadMusic::Style::Guides::CompositeGuide do
         expect { eighteenth_century.with(dotted_rhythms: true) }
           .to raise_error(ArgumentError, /takes no option: dotted_rhythms/)
       end
+
+      it "raises for a setting the harmony guide's Hash does not take, naming it" do
+        expect { eighteenth_century.with(imitation: {"direction" => :ascending}) }
+          .to raise_error(ArgumentError, /imitation: takes .*, and not direction/)
+      end
+
+      it "raises for an imitation: that is not a Hash" do
+        expect { eighteenth_century.with(imitation: true) }.to raise_error(ArgumentError, /imitation: must be a Hash of settings, got true/)
+      end
+
+      it "raises for a String limit: below the statements asked for" do
+        expect { eighteenth_century.with(sequence: {"statements" => 4, "limit" => 3}) }
+          .to raise_error(ArgumentError, /sequence: a limit of 3 is below the 4 statements asked for/)
+      end
     end
   end
 end
