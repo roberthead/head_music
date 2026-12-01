@@ -116,6 +116,11 @@ class HeadMusic::Analysis::DiatonicInterval
     "ic #{interval_class}"
   end
 
+  # An augmented fourth or a diminished fifth, in any octave.
+  def tritone?
+    (simple_number == 4 && augmented?) || (simple_number == 5 && diminished?)
+  end
+
   # diatonic set theory
   alias_method :specific_interval, :simple_semitones
   alias_method :diatonic_generic_interval, :simple_steps

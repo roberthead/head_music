@@ -391,6 +391,21 @@ I18n.describe HeadMusic::Analysis::DiatonicInterval do
     end
   end
 
+  describe "#tritone?" do
+    it "is true of an augmented fourth and of a diminished fifth" do
+      expect([described_class.new("F4", "B4"), described_class.new("B3", "F4")]).to all be_tritone
+    end
+
+    it "is true of either in a wider octave" do
+      expect(described_class.new("F3", "B4")).to be_tritone
+    end
+
+    it "is false of a perfect fourth, a perfect fifth, and a diminished fourth" do
+      intervals = [%w[C4 F4], %w[C4 G4], %w[C#4 F4]].map { |pitches| described_class.new(*pitches) }
+      expect(intervals.map(&:tritone?)).to eq [false, false, false]
+    end
+  end
+
   describe "#spans?" do
     it "returns true when pitch is between lower and higher pitch" do
       interval = described_class.new("C4", "G4")

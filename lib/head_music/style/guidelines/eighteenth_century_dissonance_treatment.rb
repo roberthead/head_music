@@ -119,15 +119,11 @@ class HeadMusic::Style::Guidelines::EighteenthCenturyDissonanceTreatment < HeadM
 
   # The tritone implies the dominant seventh and resolves like a consonance.
   def dissonant_interval?(interval)
-    super && !tritone?(interval)
-  end
-
-  def tritone?(interval)
-    (interval.simple_number == 4 && interval.augmented?) || (interval.simple_number == 5 && interval.diminished?)
+    super && !interval.tritone?
   end
 
   def stopped_tritone?(note)
-    following(note).nil? && tritone?(interval_at(note.position))
+    following(note).nil? && interval_at(note.position).tritone?
   end
 
   def figures_for(note)
