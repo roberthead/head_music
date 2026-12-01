@@ -1,10 +1,10 @@
 <!--
 metadata:
   created_at:   2026-11-29T17:20:09-08:00
-  activated_at:
+  activated_at: 2026-11-30T18:49:48-08:00
   planned_at:
   finished_at:
-  updated_at:   2026-11-29T19:05:00-08:00
+  updated_at:   2026-11-30T18:49:48-08:00
 -->
 
 # Story: Eighteenth-Century Imitation and Sequence
