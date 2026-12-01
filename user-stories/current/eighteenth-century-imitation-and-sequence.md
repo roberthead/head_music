@@ -4,7 +4,7 @@ metadata:
   activated_at: 2026-11-30T18:49:48-08:00
   planned_at:   2026-11-30T19:12:38-08:00
   finished_at:
-  updated_at:   2026-12-01T14:29:15-08:00
+  updated_at:   2026-12-01T15:05:52-08:00
 -->
 
 # Story: Eighteenth-Century Imitation and Sequence
@@ -241,59 +241,45 @@ Listed in steps 1 to 3, 9, and 10. Fail checks to run by reverting or deleting, 
 
 ## Review
 
-Reviewed 2026-11-30 at `c1c932fa`, by an independent agent and checked by reproduction. The working tree was clean.
+Reviewed 2026-12-01 at `5f9d2383`, by an independent agent that had not read the earlier review, and checked by reproduction. The working tree was clean and `rake validate` exits 0. This replaces the review of 2026-11-30 at `c1c932fa`, whose findings are settled in decisions 13 to 17.
 
 ### Acceptance criteria
 
 | Criterion | Verdict | Evidence |
 | --- | --- | --- |
-| Invention 1 pinned whole, exactly | ✅ | Twelve rows and "no others" in `spec/head_music/analysis/sequence_finder_inventions_spec.rb:196`; removing the hand-on, the share rule, or the intact-run rank key fails it |
-| Two statements need an exact restatement; bars 5 and 13 gone | ✅ | `lib/head_music/analysis/sequence_finder/reading.rb:26-43`, `spec/head_music/analysis/sequence_finder_spec.rb:111`; bar 13 lower is shown gone only by the exhaustive list |
-| Bars 19 to 20 read rising by thirds from 19:1:240 | ✅ | Inventions row "bars 19 to 20"; constructed case at `sequence_finder_spec.rb:291`; nothing reported at bar 18 |
-| Nos. 4, 8, 10 unchanged | ✅ | No row for them changes in the diff |
-| Corpus counts re-measured, snapshot regenerated, moved rows read | ⚠️ | Counts at `spec/head_music/analysis/sequence_finder_corpus_spec.rb:6-11`, eight rows in `corpus_fitness.json`; the reading of each row is recorded only in `5150f295`'s message |
-| Both harmony guides take `imitation:` and `sequence:` | ✅ | `lib/head_music/style/guides/eighteenth_century_harmony.rb:21-34`, `free_species_harmony.rb:20-37`, both guide specs |
-| The composites pass each Hash to the harmony leaf | ✅ | `eighteenth_century_harmony_spec.rb:243` with non-empty Hashes; for `free_species` the spec uses `{}` only, and a probe with non-empty Hashes confirms it |
-| String and Symbol keys alike; unknown key and non-Hash raise naming it | ✅ | `lib/head_music/style/guides/imitation_and_sequence.rb:16-18, 52-65`, `eighteenth_century_harmony_spec.rb:141-171`; the composite's error paths are probed, not specified |
-| `AvoidOverlongSequences` and `limit:` | ✅ | `imitation_and_sequence.rb:34-47`, `eighteenth_century_harmony_spec.rb:196-234`, including a limit below the default statements |
-| Neither Hash leaves today's items | ✅ | `eighteenth_century_harmony_spec.rb:109`, snapshot unchanged at `0d764d35` |
-| A Hash changed after configuring does not change the guide | ✅ | `lib/head_music/style/guides/configured.rb:18, 90-96`, `configured_spec.rb:44-77` |
-| Free species keys stay as configurations; classes removed | ✅ | `lib/head_music/style/guide.rb:45-59`, files deleted, snapshot and strings canary unchanged |
-| Flat keywords raise; the Hash replaces them | ✅ | Composite and free species harmony specs; the leaf raises Ruby's `unknown keyword: :offset` |
-| A registered configuration configured further keeps its name and instruction | ⚠️ | `configured.rb:37-40, 83-85`, `configured_spec.rb:155-186`; it keeps them also where they are no longer true (findings 1 and 2) |
-| No new string | ✅ | Strings canary passes; `eighteenth_century_harmony_spec.rb:190` |
-| CHANGELOG revised and extended | ⚠️ | Entries present; one claim is inaccurate (finding 4) |
+| Invention 1 pinned whole, exactly | ✅ | `spec/head_music/analysis/sequence_finder_inventions_spec.rb:196`: seven upper and five lower positions, compared with `eq` |
+| Two statements need an exact restatement; bars 5 and 13 gone | ✅ | `lib/head_music/analysis/sequence_finder/reading.rb:26-43`, `spec/head_music/analysis/sequence_finder_spec.rb:118`; the exact list holds neither |
+| Bars 19 to 20 read rising by thirds from 19:1:240 | ✅ | `sequence_finder_inventions_spec.rb:110`, `sequence_finder_spec.rb:296`; the exact list has nothing at bar 18 |
+| Nos. 4, 8, 10 unchanged | ✅ | `sequence_finder_inventions_spec.rb:125-160`, untouched by the diff |
+| Corpus counts re-measured, snapshot regenerated, moved rows read | ⚠️ | 15 in 12 pinned at `spec/head_music/analysis/sequence_finder_corpus_spec.rb:52` and measured again; eight snapshot rows moved, all under the two sequence guides. That each was read is recorded only in commit messages, and the comment's two-note count is off by one (finding 4) |
+| Both harmony guides take `imitation:` and `sequence:` | ✅ | `lib/head_music/style/guides/eighteenth_century_harmony.rb:21-35`, `free_species_harmony.rb:21-39`; probed, `BarCount` last |
+| The composites pass each Hash to the harmony leaf | ✅ | `spec/head_music/style/guides/eighteenth_century_harmony_spec.rb:262`; probed for both composites, the melody member unconfigured |
+| String and Symbol keys alike; unknown key and non-Hash raise naming it | ⚠️ | `lib/head_music/style/guides/imitation_and_sequence.rb:88-101`; every case in the criterion holds, and a `nil` key raises `NoMethodError` instead (finding 1) |
+| `AvoidOverlongSequences` and `limit:` | ✅ | `imitation_and_sequence.rb:70-84`; all the limit cases probed |
+| Neither Hash leaves today's items | ✅ | `eighteenth_century_harmony_spec.rb:109`; every registered guide's items are identical at the merge base and at HEAD |
+| A Hash changed after configuring does not change the guide | ✅ | `lib/head_music/style/guides/configured.rb:16, 106-112`; options are frozen at every depth, also through the composite |
+| Free species keys stay as configurations; classes removed | ✅ | `lib/head_music/style/guide.rb:45-59, 73-74`; items, names, and instructions in all seven locales identical to the merge base; both constants undefined |
+| Flat keywords raise; the Hash replaces them | ✅ | `spec/head_music/style/guides/free_species_harmony_spec.rb:237, 397` |
+| A registered configuration configured further keeps its name and instruction | ✅ | `configured.rb:79-101`, `free_species_harmony_spec.rb:246, 406`; probed with `bars:` and with more settings on all four keys |
+| No new string | ✅ | No locale file and no change to `guide_strings_spec.rb` in the diff |
+| CHANGELOG revised and extended | ✅ | `CHANGELOG.md:8-75`; the counts and examples checked hold, with one sentence wider than the code (finding 6) |
 
 ### Findings
 
-1. **A guide configured away from its key keeps the key's name and instruction.** `Configured#with` always carries `configured_from` forward (`configured.rb:39, 83-85`). `Guide.get("arch_contour_melody").with(contour: :descending)` displays "Arch Contour Melody" and its arch instruction while grading a descending contour, and `Guide.get("free_species_with_imitation_harmony").with(imitation: nil)` displays "Free Species With Imitation Harmony" while holding the items of `free_species_harmony`. The plan's last risk asked for `configured_from` to be dropped when an option the registered configuration set is overridden. Settled decision 11's example does not show the fault: `arch.with(contour: :valley)` equals the registered valley guide, so the reverse lookup names it "Valley Contour Melody", as `configured_spec.rb:184` asserts.
-2. **Equal guides display different names.** `configured_from` is not part of equality, so `free_species_with_imitation_harmony.with(sequence: {})`, `free_species_with_sequence_harmony.with(imitation: {})`, and `FreeSpeciesHarmony.with(imitation: {}, sequence: {})` are `==` with equal hashes, yet display "…With Imitation Harmony", "…With Sequence Harmony", and "Free Species Harmony", each with its own instruction. A consumer that caches or dedupes by equality shows whichever it met first. Fixing finding 1 resolves this one too: each of these overrides an option its registered configuration set or left out.
-3. **The share rule can drop an intact three-statement reading.** In a constructed line of five-note statements (a pair a step apart, three rising by thirds, four falling by steps, each group beginning on the last statement of the one before), the four-chain ranks first and takes the shared statement at 2:4:480. `shares_statement?` (`lib/head_music/analysis/sequence_finder.rb:83-86`) then drops the intact three-chain at 1:3:480, and the finder reports instead a reading at 1:4:000 whose third statement is not intact and overlaps the four-chain. That contradicts settled decision 3 ("a chain of three keeps its last") and the CHANGELOG's "a statement belongs to one sequence". `main` also misread this line, differently, so this narrows an existing fault rather than adding one. Not in any score read so far.
-4. **CHANGELOG.** The `configured_from` entry says it is `nil` for a registered configuration, but `arch.with(contour: :valley)` equals the registered valley guide and answers `"arch_contour_melody"`. Plan step 11 also asked for the count of corpus rows the finder moved; the free species entry still says only that no existing row changes, which is defensible for unreleased guides.
-5. **Setting values are not normalized.** `FreeSpeciesHarmony.with(sequence: {"direction" => "descending"})` holds the same items as the Symbol form but is not `==` to it, so a configuration read back from a JSON column, which the Notes' Downstream section anticipates, stops matching its Symbol twin and its registered key. Keys are normalized; values are not.
-6. **Nit.** `Configured#with` builds a configuration twice (`configured.rb:38-39`), and `Reading#chains` calls `chain_from(last)` twice (`reading.rb:55-58`).
+1. **A `nil` key raises `NoMethodError`, not `ArgumentError`.** `imitation_and_sequence.rb:94` asks `unknown.any?`, which is false for `[nil]`, so the key reaches `key.to_sym` three lines on. `EighteenthCenturyHarmony.with(imitation: {nil => 1})` reproduces it; `unless unknown.empty?` fixes it. JSON cannot write such a key.
+2. **The fourth rank key decides nothing.** With `-whole.sum(&:match)` removed from `lib/head_music/analysis/sequence_finder.rb:72`, the 5,021 examples of `spec/head_music/analysis` and `spec/head_music/style` pass, and the reviewer's run of the whole suite passed too. Settled decision 6 and plan step 3 say each key has an example or goes; the comment above `chosen` describes this one.
+3. **The repetition clause of the hand-on is unpinned.** With `|| repetition?(chain)` removed from `reading.rb:58`, the same 5,021 examples pass, yet the clause decides a reading: `c e d c|c e d c|c e d c|d f e d|e g f e|g4|]` reads three statements from 3:1:000, and by the reviewer's probe two from 4:1:000 without it. The examples at `sequence_finder_spec.rb:411, 416` repeat the figure only once.
+4. **A count in a comment is stale.** `sequence_finder_corpus_spec.rb:8` says 25 sequences in 22 voices at two notes; the measure is 26 in 22, seven of three statements. Settled decision 9 carries the same 25. The example asserts only `be > 5`.
+5. **Equal composites display different names, and one case is unpinned.** `Guide.get("free_species").with(imitation: {offset: 1})` is "Free Species Melody + Free Species With Imitation Harmony"; the equal guide from `Guide.get("free_species_with_imitation")` is "Free Species With Imitation"; adding `sequence: {}` to the first makes it "Free Species" again. This follows from settled decision 13, which allows it. No spec pins the first case.
+6. **"`options` survives a JSON round trip" holds for the two Hashes.** With `bars: 8..12` beside them the Range comes back as `"8..12"`, as it did before this branch. The CHANGELOG sentence could say "each Hash".
+7. **Nit.** The guard `chain_from(last).length > 1` at `reading.rb:56` and the memo that serves it are redundant by the reviewer's reading: without the guard the loop adds a chain of one statement, which is never admitted, and carries on from the same place. Not reproduced here.
+8. **Examples that assert little.** `guide_eighteenth_century_inventions_spec.rb:140` and the tonal answer of No. 10 assert only that the three guidelines mark nothing, and would pass if the items were never added. Their presence is pinned in `eighteenth_century_harmony_spec.rb`.
 
-### Coverage gaps
+### Not verified
 
-Each clause below was removed in turn and the finder, inventions, corpus, and corpus-fitness specs (324 examples) still passed:
-
-- `chain.length == 2` in the hand-on (`reading.rb:58`). Settled decision 3 says it keeps Invention 4's left hand at bars 11 to 14; nothing pins that.
-- `@model_length > 2` in `pickup_kept?` (`reading.rb:38`).
-- The `-whole.length` rank key (`sequence_finder.rb:72`). Settled decision 6 says each key has an example.
-
-Also probed but not specified: the composite's unknown-key, non-Hash, and String `"limit"` below-statements errors.
+- The pins were not read against the `.ly` fixtures again in this review, the new reading at upper 13:4:240 among them.
+- The fuzzer figures of settled decision 9. The reviewer's own fuzz of 1,500 planted lines lost no planting against the merge base.
 
 ### Blocks `finish`
 
-No criterion fails. Findings 1 and 2 are faults this story adds with `configured_from` and should be fixed before finishing; the three unreached clauses each need an example or should go.
-
-### After review (2026-12-01)
-
-- Findings 1 and 2 fixed in `54ad386c` (settled 13). The criterion on a registered configuration configured further now holds where the name is still true, and gives way where it is not.
-- Finding 4's `configured_from` entry went with the attribute; the naming rule is described in the configuration entry.
-- Coverage gaps: the whole-statement rank and the pair hand-on are pinned (`7e00c6fc`), the two-note guard removed (`2db3c9e6`), and the composite's error paths specified (`491c4151`).
-- Finding 3 fixed (settled 16), with the one-note-early phase of the falling sequence left as a known tie.
-- Finding 5 fixed (settled 17), with the half-bar offset that JSON turned into a half note.
-- The nit: `Configured#with` no longer builds twice since `54ad386c`; `Reading#chain_from` is memoized, since a handed-on chain was read twice (8% of its calls on Invention 1, about 4% of the finder's time).
-- Nothing open from the review.
-- `rake validate` passes at `491c4151`.
+Nothing. No criterion fails, and no finding is a fault in what the story promises. Findings 1 to 4 are each a line or an example and worth doing before finishing; 5 and 6 are a pin and a word.
