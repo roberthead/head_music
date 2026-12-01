@@ -35,7 +35,7 @@ class HeadMusic::Analysis::SequenceFinder
     end
 
     def pickup_kept?(model, restatement)
-      @model_length > 2 && model.line_notes.first.pitch == restatement.line_notes.first.pitch
+      model.line_notes.first.pitch == restatement.line_notes.first.pitch
     end
 
     def body_of(restatement, model)
