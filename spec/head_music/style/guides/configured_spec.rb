@@ -28,6 +28,55 @@ describe HeadMusic::Style::Guides::Configured do
     expect(guide.options).to be_frozen
   end
 
+  describe "options that hold a Hash or an Array" do
+    let(:guide_class) do
+      stub_const("HeadMusic::Style::Guides::Listed", Class.new(HeadMusic::Style::Guides::Base) do
+        def self.items_by_tier(settings: nil, forms: nil)
+          normalize(primary: [HeadMusic::Style::Guidelines::Diatonic])
+        end
+      end)
+    end
+    let(:interval) { HeadMusic::Analysis::DiatonicInterval.get(:perfect_fifth) }
+    let(:settings) { {transposition: [interval], kind: "real"} }
+    let(:forms) { [:arch] }
+    let(:guide) { guide_class.with(settings: settings, forms: forms) }
+
+    it "keeps what it was given when the caller changes either afterwards" do
+      guide
+      settings[:kind] = "free"
+      settings[:transposition] << 4
+      forms << :valley
+
+      expect(guide.options).to eq(settings: {transposition: [interval], kind: "real"}, forms: [:arch])
+    end
+
+    it "stays equal to a guide configured the same way" do
+      twins = [guide, guide_class.with(settings: {transposition: [interval], kind: "real"}, forms: [:arch])]
+      settings[:kind] = "free"
+
+      expect([twins.first == twins.last, twins.first.hash == twins.last.hash]).to eq [true, true]
+    end
+
+    it "freezes its copies, at every depth" do
+      copies = [guide.options[:settings], guide.options[:settings][:transposition], guide.options[:forms]]
+
+      expect(copies).to all(be_frozen)
+    end
+
+    it "leaves the caller's own Hash and Array unfrozen" do
+      guide
+
+      expect([settings, settings[:transposition], forms].map(&:frozen?)).to eq [false, false, false]
+    end
+
+    # A rudiment memoizes lazily, so freezing one breaks it when it is next asked.
+    it "does not freeze what the Hash or Array holds" do
+      guide
+
+      expect(interval).not_to be_frozen
+    end
+  end
+
   describe "#assess_items" do
     it "returns one assessment per rule" do
       expect(guide.assess_items(voice).length).to eq guide.guide_items.length
@@ -100,6 +149,39 @@ describe HeadMusic::Style::Guides::Configured do
     it "falls back to the guide class's display name for an ad-hoc configuration" do
       ad_hoc = HeadMusic::Style::Guides::ContourMelody.with(contour: :wave, minimum_melodic_intervals: 3)
       expect(ad_hoc.display_name).to eq HeadMusic::Style::Guides::ContourMelody.display_name
+    end
+  end
+
+  describe "#configured_from" do
+    let(:registered) { HeadMusic::Style::Guide.get!("arch_contour_melody") }
+    let(:further) { registered.with(minimum_melodic_intervals: 3) }
+    let(:ad_hoc) { HeadMusic::Style::Guides::ContourMelody.with(contour: :arch, minimum_melodic_intervals: 3) }
+
+    it "is the registered key a further configuration started from" do
+      expect([further.key, further.configured_from]).to eq [nil, "arch_contour_melody"]
+    end
+
+    it "is kept when the guide is configured again" do
+      expect(further.with(minimum_melodic_intervals: 4).configured_from).to eq "arch_contour_melody"
+    end
+
+    it "keeps the registered guide's name and instruction" do
+      expect([further.display_name, further.instruction]).to eq ["Arch Contour Melody", registered.instruction]
+    end
+
+    it "is nil for a configuration built from the guide class, which borrows the class's name and instruction" do
+      contour_melody = HeadMusic::Style::Guides::ContourMelody
+
+      expect([ad_hoc.configured_from, ad_hoc.display_name, ad_hoc.instruction])
+        .to eq [nil, contour_melody.display_name, contour_melody.instruction]
+    end
+
+    it "is no part of equality" do
+      expect([further == ad_hoc, further.hash == ad_hoc.hash]).to eq [true, true]
+    end
+
+    it "gives way to the key of a registered configuration the guide comes to equal" do
+      expect(registered.with(contour: :valley).display_name).to eq "Valley Contour Melody"
     end
   end
 

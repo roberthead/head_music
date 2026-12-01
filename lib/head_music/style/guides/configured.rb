@@ -7,13 +7,16 @@ class HeadMusic::Style::Guides::Configured
   include HeadMusic::ValueEquality
   include HeadMusic::Style::Guides::TieredItems
 
-  attr_reader :guide_class, :options
+  attr_reader :guide_class, :options, :configured_from
 
   value_equality :guide_class, :options
 
-  def initialize(guide_class, options)
+  # configured_from is the registered key a further configuration started
+  # from, kept for its display name and instruction only.
+  def initialize(guide_class, options, configured_from: nil)
     @guide_class = guide_class
-    @options = options.dup.freeze
+    @options = options.transform_values { |value| copied(value) }.freeze
+    @configured_from = configured_from
     guide_items # Resolve now, so a bad configuration raises here rather than mid-grading.
   end
 
@@ -32,7 +35,8 @@ class HeadMusic::Style::Guides::Configured
   # Through the guide class, so layering revalidates: .with(contour: :spiral)
   # on an already-configured guide still raises.
   def with(**more)
-    guide_class.with(**options.merge(more))
+    layered = guide_class.with(**options.merge(more))
+    self.class.new(guide_class, layered.options, configured_from: display_key)
   end
 
   # Reverse lookup, not derivation: an ad-hoc configuration has no key rather
@@ -56,13 +60,13 @@ class HeadMusic::Style::Guides::Configured
   end
 
   def display_name
-    key ? HeadMusic::Style::Guide.display_name_for(key) : guide_class.display_name
+    display_key ? HeadMusic::Style::Guide.display_name_for(display_key) : guide_class.display_name
   end
 
-  # An unregistered configuration borrows the instruction of the guide it
-  # configures.
+  # A configuration that began from no registered key borrows the instruction
+  # of the guide it configures.
   def instruction
-    key ? HeadMusic::Style::Guide.instruction_for(key) : guide_class.instruction
+    display_key ? HeadMusic::Style::Guide.instruction_for(display_key) : guide_class.instruction
   end
 
   def name
@@ -72,5 +76,22 @@ class HeadMusic::Style::Guides::Configured
 
   def inspect
     "#{guide_class.name}.with(#{options.inspect})"
+  end
+
+  private
+
+  def display_key
+    key || configured_from
+  end
+
+  # The caller keeps the Hash or Array it passed, and changing it afterwards
+  # must not change a guide that may be a registry entry. Containers only: a
+  # value inside one can be a rudiment, and those memoize lazily.
+  def copied(value)
+    case value
+    when Hash then value.transform_values { |nested| copied(nested) }.freeze
+    when Array then value.map { |nested| copied(nested) }.freeze
+    else value
+    end
   end
 end
