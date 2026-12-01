@@ -60,7 +60,13 @@ class HeadMusic::Analysis::SequenceFinder
       chains
     end
 
+    # Memoized, since a chain handed on is read once to see that it is, and
+    # again as the next chain.
     def chain_from(first)
+      (@chains_from ||= {})[first] ||= chain_starting(first)
+    end
+
+    def chain_starting(first)
       @slices.drop(first + 1).each_with_object([Statement.new(@slices[first])]) do |slice, chain|
         statement = restatement(slice, chain)
         break chain unless statement

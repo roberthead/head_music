@@ -4,7 +4,7 @@ metadata:
   activated_at: 2026-11-30T18:49:48-08:00
   planned_at:   2026-11-30T19:12:38-08:00
   finished_at:
-  updated_at:   2026-12-01T13:58:43-08:00
+  updated_at:   2026-12-01T14:29:15-08:00
 -->
 
 # Story: Eighteenth-Century Imitation and Sequence
@@ -294,5 +294,6 @@ No criterion fails. Findings 1 and 2 are faults this story adds with `configured
 - Coverage gaps: the whole-statement rank and the pair hand-on are pinned (`7e00c6fc`), the two-note guard removed (`2db3c9e6`), and the composite's error paths specified (`491c4151`).
 - Finding 3 fixed (settled 16), with the one-note-early phase of the falling sequence left as a known tie.
 - Finding 5 fixed (settled 17), with the half-bar offset that JSON turned into a half note.
-- Open: the nit.
+- The nit: `Configured#with` no longer builds twice since `54ad386c`; `Reading#chain_from` is memoized, since a handed-on chain was read twice (8% of its calls on Invention 1, about 4% of the finder's time).
+- Nothing open from the review.
 - `rake validate` passes at `491c4151`.
