@@ -55,8 +55,7 @@ class HeadMusic::Analysis::SequenceFinder
         last = first + chain.length - 1
         handed_on = chain.length > 1 && chain_from(last).length > 1
         chains << chain
-        chains << chain_from(last) if handed_on && chain.length == 2 && !repetition?(chain)
-        first = (handed_on && repetition?(chain)) ? last : last + 1
+        first = (handed_on && (chain.length == 2 || repetition?(chain))) ? last : last + 1
       end
       chains
     end

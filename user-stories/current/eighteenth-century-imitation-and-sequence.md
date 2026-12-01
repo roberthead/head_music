@@ -4,7 +4,7 @@ metadata:
   activated_at: 2026-11-30T18:49:48-08:00
   planned_at:   2026-11-30T19:12:38-08:00
   finished_at:
-  updated_at:   2026-12-01T10:47:39-08:00
+  updated_at:   2026-12-01T11:37:45-08:00
 -->
 
 # Story: Eighteenth-Century Imitation and Sequence
@@ -95,6 +95,7 @@ Measured at `4d0a3176` with throwaway scripts outside the repository. Rob chose 
 13. **A configured guide is named from its options, not from where it was configured** (after review, `54ad386c`). It takes the name and instruction of the one registered configuration whose options it holds, a Hash of settings perhaps with more settings. This replaces decisions 7 and 11: `Configured#configured_from` is gone, and Rob chose the strict rule, so `arch_contour_melody.with(minimum_melodic_intervals: 3)` is "Contour Melody", as in v24.0.0. A configured composite keeps the name it came from only while each member keeps its own; equal composites may still display different names, as v24.0.0 pins.
 14. **Decision 3's claim about Invention 4 no longer held.** With the share rule in place, the pair-only hand-on decides no reading in the inventions or the corpus. It decides lines with two-note models, where a chain of three would otherwise lose its last statement to a longer chain after it; `7e00c6fc` pins one.
 15. **`pickup_kept?`'s guard against two-note models decided nothing** in the corpus, the inventions, or 2,700 fuzzed lines with two-note models, and is gone (`2db3c9e6`).
+16. **The hand-on re-entered the chain it handed on.** After a pair, the loop read the chain from the pair's second statement and then restarted inside it, so that chain's last two statements were read again as a pair and handed their last statement on, past the rule that a chain of three keeps its last. The loop now carries on from the handed-on chain. On a constructed line (a pair, three by thirds, four falling by step) the thirds read whole; the falling sequence then begins one note early, on the last note of the thirds, as it already did without the pair: the two cuts tie on every key, and no tie-break tried keeps the Bach pins. No invention or corpus reading moves.
 
 ### Measured on Invention 1 (prototype numbers, to be confirmed in the specs)
 
@@ -290,5 +291,6 @@ No criterion fails. Findings 1 and 2 are faults this story adds with `configured
 - Findings 1 and 2 fixed in `54ad386c` (settled 13). The criterion on a registered configuration configured further now holds where the name is still true, and gives way where it is not.
 - Finding 4's `configured_from` entry went with the attribute; the naming rule is described in the configuration entry.
 - Coverage gaps: the whole-statement rank and the pair hand-on are pinned (`7e00c6fc`), the two-note guard removed (`2db3c9e6`), and the composite's error paths specified (`491c4151`).
-- Open: finding 3 (the share rule against a chain of four that follows a chain of three), finding 5 (setting values not normalized), and the nit.
+- Finding 3 fixed (settled 16), with the one-note-early phase of the falling sequence left as a known tie.
+- Open: finding 5 (setting values not normalized) and the nit.
 - `rake validate` passes at `491c4151`.

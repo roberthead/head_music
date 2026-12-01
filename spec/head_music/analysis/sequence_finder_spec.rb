@@ -306,6 +306,15 @@ describe HeadMusic::Analysis::SequenceFinder do
     end
   end
 
+  context "with a pair, then three statements by thirds, then four falling by step, each joined by a statement" do
+    let(:flow) { flow_for("F A G B G G B A c A B d c e c d f e g e c e d f d B d c e c A c B d B C|]", unit: "1/8") }
+
+    it "reads the three whole, though the pair hands them its last statement" do
+      thirds = sequences.detect { |sequence| sequence.steps == 2 }
+      expect([thirds.position.to_s, thirds.statement_count, thirds.statements.map(&:intact?)]).to eq ["1:3:480", 3, [true, true, true]]
+    end
+  end
+
   context "with three statements whose last could begin a longer sequence at another step" do
     let(:flow) { flow_for("e2 f|f2 g|g2 a|b2 c'|d'2 e'|f'2 g'|a'2 b'|c'3|]", meter: "3/8", unit: "1/8") }
     let(:sequences) { described_class.new(flow, minimum_model_notes: 2).sequences }
