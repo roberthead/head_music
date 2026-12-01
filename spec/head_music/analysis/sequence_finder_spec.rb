@@ -283,6 +283,24 @@ describe HeadMusic::Analysis::SequenceFinder do
     end
   end
 
+  # Bars 18 to 20 of Bach's Invention 1: the motive on D and on C, and then
+  # on E and on G.
+  context "with two statements whose second begins a longer sequence" do
+    let(:flow) { flow_for("d e f g e f d e|c d e f d e c d|e f g a f g e f|g a b c' a b g2|c'8|]", unit: "1/8") }
+
+    it "gives the statement they share to the longer sequence" do
+      expect(sequences.map { |sequence| [sequence.position.to_s, *shape(sequence)] }).to eq [["2:1:000", 3, 8, "major third", :ascending]]
+    end
+  end
+
+  context "with two statements whose second begins two more at another step" do
+    let(:flow) { flow_for("c e d c|d f e d|a c' b a|g4|]") }
+
+    it "leaves the statement they share with the first two" do
+      expect(sequences.map { |sequence| [sequence.position.to_s, *shape(sequence)] }).to eq [["1:1:000", 2, 4, "major second", :ascending]]
+    end
+  end
+
   context "with uneven spacing between statements" do
     let(:flow) { flow_for("c e d2|d f e2|e g f2-|f4|f a g2|c4|]") }
 

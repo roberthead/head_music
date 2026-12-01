@@ -55,9 +55,12 @@ class HeadMusic::Analysis::SequenceFinder
     line.moves[sequence.index...sequence.end_index].map { |move| [move.steps, move.span] }.uniq.one?
   end
 
-  # The most whole statements first, which is the shortest model: the same
-  # passage read at double its model has half the statements. Then the most
-  # notes, so a figure and its restatement inside a longer model lose to it.
+  # First the reading that restates its model the most times before it
+  # changes a note, so one that departs at its second statement loses to
+  # one that holds. Then the most whole statements, which is the shortest
+  # model: the same passage read at double its model has half the
+  # statements. Then the most notes, so a figure and its restatement inside
+  # a longer model lose to it.
   # Then the whole statements that match the model most, which is the
   # reading that begins where the model does. Between readings still equal,
   # a lead-in and a last statement cut short are the same notes read two
@@ -65,11 +68,21 @@ class HeadMusic::Analysis::SequenceFinder
   def chosen(candidates)
     ranked = candidates.sort_by do |sequence|
       whole = sequence.statements.select(&:complete?)
-      [-whole.length, -sequence.model_length, -whole.sum(&:match), on_downbeat?(sequence) ? 0 : 1, -sequence.statements.sum(&:match), sequence.index]
+      [
+        -sequence.statements.take_while(&:intact?).length, -whole.length, -sequence.model_length, -whole.sum(&:match),
+        on_downbeat?(sequence) ? 0 : 1, -sequence.statements.sum(&:match), sequence.index
+      ]
     end
     ranked.each_with_object([]) do |sequence, kept|
-      kept << sequence if kept.none? { |other| mostly_inside?(sequence, other) }
+      kept << sequence if kept.none? { |other| mostly_inside?(sequence, other) || shares_statement?(sequence, other) }
     end
+  end
+
+  # A statement belongs to one sequence, the one ranked first. A last
+  # statement cut short may still be the model of the next.
+  def shares_statement?(sequence, other)
+    places = other.statements.map { |statement| [statement.index, statement.length] }
+    sequence.statements.select(&:complete?).any? { |statement| places.include?([statement.index, statement.length]) }
   end
 
   def on_downbeat?(sequence)

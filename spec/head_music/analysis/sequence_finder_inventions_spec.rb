@@ -84,6 +84,14 @@ describe HeadMusic::Analysis::SequenceFinder do
       step: ["major second", :descending], statements: %w[13:3:000 13:4:000], in_key: true, kind: :free,
       moves_with: []
     }],
+    # The last three notes of that figure and the note after it, restated
+    # from the second sixteenth of bar 14. Two statements, found by cutting
+    # the line a note later; nothing in the score sets them apart.
+    [1, :upper, "bars 13 to 14, a turn restated a sixth higher", {
+      span: %w[13:4:240 14:2:240], model: "C5 B4 D5 C5", offset: [Rational(1, 4), Rational(1, 4)],
+      step: ["major sixth", :ascending], statements: %w[13:4:240 14:1:240], in_key: false, kind: :real,
+      moves_with: []
+    }],
     # The inverted motive and the motive, each ending on a held note while
     # the other hand answers.
     [1, :upper, "bars 15 to 18, a two-bar model", {
@@ -95,6 +103,22 @@ describe HeadMusic::Analysis::SequenceFinder do
       span: %w[15:3:240 19:1:480], model: "E4 D4 C4 B3 D4 C♯4 E4 D4 A3 B3 C4 D4 B3 C4 A3 B3", offset: [2, 2],
       step: ["major second", :descending], statements: %w[15:3:240 17:3:240], in_key: false, kind: :free,
       moves_with: []
+    }],
+    # The motive on C, on E, and on G, the last leaping to C6 where the
+    # model steps. Bar 18 states it on D, a step above the model: that pair
+    # gives the statement on C to these three.
+    [1, :upper, "bars 19 to 20, the motive rising by thirds", {
+      span: %w[19:1:240 20:3:000], model: "C5 D5 E5 F5 D5 E5 C5 D5", offset: [Rational(1, 2), Rational(1, 2)],
+      step: ["major third", :ascending], statements: %w[19:1:240 19:3:240 20:1:240], in_key: true, kind: :free,
+      moves_with: [[1, 2]], match: (1 + 6 / 7.0) / 2
+    }],
+    # Eighths: A3, then B♭3 A3 G3 F3, D4 C4 B♭3 A3, F4 E4 D4. Four notes
+    # down the scale and a leap of a sixth, from the second eighth of the
+    # bar; the third statement stops short of the leap.
+    [1, :lower, "bars 19 to 20, under the motive", {
+      span: %w[19:1:480 20:3:000], model: "B♭3 A3 G3 F3", offset: [Rational(1, 2), Rational(1, 2)],
+      step: ["major third", :ascending], statements: %w[19:1:480 19:3:480 20:1:480], in_key: false, kind: :free,
+      moves_with: [[1, 2]], match: (1 + 2 / 3.0) / 2
     }],
     # The model starts on the second sixteenth of bar 5: bar 5's first note
     # is the motive's own, and bar 7's is not its transposition.
@@ -166,8 +190,15 @@ describe HeadMusic::Analysis::SequenceFinder do
     let(:flow) { flows.fetch(1).call }
     let(:sequences) { finder.sequences }
 
-    it "finds sequences" do
-      expect(sequences).not_to be_empty
+    # The table above, and nothing else. Bar 5 of the upper voice and bar
+    # 13 of the lower hold four notes down the scale and then broken thirds,
+    # which are no sequence.
+    it "finds the sequences pinned above and no others" do
+      found = [upper, lower].map { |voice| finder.in(voice).map { |sequence| sequence.position.to_s } }
+      expect(found).to eq [
+        %w[3:1:240 9:1:000 11:1:480 13:3:000 13:4:240 15:1:240 19:1:240],
+        %w[3:1:480 9:1:240 11:1:240 15:3:240 19:1:480]
+      ]
     end
 
     it "finds only models of three notes or more, stated twice or more" do

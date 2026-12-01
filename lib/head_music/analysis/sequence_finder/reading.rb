@@ -42,23 +42,32 @@ class HeadMusic::Analysis::SequenceFinder
       Statement.new(restatement.line_notes.drop(1), model: Statement.new(model.line_notes.drop(1)))
     end
 
+    # Each chain begins where the one before it ended. After repetition,
+    # which is not a sequence, the last statement is the next model. So may
+    # the second of two statements be: Bach states a motive on D and on C
+    # and then on E and on G, and C begins the three that rise by thirds.
+    # Both readings are kept for the finder to choose between.
     def chains
-      @slices.drop(1).each_with_object([[Statement.new(@slices.first)]]) do |slice, chains|
-        statement = restatement(slice, chains.last)
-        if statement
-          chains.last << statement
-        else
-          chains << chain_after(chains.last, slice)
-        end
+      chains = []
+      first = 0
+      while first < @slices.length
+        chain = chain_from(first)
+        last = first + chain.length - 1
+        handed_on = chain.length > 1 && chain_from(last).length > 1
+        chains << chain
+        chains << chain_from(last) if handed_on && chain.length == 2 && !repetition?(chain)
+        first = (handed_on && repetition?(chain)) ? last : last + 1
       end
+      chains
     end
 
-    # A statement belongs to one sequence. Repetition is not a sequence, so
-    # the last statement of one can be the model of what follows.
-    def chain_after(ended, slice)
-      model = Statement.new(ended.last.line_notes)
-      statement = restatement(slice, [model]) if repetition?(ended)
-      statement ? [model, statement] : [Statement.new(slice)]
+    def chain_from(first)
+      @slices.drop(first + 1).each_with_object([Statement.new(@slices[first])]) do |slice, chain|
+        statement = restatement(slice, chain)
+        break chain unless statement
+
+        chain << statement
+      end
     end
 
     def repetition?(chain)
