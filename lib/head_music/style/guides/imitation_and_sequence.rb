@@ -91,7 +91,7 @@ module HeadMusic::Style::Guides::ImitationAndSequence
 
     allowed = SETTING_NAMES.fetch(name)
     unknown = value.keys.reject { |key| allowed.include?(key.to_s.to_sym) }
-    raise ArgumentError, "#{name}: takes #{allowed.join(", ")}, and not #{unknown.join(", ")}" if unknown.any?
+    raise ArgumentError, "#{name}: takes #{allowed.join(", ")}, and not #{unknown.map(&:inspect).join(", ")}" unless unknown.empty?
 
     value.each_with_object({}) do |(key, setting), settings|
       raise ArgumentError, "#{name}: gives #{key} as a String and as a Symbol" if settings.key?(key.to_sym)

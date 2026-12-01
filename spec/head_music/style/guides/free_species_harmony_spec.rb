@@ -88,8 +88,8 @@ describe HeadMusic::Style::Guides::FreeSpeciesHarmony do
     end
 
     it "refuses a setting the guideline does not take, one under the other Hash, and a value that is not a Hash" do
-      expect { described_class.with(sequence: {length: 3}) }.to raise_error(ArgumentError, /sequence: takes .* not length/)
-      expect { described_class.with(imitation: {direction: :ascending}) }.to raise_error(ArgumentError, /imitation: takes .* not direction/)
+      expect { described_class.with(sequence: {length: 3}) }.to raise_error(ArgumentError, /sequence: takes .* not :length/)
+      expect { described_class.with(imitation: {direction: :ascending}) }.to raise_error(ArgumentError, /imitation: takes .* not :direction/)
       expect { described_class.with(imitation: [:offset, 1]) }.to raise_error(ArgumentError, /imitation: must be a Hash/)
     end
 

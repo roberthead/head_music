@@ -350,7 +350,7 @@ describe HeadMusic::Style::Guides::CompositeGuide do
 
       it "raises for a setting the harmony guide's Hash does not take, naming it" do
         expect { eighteenth_century.with(imitation: {"direction" => :ascending}) }
-          .to raise_error(ArgumentError, /imitation: takes .*, and not direction/)
+          .to raise_error(ArgumentError, /imitation: takes .*, and not "direction"/)
       end
 
       it "raises for an imitation: that is not a Hash" do

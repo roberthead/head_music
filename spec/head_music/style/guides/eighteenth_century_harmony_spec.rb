@@ -172,14 +172,18 @@ describe HeadMusic::Style::Guides::EighteenthCenturyHarmony do
     end
 
     it "refuses a setting the guideline does not take, naming the Hash and the setting" do
-      expect { described_class.with(imitation: {answer: :tonal}) }.to raise_error(ArgumentError, /imitation: takes .* not answer/)
-      expect { described_class.with(sequence: {"length" => 3}) }.to raise_error(ArgumentError, /sequence: takes .* not length/)
+      expect { described_class.with(imitation: {answer: :tonal}) }.to raise_error(ArgumentError, /imitation: takes .* not :answer/)
+      expect { described_class.with(sequence: {"length" => 3}) }.to raise_error(ArgumentError, /sequence: takes .* not "length"/)
+    end
+
+    it "refuses a nil setting by name, as a YAML file with a bare null key would give" do
+      expect { described_class.with(imitation: {nil => 1}) }.to raise_error(ArgumentError, /imitation: takes .* not nil/)
     end
 
     it "refuses a setting that belongs to the other Hash" do
-      expect { described_class.with(imitation: {direction: :descending}) }.to raise_error(ArgumentError, /imitation: takes .* not direction/)
-      expect { described_class.with(imitation: {limit: 4}) }.to raise_error(ArgumentError, /imitation: takes .* not limit/)
-      expect { described_class.with(sequence: {changes: []}) }.to raise_error(ArgumentError, /sequence: takes .* not changes/)
+      expect { described_class.with(imitation: {direction: :descending}) }.to raise_error(ArgumentError, /imitation: takes .* not :direction/)
+      expect { described_class.with(imitation: {limit: 4}) }.to raise_error(ArgumentError, /imitation: takes .* not :limit/)
+      expect { described_class.with(sequence: {changes: []}) }.to raise_error(ArgumentError, /sequence: takes .* not :changes/)
     end
 
     it "refuses a setting given as a String and as a Symbol" do
