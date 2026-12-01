@@ -139,6 +139,20 @@ describe HeadMusic::Analysis::SequenceFinder do
       step: ["minor second", :descending], statements: %w[11:1:000 13:1:000], in_key: true, kind: :free,
       moves_with: [[1, 2]]
     }],
+    # An eighth F5 on the downbeat, then sixteenths: four notes that turn,
+    # twice a third lower, the last ending on the eighth of the next bar.
+    # Read from the F5, the model would take in a note of another value.
+    # The second restatement keeps two of the model's three moves.
+    [8, :upper, "bar 2, the sixteenths after the downbeat", {
+      span: %w[2:1:480 3:1:480], model: "E5 D5 C5 D5", offset: [Rational(1, 4), Rational(1, 3)],
+      step: ["major third", :descending], statements: %w[2:1:480 2:2:480 2:3:480], in_key: true, kind: :free,
+      match: (1 + 2 / 3.0) / 2, moves_with: []
+    }],
+    [8, :lower, "bar 3, the canon a bar later", {
+      span: %w[3:1:480 4:1:480], model: "E4 D4 C4 D4", offset: [Rational(1, 4), Rational(1, 3)],
+      step: ["major third", :descending], statements: %w[3:1:480 3:2:480 3:3:480], in_key: true, kind: :free,
+      match: (1 + 2 / 3.0) / 2, moves_with: []
+    }],
     # The four-note figure repeats at one pitch inside each bar and moves
     # only at the barline, so the model is the bar.
     [8, :upper, "bars 4 to 6, the model a bar and not a beat", {

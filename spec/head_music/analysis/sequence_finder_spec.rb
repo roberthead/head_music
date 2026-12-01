@@ -397,6 +397,15 @@ describe HeadMusic::Analysis::SequenceFinder do
     end
   end
 
+  # C5 B4 A4 and B4 A4 G4 keep every interval too, and begin on the
+  # downbeat, but the quarter note is no part of the figure in eighths.
+  describe "a lead-in of another note value" do
+    it "begins the model after it, where the statements match in rhythm as well" do
+      found = described_class.new(flow_for("c2 B A B A|G A G F z2|]", meter: "3/4", unit: "1/8")).sequences
+      expect(found.map { |sequence| [sequence.position.to_s, sequence.statements.map(&:length)] }).to eq [["1:2:000", [3, 3, 2]]]
+    end
+  end
+
   # G F E leads in, and is also how the model ends, so the line follows
   # itself from the lead-in on.
   context "with a lead-in that echoes the end of the model" do
