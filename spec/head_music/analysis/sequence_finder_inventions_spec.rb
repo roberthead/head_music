@@ -55,6 +55,13 @@ describe HeadMusic::Analysis::SequenceFinder do
       step: ["major third", :descending], statements: %w[3:1:480 3:3:480 4:1:480], in_key: false, kind: :free,
       moves_with: [[1, 2, 3]]
     }],
+    # An eighth, a rest, and the inverted motive, restated a bar later. Bar
+    # 11 begins a step higher again and goes on in eighths.
+    [1, :upper, "bars 9 to 10, the bar restated a step higher", {
+      span: %w[9:1:000 11:1:000], model: "B4 D5 C5 B4 A4 C5 B4 D5", offset: [1, 1],
+      step: ["minor second", :ascending], statements: %w[9:1:000 10:1:000], in_key: false, kind: :free,
+      moves_with: []
+    }],
     [1, :lower, "bars 9 to 11, a third statement that breaks off", {
       span: %w[9:1:240 11:3:240], model: "G4 F4 E4 D4 F4 E4 G4 F4 E4 F4 D4 E4", offset: [1, 1],
       step: ["major second", :ascending], statements: %w[9:1:240 10:1:240 11:1:240], in_key: false, kind: :free,
@@ -70,6 +77,24 @@ describe HeadMusic::Analysis::SequenceFinder do
       span: %w[11:1:480 12:3:480], model: "C♯5 D5 E5 F5", offset: [Rational(1, 2), Rational(1, 2)],
       step: ["major third", :descending], statements: %w[11:1:480 11:3:480 12:1:480], in_key: false, kind: :free,
       moves_with: [[1, 2, 3]]
+    }],
+    # Bar 14 begins C5 A5 G♯5 B5, which is not the figure a step lower.
+    [1, :upper, "bar 13, a figure of four notes stated twice", {
+      span: %w[13:3:000 14:1:000], model: "E5 D5 C5 E5", offset: [Rational(1, 4), Rational(1, 4)],
+      step: ["major second", :descending], statements: %w[13:3:000 13:4:000], in_key: true, kind: :free,
+      moves_with: []
+    }],
+    # The inverted motive and the motive, each ending on a held note while
+    # the other hand answers.
+    [1, :upper, "bars 15 to 18, a two-bar model", {
+      span: %w[15:1:240 19:1:240], model: "A5 G5 F5 E5 G5 F5 A5 G5 E5 F5 G5 A5 F5 G5 E5 F5", offset: [2, 2],
+      step: ["major second", :descending], statements: %w[15:1:240 17:1:240], in_key: true, kind: :free,
+      moves_with: []
+    }],
+    [1, :lower, "bars 15 to 19, the same model half a bar later", {
+      span: %w[15:3:240 19:1:480], model: "E4 D4 C4 B3 D4 C♯4 E4 D4 A3 B3 C4 D4 B3 C4 A3 B3", offset: [2, 2],
+      step: ["major second", :descending], statements: %w[15:3:240 17:3:240], in_key: false, kind: :free,
+      moves_with: []
     }],
     # The model starts on the second sixteenth of bar 5: bar 5's first note
     # is the motive's own, and bar 7's is not its transposition.
