@@ -27,6 +27,10 @@ describe HeadMusic::Style::Guides::EighteenthCenturyHarmony do
     guide.assess(voice).guide_item_assessments.reject(&:adherent?).map(&:guideline)
   end
 
+  def item_of(guide, guideline)
+    guide.guide_items.detect { |item| item.guideline == guideline }
+  end
+
   it "is a harmony guide" do
     expect(described_class.category).to eq :harmony
   end
@@ -70,6 +74,269 @@ describe HeadMusic::Style::Guides::EighteenthCenturyHarmony do
 
     it "rejects an option it does not take" do
       expect { described_class.with(dotted_rhythms: true) }.to raise_error(ArgumentError, /dotted_rhythms/)
+    end
+  end
+
+  describe "configured with imitation: and sequence:" do
+    it "teaches the imitative opening beside its own rules, and leaves the rest alone" do
+      configured = described_class.with(imitation: {})
+
+      expect(tier(configured, :primary)).to eq [*tier(described_class, :primary), guidelines::ImitativeOpening]
+      expect(configured.items_by_tier.slice(:gate, :secondary)).to eq described_class.items_by_tier.slice(:gate, :secondary)
+    end
+
+    it "teaches the sequence beside its own rules, and adds the limit on its length to the background" do
+      configured = described_class.with(sequence: {})
+
+      expect(tier(configured, :primary)).to eq [*tier(described_class, :primary), guidelines::SequentialPassage]
+      expect(tier(configured, :secondary)).to eq [*tier(described_class, :secondary), guidelines::AvoidOverlongSequences]
+      expect(configured.items_by_tier[:gate]).to eq described_class.items_by_tier[:gate]
+    end
+
+    it "asks for both at once, as neither free species guide could" do
+      configured = described_class.with(imitation: {}, sequence: {})
+
+      expect(tier(configured, :primary))
+        .to eq [*tier(described_class, :primary), guidelines::ImitativeOpening, guidelines::SequentialPassage]
+    end
+
+    it "keeps BarCount last in the background" do
+      configured = described_class.with(sequence: {}, bars: 8)
+
+      expect(tier(configured, :secondary).last(2)).to eq [guidelines::AvoidOverlongSequences, guidelines::BarCount]
+    end
+
+    it "has the items it has unconfigured when neither is asked for" do
+      expect(described_class.with(imitation: nil, sequence: nil).items_by_tier).to eq described_class.items_by_tier
+    end
+
+    it "asks with each guideline's defaults for an empty Hash" do
+      configured = described_class.with(imitation: {}, sequence: {})
+
+      expect([item_of(configured, guidelines::ImitativeOpening), item_of(configured, guidelines::SequentialPassage)])
+        .to eq [guidelines::ImitativeOpening.with, guidelines::SequentialPassage.with]
+    end
+
+    context "with settings in each Hash" do
+      let(:configured) do
+        described_class.with(
+          imitation: {offset: 1, kind: :tonal, transposition: :perfect_fifth, changes: [:inversion]},
+          sequence: {statements: 4, offset: "whole", kind: :free, transposition: [2, 3], direction: :descending}
+        )
+      end
+
+      it "passes the imitation settings to the imitative opening" do
+        expect(item_of(configured, guidelines::ImitativeOpening).config)
+          .to eq(offset: 1, kind: :tonal, transposition: [5], changes: [:inversion])
+      end
+
+      it "passes the sequence settings to the sequential passage" do
+        expect(item_of(configured, guidelines::SequentialPassage).config).to eq(
+          statements: 4, offset: HeadMusic::Rudiment::RhythmicDuration.get("whole"), kind: :free, transposition: [2, 3], direction: :descending
+        )
+      end
+    end
+
+    # A Hash read back from a JSON column has String keys.
+    it "is the same guide whether a Hash's keys are Strings or Symbols" do
+      from_strings = described_class.with(imitation: {"offset" => 1, "kind" => "tonal"}, sequence: {"statements" => 4, "limit" => 5})
+      from_symbols = described_class.with(imitation: {offset: 1, kind: "tonal"}, sequence: {statements: 4, limit: 5})
+
+      expect([from_strings == from_symbols, from_strings.hash == from_symbols.hash]).to eq [true, true]
+      expect(from_strings.items_by_tier).to eq from_symbols.items_by_tier
+    end
+
+    it "reads String keys when asked for its items without .with" do
+      items = described_class.items_by_tier(imitation: {"offset" => 1})
+
+      expect(items[:primary].last.config).to include(offset: 1)
+    end
+
+    it "refuses a setting the guideline does not take, naming the Hash and the setting" do
+      expect { described_class.with(imitation: {answer: :tonal}) }.to raise_error(ArgumentError, /imitation: takes .* not answer/)
+      expect { described_class.with(sequence: {"length" => 3}) }.to raise_error(ArgumentError, /sequence: takes .* not length/)
+    end
+
+    it "refuses a setting that belongs to the other Hash" do
+      expect { described_class.with(imitation: {direction: :descending}) }.to raise_error(ArgumentError, /imitation: takes .* not direction/)
+      expect { described_class.with(imitation: {limit: 4}) }.to raise_error(ArgumentError, /imitation: takes .* not limit/)
+      expect { described_class.with(sequence: {changes: []}) }.to raise_error(ArgumentError, /sequence: takes .* not changes/)
+    end
+
+    it "refuses a setting given as a String and as a Symbol" do
+      expect { described_class.with(imitation: {"offset" => 1, :offset => 2}) }
+        .to raise_error(ArgumentError, /imitation: gives offset as a String and as a Symbol/)
+    end
+
+    it "refuses a value that is not a Hash, naming the option" do
+      expect { described_class.with(imitation: true) }.to raise_error(ArgumentError, /imitation: must be a Hash/)
+      expect { described_class.with(sequence: 3) }.to raise_error(ArgumentError, /sequence: must be a Hash/)
+    end
+
+    it "leaves a setting's value to the guideline, which refuses what it cannot read" do
+      expect { described_class.with(imitation: {kind: :strict}) }.to raise_error(ArgumentError, /kind:/)
+      expect { described_class.with(sequence: {statements: 1}) }.to raise_error(ArgumentError, /statements:/)
+    end
+
+    it "is not changed by a Hash the caller changes after configuring" do
+      imitation = {transposition: [5]}
+      configured = described_class.with(imitation: imitation)
+      imitation[:transposition] << 4
+      imitation[:kind] = :tonal
+
+      expect(configured).to eq described_class.with(imitation: {transposition: [5]})
+    end
+
+    it "says what it says unconfigured, the added items carrying their own instructions" do
+      configured = described_class.with(imitation: {}, sequence: {})
+
+      expect([configured.display_name, configured.instruction]).to eq [described_class.display_name, described_class.instruction]
+    end
+
+    describe "the limit on a sequence's length" do
+      def limit_for(**sequence)
+        item_of(described_class.with(sequence: sequence), guidelines::AvoidOverlongSequences)&.config
+      end
+
+      it "is the statements asked for, and never below three, when no limit is given" do
+        expect([2, 3, 5].map { |statements| limit_for(statements: statements) }).to eq [{limit: 3}, {limit: 3}, {limit: 5}]
+      end
+
+      it "is the limit given, which may allow more statements than are asked for" do
+        expect([limit_for(statements: 3, limit: 4), limit_for("limit" => 4)]).to eq [{limit: 4}, {limit: 4}]
+      end
+
+      it "may be as low as the statements asked for" do
+        expect(limit_for(statements: 2, limit: 2)).to eq(limit: 2)
+      end
+
+      it "is no item at all for limit: nil, and the sequence is asked for all the same" do
+        configured = described_class.with(sequence: {limit: nil})
+
+        expect(tier(configured, :secondary)).to eq tier(described_class, :secondary)
+        expect(tier(configured, :primary)).to include(guidelines::SequentialPassage)
+      end
+
+      it "refuses a limit below the statements asked for" do
+        expect { described_class.with(sequence: {statements: 4, limit: 3}) }
+          .to raise_error(ArgumentError, /sequence: a limit of 3 is below the 4 statements asked for/)
+        expect { described_class.with(sequence: {limit: 2}) }.to raise_error(ArgumentError, /below the 3 statements/)
+      end
+
+      it "leaves a limit that is no Integer to the guideline" do
+        expect { described_class.with(sequence: {limit: "4"}) }.to raise_error(ArgumentError, /limit: must be an Integer/)
+      end
+
+      it "is not passed to the sequence guideline" do
+        configured = described_class.with(sequence: {limit: 4})
+
+        expect(item_of(configured, guidelines::SequentialPassage)).to eq guidelines::SequentialPassage.with
+      end
+    end
+
+    describe "through the composite guide" do
+      let(:eighteenth_century) { HeadMusic::Style::Guide.get!("eighteenth_century_counterpoint") }
+      let(:imitation) { {offset: 1, kind: :tonal} }
+      let(:sequence) { {statements: 3, direction: :descending} }
+      let(:configured) { eighteenth_century.with(imitation: imitation, sequence: sequence) }
+
+      it "passes both Hashes to the harmony guide and neither to the melody guide" do
+        expect(configured.guides).to eq [
+          HeadMusic::Style::Guides::EighteenthCenturyMelody,
+          described_class.with(imitation: imitation, sequence: sequence)
+        ]
+      end
+
+      it "reads String keys inside each Hash" do
+        from_strings = eighteenth_century.with(
+          imitation: {"offset" => 1, "kind" => :tonal}, sequence: {"statements" => 3, "direction" => :descending}
+        )
+
+        expect(from_strings).to eq configured
+      end
+
+      it "refuses a String for the name of an option, as it did" do
+        expect { eighteenth_century.with("imitation" => {}) }.to raise_error(ArgumentError, /takes no option: imitation/)
+      end
+
+      it "keeps its name and instruction" do
+        expect([configured.display_name, configured.instruction])
+          .to eq ["Eighteenth Century Counterpoint", eighteenth_century.instruction]
+      end
+    end
+  end
+
+  # Subject and answer at the octave in bars 1 to 3, then a model of four
+  # notes stated three times, each a step lower, in bars 4 to 6.
+  context "with a passage that opens in imitation and holds a sequence" do
+    let(:invention) { described_class.with(imitation: {}, sequence: {}) }
+    let(:subject_line) { "c d e f|g2 e2|b2 c'2|a f g a|g e f g|f d e f|e2 d2|c4|]" }
+    let(:answer_line) { "z4|C D E F|G2 E2|F4|E4|D4|G,4|C4|]" }
+    let(:flow) { flow_for(subject_line, answer_line) }
+
+    it "grades both voices perfectly" do
+      expect(flow.voices.map { |voice| invention.assess(voice).fitness }).to eq [1.0, 1.0]
+    end
+
+    it "grades both perfectly under the composite guide configured the same way" do
+      composite = HeadMusic::Style::Guide.get!("eighteenth_century_counterpoint").with(imitation: {}, sequence: {})
+
+      expect(flow.voices.map { |voice| composite.assess(voice).fitness }).to eq [1.0, 1.0]
+    end
+
+    it "grades the opening against the kind of answer asked for" do
+      tonal = described_class.with(imitation: {kind: :tonal}, sequence: {})
+
+      expect(flow.voices.map { |voice| marked_guidelines(tonal, voice) }).to eq [[guidelines::ImitativeOpening]] * 2
+    end
+
+    it "grades the sequence against the direction asked for" do
+      ascending = described_class.with(imitation: {}, sequence: {direction: :ascending})
+
+      expect(flow.voices.map { |voice| marked_guidelines(ascending, voice) }).to eq [[guidelines::SequentialPassage]] * 2
+    end
+
+    context "when the answer is rewritten" do
+      let(:flow) { flow_for(subject_line, "z4|C2 G,2|G2 E2|F4|E4|D4|G,4|C4|]") }
+
+      it "marks the opening alone, in both voices" do
+        expect(flow.voices.map { |voice| marked_guidelines(invention, voice) }).to eq [[guidelines::ImitativeOpening]] * 2
+      end
+
+      it "marks nothing unconfigured" do
+        expect(flow.voices.map { |voice| described_class.assess(voice).fitness }).to eq [1.0, 1.0]
+      end
+    end
+
+    context "when the restatements are rewritten" do
+      let(:flow) { flow_for("c d e f|g2 e2|b2 c'2|a f g a|g2 c'2|b a g f|e2 d2|c4|]", answer_line) }
+
+      it "marks the missing sequence alone, in both voices" do
+        expect(flow.voices.map { |voice| marked_guidelines(invention, voice) }).to eq [[guidelines::SequentialPassage]] * 2
+      end
+
+      it "marks nothing unconfigured" do
+        expect(flow.voices.map { |voice| described_class.assess(voice).fitness }).to eq [1.0, 1.0]
+      end
+    end
+
+    context "when the model is stated four times" do
+      let(:flow) do
+        flow_for(
+          "c d e f|g2 e2|d'2 e'2|c' a b c'|b g a b|a f g a|g e f g|f2 d2|c4|]",
+          "z4|C D E F|G2 E2|A4|G4|F4|E4|D2 G,2|C4|]"
+        )
+      end
+
+      it "marks the voice that carries the sequence as overlong, and nothing else" do
+        expect(flow.voices.map { |voice| marked_guidelines(invention, voice) }).to eq [[guidelines::AvoidOverlongSequences], []]
+      end
+
+      it "marks nothing when the limit is raised, left out, or follows the statements asked for" do
+        allowing = [{limit: 4}, {limit: nil}, {statements: 4}].map { |sequence| described_class.with(imitation: {}, sequence: sequence) }
+
+        expect(allowing.flat_map { |guide| flow.voices.flat_map { |voice| marked_guidelines(guide, voice) } }).to be_empty
+      end
     end
   end
 
