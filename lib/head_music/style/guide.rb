@@ -25,8 +25,6 @@ class HeadMusic::Style::Guide
     HeadMusic::Style::Guides::FifthSpeciesHarmony,
     HeadMusic::Style::Guides::FreeSpeciesMelody,
     HeadMusic::Style::Guides::FreeSpeciesHarmony,
-    HeadMusic::Style::Guides::FreeSpeciesWithImitationHarmony,
-    HeadMusic::Style::Guides::FreeSpeciesWithSequenceHarmony,
     HeadMusic::Style::Guides::EighteenthCenturyMelody,
     HeadMusic::Style::Guides::EighteenthCenturyHarmony
   ].freeze
@@ -42,10 +40,23 @@ class HeadMusic::Style::Guide
     "wave_contour_melody" => {contour: :wave, minimum_melodic_intervals: 2}
   }.freeze
 
-  LEAF_REGISTRY = GUIDE_CLASSES.to_h { |guide_class| [guide_class.key, guide_class] }
-    .merge(CONTOUR_CONFIGURATIONS.transform_values { |options|
-      HeadMusic::Style::Guides::ContourMelody.with(**options)
-    }).freeze
+  # A composite holds guides and not items, so free species that asks for an
+  # imitative opening or a sequence is a harmony guide under a key of its own.
+  FREE_SPECIES_CONFIGURATIONS = {
+    "free_species_with_imitation_harmony" => {imitation: {}},
+    "free_species_with_sequence_harmony" => {sequence: {}}
+  }.freeze
+
+  # The free species configurations follow the guide they configure and do not
+  # go to the end: the pinned corpus grades are in the order of the registry.
+  LEAF_REGISTRY = GUIDE_CLASSES.each_with_object({}) { |guide_class, leaves|
+    leaves[guide_class.key] = guide_class
+    next unless guide_class == HeadMusic::Style::Guides::FreeSpeciesHarmony
+
+    leaves.merge!(FREE_SPECIES_CONFIGURATIONS.transform_values { |options| guide_class.with(**options) })
+  }.merge(CONTOUR_CONFIGURATIONS.transform_values { |options|
+    HeadMusic::Style::Guides::ContourMelody.with(**options)
+  }).freeze
 
   # A species is a melody guide and a harmony guide, and which two make up third
   # species is counterpoint pedagogy rather than a consumer's configuration.

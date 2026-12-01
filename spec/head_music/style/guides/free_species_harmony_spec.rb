@@ -189,4 +189,273 @@ describe HeadMusic::Style::Guides::FreeSpeciesHarmony do
       expect(grades.first).to be < 1
     end
   end
+
+  describe "registered as free_species_with_imitation_harmony" do
+    let(:with_imitation) { HeadMusic::Style::Guide.get!("free_species_with_imitation_harmony") }
+    let(:upper_line) { "d2 a2|f g a g|a2 f2|c2 d2|^c4|d4|]" }
+    let(:imitative) { flow_for(upper_line, "z4|D2 A2|F G A G|A2 F2|E4|D4|]") }
+    let(:rewritten) { flow_for(upper_line, "z4|D2 F2|D E F G|A2 F2|E4|D4|]") }
+
+    describe "the configuration" do
+      it "is free species harmony asked for an imitative opening with the guideline's defaults" do
+        expect(with_imitation).to eq described_class.with(imitation: {})
+      end
+
+      it "gives its key to any guide configured the same way" do
+        expect(described_class.with(imitation: {}).key).to eq "free_species_with_imitation_harmony"
+      end
+
+      it "teaches the imitative opening beside what free species harmony teaches" do
+        expect(tier(with_imitation, :primary)).to eq [*tier(described_class, :primary), guidelines::ImitativeOpening]
+      end
+
+      it "keeps the gates and the background of free species harmony" do
+        expect(with_imitation.items_by_tier.slice(:gate, :secondary)).to eq described_class.items_by_tier.slice(:gate, :secondary)
+      end
+
+      it "adds BarCount to the background only when a length is configured" do
+        expect(guidelines_of(with_imitation)).not_to include(guidelines::BarCount)
+        expect(tier(with_imitation.with(bars: 8..12), :secondary)).to include(guidelines::BarCount)
+      end
+
+      it "asks by default for any delay and kind at the unison, octave, fifth, or fourth, unchanged" do
+        expect(item_of(with_imitation, guidelines::ImitativeOpening).config)
+          .to eq(offset: nil, kind: nil, transposition: [1, 4, 5, 8], changes: [])
+      end
+
+      it "passes the settings of a new imitation: Hash to the guideline" do
+        configured = with_imitation.with(imitation: {offset: "whole", kind: :free, transposition: nil, changes: [:inversion]})
+
+        expect(item_of(configured, guidelines::ImitativeOpening).config)
+          .to eq(offset: HeadMusic::Rudiment::RhythmicDuration.get("whole"), kind: :free, transposition: nil, changes: [:inversion])
+      end
+
+      it "refuses a setting the guideline cannot read" do
+        expect { with_imitation.with(imitation: {transposition: :third}) }.to raise_error(ArgumentError, /transposition:/)
+      end
+
+      it "no longer takes a setting as a keyword of its own" do
+        expect { with_imitation.with(offset: 1) }.to raise_error(ArgumentError, /offset/)
+      end
+
+      it "says that the lines open in imitation, as free species harmony does not" do
+        expect([with_imitation.instruction, described_class.instruction].map { |text| text.include?("opening in imitation") })
+          .to eq [true, false]
+      end
+
+      it "keeps its name and instruction when configured further" do
+        further = with_imitation.with(bars: 8..12)
+
+        expect([further.key, further.display_name, further.instruction])
+          .to eq [nil, "Free Species With Imitation Harmony", with_imitation.instruction]
+      end
+    end
+
+    context "with a passage that opens in imitation" do
+      it "grades both voices perfectly" do
+        expect(imitative.voices.map { |voice| with_imitation.assess(voice).fitness }).to eq [1.0, 1.0]
+      end
+
+      it "grades the opening against the delay asked for" do
+        grades = [1, 2].map { |bars| with_imitation.with(imitation: {offset: bars}).assess(imitative.voices.first).fitness }
+        expect(grades.first).to eq 1.0
+        expect(grades.last).to be < 1
+      end
+
+      it "grades a real imitation lower when a tonal answer is asked for" do
+        expect(with_imitation.with(imitation: {kind: :tonal}).assess(imitative.voices.first).fitness).to be < 1
+      end
+
+      it "grades the octave lower when the fifth is asked for" do
+        asked_for_the_fifth = with_imitation.with(imitation: {transposition: :perfect_fifth})
+
+        expect(asked_for_the_fifth.assess(imitative.voices.first).fitness).to be < 1
+      end
+    end
+
+    context "with the same passage and the answer rewritten" do
+      it "marks the opening in both voices, and nothing else" do
+        expect(rewritten.voices.map { |voice| marked_guidelines(with_imitation, voice) }).to eq [[guidelines::ImitativeOpening]] * 2
+      end
+
+      it "grades both voices lower than the imitative passage" do
+        expect(rewritten.voices.map { |voice| with_imitation.assess(voice).fitness }).to all(be_between(0.5, 0.99))
+      end
+
+      it "is perfect free species harmony all the same" do
+        expect(rewritten.voices.map { |voice| described_class.assess(voice).fitness }).to eq [1.0, 1.0]
+      end
+    end
+
+    # A cantus firmus exercise opens together and imitates nothing, so the
+    # opening is the one thing the guide finds missing.
+    context "with Fux's figure 83" do
+      let(:flow) { fux_fifth_species_examples.detect { |example| example.source.end_with?("figure 83") }.flow }
+
+      it "marks only the opening" do
+        expect(flow.voices.map { |voice| marked_guidelines(with_imitation, voice) }).to eq [[guidelines::ImitativeOpening]] * 2
+      end
+    end
+
+    describe "the composite" do
+      let(:composite) { HeadMusic::Style::Guide.get!("free_species_with_imitation") }
+      let(:free_species) { HeadMusic::Style::Guide.get!("free_species") }
+
+      it "is free species configured with an empty imitation: Hash, which answers its key" do
+        configured = free_species.with(imitation: {})
+
+        expect([configured == composite, configured.key]).to eq [true, "free_species_with_imitation"]
+      end
+
+      it "grades the imitative passage as free species does" do
+        voice = imitative.voices.last
+        expect(composite.assess(voice).fitness).to eq free_species.assess(voice).fitness
+      end
+
+      it "grades the rewritten passage lower than free species does" do
+        voice = rewritten.voices.last
+        expect(composite.assess(voice).fitness).to be < free_species.assess(voice).fitness
+      end
+    end
+  end
+
+  describe "registered as free_species_with_sequence_harmony" do
+    let(:with_sequence) { HeadMusic::Style::Guide.get!("free_species_with_sequence_harmony") }
+    let(:lower_line) { "F4|E4|D4|G2 E2|D4|]" }
+    let(:sequential) { flow_for("a f g a|g e f g|f d e f|e2 ^c2|d4|]", lower_line) }
+    let(:rewritten) { flow_for("a f g a|g2 c'2|b a g f|e2 ^c2|d4|]", lower_line) }
+    let(:overlong) { flow_for("d' b c' d'|c' a b c'|b g a b|a f g a|g e f g|f2 d2|e2 ^c2|d4|]", "B4|A4|G4|F4|E4|D4|G2 E2|D4|]") }
+
+    describe "the configuration" do
+      it "is free species harmony asked for a sequence with the guideline's defaults" do
+        expect(with_sequence).to eq described_class.with(sequence: {})
+      end
+
+      it "gives its key to any guide configured the same way" do
+        expect(described_class.with(sequence: {}).key).to eq "free_species_with_sequence_harmony"
+      end
+
+      it "teaches the sequence beside what free species harmony teaches" do
+        expect(tier(with_sequence, :primary)).to eq [*tier(described_class, :primary), guidelines::SequentialPassage]
+      end
+
+      it "adds the limit on a sequence's length to the background of free species harmony" do
+        expect(tier(with_sequence, :secondary)).to eq [*tier(described_class, :secondary), guidelines::AvoidOverlongSequences]
+      end
+
+      it "lets a sequence run as long as the guide asks, and never shorter than three statements" do
+        limits = [2, 3, 5].map do |statements|
+          item_of(with_sequence.with(sequence: {statements: statements}), guidelines::AvoidOverlongSequences).config
+        end
+        expect(limits).to eq [{limit: 3}, {limit: 3}, {limit: 5}]
+      end
+
+      it "keeps the gates of free species harmony" do
+        expect(with_sequence.items_by_tier[:gate]).to eq described_class.items_by_tier[:gate]
+      end
+
+      it "adds BarCount to the background only when a length is configured" do
+        expect(guidelines_of(with_sequence)).not_to include(guidelines::BarCount)
+        expect(tier(with_sequence.with(bars: 8..12), :secondary)).to include(guidelines::BarCount)
+      end
+
+      it "asks by default for three statements moving any way" do
+        expect(item_of(with_sequence, guidelines::SequentialPassage).config)
+          .to eq(statements: 3, offset: nil, kind: nil, transposition: nil, direction: nil)
+      end
+
+      it "passes the settings of a new sequence: Hash to the guideline" do
+        settings = {statements: 4, offset: "whole", kind: :free, transposition: [2, 3], direction: :descending}
+        configured = with_sequence.with(sequence: settings)
+
+        expect(item_of(configured, guidelines::SequentialPassage).config).to eq(
+          statements: 4, offset: HeadMusic::Rudiment::RhythmicDuration.get("whole"), kind: :free, transposition: [2, 3], direction: :descending
+        )
+      end
+
+      it "refuses a setting the guideline cannot read" do
+        expect { with_sequence.with(sequence: {direction: :sideways}) }.to raise_error(ArgumentError, /direction:/)
+      end
+
+      it "no longer takes a setting as a keyword of its own" do
+        expect { with_sequence.with(statements: 4) }.to raise_error(ArgumentError, /statements/)
+      end
+
+      it "says that a sequence is worked in, as free species harmony does not" do
+        expect([with_sequence.instruction, described_class.instruction].map { |text| text.include?("working a sequence into one of them") })
+          .to eq [true, false]
+      end
+
+      it "keeps its name and instruction when configured further" do
+        further = with_sequence.with(bars: 8..12)
+
+        expect([further.key, further.display_name, further.instruction])
+          .to eq [nil, "Free Species With Sequence Harmony", with_sequence.instruction]
+      end
+    end
+
+    context "with a passage that holds a sequence" do
+      it "grades both voices perfectly" do
+        expect(sequential.voices.map { |voice| with_sequence.assess(voice).fitness }).to eq [1.0, 1.0]
+      end
+
+      it "grades the sequence against the direction asked for" do
+        grades = %i[descending ascending].map do |direction|
+          with_sequence.with(sequence: {direction: direction}).assess(sequential.voices.first).fitness
+        end
+        expect(grades.first).to eq 1.0
+        expect(grades.last).to be < 1
+      end
+
+      it "grades three statements lower when four are asked for" do
+        expect(with_sequence.with(sequence: {statements: 4}).assess(sequential.voices.first).fitness).to be < 1
+      end
+    end
+
+    context "with the same passage and the restatements rewritten" do
+      it "marks the missing sequence in both voices, and nothing else" do
+        expect(rewritten.voices.map { |voice| marked_guidelines(with_sequence, voice) }).to eq [[guidelines::SequentialPassage]] * 2
+      end
+
+      it "grades both voices lower than the sequential passage" do
+        expect(rewritten.voices.map { |voice| with_sequence.assess(voice).fitness }).to all(be_between(0.5, 0.99))
+      end
+
+      it "is perfect free species harmony all the same" do
+        expect(rewritten.voices.map { |voice| described_class.assess(voice).fitness }).to eq [1.0, 1.0]
+      end
+    end
+
+    context "with a sequence of five statements" do
+      it "marks the voice that carries it as overlong, and not the other" do
+        marked = overlong.voices.map { |voice| marked_guidelines(with_sequence, voice).include?(guidelines::AvoidOverlongSequences) }
+        expect(marked).to eq [true, false]
+      end
+
+      it "meets the sequence asked for all the same" do
+        expect(overlong.voices.flat_map { |voice| marked_guidelines(with_sequence, voice) }).not_to include(guidelines::SequentialPassage)
+      end
+    end
+
+    describe "the composite" do
+      let(:composite) { HeadMusic::Style::Guide.get!("free_species_with_sequence") }
+      let(:free_species) { HeadMusic::Style::Guide.get!("free_species") }
+
+      it "is free species configured with an empty sequence: Hash, which answers its key" do
+        configured = free_species.with(sequence: {})
+
+        expect([configured == composite, configured.key]).to eq [true, "free_species_with_sequence"]
+      end
+
+      it "grades the sequential passage as free species does" do
+        voice = sequential.voices.last
+        expect(composite.assess(voice).fitness).to eq free_species.assess(voice).fitness
+      end
+
+      it "grades the rewritten passage lower than free species does" do
+        voice = rewritten.voices.last
+        expect(composite.assess(voice).fitness).to be < free_species.assess(voice).fitness
+      end
+    end
+  end
 end

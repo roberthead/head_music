@@ -3,8 +3,9 @@ require "spec_helper"
 describe HeadMusic::Style::Guides::Base do
   guides = HeadMusic::Style::Guides
 
-  # The registry is the enumeration now: entries are guide classes and the six
-  # preconfigured contour guides, so the counts cover both kinds uniformly.
+  # The registry is the enumeration now: entries are guide classes, the six
+  # preconfigured contour guides, and the two configurations of free species
+  # harmony, so the counts cover both kinds uniformly.
   entries = HeadMusic::Style::Guide.all
   melodic_guides = entries.select { |entry| entry.category == :melody }
   harmonic_guides = entries.select { |entry| entry.category == :harmony }

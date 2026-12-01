@@ -216,14 +216,13 @@ describe HeadMusic::Style::Guides::CompositeGuide do
 
     context "with the free species with imitation guide" do
       let(:with_imitation) { HeadMusic::Style::Guide.get!("free_species_with_imitation") }
-      let(:configured) do
-        with_imitation.with(offset: 1, kind: :real, transposition: :perfect_fifth, bars: 8..12, dotted_rhythms: true)
-      end
+      let(:settings) { {offset: 1, kind: :real, transposition: :perfect_fifth} }
+      let(:configured) { with_imitation.with(imitation: settings, bars: 8..12, dotted_rhythms: true) }
 
       it "routes each option to the member that takes it" do
         expect(configured.guides).to eq [
           HeadMusic::Style::Guides::FreeSpeciesMelody.with(dotted_rhythms: true),
-          HeadMusic::Style::Guides::FreeSpeciesWithImitationHarmony.with(offset: 1, kind: :real, transposition: :perfect_fifth, bars: 8..12)
+          HeadMusic::Style::Guides::FreeSpeciesHarmony.with(imitation: settings, bars: 8..12)
         ]
       end
 
@@ -238,6 +237,13 @@ describe HeadMusic::Style::Guides::CompositeGuide do
         expect([configured.display_name, configured.instruction]).to eq ["Free Species With Imitation", with_imitation.instruction]
       end
 
+      it "keeps the imitative opening, and its harmony guide's name, when only the length is configured" do
+        harmony = with_imitation.with(bars: 8..12).guides.last
+
+        expect(harmony).to eq HeadMusic::Style::Guides::FreeSpeciesHarmony.with(imitation: {}, bars: 8..12)
+        expect(harmony.display_name).to eq "Free Species With Imitation Harmony"
+      end
+
       it "has no key" do
         expect(configured.key).to be_nil
       end
@@ -246,20 +252,24 @@ describe HeadMusic::Style::Guides::CompositeGuide do
         expect { with_imitation.with(contour: :arch) }.to raise_error(ArgumentError, /takes no option: contour/)
       end
 
+      it "no longer takes an imitation setting as an option of its own" do
+        expect { with_imitation.with(offset: 1) }.to raise_error(ArgumentError, /takes no option: offset/)
+      end
+
       it "raises for a setting the guideline cannot read" do
-        expect { with_imitation.with(kind: :strict) }.to raise_error(ArgumentError, /kind:/)
+        expect { with_imitation.with(imitation: {kind: :strict}) }.to raise_error(ArgumentError, /kind:/)
       end
     end
 
     context "with the free species with sequence guide" do
       let(:with_sequence) { HeadMusic::Style::Guide.get!("free_species_with_sequence") }
       let(:settings) { {statements: 4, offset: 1, kind: :real, transposition: :major_second, direction: :descending} }
-      let(:configured) { with_sequence.with(**settings, bars: 8..12, dotted_rhythms: true) }
+      let(:configured) { with_sequence.with(sequence: settings, bars: 8..12, dotted_rhythms: true) }
 
       it "routes each option to the member that takes it" do
         expect(configured.guides).to eq [
           HeadMusic::Style::Guides::FreeSpeciesMelody.with(dotted_rhythms: true),
-          HeadMusic::Style::Guides::FreeSpeciesWithSequenceHarmony.with(**settings, bars: 8..12)
+          HeadMusic::Style::Guides::FreeSpeciesHarmony.with(sequence: settings, bars: 8..12)
         ]
       end
 
@@ -286,12 +296,22 @@ describe HeadMusic::Style::Guides::CompositeGuide do
         expect { with_sequence.with(contour: :arch) }.to raise_error(ArgumentError, /takes no option: contour/)
       end
 
+      it "no longer takes a sequence setting as an option of its own" do
+        expect { with_sequence.with(statements: 4) }.to raise_error(ArgumentError, /takes no option: statements/)
+      end
+
       it "raises for too few statements" do
-        expect { with_sequence.with(statements: 1) }.to raise_error(ArgumentError, /statements:/)
+        expect { with_sequence.with(sequence: {statements: 1}) }.to raise_error(ArgumentError, /statements:/)
       end
 
       it "raises for a direction the guideline cannot read" do
-        expect { with_sequence.with(direction: :sideways) }.to raise_error(ArgumentError, /direction:/)
+        expect { with_sequence.with(sequence: {direction: :sideways}) }.to raise_error(ArgumentError, /direction:/)
+      end
+
+      it "takes both Hashes at once, as free species does" do
+        both = with_sequence.with(imitation: {})
+
+        expect(both.guides.last).to eq HeadMusic::Style::Guides::FreeSpeciesHarmony.with(imitation: {}, sequence: {})
       end
     end
 
