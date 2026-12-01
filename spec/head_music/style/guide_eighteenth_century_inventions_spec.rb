@@ -124,4 +124,62 @@ describe HeadMusic::Style::Guide do
       expect(fitness).to be_within(0.001).of(HeadMusic::PENALTY_FACTOR**(3 / 2.2))
     end
   end
+
+  describe "asked for an imitative opening and a sequence" do
+    asked_for = %i[ImitativeOpening SequentialPassage AvoidOverlongSequences]
+
+    def faults(voice, **options)
+      guide.with(**options).assess(voice).assessments.flat_map(&:guide_item_assessments).reject(&:adherent?)
+    end
+
+    def faults_of(guideline, voices, **options)
+      voices.map { |voice| faults(voice, **options).select { |fault| fault.guideline == guideline } }
+    end
+
+    ["No. 4, opening", "No. 8, opening", "No. 10, opening"].each do |name|
+      it "finds both in #{name}" do
+        voices = voices_of(flows.fetch(name).call)
+        found = voices.map { |voice| faults(voice, imitation: {}, sequence: {}).map(&:guideline) & asked_for.map { |item| guidelines.const_get(item) } }
+
+        expect(found).to eq [[], []]
+      end
+    end
+
+    it "takes the tonal answer of No. 10 in full" do
+      voices = voices_of(flows.fetch("No. 10, opening").call)
+
+      expect(faults_of(guidelines::ImitativeOpening, voices, imitation: {kind: :tonal})).to eq [[], []]
+    end
+
+    context "with No. 1 whole" do
+      let(:voices) { voices_of(flows.fetch("No. 1").call) }
+
+      # Bars 3 to 4 of the upper voice and 11 to 12 of the lower state the
+      # inverted motive four times.
+      it "finds both where four statements are allowed" do
+        found = voices.map { |voice| faults(voice, imitation: {}, sequence: {statements: 3, limit: 4}).map(&:guideline) }
+
+        expect(found).to eq [[guidelines::EighteenthCenturyDissonanceTreatment], [guidelines::EighteenthCenturyDissonanceTreatment]]
+      end
+
+      it "marks each voice's fourth statement at Kennan's limit of three" do
+        marks = faults_of(guidelines::AvoidOverlongSequences, voices, sequence: {}).map do |found|
+          found.flat_map(&:marks).map { |mark| mark.start_position.to_s }
+        end
+
+        expect(marks).to eq [%w[4:3:240], %w[12:3:240]]
+      end
+
+      it "sets no limit where the exercise asks for none" do
+        expect(guide.with(sequence: {limit: nil}).guide_items.map(&:guideline)).not_to include guidelines::AvoidOverlongSequences
+      end
+
+      # The lower voice answers at the octave in bar 1.
+      it "names the kind of answer where a tonal one is asked for" do
+        keys = faults_of(guidelines::ImitativeOpening, voices, imitation: {kind: :tonal}).map { |found| found.map(&:violation_key) }
+
+        expect(keys).to eq [["guidelines.imitative_opening.violations.missed_kind"]] * 2
+      end
+    end
+  end
 end
