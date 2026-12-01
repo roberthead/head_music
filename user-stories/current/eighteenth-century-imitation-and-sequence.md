@@ -4,7 +4,7 @@ metadata:
   activated_at: 2026-11-30T18:49:48-08:00
   planned_at:   2026-11-30T19:12:38-08:00
   finished_at:
-  updated_at:   2026-12-01T11:37:45-08:00
+  updated_at:   2026-12-01T13:58:43-08:00
 -->
 
 # Story: Eighteenth-Century Imitation and Sequence
@@ -96,6 +96,7 @@ Measured at `4d0a3176` with throwaway scripts outside the repository. Rob chose 
 14. **Decision 3's claim about Invention 4 no longer held.** With the share rule in place, the pair-only hand-on decides no reading in the inventions or the corpus. It decides lines with two-note models, where a chain of three would otherwise lose its last statement to a longer chain after it; `7e00c6fc` pins one.
 15. **`pickup_kept?`'s guard against two-note models decided nothing** in the corpus, the inventions, or 2,700 fuzzed lines with two-note models, and is gone (`2db3c9e6`).
 16. **The hand-on re-entered the chain it handed on.** After a pair, the loop read the chain from the pair's second statement and then restarted inside it, so that chain's last two statements were read again as a pair and handed their last statement on, past the rule that a chain of three keeps its last. The loop now carries on from the handed-on chain. On a constructed line (a pair, three by thirds, four falling by step) the thirds read whole; the falling sequence then begins one note early, on the last note of the thirds, as it already did without the pair: the two cuts tie on every key, and no tie-break tried keeps the Bach pins. No invention or corpus reading moves.
+17. **Settings are held canonically** (finding 5). `with` stores each Hash as the guideline reads it: Symbols, interval numbers, bars as an Integer or Float, durations by name, and no setting left at its default, `limit:` included. String and Symbol values configure equal guides, `options` survives a JSON round trip, and `{statements: 3}` finds the registered key as `{}` does. `ImitationSettings` reads a Float of bars through `rationalize`, so a third of a bar comes back as 1/3. Rob chose to drop the defaults.
 
 ### Measured on Invention 1 (prototype numbers, to be confirmed in the specs)
 
@@ -113,7 +114,7 @@ With a scratch subclass adding the items, composite grades for the upper and low
 
 ### Downstream
 
-BardTheory holds guide options in Ruby constants beside the registered key (`CounterpointAnalysisService::GUIDE_OPTIONS_BY_SPECIES`) and has not adopted the imitation or sequence guides. When options move into a JSON column, each Hash survives it: values are numbers, strings, lists of strings, or `null`.
+BardTheory holds guide options in Ruby constants beside the registered key (`CounterpointAnalysisService::GUIDE_OPTIONS_BY_SPECIES`) and has not adopted the imitation or sequence guides. When options move into a JSON column, each Hash survives it: values are numbers, strings, lists of strings, or `null`. That holds for a guide's own `options`, which are canonical (settled 17); a consumer that writes the Hash it passed in should store a fraction of a bar as a Float, not a Rational, which JSON writes as "1/2" and the guide reads back as a half note.
 
 ## Implementation Plan
 
@@ -292,5 +293,6 @@ No criterion fails. Findings 1 and 2 are faults this story adds with `configured
 - Finding 4's `configured_from` entry went with the attribute; the naming rule is described in the configuration entry.
 - Coverage gaps: the whole-statement rank and the pair hand-on are pinned (`7e00c6fc`), the two-note guard removed (`2db3c9e6`), and the composite's error paths specified (`491c4151`).
 - Finding 3 fixed (settled 16), with the one-note-early phase of the falling sequence left as a known tie.
-- Open: finding 5 (setting values not normalized) and the nit.
+- Finding 5 fixed (settled 17), with the half-bar offset that JSON turned into a half note.
+- Open: the nit.
 - `rake validate` passes at `491c4151`.

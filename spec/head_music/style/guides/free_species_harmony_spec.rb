@@ -409,6 +409,10 @@ describe HeadMusic::Style::Guides::FreeSpeciesHarmony do
         expect([further.key, further.display_name, further.instruction])
           .to eq [nil, "Free Species With Sequence Harmony", with_sequence.instruction]
       end
+
+      it "is found under its key when its settings are given at their defaults" do
+        expect(described_class.with(sequence: {statements: 3, limit: 3}).key).to eq "free_species_with_sequence_harmony"
+      end
     end
 
     context "with a passage that holds a sequence" do

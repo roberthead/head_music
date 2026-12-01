@@ -21,6 +21,10 @@ describe HeadMusic::Style::Guideline::SequenceSettings do
     expect(settings.to_h).to eq(statements: 4, offset: Rational(1, 2), kind: :real, transposition: [2], direction: :descending)
   end
 
+  it "reads a Float of bars as the fraction it stands for, as a JSON column holds a third of one" do
+    expect(described_class.new(offset: 1.0 / 3).offset).to eq Rational(1, 3)
+  end
+
   {
     "one statement" => {statements: 1},
     "a fraction of a statement" => {statements: 2.5},

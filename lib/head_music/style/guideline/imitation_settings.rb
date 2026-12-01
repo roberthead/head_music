@@ -65,7 +65,9 @@ class HeadMusic::Style::Guideline
         raise ArgumentError, "offset: must be a finite number greater than zero, got #{value.inspect}"
       end
 
-      value.to_r
+      # A Float of bars, as a JSON column holds a third of one, reads as the
+      # fraction it stands for.
+      value.is_a?(Float) ? value.rationalize : value.to_r
     end
 
     def normalized_transposition(value)

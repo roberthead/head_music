@@ -11,13 +11,49 @@ module HeadMusic::Style::Guides::ImitationAndSequence
     sequence: [*HeadMusic::Style::Guidelines::SequentialPassage::SETTING_NAMES, :limit].freeze
   }.freeze
 
-  # Read here as well as in the items, so that a Hash with String keys
-  # configures a guide equal to the one its Symbol keys configure.
+  GUIDELINES = {
+    imitation: HeadMusic::Style::Guidelines::ImitativeOpening,
+    sequence: HeadMusic::Style::Guidelines::SequentialPassage
+  }.freeze
+
   def with(**options)
-    super(**options.to_h { |name, value| [name, SETTING_NAMES.key?(name) ? settings_for(name, value) : value] })
+    super(**options.to_h { |name, value| [name, SETTING_NAMES.key?(name) ? canonical(name, value) : value] })
   end
 
   private
+
+  # Stored as the guideline reads them, in values that survive a JSON column,
+  # and without the settings left at their defaults, so that equal settings
+  # configure equal guides and {statements: 3} still finds a registered key.
+  def canonical(name, value)
+    settings = settings_for(name, value)
+    return settings if settings.nil?
+
+    guideline = GUIDELINES.fetch(name)
+    read = guideline.settings(**settings.except(:limit)).to_h
+    defaults = guideline.settings.to_h
+    canonical = read.slice(*settings.keys).reject { |key, setting| setting == defaults[key] }
+    canonical[:offset] = portable_offset(canonical[:offset]) if canonical.key?(:offset)
+    canonical.merge(canonical_limit(settings, read[:statements]))
+  end
+
+  # A Rational would reach JSON as "1/2", which reads back as a half note.
+  def portable_offset(offset)
+    case offset
+    when Rational then (offset.denominator == 1) ? offset.to_i : offset.to_f
+    else offset.to_s
+    end
+  end
+
+  def canonical_limit(settings, statements)
+    return {} unless settings.key?(:limit)
+
+    (settings[:limit] == default_limit(statements)) ? {} : settings.slice(:limit)
+  end
+
+  def default_limit(statements)
+    [statements, HeadMusic::Style::Guidelines::AvoidOverlongSequences::DEFAULT_LIMIT].max
+  end
 
   def imitative_opening(imitation)
     settings = settings_for(:imitation, imitation)
@@ -37,7 +73,7 @@ module HeadMusic::Style::Guides::ImitationAndSequence
 
     guideline = HeadMusic::Style::Guidelines::AvoidOverlongSequences
     statements = HeadMusic::Style::Guidelines::SequentialPassage.settings(**settings.except(:limit)).statements
-    limit = settings.fetch(:limit) { [statements, guideline::DEFAULT_LIMIT].max }
+    limit = settings.fetch(:limit) { default_limit(statements) }
     return if limit.nil?
 
     if limit.is_a?(Integer) && limit < statements

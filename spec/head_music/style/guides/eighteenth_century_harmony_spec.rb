@@ -146,6 +146,25 @@ describe HeadMusic::Style::Guides::EighteenthCenturyHarmony do
       expect(from_strings.items_by_tier).to eq from_symbols.items_by_tier
     end
 
+    it "is the same guide whether a setting's values are Strings or Symbols" do
+      from_strings = described_class.with(imitation: {"kind" => "tonal", "transposition" => ["perfect_fifth"], "offset" => "half"})
+      from_symbols = described_class.with(imitation: {kind: :tonal, transposition: [:perfect_fifth], offset: HeadMusic::Rudiment::RhythmicDuration.get("half")})
+
+      expect([from_strings == from_symbols, from_symbols == from_strings, from_strings.hash == from_symbols.hash]).to eq [true, true, true]
+    end
+
+    it "holds its settings as the guideline reads them, leaving out those at their defaults" do
+      configured = described_class.with(imitation: {kind: :tonal, transposition: [:perfect_fifth], changes: []}, sequence: {statements: 3, limit: 3})
+      expect(configured.options).to eq(imitation: {kind: :tonal, transposition: [5]}, sequence: {})
+    end
+
+    it "survives a JSON round trip, a fraction of a bar included" do
+      configured = described_class.with(imitation: {offset: Rational(1, 3), kind: :real}, sequence: {offset: Rational(1, 2), direction: :descending})
+      stored = JSON.parse(JSON.generate(configured.options)).transform_keys(&:to_sym)
+
+      expect(described_class.with(**stored)).to eq configured
+    end
+
     it "reads String keys when asked for its items without .with" do
       items = described_class.items_by_tier(imitation: {"offset" => 1})
 
