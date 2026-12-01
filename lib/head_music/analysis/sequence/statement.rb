@@ -30,6 +30,9 @@ class HeadMusic::Analysis::Sequence
 
     def cut_short? = !complete?
 
+    # Whole, with every interval of the model kept.
+    def intact? = complete? && interval_match >= 1
+
     # From the statement before, in whole notes; nil for the model.
     def offset = @against_previous&.delay
 

@@ -18,10 +18,29 @@ class HeadMusic::Analysis::SequenceFinder
     end
 
     def sequences
-      chains.select { |chain| chain.count(&:complete?) >= 2 }.map { |chain| HeadMusic::Analysis::Sequence.new(chain) }
+      chains.select { |chain| sequence?(chain) }.map { |chain| HeadMusic::Analysis::Sequence.new(chain) }
     end
 
     private
+
+    def sequence?(chain)
+      chain.count(&:complete?) >= 2 && (chain.length > 2 || restated?(*chain))
+    end
+
+    # A model and one restatement are told from chance only where the
+    # restatement keeps every interval, or every one after a pickup that
+    # keeps its pitch.
+    def restated?(model, restatement)
+      restatement.intact? || (pickup_kept?(model, restatement) && body_of(restatement, model).intact?)
+    end
+
+    def pickup_kept?(model, restatement)
+      @model_length > 2 && model.line_notes.first.pitch == restatement.line_notes.first.pitch
+    end
+
+    def body_of(restatement, model)
+      Statement.new(restatement.line_notes.drop(1), model: Statement.new(model.line_notes.drop(1)))
+    end
 
     def chains
       @slices.drop(1).each_with_object([[Statement.new(@slices.first)]]) do |slice, chains|

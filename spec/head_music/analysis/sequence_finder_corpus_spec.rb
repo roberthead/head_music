@@ -3,11 +3,11 @@ require "spec_helper"
 # The smallest model, justified against the species exercises, where no line
 # is written in sequence on purpose. Over their 88 voices:
 #
-#   three notes: 17 sequences in 14 voices, 16 of two statements and one of
+#   three notes: 15 sequences in 12 voices, 14 of two statements and one of
 #                three
-#   two notes:   27 sequences in 24 voices, nine of them of three statements
+#   two notes:   25 sequences in 22 voices, seven of them of three statements
 #
-# Two statements turn up by chance in about one voice in six, which is why
+# Two statements turn up by chance in about one voice in seven, which is why
 # SequentialPassage asks for three by default.
 describe HeadMusic::Analysis::SequenceFinder do
   example_groups = %i[
@@ -49,9 +49,16 @@ describe HeadMusic::Analysis::SequenceFinder do
     expect([found.model.notes.map { |note| note.pitch.to_s }, found.position.to_s, found.statements.map(&:length)]).to eq [%w[E5 D5 E5], "7:3:000", [3, 3, 3]]
   end
 
-  it "finds two statements by chance in about one voice in six" do
+  it "finds two statements by chance in about one voice in seven" do
     found = sequences_at(described_class::MINIMUM_MODEL_NOTES)
-    expect([found.length, found.map(&:voice).uniq.length]).to eq [17, 14]
+    expect([found.length, found.map(&:voice).uniq.length]).to eq [15, 12]
+  end
+
+  # Its counterpoint opens D4 E4 F4 G4 A4 B4 C5 D5, which a reading cut
+  # from a longer stretch would call four notes restated a fifth higher.
+  it "reads no sequence in the scale that opens Fux's figure 55" do
+    exercise = exercises.detect { |candidate| candidate.source == "Fux chapter three figure 55" }
+    expect(described_class.new(exercise.flow).sequences.map { |sequence| sequence.position.to_s }).not_to include "1:1:000"
   end
 
   it "would find many sequences of three statements at two notes" do

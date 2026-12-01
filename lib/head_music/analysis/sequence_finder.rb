@@ -44,10 +44,16 @@ class HeadMusic::Analysis::SequenceFinder
     imitations = @imitation_finder.between(voice, voice)
     stretches = Stretch.joined(imitations) + Stretch.measured(imitations, line.moves)
     stretches.flat_map { |stretch| Reading.of(line, stretch).sequences }
-      .reject { |sequence| (sequence.steps % STEPS_PER_OCTAVE).zero? }
+      .reject { |sequence| (sequence.steps % STEPS_PER_OCTAVE).zero? || scale?(line, sequence) }
   end
 
   private
+
+  # The matcher refuses a run of one interval in one note value, and a
+  # reading cut from a longer stretch can still hold one.
+  def scale?(line, sequence)
+    line.moves[sequence.index...sequence.end_index].map { |move| [move.steps, move.span] }.uniq.one?
+  end
 
   # The most whole statements first, which is the shortest model: the same
   # passage read at double its model has half the statements. Then the most

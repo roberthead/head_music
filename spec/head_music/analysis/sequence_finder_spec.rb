@@ -107,6 +107,13 @@ describe HeadMusic::Analysis::SequenceFinder do
     it "need the second to be whole" do
       expect(described_class.new(flow_for("c e d c|d f e B|c4|]")).sequences).to be_empty
     end
+
+    # Bar 5 of Bach's Invention 1: four notes down the scale, then broken
+    # thirds, whose first four keep one interval of the three.
+    it "need the second to keep the model's intervals" do
+      flow = flow_for("B A G ^F E G ^F A|G B A c B d c e|d8|]", unit: "1/8")
+      expect(described_class.new(flow).sequences).to be_empty
+    end
   end
 
   describe "what is not a sequence" do
