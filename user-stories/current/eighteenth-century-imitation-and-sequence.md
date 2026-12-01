@@ -4,7 +4,7 @@ metadata:
   activated_at: 2026-11-30T18:49:48-08:00
   planned_at:   2026-11-30T19:12:38-08:00
   finished_at:
-  updated_at:   2026-11-30T19:12:38-08:00
+  updated_at:   2026-11-30T19:50:11-08:00
 -->
 
 # Story: Eighteenth-Century Imitation and Sequence
@@ -20,8 +20,8 @@ SO THAT one guide can state what an invention needs, where today only the free s
 ### The sequence finder on a whole invention
 
 - A spec pins every sequence `SequenceFinder` reports in Invention 1, each read in the score, and asserts the list is exactly those: a new reading fails and so does one that disappears
-- Two statements are a sequence only when the second restates the model exactly. `B4 A4 G4 F♯4 | E4 G4 F♯4 A4` (upper voice, bar 5) and `C4 B3 A3 G3 | F♯3 A3 G♯3 B3` (lower voice, bar 13) are no longer reported
-- Bars 19 to 20 of the upper voice read as the motive rising by thirds, three statements from `C5 D5 E5 F5 D5 E5 C5 D5` at 19:1:240, the last with its final note changed. The motive on D and then on C that leads into it (bars 18 to 19) does not become part of another reading that hides it
+- Two statements are a sequence only when the second keeps every interval of the model, or every one after a pickup that keeps its pitch. `B4 A4 G4 F♯4 | E4 G4 F♯4 A4` (upper voice, bar 5) and `C4 B3 A3 G3 | F♯3 A3 G♯3 B3` (lower voice, bar 13) are no longer reported
+- Bars 19 to 20 of the upper voice read as the motive rising by thirds, three statements from `C5 D5 E5 F5 D5 E5 C5 D5` at 19:1:240, the last breaking off before its final note, where Bach leaps to C6. The motive on D and then on C that leads into it (bars 18 to 19) does not become part of another reading that hides it
 - The pinned readings of Nos. 4, 8, and 10 are unchanged, or each change is read in the score and stated
 - The chance-sequence counts in the species corpus are measured again and the corpus snapshot regenerated, with every moved row read
 
@@ -77,6 +77,21 @@ Measured at `4d0a3176` with throwaway scripts outside the repository. Rob chose 
 5. **No new string.** `Configured#instruction` already borrows the instruction of the guide it configures, and the imitation story's decision 9 keeps settings out of sentences. `eighteenth_century_counterpoint` configured for an invention says what it says today, and the items `ImitativeOpening` and `SequentialPassage` say the rest.
 6. **`Sequence#in_key?` is no limit here.** No guideline reads it (`grep in_key lib/head_music/style` finds only `Diatonic`'s own notes).
 7. **A registered configuration needs to remember its key.** `Guide.get("arch_contour_melody").with(minimum_melodic_intervals: 3).display_name` is "Contour Melody" today. As configurations, the free species leaves would lose "opening in imitation" from their instruction the same way once `bars:` is added, where the classes keep it. `Configured` gets `configured_from`, as `CompositeGuide` has.
+
+### Settled while building (2026-11-30)
+
+1. **The pickup that keeps its pitch stays a two-statement sequence.** The plan's rule, an exact restatement, broke a reading the sequence story pinned on purpose: `G C E D`, then `G D F E`. The restatement keeps every interval, or every one after a first note that keeps its pitch.
+2. **A scale surfaced once the looser readings were gone.** Fux's figure 55 opens `D4 E4 F4 G4 A4 B4 C5 D5`, which a reading cut from a longer stretch called four notes restated a fifth higher. The finder refuses a reading that is one interval in one note value from end to end.
+3. **Bars 18 to 20 had one cause, not three.** The chain of statements was greedy: the motive on C went to the pair D, C, so C, E, G were never read together. The second of two statements is now also read as the model of what follows, and the reading ranked first keeps the statement they share. Only a pair hands its statement on: a chain of three keeps its last, as before, and so Invention 4's left hand still reads bars 11 to 14 and not 13 to 16.
+4. **Tried and dropped: beginning a reading one model before each changed move** (`Stretch.measured`). It found bars 19 to 20, and also bars 13 to 16 of Invention 4 at the fourth and a new chance reading in figure 55. The change in `Reading#chains` finds the first without the others.
+5. **The third symptom was no fault.** A statement's step is the transposition most of its notes share, so a statement with two notes changed can begin on the pitch of the one before it. The ranking now sets such readings below one that holds its model.
+6. **Ranking by the run of intact statements, not by their count or their notes.** By count, a model whose halves resemble each other reads at half its length with every other statement changed. By notes, a longer model that takes in an unevenly spaced statement beats three exact short ones. `spec/head_music/analysis/sequence_finder_spec.rb` has an example for each.
+7. **The lower voice in bars 19 to 20 is pinned from 19:1:480**: `B♭3 A3 G3 F3`, `D4 C4 B♭3 A3`, `F4 E4 D4`, four notes down the scale and a leap of a sixth, twice whole. The reading from the downbeat needed a changed first note in both restatements.
+8. **One reading is new**: upper 13:4:240, `C5 B4 D5 C5` and `A5 G♯5 B5 A5`, two exact statements a sixth apart, found by cutting the line a note later. It is in the notes and nothing in the score sets it apart; the spec says so.
+9. **Measured after the finder changes** (`26bf644c`): the species corpus holds 15 chance sequences in 12 voices, down from 17 in 14, and at two notes 25 with seven of three statements, down from 27 with nine. Eight snapshot rows fell, both voices of Fux's figures 55 and 85a under the two sequence guides. The fuzzer's unread plantings fell from 215 of 6,500 to 203, with none new.
+10. **The registered configurations sit after the guide they configure**, not at the end with the contour guides: the corpus snapshot is compared in registry order.
+11. **`configured_from` is always kept**, also when a later `with` overrides what the registered configuration set: `arch_contour_melody.with(contour: :valley)` still displays as the arch guide. A result equal to a registered configuration takes that key instead.
+12. **`rake validate` was failing on `main`**: `eighteenth_century_dissonance_treatment.rb` had passed RubyCritic's limit for a C in `1c0239e2`. `DiatonicInterval#tritone?` takes the test the guideline held (`a8907f59`).
 
 ### Measured on Invention 1 (prototype numbers, to be confirmed in the specs)
 
