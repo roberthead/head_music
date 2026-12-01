@@ -4,7 +4,7 @@ metadata:
   activated_at: 2026-11-30T18:49:48-08:00
   planned_at:   2026-11-30T19:12:38-08:00
   finished_at:
-  updated_at:   2026-11-30T19:50:11-08:00
+  updated_at:   2026-12-01T10:47:39-08:00
 -->
 
 # Story: Eighteenth-Century Imitation and Sequence
@@ -92,6 +92,9 @@ Measured at `4d0a3176` with throwaway scripts outside the repository. Rob chose 
 10. **The registered configurations sit after the guide they configure**, not at the end with the contour guides: the corpus snapshot is compared in registry order.
 11. **`configured_from` is always kept**, also when a later `with` overrides what the registered configuration set: `arch_contour_melody.with(contour: :valley)` still displays as the arch guide. A result equal to a registered configuration takes that key instead.
 12. **`rake validate` was failing on `main`**: `eighteenth_century_dissonance_treatment.rb` had passed RubyCritic's limit for a C in `1c0239e2`. `DiatonicInterval#tritone?` takes the test the guideline held (`a8907f59`).
+13. **A configured guide is named from its options, not from where it was configured** (after review, `54ad386c`). It takes the name and instruction of the one registered configuration whose options it holds, a Hash of settings perhaps with more settings. This replaces decisions 7 and 11: `Configured#configured_from` is gone, and Rob chose the strict rule, so `arch_contour_melody.with(minimum_melodic_intervals: 3)` is "Contour Melody", as in v24.0.0. A configured composite keeps the name it came from only while each member keeps its own; equal composites may still display different names, as v24.0.0 pins.
+14. **Decision 3's claim about Invention 4 no longer held.** With the share rule in place, the pair-only hand-on decides no reading in the inventions or the corpus. It decides lines with two-note models, where a chain of three would otherwise lose its last statement to a longer chain after it; `7e00c6fc` pins one.
+15. **`pickup_kept?`'s guard against two-note models decided nothing** in the corpus, the inventions, or 2,700 fuzzed lines with two-note models, and is gone (`2db3c9e6`).
 
 ### Measured on Invention 1 (prototype numbers, to be confirmed in the specs)
 
@@ -233,3 +236,59 @@ Listed in steps 1 to 3, 9, and 10. Fail checks to run by reverting or deleting, 
 - **The species corpus counts will probably fall**, which changes the sentence in `sequence_finder_corpus_spec.rb` and the reason given for the default of three statements. Find every claim built on the old count: the spec, the constant's comment, the CHANGELOG.
 - **A configuration equal to a registered one takes its key.** That is the registry's reverse lookup working as designed, and it means `free_species.with(sequence: {})` displays as "Free Species With Sequence". Pinned in step 8.
 - **`configured_from` on a contour guide reconfigured to another contour** (`arch_contour_melody.with(contour: :valley)`) would keep the arch name. Check whether `ContourMelody` allows it; if it does, drop `configured_from` when an option the registered configuration set is overridden.
+
+## Review
+
+Reviewed 2026-11-30 at `c1c932fa`, by an independent agent and checked by reproduction. The working tree was clean.
+
+### Acceptance criteria
+
+| Criterion | Verdict | Evidence |
+| --- | --- | --- |
+| Invention 1 pinned whole, exactly | ✅ | Twelve rows and "no others" in `spec/head_music/analysis/sequence_finder_inventions_spec.rb:196`; removing the hand-on, the share rule, or the intact-run rank key fails it |
+| Two statements need an exact restatement; bars 5 and 13 gone | ✅ | `lib/head_music/analysis/sequence_finder/reading.rb:26-43`, `spec/head_music/analysis/sequence_finder_spec.rb:111`; bar 13 lower is shown gone only by the exhaustive list |
+| Bars 19 to 20 read rising by thirds from 19:1:240 | ✅ | Inventions row "bars 19 to 20"; constructed case at `sequence_finder_spec.rb:291`; nothing reported at bar 18 |
+| Nos. 4, 8, 10 unchanged | ✅ | No row for them changes in the diff |
+| Corpus counts re-measured, snapshot regenerated, moved rows read | ⚠️ | Counts at `spec/head_music/analysis/sequence_finder_corpus_spec.rb:6-11`, eight rows in `corpus_fitness.json`; the reading of each row is recorded only in `5150f295`'s message |
+| Both harmony guides take `imitation:` and `sequence:` | ✅ | `lib/head_music/style/guides/eighteenth_century_harmony.rb:21-34`, `free_species_harmony.rb:20-37`, both guide specs |
+| The composites pass each Hash to the harmony leaf | ✅ | `eighteenth_century_harmony_spec.rb:243` with non-empty Hashes; for `free_species` the spec uses `{}` only, and a probe with non-empty Hashes confirms it |
+| String and Symbol keys alike; unknown key and non-Hash raise naming it | ✅ | `lib/head_music/style/guides/imitation_and_sequence.rb:16-18, 52-65`, `eighteenth_century_harmony_spec.rb:141-171`; the composite's error paths are probed, not specified |
+| `AvoidOverlongSequences` and `limit:` | ✅ | `imitation_and_sequence.rb:34-47`, `eighteenth_century_harmony_spec.rb:196-234`, including a limit below the default statements |
+| Neither Hash leaves today's items | ✅ | `eighteenth_century_harmony_spec.rb:109`, snapshot unchanged at `0d764d35` |
+| A Hash changed after configuring does not change the guide | ✅ | `lib/head_music/style/guides/configured.rb:18, 90-96`, `configured_spec.rb:44-77` |
+| Free species keys stay as configurations; classes removed | ✅ | `lib/head_music/style/guide.rb:45-59`, files deleted, snapshot and strings canary unchanged |
+| Flat keywords raise; the Hash replaces them | ✅ | Composite and free species harmony specs; the leaf raises Ruby's `unknown keyword: :offset` |
+| A registered configuration configured further keeps its name and instruction | ⚠️ | `configured.rb:37-40, 83-85`, `configured_spec.rb:155-186`; it keeps them also where they are no longer true (findings 1 and 2) |
+| No new string | ✅ | Strings canary passes; `eighteenth_century_harmony_spec.rb:190` |
+| CHANGELOG revised and extended | ⚠️ | Entries present; one claim is inaccurate (finding 4) |
+
+### Findings
+
+1. **A guide configured away from its key keeps the key's name and instruction.** `Configured#with` always carries `configured_from` forward (`configured.rb:39, 83-85`). `Guide.get("arch_contour_melody").with(contour: :descending)` displays "Arch Contour Melody" and its arch instruction while grading a descending contour, and `Guide.get("free_species_with_imitation_harmony").with(imitation: nil)` displays "Free Species With Imitation Harmony" while holding the items of `free_species_harmony`. The plan's last risk asked for `configured_from` to be dropped when an option the registered configuration set is overridden. Settled decision 11's example does not show the fault: `arch.with(contour: :valley)` equals the registered valley guide, so the reverse lookup names it "Valley Contour Melody", as `configured_spec.rb:184` asserts.
+2. **Equal guides display different names.** `configured_from` is not part of equality, so `free_species_with_imitation_harmony.with(sequence: {})`, `free_species_with_sequence_harmony.with(imitation: {})`, and `FreeSpeciesHarmony.with(imitation: {}, sequence: {})` are `==` with equal hashes, yet display "…With Imitation Harmony", "…With Sequence Harmony", and "Free Species Harmony", each with its own instruction. A consumer that caches or dedupes by equality shows whichever it met first. Fixing finding 1 resolves this one too: each of these overrides an option its registered configuration set or left out.
+3. **The share rule can drop an intact three-statement reading.** In a constructed line of five-note statements (a pair a step apart, three rising by thirds, four falling by steps, each group beginning on the last statement of the one before), the four-chain ranks first and takes the shared statement at 2:4:480. `shares_statement?` (`lib/head_music/analysis/sequence_finder.rb:83-86`) then drops the intact three-chain at 1:3:480, and the finder reports instead a reading at 1:4:000 whose third statement is not intact and overlaps the four-chain. That contradicts settled decision 3 ("a chain of three keeps its last") and the CHANGELOG's "a statement belongs to one sequence". `main` also misread this line, differently, so this narrows an existing fault rather than adding one. Not in any score read so far.
+4. **CHANGELOG.** The `configured_from` entry says it is `nil` for a registered configuration, but `arch.with(contour: :valley)` equals the registered valley guide and answers `"arch_contour_melody"`. Plan step 11 also asked for the count of corpus rows the finder moved; the free species entry still says only that no existing row changes, which is defensible for unreleased guides.
+5. **Setting values are not normalized.** `FreeSpeciesHarmony.with(sequence: {"direction" => "descending"})` holds the same items as the Symbol form but is not `==` to it, so a configuration read back from a JSON column, which the Notes' Downstream section anticipates, stops matching its Symbol twin and its registered key. Keys are normalized; values are not.
+6. **Nit.** `Configured#with` builds a configuration twice (`configured.rb:38-39`), and `Reading#chains` calls `chain_from(last)` twice (`reading.rb:55-58`).
+
+### Coverage gaps
+
+Each clause below was removed in turn and the finder, inventions, corpus, and corpus-fitness specs (324 examples) still passed:
+
+- `chain.length == 2` in the hand-on (`reading.rb:58`). Settled decision 3 says it keeps Invention 4's left hand at bars 11 to 14; nothing pins that.
+- `@model_length > 2` in `pickup_kept?` (`reading.rb:38`).
+- The `-whole.length` rank key (`sequence_finder.rb:72`). Settled decision 6 says each key has an example.
+
+Also probed but not specified: the composite's unknown-key, non-Hash, and String `"limit"` below-statements errors.
+
+### Blocks `finish`
+
+No criterion fails. Findings 1 and 2 are faults this story adds with `configured_from` and should be fixed before finishing; the three unreached clauses each need an example or should go.
+
+### After review (2026-12-01)
+
+- Findings 1 and 2 fixed in `54ad386c` (settled 13). The criterion on a registered configuration configured further now holds where the name is still true, and gives way where it is not.
+- Finding 4's `configured_from` entry went with the attribute; the naming rule is described in the configuration entry.
+- Coverage gaps: the whole-statement rank and the pair hand-on are pinned (`7e00c6fc`), the two-note guard removed (`2db3c9e6`), and the composite's error paths specified (`491c4151`).
+- Open: finding 3 (the share rule against a chain of four that follows a chain of three), finding 5 (setting values not normalized), and the nit.
+- `rake validate` passes at `491c4151`.
