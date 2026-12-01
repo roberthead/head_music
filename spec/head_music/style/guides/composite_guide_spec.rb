@@ -244,6 +244,10 @@ describe HeadMusic::Style::Guides::CompositeGuide do
         expect(harmony.display_name).to eq "Free Species With Imitation Harmony"
       end
 
+      it "gives up the registered name when a member comes to ask for more" do
+        expect(with_imitation.with(sequence: {}).display_name).to eq "Free Species Melody + Free Species Harmony"
+      end
+
       it "has no key" do
         expect(configured.key).to be_nil
       end

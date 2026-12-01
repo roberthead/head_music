@@ -249,6 +249,23 @@ describe HeadMusic::Style::Guides::FreeSpeciesHarmony do
         expect([further.key, further.display_name, further.instruction])
           .to eq [nil, "Free Species With Imitation Harmony", with_imitation.instruction]
       end
+
+      it "takes the registered name from its settings, however it was built" do
+        expect(described_class.with(imitation: {kind: :real}).display_name).to eq "Free Species With Imitation Harmony"
+      end
+
+      it "gives up the name when it no longer asks for imitation" do
+        further = with_imitation.with(imitation: nil)
+
+        expect([further.display_name, further.instruction]).to eq [described_class.display_name, described_class.instruction]
+      end
+
+      it "is named for neither registered configuration when it asks for a sequence too, as equal guides have one name" do
+        with_sequence = HeadMusic::Style::Guide.get!("free_species_with_sequence_harmony")
+        guides = [with_imitation.with(sequence: {}), with_sequence.with(imitation: {}), described_class.with(imitation: {}, sequence: {})]
+
+        expect(guides.map(&:display_name).uniq).to eq [described_class.display_name]
+      end
     end
 
     context "with a passage that opens in imitation" do

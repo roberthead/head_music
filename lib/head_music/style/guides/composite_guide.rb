@@ -141,7 +141,13 @@ class HeadMusic::Style::Guides::CompositeGuide
   private
 
   def display_key
-    key || configured_from
+    key || (configured_from if members_named_as?(configured_from))
+  end
+
+  # A configuration that changes what a member asks for, as sequence: does to
+  # Free Species With Imitation, no longer earns the name it came from.
+  def members_named_as?(registered_key)
+    registered_key && HeadMusic::Style::Guide.get(registered_key).guides.map(&:display_name) == guides.map(&:display_name)
   end
 
   def option_names(guide)

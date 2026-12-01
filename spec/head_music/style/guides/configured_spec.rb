@@ -152,35 +152,21 @@ describe HeadMusic::Style::Guides::Configured do
     end
   end
 
-  describe "#configured_from" do
+  describe "the name of a registered configuration configured further" do
     let(:registered) { HeadMusic::Style::Guide.get!("arch_contour_melody") }
-    let(:further) { registered.with(minimum_melodic_intervals: 3) }
-    let(:ad_hoc) { HeadMusic::Style::Guides::ContourMelody.with(contour: :arch, minimum_melodic_intervals: 3) }
+    let(:contour_melody) { HeadMusic::Style::Guides::ContourMelody }
 
-    it "is the registered key a further configuration started from" do
-      expect([further.key, further.configured_from]).to eq [nil, "arch_contour_melody"]
+    it "gives way to the class's when a setting the registered configuration chose changes" do
+      further = registered.with(minimum_melodic_intervals: 3)
+
+      expect([further.display_name, further.instruction]).to eq [contour_melody.display_name, contour_melody.instruction]
     end
 
-    it "is kept when the guide is configured again" do
-      expect(further.with(minimum_melodic_intervals: 4).configured_from).to eq "arch_contour_melody"
+    it "is not kept for another contour" do
+      expect(registered.with(contour: :descending).display_name).to eq contour_melody.display_name
     end
 
-    it "keeps the registered guide's name and instruction" do
-      expect([further.display_name, further.instruction]).to eq ["Arch Contour Melody", registered.instruction]
-    end
-
-    it "is nil for a configuration built from the guide class, which borrows the class's name and instruction" do
-      contour_melody = HeadMusic::Style::Guides::ContourMelody
-
-      expect([ad_hoc.configured_from, ad_hoc.display_name, ad_hoc.instruction])
-        .to eq [nil, contour_melody.display_name, contour_melody.instruction]
-    end
-
-    it "is no part of equality" do
-      expect([further == ad_hoc, further.hash == ad_hoc.hash]).to eq [true, true]
-    end
-
-    it "gives way to the key of a registered configuration the guide comes to equal" do
+    it "is that of the registered configuration the guide comes to equal" do
       expect(registered.with(contour: :valley).display_name).to eq "Valley Contour Melody"
     end
   end

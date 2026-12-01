@@ -7,16 +7,13 @@ class HeadMusic::Style::Guides::Configured
   include HeadMusic::ValueEquality
   include HeadMusic::Style::Guides::TieredItems
 
-  attr_reader :guide_class, :options, :configured_from
+  attr_reader :guide_class, :options
 
   value_equality :guide_class, :options
 
-  # configured_from is the registered key a further configuration started
-  # from, kept for its display name and instruction only.
-  def initialize(guide_class, options, configured_from: nil)
+  def initialize(guide_class, options)
     @guide_class = guide_class
     @options = options.transform_values { |value| copied(value) }.freeze
-    @configured_from = configured_from
     guide_items # Resolve now, so a bad configuration raises here rather than mid-grading.
   end
 
@@ -35,8 +32,7 @@ class HeadMusic::Style::Guides::Configured
   # Through the guide class, so layering revalidates: .with(contour: :spiral)
   # on an already-configured guide still raises.
   def with(**more)
-    layered = guide_class.with(**options.merge(more))
-    self.class.new(guide_class, layered.options, configured_from: display_key)
+    guide_class.with(**options.merge(more))
   end
 
   # Reverse lookup, not derivation: an ad-hoc configuration has no key rather
@@ -63,8 +59,8 @@ class HeadMusic::Style::Guides::Configured
     display_key ? HeadMusic::Style::Guide.display_name_for(display_key) : guide_class.display_name
   end
 
-  # A configuration that began from no registered key borrows the instruction
-  # of the guide it configures.
+  # A configuration that holds no registered one borrows the instruction of
+  # the guide it configures.
   def instruction
     display_key ? HeadMusic::Style::Guide.instruction_for(display_key) : guide_class.instruction
   end
@@ -81,7 +77,27 @@ class HeadMusic::Style::Guides::Configured
   private
 
   def display_key
-    key || configured_from
+    key || held_key
+  end
+
+  # Named from the options and not from how the guide was built, so equal
+  # guides have one name. A guide that holds two registered configurations,
+  # as one asked for both imitation and a sequence does, is named for neither.
+  def held_key
+    held = HeadMusic::Style::Guide::REGISTRY.select { |_key, guide| holds_configuration?(guide) }.keys
+    held.first if held.one?
+  end
+
+  def holds_configuration?(guide)
+    guide.is_a?(self.class) && guide.guide_class == guide_class &&
+      guide.options.all? { |name, value| options.key?(name) && holds_setting?(options[name], value) }
+  end
+
+  # A Hash of settings may take more settings and still ask for what it did.
+  def holds_setting?(value, registered)
+    return value == registered unless registered.is_a?(Hash) && value.is_a?(Hash)
+
+    registered.all? { |name, setting| value.key?(name) && holds_setting?(value[name], setting) }
   end
 
   # The caller keeps the Hash or Array it passed, and changing it afterwards
