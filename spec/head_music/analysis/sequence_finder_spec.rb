@@ -92,6 +92,11 @@ describe HeadMusic::Analysis::SequenceFinder do
       flow = flow_for("c e d c e g f e|d f e d f a g f|c8|]", unit: "1/8")
       expect(described_class.new(flow).sequences.map { |sequence| shape(sequence) }).to eq [[2, 8, "major second", :ascending]]
     end
+
+    it "reads a figure over a held note one bar at a time when no restatement is intact at either length" do
+      flow = flow_for("c G E C C2 C2|d A F D D2 C2|e B G E E2 C2|f c A F F2 D2|g d B G G2 E2|c8|]", unit: "1/8")
+      expect(described_class.new(flow).sequences.map { |sequence| shape(sequence) }).to eq [[5, 6, "major second", :ascending]]
+    end
   end
 
   describe "two statements" do
@@ -298,6 +303,16 @@ describe HeadMusic::Analysis::SequenceFinder do
 
     it "leaves the statement they share with the first two" do
       expect(sequences.map { |sequence| [sequence.position.to_s, *shape(sequence)] }).to eq [["1:1:000", 2, 4, "major second", :ascending]]
+    end
+  end
+
+  context "with three statements whose last could begin a longer sequence at another step" do
+    let(:flow) { flow_for("e2 f|f2 g|g2 a|b2 c'|d'2 e'|f'2 g'|a'2 b'|c'3|]", meter: "3/8", unit: "1/8") }
+    let(:sequences) { described_class.new(flow, minimum_model_notes: 2).sequences }
+
+    it "keeps the last statement with the three, as only a pair hands its statement on" do
+      expect(sequences.map { |sequence| [sequence.position.to_s, sequence.statement_count, sequence.steps] })
+        .to eq [["1:1:000", 3, 1], ["4:1:000", 4, 2]]
     end
   end
 
