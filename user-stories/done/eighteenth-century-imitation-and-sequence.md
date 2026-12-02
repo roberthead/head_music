@@ -3,8 +3,8 @@ metadata:
   created_at:   2026-11-29T17:20:09-08:00
   activated_at: 2026-11-30T18:49:48-08:00
   planned_at:   2026-11-30T19:12:38-08:00
-  finished_at:
-  updated_at:   2026-12-01T19:21:53-08:00
+  finished_at:  2026-12-02T10:57:38-08:00
+  updated_at:   2026-12-02T10:57:38-08:00
 -->
 
 # Story: Eighteenth-Century Imitation and Sequence
@@ -299,3 +299,14 @@ Each finding was checked again by a subagent of its own, and Rob chose the fix.
 - Finding 8 was wider than stated: six of the eight examples passed against a guide holding none of the items. `da0a0da9` has them assert each item's fitness, and adds that No. 10 is discounted by name where a real answer is asked for.
 - Nothing open from the review. Still not done: reading the Invention 1 pins against the `.ly` fixture again, and the fuzzer figures of settled decision 9.
 - `rake validate` passes at `da0a0da9`.
+
+## Learnings
+
+- **A clause no spec fails without may still decide readings.** The second review called the finder's fourth rank key dead because 5,021 examples passed without it. A probe that compared readings with and without it found it deciding two readings in Invention 8 and 232 of 3,000 fuzzed lines. Before removing a finder clause, compare what the finder reports over the invention fixtures and a fuzz, not only whether the specs pass. Of the three clauses questioned this way, one was load-bearing and unpinned, one was unpinned, and one (the guard and its memo) was truly redundant.
+- **Only Invention 1 has an exact list of its sequences.** Nos. 4, 8, and 10 pin chosen rows, so the finder reported two readings in No. 8 that nothing held in place. A change to ranking can move them without a failure.
+- **A count kept in a comment needs an assertion beside it.** The corpus spec's two-note count went stale one commit after it was written, because its example asserted only "more than five", and the story's notes then carried the stale number and a baseline that did not reproduce.
+- **"No fault from this guideline" passes when the guide does not hold the guideline.** Six examples over Bach's inventions passed against the unconfigured guide. Look up the item's fitness, which is nil when the item is missing.
+- **A name taken from where a guide was configured gives equal guides different names.** It happened twice in this story, on `Configured` (settled 13) and on `CompositeGuide` (settled 18), and both times the fix was to name the guide from what it holds. Rob chose that over pinning the asymmetry each time.
+- **A registered configuration must sit beside the guide it configures.** The corpus snapshot is compared in registry order, so appending the free species configurations at the end moved every row after them.
+- **A sequence's match is the mean of its restatements, and a float pin must be written as the code computes it.** `(1 + 2 / 3.0) / 2` and `2.5 / 3` differ in the last bit.
+- **Reviewing a second time with a reader who had not seen the first review found eight things the first had not**, and confirming each with a subagent of its own corrected two of them (finding 2 was wrong, findings 5 and 8 were wider than stated).
