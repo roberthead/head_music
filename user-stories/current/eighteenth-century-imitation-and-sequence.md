@@ -4,7 +4,7 @@ metadata:
   activated_at: 2026-11-30T18:49:48-08:00
   planned_at:   2026-11-30T19:12:38-08:00
   finished_at:
-  updated_at:   2026-12-01T17:17:03-08:00
+  updated_at:   2026-12-01T17:48:29-08:00
 -->
 
 # Story: Eighteenth-Century Imitation and Sequence
@@ -115,7 +115,7 @@ With a scratch subclass adding the items, composite grades for the upper and low
 
 ### Downstream
 
-BardTheory holds guide options in Ruby constants beside the registered key (`CounterpointAnalysisService::GUIDE_OPTIONS_BY_SPECIES`) and has not adopted the imitation or sequence guides. When options move into a JSON column, each Hash survives it: values are numbers, strings, lists of strings, or `null`. That holds for a guide's own `options`, which are canonical (settled 17); a consumer that writes the Hash it passed in should store a fraction of a bar as a Float, not a Rational, which JSON writes as "1/2" and the guide reads back as a half note.
+BardTheory holds guide options in Ruby constants beside the registered key (`CounterpointAnalysisService::GUIDE_OPTIONS_BY_SPECIES`) and has not adopted the imitation or sequence guides. When options move into a JSON column, each Hash survives it: values are numbers, strings, lists of strings, or `null`. That holds for the `imitation:` and `sequence:` Hashes in a guide's own `options`, which are canonical (settled 17), and not for a `bars:` Range, which JSON writes as the String "8..12" and `BarCount` refuses, as it did before this story; a consumer that writes the Hash it passed in should store a fraction of a bar as a Float, not a Rational, which JSON writes as "1/2" and the guide reads back as a half note.
 
 ## Implementation Plan
 
