@@ -426,6 +426,16 @@ describe HeadMusic::Analysis::SequenceFinder do
       found = described_class.new(flow_for("C E D C|c e d c|d f e d|e g f e|c4|]")).sequences
       expect(found.map { |sequence| [sequence.position.to_s, *shape(sequence)] }).to eq [["2:1:000", 3, 4, "major second", :ascending]]
     end
+
+    it "takes the last of three repetitions as the model" do
+      found = described_class.new(flow_for("c e d c|c e d c|c e d c|d f e d|e g f e|g4|]")).sequences
+      expect(found.map { |sequence| [sequence.position.to_s, *shape(sequence)] }).to eq [["3:1:000", 3, 4, "major second", :ascending]]
+    end
+
+    it "takes the last of four repetitions as the model" do
+      found = described_class.new(flow_for("c e d c|c e d c|c e d c|c e d c|d f e d|e g f e|g4|]")).sequences
+      expect(found.map { |sequence| [sequence.position.to_s, *shape(sequence)] }).to eq [["4:1:000", 3, 4, "major second", :ascending]]
+    end
   end
 
   context "with rests between statements" do
