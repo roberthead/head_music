@@ -4,7 +4,7 @@ metadata:
   activated_at: 2026-11-30T18:49:48-08:00
   planned_at:   2026-11-30T19:12:38-08:00
   finished_at:
-  updated_at:   2026-12-01T17:48:29-08:00
+  updated_at:   2026-12-01T19:21:53-08:00
 -->
 
 # Story: Eighteenth-Century Imitation and Sequence
@@ -284,3 +284,18 @@ Reviewed 2026-12-01 at `5f9d2383`, by an independent agent that had not read the
 ### Blocks `finish`
 
 Nothing. No criterion fails, and no finding is a fault in what the story promises. Findings 1 to 4 are each a line or an example and worth doing before finishing; 5 and 6 are a pin and a word.
+
+### After review (2026-12-01)
+
+Each finding was checked again by a subagent of its own, and Rob chose the fix.
+
+- Finding 1 fixed in `3152960d`: the unknown keys are tested with `empty?` and printed with `inspect`, so a `nil` key raises `ArgumentError` ending "and not nil", and an ordinary key reads `:answer` or `"length"`. A YAML file with a bare `null:` key gives such a Hash.
+- Finding 2 was wrong as stated. The fourth rank key decides readings: two that keep every interval can differ in note values, and the key sets the one that matches in rhythm above the one that begins on a downbeat. It was unpinned. `bd675760` pins it with a constructed line and with two readings the finder already reported in Invention 8, bar 2 of the upper voice and bar 3 of the lower, read in the kern fixture.
+- Finding 3 pinned in `393d8421`, with a figure stated three times and four times before it moves.
+- Finding 4 fixed in `bc694130`: the comment says 26 and the example asserts `[26, 22, 7]`. Settled decision 9 is corrected in place.
+- Finding 5 fixed in `3d0d48d3` (settled 18): a composite built by `with` is named from its members.
+- Finding 6 reworded in `fd2b2403`, in the CHANGELOG and in the Downstream note.
+- Finding 7 applied in `979e623f`: the guard and the memo are gone, with no reading changed over the inventions, the spec lines, and 2,000 fuzzed lines.
+- Finding 8 was wider than stated: six of the eight examples passed against a guide holding none of the items. `da0a0da9` has them assert each item's fitness, and adds that No. 10 is discounted by name where a real answer is asked for.
+- Nothing open from the review. Still not done: reading the Invention 1 pins against the `.ly` fixture again, and the fuzzer figures of settled decision 9.
+- `rake validate` passes at `da0a0da9`.
