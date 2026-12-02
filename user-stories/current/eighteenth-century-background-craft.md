@@ -1,10 +1,10 @@
 <!--
 metadata:
   created_at:   2026-11-29T17:20:09-08:00
-  activated_at:
+  activated_at: 2026-12-02T15:46:22-08:00
   planned_at:
   finished_at:
-  updated_at:   2026-11-29T19:40:00-08:00
+  updated_at:   2026-12-02T15:46:22-08:00
 -->
 
 # Story: Eighteenth-Century Background Craft
