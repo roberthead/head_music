@@ -5,7 +5,7 @@ require "spec_helper"
 #
 #   three notes: 15 sequences in 12 voices, 14 of two statements and one of
 #                three
-#   two notes:   25 sequences in 22 voices, seven of them of three statements
+#   two notes:   26 sequences in 22 voices, seven of them of three statements
 #
 # Two statements turn up by chance in about one voice in seven, which is why
 # SequentialPassage asks for three by default.
@@ -62,6 +62,7 @@ describe HeadMusic::Analysis::SequenceFinder do
   end
 
   it "would find many sequences of three statements at two notes" do
-    expect(sequences_at(2).count { |sequence| sequence.statement_count >= 3 }).to be > 5
+    found = sequences_at(2)
+    expect([found.length, found.map(&:voice).uniq.length, found.count { |sequence| sequence.statement_count >= 3 }]).to eq [26, 22, 7]
   end
 end

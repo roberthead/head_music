@@ -4,7 +4,7 @@ metadata:
   activated_at: 2026-11-30T18:49:48-08:00
   planned_at:   2026-11-30T19:12:38-08:00
   finished_at:
-  updated_at:   2026-12-01T15:05:52-08:00
+  updated_at:   2026-12-01T16:28:42-08:00
 -->
 
 # Story: Eighteenth-Century Imitation and Sequence
@@ -88,7 +88,7 @@ Measured at `4d0a3176` with throwaway scripts outside the repository. Rob chose 
 6. **Ranking by the run of intact statements, not by their count or their notes.** By count, a model whose halves resemble each other reads at half its length with every other statement changed. By notes, a longer model that takes in an unevenly spaced statement beats three exact short ones. `spec/head_music/analysis/sequence_finder_spec.rb` has an example for each.
 7. **The lower voice in bars 19 to 20 is pinned from 19:1:480**: `B♭3 A3 G3 F3`, `D4 C4 B♭3 A3`, `F4 E4 D4`, four notes down the scale and a leap of a sixth, twice whole. The reading from the downbeat needed a changed first note in both restatements.
 8. **One reading is new**: upper 13:4:240, `C5 B4 D5 C5` and `A5 G♯5 B5 A5`, two exact statements a sixth apart, found by cutting the line a note later. It is in the notes and nothing in the score sets it apart; the spec says so.
-9. **Measured after the finder changes** (`26bf644c`): the species corpus holds 15 chance sequences in 12 voices, down from 17 in 14, and at two notes 25 with seven of three statements, down from 27 with nine. Eight snapshot rows fell, both voices of Fux's figures 55 and 85a under the two sequence guides. The fuzzer's unread plantings fell from 215 of 6,500 to 203, with none new.
+9. **Measured after the finder changes** (`26bf644c`): the species corpus holds 15 chance sequences in 12 voices, down from 17 in 14, and at two notes 26 with seven of three statements. (Corrected 2026-12-01: this said 25, down from 27 with nine. 25 was the count at `5150f295`; `26bf644c` added two statements of `F4 E4` at 10:2:000 in Fux's figure 86a. Measured again before both finder commits, at `4146aea5`, two notes gave 29 in 24 voices with seven of three statements.) Eight snapshot rows fell, both voices of Fux's figures 55 and 85a under the two sequence guides. The fuzzer's unread plantings fell from 215 of 6,500 to 203, with none new.
 10. **The registered configurations sit after the guide they configure**, not at the end with the contour guides: the corpus snapshot is compared in registry order.
 11. **`configured_from` is always kept**, also when a later `with` overrides what the registered configuration set: `arch_contour_melody.with(contour: :valley)` still displays as the arch guide. A result equal to a registered configuration takes that key instead.
 12. **`rake validate` was failing on `main`**: `eighteenth_century_dissonance_treatment.rb` had passed RubyCritic's limit for a C in `1c0239e2`. `DiatonicInterval#tritone?` takes the test the guideline held (`a8907f59`).
