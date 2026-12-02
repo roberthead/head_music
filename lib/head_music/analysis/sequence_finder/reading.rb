@@ -51,19 +51,12 @@ class HeadMusic::Analysis::SequenceFinder
       chains = []
       first = 0
       while first < @slices.length
-        chain = chain_from(first)
+        chain = chain_starting(first)
         last = first + chain.length - 1
-        handed_on = chain.length > 1 && chain_from(last).length > 1
         chains << chain
-        first = (handed_on && (chain.length == 2 || repetition?(chain))) ? last : last + 1
+        first = (chain.length == 2 || repetition?(chain)) ? last : last + 1
       end
       chains
-    end
-
-    # Memoized, since a chain handed on is read once to see that it is, and
-    # again as the next chain.
-    def chain_from(first)
-      (@chains_from ||= {})[first] ||= chain_starting(first)
     end
 
     def chain_starting(first)
