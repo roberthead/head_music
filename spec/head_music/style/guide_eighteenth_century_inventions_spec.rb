@@ -136,19 +136,33 @@ describe HeadMusic::Style::Guide do
       voices.map { |voice| faults(voice, **options).select { |fault| fault.guideline == guideline } }
     end
 
+    # Nil where the guide does not hold the item, which reports no fault either.
+    def fitnesses_of(items, voices, **options)
+      voices.map do |voice|
+        assessed = guide.with(**options).assess(voice).assessments.flat_map(&:guide_item_assessments)
+        items.map { |item| assessed.detect { |assessment| assessment.guideline == guidelines.const_get(item) }&.fitness }
+      end
+    end
+
     ["No. 4, opening", "No. 8, opening", "No. 10, opening"].each do |name|
       it "finds both in #{name}" do
         voices = voices_of(flows.fetch(name).call)
-        found = voices.map { |voice| faults(voice, imitation: {}, sequence: {}).map(&:guideline) & asked_for.map { |item| guidelines.const_get(item) } }
 
-        expect(found).to eq [[], []]
+        expect(fitnesses_of(asked_for, voices, imitation: {}, sequence: {})).to eq [[1.0, 1.0, 1.0]] * 2
       end
     end
 
     it "takes the tonal answer of No. 10 in full" do
       voices = voices_of(flows.fetch("No. 10, opening").call)
 
-      expect(faults_of(guidelines::ImitativeOpening, voices, imitation: {kind: :tonal})).to eq [[], []]
+      expect(fitnesses_of(%i[ImitativeOpening], voices, imitation: {kind: :tonal})).to eq [[1.0], [1.0]]
+    end
+
+    it "names the kind of answer in No. 10 where a real one is asked for" do
+      voices = voices_of(flows.fetch("No. 10, opening").call)
+      keys = faults_of(guidelines::ImitativeOpening, voices, imitation: {kind: :real}).map { |found| found.map(&:violation_key) }
+
+      expect(keys).to eq [["guidelines.imitative_opening.violations.missed_kind"]] * 2
     end
 
     context "with No. 1 whole" do
@@ -157,9 +171,7 @@ describe HeadMusic::Style::Guide do
       # Bars 3 to 4 of the upper voice and 11 to 12 of the lower state the
       # inverted motive four times.
       it "finds both where four statements are allowed" do
-        found = voices.map { |voice| faults(voice, imitation: {}, sequence: {statements: 3, limit: 4}).map(&:guideline) }
-
-        expect(found).to eq [[guidelines::EighteenthCenturyDissonanceTreatment], [guidelines::EighteenthCenturyDissonanceTreatment]]
+        expect(fitnesses_of(asked_for, voices, imitation: {}, sequence: {statements: 3, limit: 4})).to eq [[1.0, 1.0, 1.0]] * 2
       end
 
       it "marks each voice's fourth statement at Kennan's limit of three" do
@@ -170,8 +182,8 @@ describe HeadMusic::Style::Guide do
         expect(marks).to eq [%w[4:3:240], %w[12:3:240]]
       end
 
-      it "sets no limit where the exercise asks for none" do
-        expect(guide.with(sequence: {limit: nil}).guide_items.map(&:guideline)).not_to include guidelines::AvoidOverlongSequences
+      it "sets no limit where the exercise asks for none, and still finds the sequence" do
+        expect(fitnesses_of(%i[SequentialPassage AvoidOverlongSequences], voices, sequence: {limit: nil})).to eq [[1.0, nil]] * 2
       end
 
       # The lower voice answers at the octave in bar 1.
