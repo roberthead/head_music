@@ -4,7 +4,7 @@ metadata:
   activated_at: 2026-11-30T18:49:48-08:00
   planned_at:   2026-11-30T19:12:38-08:00
   finished_at:
-  updated_at:   2026-12-01T16:28:42-08:00
+  updated_at:   2026-12-01T17:17:03-08:00
 -->
 
 # Story: Eighteenth-Century Imitation and Sequence
@@ -97,6 +97,7 @@ Measured at `4d0a3176` with throwaway scripts outside the repository. Rob chose 
 15. **`pickup_kept?`'s guard against two-note models decided nothing** in the corpus, the inventions, or 2,700 fuzzed lines with two-note models, and is gone (`2db3c9e6`).
 16. **The hand-on re-entered the chain it handed on.** After a pair, the loop read the chain from the pair's second statement and then restarted inside it, so that chain's last two statements were read again as a pair and handed their last statement on, past the rule that a chain of three keeps its last. The loop now carries on from the handed-on chain. On a constructed line (a pair, three by thirds, four falling by step) the thirds read whole; the falling sequence then begins one note early, on the last note of the thirds, as it already did without the pair: the two cuts tie on every key, and no tie-break tried keeps the Bach pins. No invention or corpus reading moves.
 17. **Settings are held canonically** (finding 5). `with` stores each Hash as the guideline reads it: Symbols, interval numbers, bars as an Integer or Float, durations by name, and no setting left at its default, `limit:` included. String and Symbol values configure equal guides, `options` survives a JSON round trip, and `{statements: 3}` finds the registered key as `{}` does. `ImitationSettings` reads a Float of bars through `rationalize`, so a third of a bar comes back as 1/3. Rob chose to drop the defaults.
+18. **A composite built by `with` is named from its members** (second review, finding 5). Decision 13 kept the name a composite was configured from while each member kept its own, so the name depended on the origin: `free_species.with(imitation: {offset: 1})` joined its members' names while the equal guide from `free_species_with_imitation` kept that key's, and imitation with a sequence was "Free Species" from the plain guide and the joined names from either other key. It now takes the name of the registered composite whose members display the names its own do, wherever it came from. `free_species_with_imitation.with(sequence: {})` is "Free Species", and equal composites built by `with` display alike. One composed directly with `CompositeGuide.new` still displays its members' names joined, as v24.0.0 pins. Rob chose this over pinning the asymmetry.
 
 ### Measured on Invention 1 (prototype numbers, to be confirmed in the specs)
 

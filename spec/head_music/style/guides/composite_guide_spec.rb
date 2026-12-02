@@ -244,8 +244,22 @@ describe HeadMusic::Style::Guides::CompositeGuide do
         expect(harmony.display_name).to eq "Free Species With Imitation Harmony"
       end
 
-      it "gives up the registered name when a member comes to ask for more" do
-        expect(with_imitation.with(sequence: {}).display_name).to eq "Free Species Melody + Free Species Harmony"
+      # Its harmony guide then holds both registered configurations and is
+      # named for neither, as the plain guide's is.
+      it "takes the plain guide's name when a member comes to ask for a sequence too" do
+        expect(with_imitation.with(sequence: {}).display_name).to eq "Free Species"
+      end
+
+      it "displays as the equal guide configured from the plain one does" do
+        from_plain = HeadMusic::Style::Guide.get!("free_species").with(imitation: settings, bars: 8..12, dotted_rhythms: true)
+        expect([from_plain == configured, from_plain.display_name, from_plain.instruction]).to eq [true, configured.display_name, configured.instruction]
+      end
+
+      it "displays as every equal guide does when asked for a sequence too" do
+        equals = %w[free_species free_species_with_imitation free_species_with_sequence].map do |key|
+          HeadMusic::Style::Guide.get!(key).with(imitation: {offset: 1}, sequence: {})
+        end
+        expect([equals.uniq.length, equals.map(&:display_name).uniq]).to eq [1, ["Free Species"]]
       end
 
       it "has no key" do

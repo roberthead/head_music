@@ -39,8 +39,9 @@ class HeadMusic::Style::Guides::CompositeGuide
   # Guide::REGISTRY, which does not exist yet while the registry's second pass is
   # constructing composites, and reaching for it fails on require.
   #
-  # configured_from is the registered key a configured composite came from,
-  # kept for its display name and instruction only.
+  # configured_from is the registered key a configured composite came from.
+  # Only one that has it is named after a registered composite: members
+  # composed directly display as their own names joined.
   def initialize(*guides, configured_from: nil)
     @guides = guides.flatten.freeze
     @configured_from = configured_from
@@ -141,13 +142,15 @@ class HeadMusic::Style::Guides::CompositeGuide
   private
 
   def display_key
-    key || (configured_from if members_named_as?(configured_from))
+    key || (key_named_alike if configured_from)
   end
 
-  # A configuration that changes what a member asks for, as sequence: does to
-  # Free Species With Imitation, no longer earns the name it came from.
-  def members_named_as?(registered_key)
-    registered_key && HeadMusic::Style::Guide.get(registered_key).guides.map(&:display_name) == guides.map(&:display_name)
+  # A configured composite is named from its members, not from where it was
+  # configured, so equal ones built by `with` display alike: the registered
+  # composite whose members display the names its own do.
+  def key_named_alike
+    names = guides.map(&:display_name)
+    HeadMusic::Style::Guide.all.detect { |guide| guide.is_a?(self.class) && guide.guides.map(&:display_name) == names }&.key
   end
 
   def option_names(guide)
