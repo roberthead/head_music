@@ -1025,6 +1025,11 @@ en:
           instruction: "Write one note against each cantus firmus note, letting notes sustain across the barline."
           violations:
             default: "Place one note per cantus firmus note. Notes may sustain across the barline."
+        outline_chords_with_leaps:
+          name: "Leaps that outline a chord"
+          instruction: "Let two leaps in the same direction outline a chord of the style."
+          violations:
+            default: "Keep two leaps in the same direction inside one chord, or resolve the last note by step."
         prefer_contrary_motion:
           name: "Contrary motion preferred"
           instruction: "Move the voices in opposite directions wherever the line allows."

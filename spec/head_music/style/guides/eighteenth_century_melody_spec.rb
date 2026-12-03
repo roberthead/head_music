@@ -25,7 +25,8 @@ describe HeadMusic::Style::Guides::EighteenthCenturyMelody do
 
   it "asks in the background for an ending on the tonic and for Kennan's melodic craft" do
     expect(tier(:secondary)).to eq [
-      guidelines::EndOnTonic, guidelines::AvoidAugmentedSeconds, guidelines::AvoidConsecutiveLargeLeaps
+      guidelines::EndOnTonic, guidelines::AvoidAugmentedSeconds, guidelines::AvoidConsecutiveLargeLeaps,
+      guidelines::OutlineChordsWithLeaps
     ]
   end
 

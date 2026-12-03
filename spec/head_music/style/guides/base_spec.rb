@@ -173,7 +173,7 @@ describe HeadMusic::Style::Guides::Base do
     names = guides::EighteenthCenturyMelody.guide_items.map { |item| item.guideline.name.split("::").last }.sort
 
     expect(names).to eq %w[AllowEighteenthCenturyRhythmicValues AvoidAugmentedSeconds AvoidConsecutiveLargeLeaps EndOnTonic
-      MinimumNotes]
+      MinimumNotes OutlineChordsWithLeaps]
   end
 
   # The demotion: a harmony guide weighs what it teaches above the two-part

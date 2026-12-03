@@ -412,6 +412,10 @@ en:
 - After a leap of a sixth or more, do not leap a sixth or more again in the same direction.
 - 'Turn back after a large leap: two leaps of a sixth or more in the same direction
   carry the line too far too suddenly.'
+- Leaps that outline a chord
+- Let two leaps in the same direction outline a chord of the style.
+- Keep two leaps in the same direction inside one chord, or resolve the last note
+  by step.
 - Eighteenth-century dissonance treatment
 - 'Explain every dissonance between the two voices. On any beat it may resolve by
   step, as a passing tone, neighbor tone, appoggiatura, suspension, or retardation.
@@ -900,6 +904,10 @@ en_GB:
 - After a leap of a sixth or more, do not leap a sixth or more again in the same direction.
 - 'Turn back after a large leap: two leaps of a sixth or more in the same direction
   carry the line too far too suddenly.'
+- Leaps that outline a chord
+- Let two leaps in the same direction outline a chord of the style.
+- Keep two leaps in the same direction inside one chord, or resolve the last note
+  by step.
 - Eighteenth-century dissonance treatment
 - 'Explain every dissonance between the two voices. On any beat it may resolve by
   step, as a passing tone, neighbour tone, appoggiatura, suspension, or retardation.

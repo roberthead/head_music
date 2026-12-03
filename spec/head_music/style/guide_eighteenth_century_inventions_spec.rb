@@ -207,9 +207,21 @@ describe HeadMusic::Style::Guide do
     # seconds between them, each inside a broken diminished seventh chord.
     #
     # AvoidConsecutiveLargeLeaps: none.
+    #
+    # OutlineChordsWithLeaps: three of 541 pairs of leaps in one direction.
+    # No. 2, bar 20, lower: E flat, A, D falling into bar 21. No. 8, bar 15,
+    # upper: the repeated A falls a seventh to B flat and on to G as the
+    # figure moves down a step. No. 11, bar 13, lower: A flat, B, G falling,
+    # the ninth, third, and root of a dominant ninth chord, which the rule's
+    # vocabulary of seventh chords does not hold.
     departures = {
       AvoidAugmentedSeconds: {},
-      AvoidConsecutiveLargeLeaps: {}
+      AvoidConsecutiveLargeLeaps: {},
+      OutlineChordsWithLeaps: {
+        2 => [[], ["20:3:720"]],
+        8 => [["15:3:720"], []],
+        11 => [[], ["13:2:720"]]
+      }
     }
 
     departures.each do |item, marked|

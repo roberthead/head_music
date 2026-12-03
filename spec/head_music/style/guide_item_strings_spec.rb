@@ -72,6 +72,7 @@ GUIDE_ITEM_STRINGS = [
   ["NoteFillsFinalBar", {}, "End with a single note that fills the final bar."],
   ["NotesSameLength", {}, "Use the same rhythmic value throughout."],
   ["OnePerBar", {}, "Use one whole note in each middle bar."],
+  ["OutlineChordsWithLeaps", {}, "Keep two leaps in the same direction inside one chord, or resolve the last note by step."],
   ["OneToOne", {}, "Place a note for each note in the other voice."],
   ["OneToOneWithTies", {}, "Place one note per cantus firmus note. Notes may sustain across the barline."],
   ["PreferContraryMotion", {}, "Prefer contrary motion. Move voices in different melodic directions."],
