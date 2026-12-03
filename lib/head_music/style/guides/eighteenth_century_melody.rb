@@ -4,7 +4,10 @@ module HeadMusic::Style::Guides; end
 # Rules for each line of eighteenth-century free counterpoint, as in Bach's
 # two-part inventions. It teaches the style's note values and their placement
 # in the meter. Its items are Kennan's and not the species' melodic core,
-# whose rules of range, leap, and motion Bach's lines break on purpose.
+# whose rules of range, leap, and motion Bach's lines break on purpose. In
+# the background it asks for Kennan's melodic craft: no augmented second
+# outside a diminished seventh chord, no two large leaps one way, and leaps
+# one way that outline a chord.
 class HeadMusic::Style::Guides::EighteenthCenturyMelody < HeadMusic::Style::Guides::Base
   def self.category
     :melody

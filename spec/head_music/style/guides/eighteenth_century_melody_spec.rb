@@ -50,6 +50,22 @@ describe HeadMusic::Style::Guides::EighteenthCenturyMelody do
     end
   end
 
+  # Two sixths up from C, an augmented second from A flat to B, and two
+  # fourths up from E that outline no chord and do not resolve by step.
+  context "with a line that holds three faults of melodic craft" do
+    let(:voice) { voice_for("c2 a2 f'2 e'2|d'2 c'2 _a2 b2|c'2 e2 a2 d'2|g2 b2 c'4|]") }
+
+    it "faults it for each, and for nothing else" do
+      expect(marked_guidelines(voice)).to eq [
+        guidelines::AvoidAugmentedSeconds, guidelines::AvoidConsecutiveLargeLeaps, guidelines::OutlineChordsWithLeaps
+      ]
+    end
+
+    it "grades lower without ending the grade" do
+      expect(described_class.assess(voice).fitness).to be_between(0.5, 0.99)
+    end
+  end
+
   context "with a sixty-fourth note" do
     let(:voice) { voice_for("c2 d2 e3/ f/8 g/8 a/4 g2|c8|]") }
 

@@ -6,6 +6,9 @@ module HeadMusic::Style::Guides; end
 # strong beats as on weak ones, and the authentic cadence. Its items are
 # Kennan's and not the species' harmonic core: consonant downbeats and
 # contrary approaches to perfect intervals contradict what the style does.
+# In the background it asks for Kennan's two-voice craft: no direct or
+# parallel perfect consonances, no leading tone doubled on a strong beat, and
+# one voice kept moving.
 #
 # Configured with bars: an Integer or Range of bars, background as it is in
 # FreeSpeciesHarmony, and with imitation: and sequence:, each a Hash of
