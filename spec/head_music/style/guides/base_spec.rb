@@ -155,8 +155,8 @@ describe HeadMusic::Style::Guides::Base do
         SequentialPassage SetAgainstAnotherVoice
       ],
       "eighteenth_century_harmony" => %w[
-        AuthenticCadence EighteenthCenturyDissonanceTreatment MinimumNotes NoParallelPerfectOnDownbeats
-        PreferImperfect SetAgainstAnotherVoice
+        AuthenticCadence AvoidParallelPerfectWithinBar EighteenthCenturyDissonanceTreatment MinimumNotes
+        NoParallelPerfectOnDownbeats PreferImperfect SetAgainstAnotherVoice
       ]
     }.freeze
 

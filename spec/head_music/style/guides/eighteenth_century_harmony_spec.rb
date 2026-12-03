@@ -41,9 +41,11 @@ describe HeadMusic::Style::Guides::EighteenthCenturyHarmony do
         .to eq [guidelines::EighteenthCenturyDissonanceTreatment, guidelines::AuthenticCadence]
     end
 
-    it "keeps two preferences about the strong beats as background" do
-      expect(tier(described_class, :secondary))
-        .to eq [guidelines::NoParallelPerfectOnDownbeats, guidelines::PreferImperfect]
+    it "keeps two preferences about the strong beats and Kennan's two-voice craft as background" do
+      expect(tier(described_class, :secondary)).to eq [
+        guidelines::NoParallelPerfectOnDownbeats, guidelines::PreferImperfect,
+        guidelines::AvoidParallelPerfectWithinBar
+      ]
     end
 
     it "needs another voice and three notes to grade" do

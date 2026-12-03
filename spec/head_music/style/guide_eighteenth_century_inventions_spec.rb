@@ -214,6 +214,13 @@ describe HeadMusic::Style::Guide do
     # figure moves down a step. No. 11, bar 13, lower: A flat, B, G falling,
     # the ninth, third, and root of a dominant ninth chord, which the rule's
     # vocabulary of seventh chords does not hold.
+    #
+    # AvoidParallelPerfectWithinBar: three. No. 6, bar 30: fifths a beat
+    # apart, A sharp over D sharp and then D sharp over G sharp on the next
+    # downbeat, as the sequence falls. No. 13, bar 13: octaves on B and then
+    # on E at the cadence in E minor, one note of the upper voice's dominant
+    # arpeggio between them. No. 14, bar 2: a fifth on the upper voice's
+    # passing thirty-second F, and a fifth again on the beat that follows.
     departures = {
       AvoidAugmentedSeconds: {},
       AvoidConsecutiveLargeLeaps: {},
@@ -221,6 +228,11 @@ describe HeadMusic::Style::Guide do
         2 => [[], ["20:3:720"]],
         8 => [["15:3:720"], []],
         11 => [[], ["13:2:720"]]
+      },
+      AvoidParallelPerfectWithinBar: {
+        6 => [["30:3:000"], ["30:3:000"]],
+        13 => [["13:2:480"], ["13:2:480"]],
+        14 => [["2:1:480"], ["2:1:480"]]
       }
     }
 
