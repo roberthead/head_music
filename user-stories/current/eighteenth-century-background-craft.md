@@ -4,7 +4,7 @@ metadata:
   activated_at: 2026-12-02T15:46:22-08:00
   planned_at:   2026-12-03T13:46:11-08:00
   finished_at:
-  updated_at:   2026-12-03T13:53:27-08:00
+  updated_at:   2026-12-03T14:40:27-08:00
 -->
 
 # Story: Eighteenth-Century Background Craft
@@ -154,3 +154,27 @@ None. No public class changes shape; `EighteenthCenturyHarmony.items_by_tier` ga
 - **The seven direct-fifth marks and the three chord-outline marks are unread.** Any of them may be a gap in the definition.
 - **Suite time.** Fifteen whole inventions under seven items; grading one whole invention with the full guide took 1.1 s of CPU.
 - **Each new secondary item thins the others.** The eighteenth-century rows of the pinned corpus (588 mentions in `corpus_fitness.json`) move with every step.
+
+## Implementation Notes
+
+All seven items are in. Each was measured again on the committed fixtures, and every mark on Bach is pinned by bar in `spec/head_music/style/guide_eighteenth_century_inventions_spec.rb`.
+
+| Item | Marks on Bach | Where |
+| --- | --- | --- |
+| `AvoidAugmentedSeconds` | 0 | |
+| `AvoidConsecutiveLargeLeaps` | 0 | |
+| `OutlineChordsWithLeaps` | 3 | Nos. 2 (bar 20), 8 (bar 15), 11 (bar 13) |
+| `AvoidDirectPerfectConsonances` | 7 | Nos. 1 (into bar 2), 3 (into bars 5 and 42), 4 (into bar 36), 10 (bars 13 and 26), 11 (bar 9) |
+| `AvoidParallelPerfectWithinBar` | 3 | Nos. 6 (bar 30), 13 (bar 13), 14 (bar 2) |
+| `AvoidDoubledLeadingTone` | 2 | Nos. 6 (bar 32), 12 (bar 9) |
+| `KeepOneVoiceMoving` | 1 | No. 3 (bar 58) |
+
+Left as built, and open to change:
+
+- The three direct fifths in Nos. 1 and 3 are the move Kennan allows into an octave (upper voice steps, bass leaps a fifth), arriving on a fifth. The rule follows Kennan's wording and marks them.
+- The doubled leading tone is read from the piece's key, so both of its marks fall in passages that have modulated. Doublings on weak beats are not marked; the inventions hold nineteen.
+- The parallels item does not build Kennan's Example 19 exception (fifths between nonharmonic tones) or a diminished fifth moving to a perfect one.
+- The halt in No. 3, bar 58, is in a bar Kennan prints among his final cadences (Example 16c). Only the motion after the last attack is exempt.
+- The halt item marks the species examples of the pinned corpus, which move in whole and half notes: 88 of the 92 rows graded by `eighteenth_century_harmony` fall by up to 0.048.
+
+The fixtures: Nos. 2, 3, 4, 5, 7, 8, 10, 11, 13, 14, and 15 from Mutopia, with three notes corrected against the Bach-Gesellschaft print (No. 5 bar 17, No. 7 bar 16, No. 13 bar 15); Nos. 6, 9, and 12 by hand from the Bach-Gesellschaft print. No. 9 differs from the Humdrum encoding by one note, in bar 21, where it follows the print.
