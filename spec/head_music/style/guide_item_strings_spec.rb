@@ -23,6 +23,7 @@ GUIDE_ITEM_STRINGS = [
   ["AvoidConsecutiveLargeLeaps", {}, "Turn back after a large leap: two leaps of a sixth or more in the same direction carry the line too far too suddenly."],
   ["AvoidParallelPerfectWithinBar", {}, "Avoid moving both voices to the same fifth, octave, or unison that sounded at the attack before, a beat before, or just off the beat before."],
   ["AvoidCrossingVoices", {}, "Avoid crossing voices. Maintain the high-low relationship between voices."],
+  ["AvoidDoubledLeadingTone", {}, "Avoid doubling the leading tone on a strong beat: both voices want to rise to the tonic, and that makes parallel octaves. Give one voice another note, or step through the doubling in contrary motion."],
   ["AvoidOverlappingVoices", {}, "Avoid overlapping voices. Maintain the high-low relationship between voices even for adjacent notes."],
   ["AvoidOverlongSequences", {limit: 3}, "Break off the sequence after three statements: a pattern heard once more in a row turns mechanical."],
   ["BeginCambiataOnDownbeat", {}, "Begin the nota cambiata on the downbeat."],

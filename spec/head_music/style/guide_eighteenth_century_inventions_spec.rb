@@ -221,6 +221,12 @@ describe HeadMusic::Style::Guide do
     # on E at the cadence in E minor, one note of the upper voice's dominant
     # arpeggio between them. No. 14, bar 2: a fifth on the upper voice's
     # passing thirty-second F, and a fifth again on the beat that follows.
+    #
+    # AvoidDoubledLeadingTone: two, both where the music has left the key the
+    # rule reads the leading tone from. No. 6, bar 32: D sharp in both voices
+    # on the downbeat, the fifth of G sharp minor. No. 12, bar 9: the upper
+    # voice holds G sharp through the second half of the bar and the lower
+    # voice strikes it on the fourth beat, the fifth of C sharp minor.
     departures = {
       AvoidAugmentedSeconds: {},
       AvoidConsecutiveLargeLeaps: {},
@@ -233,6 +239,10 @@ describe HeadMusic::Style::Guide do
         6 => [["30:3:000"], ["30:3:000"]],
         13 => [["13:2:480"], ["13:2:480"]],
         14 => [["2:1:480"], ["2:1:480"]]
+      },
+      AvoidDoubledLeadingTone: {
+        6 => [["32:1:000"], ["32:1:000"]],
+        12 => [["9:7:000"], ["9:10:000"]]
       }
     }
 

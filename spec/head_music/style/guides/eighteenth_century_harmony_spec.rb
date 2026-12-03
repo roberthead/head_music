@@ -44,7 +44,7 @@ describe HeadMusic::Style::Guides::EighteenthCenturyHarmony do
     it "keeps two preferences about the strong beats and Kennan's two-voice craft as background" do
       expect(tier(described_class, :secondary)).to eq [
         guidelines::NoParallelPerfectOnDownbeats, guidelines::PreferImperfect,
-        guidelines::AvoidParallelPerfectWithinBar
+        guidelines::AvoidParallelPerfectWithinBar, guidelines::AvoidDoubledLeadingTone
       ]
     end
 

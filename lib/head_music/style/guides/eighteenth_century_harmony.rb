@@ -31,6 +31,7 @@ class HeadMusic::Style::Guides::EighteenthCenturyHarmony < HeadMusic::Style::Gui
         HeadMusic::Style::Guidelines::NoParallelPerfectOnDownbeats,
         HeadMusic::Style::Guidelines::PreferImperfect,
         HeadMusic::Style::Guidelines::AvoidParallelPerfectWithinBar,
+        HeadMusic::Style::Guidelines::AvoidDoubledLeadingTone,
         overlong_sequences(sequence),
         (HeadMusic::Style::Guidelines::BarCount.with(bars) if bars)
       ]
