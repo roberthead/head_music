@@ -30,6 +30,7 @@ class HeadMusic::Style::Guides::EighteenthCenturyHarmony < HeadMusic::Style::Gui
       secondary: [
         HeadMusic::Style::Guidelines::NoParallelPerfectOnDownbeats,
         HeadMusic::Style::Guidelines::PreferImperfect,
+        HeadMusic::Style::Guidelines::AvoidDirectPerfectConsonances,
         HeadMusic::Style::Guidelines::AvoidParallelPerfectWithinBar,
         HeadMusic::Style::Guidelines::AvoidDoubledLeadingTone,
         HeadMusic::Style::Guidelines::KeepOneVoiceMoving,

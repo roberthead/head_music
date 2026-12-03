@@ -44,7 +44,7 @@ describe HeadMusic::Style::Guides::EighteenthCenturyHarmony do
     it "keeps two preferences about the strong beats and Kennan's two-voice craft as background" do
       expect(tier(described_class, :secondary)).to eq [
         guidelines::NoParallelPerfectOnDownbeats, guidelines::PreferImperfect,
-        guidelines::AvoidParallelPerfectWithinBar, guidelines::AvoidDoubledLeadingTone,
+        guidelines::AvoidDirectPerfectConsonances, guidelines::AvoidParallelPerfectWithinBar, guidelines::AvoidDoubledLeadingTone,
         guidelines::KeepOneVoiceMoving
       ]
     end
@@ -349,7 +349,7 @@ describe HeadMusic::Style::Guides::EighteenthCenturyHarmony do
     context "when the model is stated four times" do
       let(:flow) do
         flow_for(
-          "c d e f|g2 e2|d' g e' c'|c' a b c'|b g a b|a f g a|g e f g|f e d B|c4|]",
+          "c d e f|g2 e2|b g e' c'|c' a b c'|b g a b|a f g a|g e f g|f a g B|c4|]",
           "z4|C D E F|G2 E2|A4|G4|F4|E4|D2 G,2|C4|]"
         )
       end

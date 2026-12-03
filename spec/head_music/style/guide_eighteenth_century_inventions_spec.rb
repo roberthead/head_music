@@ -104,9 +104,12 @@ describe HeadMusic::Style::Guide do
   context "with No. 1 whole" do
     let(:voices) { voices_of(flows.fetch("No. 1").call) }
 
-    it "faults nothing but the dissonances named above" do
-      expect(voices.map { |voice| faulted_guidelines(voice) })
-        .to eq [[guidelines::EighteenthCenturyDissonanceTreatment], [guidelines::EighteenthCenturyDissonanceTreatment]]
+    # The direct fifth is the one into bar 2, named with the background craft
+    # below.
+    it "faults nothing but the dissonances named above and one direct fifth" do
+      faults = [guidelines::EighteenthCenturyDissonanceTreatment, guidelines::AvoidDirectPerfectConsonances]
+
+      expect(voices.map { |voice| faulted_guidelines(voice) }).to eq [faults, faults]
     end
 
     # What the guide is for: species rules mark Bach's accented dissonances
@@ -232,6 +235,13 @@ describe HeadMusic::Style::Guide do
     # on the dominant, a beat and a half in 3/8, before the last bar. Kennan
     # prints the bar among his final cadences (p. 28, Example 16c), but the
     # motion he lets stop is the tonic's, so the mark stands.
+    #
+    # AvoidDirectPerfectConsonances: seven, each named by the note both voices
+    # leave. No. 1, into bar 2, and No. 3, into bars 5 and 42: the upper voice
+    # steps up and the lower leaps up a fifth, into a fifth on the downbeat,
+    # the move Kennan allows into an octave. No. 4, into bar 36: both voices
+    # leap up to a fifth. No. 10, bar 13: both fall to an octave on A, and bar
+    # 26: both leap up to one. No. 11, bar 9: both fall to a fifth on D.
     departures = {
       AvoidAugmentedSeconds: {},
       AvoidConsecutiveLargeLeaps: {},
@@ -248,6 +258,13 @@ describe HeadMusic::Style::Guide do
       AvoidDoubledLeadingTone: {
         6 => [["32:1:000"], ["32:1:000"]],
         12 => [["9:7:000"], ["9:10:000"]]
+      },
+      AvoidDirectPerfectConsonances: {
+        1 => [["1:4:480"], ["1:4:480"]],
+        3 => [["4:3:240", "41:3:240"], ["4:3:240", "41:3:240"]],
+        4 => [["35:3:000"], ["35:3:000"]],
+        10 => [["13:6:000", "26:3:000"], ["13:6:000", "26:3:000"]],
+        11 => [["9:2:480"], ["9:2:480"]]
       },
       KeepOneVoiceMoving: {
         3 => [["58:2:000"], ["58:2:000"]]
