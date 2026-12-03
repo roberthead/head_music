@@ -23,6 +23,14 @@ require "spec_helper"
 # last bar in No. 3; and the appoggiaturas of No. 3, bar 4, and No. 5,
 # bar 32, which Humdrum writes out and the fixture leaves out as grace notes.
 # No. 5, bar 32 keeps the source's three thirty-seconds as a triplet.
+#
+# Nos. 6, 9, and 12 were transcribed by hand from the Bach-Gesellschaft
+# edition itself (Band 3, 1853, pp. 7-8, 11, and 14-15, in the scan at
+# archive.org/details/bach-gesellschaft-ausgabe), since their Mutopia sources
+# are not in the public domain. Each was then checked against the Humdrum
+# encoding and the Mutopia text, and every difference read again in the scan.
+# No. 9 keeps the score's A natural in bar 21 of the upper voice, where
+# Humdrum has A flat.
 describe HeadMusic::Notation::Kern do
   # number => key, meter, notes and last note position in the upper voice,
   # then the same for the lower voice
@@ -31,10 +39,13 @@ describe HeadMusic::Notation::Kern do
     "03" => ["D major", "3/8", 246, "59:1:000", 248, "59:1:000"],
     "04" => ["D minor", "3/8", 243, "52:1:000", 200, "52:1:000"],
     "05" => ["E♭ major", "4/4", 351, "32:3:000", 382, "32:3:000"],
+    "06" => ["E major", "3/8", 304, "62:2:240", 243, "62:3:000"],
     "07" => ["E minor", "4/4", 242, "23:3:000", 231, "23:3:000"],
     "08" => ["F major", "3/4", 295, "34:1:000", 301, "34:1:000"],
+    "09" => ["F minor", "3/4", 255, "34:1:000", 303, "34:1:000"],
     "10" => ["G major", "9/8", 226, "32:4:000", 213, "32:7:000"],
     "11" => ["G minor", "4/4", 288, "23:3:000", 280, "23:3:000"],
+    "12" => ["A major", "12/8", 358, "21:10:000", 327, "21:10:000"],
     "13" => ["A minor", "4/4", 301, "25:4:000", 263, "25:3:000"],
     "14" => ["B♭ major", "4/4", 295, "20:1:000", 297, "20:1:000"],
     "15" => ["B minor", "4/4", 262, "22:1:000", 215, "22:1:000"]
