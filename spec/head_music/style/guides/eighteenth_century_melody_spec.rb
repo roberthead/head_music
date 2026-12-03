@@ -23,8 +23,8 @@ describe HeadMusic::Style::Guides::EighteenthCenturyMelody do
     expect(tier(:primary)).to eq [guidelines::AllowEighteenthCenturyRhythmicValues]
   end
 
-  it "asks in the background only for an ending on the tonic" do
-    expect(tier(:secondary)).to eq [guidelines::EndOnTonic]
+  it "asks in the background for an ending on the tonic and for Kennan's melodic craft" do
+    expect(tier(:secondary)).to eq [guidelines::EndOnTonic, guidelines::AvoidAugmentedSeconds]
   end
 
   it "needs three notes to grade" do

@@ -158,7 +158,7 @@ describe HeadMusic::Style::Guide do
   # gets swept. Update the numbers; do not loosen them.
   it "covers every registry entry" do
     expect(guides.size).to eq 40
-    expect(items.size).to eq 84
+    expect(items.size).to eq 85
   end
 
   # display_name, not name: the name methods return Ruby class names. Shared

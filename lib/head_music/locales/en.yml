@@ -817,6 +817,11 @@ en:
           violations:
             default: "Close with an authentic cadence: bring the lower voice from the fifth degree to the tonic under an upper voice that steps to the tonic from the second degree or the leading tone, and follow it with nothing but notes of the tonic chord."
             unraised: "Raise the leading tone so it rises a half step into the tonic."
+        avoid_augmented_seconds:
+          name: "No augmented seconds"
+          instruction: "Avoid the melodic augmented second, except inside the outline of a diminished seventh chord."
+          violations:
+            default: "Avoid the augmented second: move between these two notes another way, unless the notes around them outline a diminished seventh chord."
         avoid_crossing_voices:
           name: "No voice crossing"
           instruction: "Keep your line on its own side of the other voice."

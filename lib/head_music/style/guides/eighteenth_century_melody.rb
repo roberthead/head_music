@@ -12,5 +12,8 @@ class HeadMusic::Style::Guides::EighteenthCenturyMelody < HeadMusic::Style::Guid
 
   gate_items HeadMusic::Style::Guidelines::MinimumNotes.with(3)
   primary_items HeadMusic::Style::Guidelines::AllowEighteenthCenturyRhythmicValues
-  secondary_items HeadMusic::Style::Guidelines::EndOnTonic
+  secondary_items(
+    HeadMusic::Style::Guidelines::EndOnTonic,
+    HeadMusic::Style::Guidelines::AvoidAugmentedSeconds
+  )
 end

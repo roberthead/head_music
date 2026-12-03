@@ -19,6 +19,7 @@ GUIDE_ITEM_STRINGS = [
   ["AlwaysMove", {restruck_suspensions: true}, "Always move to a different note, except to strike a suspension again."],
   ["ApproachPerfectionContrarily", {}, "Reach a perfect consonance on a downbeat by contrary or oblique motion."],
   ["AuthenticCadence", {}, "Close with an authentic cadence: bring the lower voice from the fifth degree to the tonic under an upper voice that steps to the tonic from the second degree or the leading tone, and follow it with nothing but notes of the tonic chord."],
+  ["AvoidAugmentedSeconds", {}, "Avoid the augmented second: move between these two notes another way, unless the notes around them outline a diminished seventh chord."],
   ["AvoidCrossingVoices", {}, "Avoid crossing voices. Maintain the high-low relationship between voices."],
   ["AvoidOverlappingVoices", {}, "Avoid overlapping voices. Maintain the high-low relationship between voices even for adjacent notes."],
   ["AvoidOverlongSequences", {limit: 3}, "Break off the sequence after three statements: a pattern heard once more in a row turns mechanical."],

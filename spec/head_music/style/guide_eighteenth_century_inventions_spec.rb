@@ -194,4 +194,29 @@ describe HeadMusic::Style::Guide do
       end
     end
   end
+
+  # The fifteen inventions whole: No. 1 as above, and Nos. 2 to 15 in
+  # kern/bach_invention_NN.krn, whose sources kern_invention_fixtures_spec.rb
+  # gives. Each background item is read in all fifteen, and every mark it
+  # makes on Bach is named here, upper voice then lower, by where it begins.
+  describe "the background craft, in the fifteen inventions whole" do
+    whole = (2..15).to_h { |number| [number, kern.call(format("%02d", number))] }.merge(1 => flows.fetch("No. 1"))
+    read = Hash.new { |held, number| held[number] = whole.fetch(number).call }
+
+    # AvoidAugmentedSeconds: none. Nos. 9 and 13 hold thirteen augmented
+    # seconds between them, each inside a broken diminished seventh chord.
+    departures = {
+      AvoidAugmentedSeconds: {}
+    }
+
+    departures.each do |item, marked|
+      (1..15).each do |number|
+        it "finds #{marked.key?(number) ? "the named departures from" : "nothing against"} #{item} in No. #{number}" do
+          marks = voices_of(read[number]).map { |voice| marked_positions(guidelines.const_get(item), voice) }
+
+          expect(marks).to eq marked.fetch(number, [[], []])
+        end
+      end
+    end
+  end
 end
