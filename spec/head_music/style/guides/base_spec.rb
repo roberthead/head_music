@@ -156,7 +156,7 @@ describe HeadMusic::Style::Guides::Base do
       ],
       "eighteenth_century_harmony" => %w[
         AuthenticCadence AvoidDoubledLeadingTone AvoidParallelPerfectWithinBar
-        EighteenthCenturyDissonanceTreatment MinimumNotes
+        EighteenthCenturyDissonanceTreatment KeepOneVoiceMoving MinimumNotes
         NoParallelPerfectOnDownbeats PreferImperfect SetAgainstAnotherVoice
       ]
     }.freeze

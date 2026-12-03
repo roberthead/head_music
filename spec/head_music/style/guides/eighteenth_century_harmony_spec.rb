@@ -3,8 +3,8 @@ require "spec_helper"
 describe HeadMusic::Style::Guides::EighteenthCenturyHarmony do
   let(:guidelines) { HeadMusic::Style::Guidelines }
   let(:lower) { "C4|C F G G,|C4|]" }
-  let(:resolved) { flow_for("e2 f g|e d c B|c4|]", lower) }
-  let(:unresolved) { flow_for("e2 f a|e d c B|c4|]", lower) }
+  let(:resolved) { flow_for("e g f e|e d c B|c4|]", lower) }
+  let(:unresolved) { flow_for("e g f a|e d c B|c4|]", lower) }
 
   def tier(guide, name)
     guide.items_by_tier[name].map(&:guideline)
@@ -44,7 +44,8 @@ describe HeadMusic::Style::Guides::EighteenthCenturyHarmony do
     it "keeps two preferences about the strong beats and Kennan's two-voice craft as background" do
       expect(tier(described_class, :secondary)).to eq [
         guidelines::NoParallelPerfectOnDownbeats, guidelines::PreferImperfect,
-        guidelines::AvoidParallelPerfectWithinBar, guidelines::AvoidDoubledLeadingTone
+        guidelines::AvoidParallelPerfectWithinBar, guidelines::AvoidDoubledLeadingTone,
+        guidelines::KeepOneVoiceMoving
       ]
     end
 
@@ -295,7 +296,7 @@ describe HeadMusic::Style::Guides::EighteenthCenturyHarmony do
   # notes stated three times, each a step lower, in bars 4 to 6.
   context "with a passage that opens in imitation and holds a sequence" do
     let(:invention) { described_class.with(imitation: {}, sequence: {}) }
-    let(:subject_line) { "c d e f|g2 e2|b2 c'2|a f g a|g e f g|f d e f|e2 d2|c4|]" }
+    let(:subject_line) { "c d e f|g2 e2|b a b c'|a f g a|g e f g|f d e f|e f e d|c4|]" }
     let(:answer_line) { "z4|C D E F|G2 E2|F4|E4|D4|G,4|C4|]" }
     let(:flow) { flow_for(subject_line, answer_line) }
 
@@ -322,7 +323,7 @@ describe HeadMusic::Style::Guides::EighteenthCenturyHarmony do
     end
 
     context "when the answer is rewritten" do
-      let(:flow) { flow_for(subject_line, "z4|C2 G,2|G2 E2|F4|E4|D4|G,4|C4|]") }
+      let(:flow) { flow_for(subject_line, "z4|C G, C G,|G2 E2|F4|E4|D4|G,4|C4|]") }
 
       it "marks the opening alone, in both voices" do
         expect(flow.voices.map { |voice| marked_guidelines(invention, voice) }).to eq [[guidelines::ImitativeOpening]] * 2
@@ -334,7 +335,7 @@ describe HeadMusic::Style::Guides::EighteenthCenturyHarmony do
     end
 
     context "when the restatements are rewritten" do
-      let(:flow) { flow_for("c d e f|g2 e2|b2 c'2|a f g a|g2 c'2|b a g f|e2 d2|c4|]", answer_line) }
+      let(:flow) { flow_for("c d e f|g2 e2|b a b c'|a f g a|g e g c'|b a g f|e f e d|c4|]", answer_line) }
 
       it "marks the missing sequence alone, in both voices" do
         expect(flow.voices.map { |voice| marked_guidelines(invention, voice) }).to eq [[guidelines::SequentialPassage]] * 2
@@ -348,7 +349,7 @@ describe HeadMusic::Style::Guides::EighteenthCenturyHarmony do
     context "when the model is stated four times" do
       let(:flow) do
         flow_for(
-          "c d e f|g2 e2|d'2 e'2|c' a b c'|b g a b|a f g a|g e f g|f2 d2|c4|]",
+          "c d e f|g2 e2|d' g e' c'|c' a b c'|b g a b|a f g a|g e f g|f e d B|c4|]",
           "z4|C D E F|G2 E2|A4|G4|F4|E4|D2 G,2|C4|]"
         )
       end
@@ -397,7 +398,7 @@ describe HeadMusic::Style::Guides::EighteenthCenturyHarmony do
   end
 
   context "with a passage that closes without the bass moving from the fifth degree" do
-    let(:flow) { flow_for("e2 f g|e d c B|c4|]", "C4|C F E D|C4|]") }
+    let(:flow) { flow_for("e2 f g|e d c B|c4|]", "C E C2|C F E D|C4|]") }
 
     it "marks the cadence in both voices" do
       expect(flow.voices.map { |voice| marked_guidelines(described_class, voice) })

@@ -395,6 +395,7 @@ require "head_music/style/guidelines/florid_dissonance_treatment"
 require "head_music/style/guidelines/free_dissonance_treatment"
 require "head_music/style/guidelines/imitative_opening"
 require "head_music/style/guidelines/independent_textures"
+require "head_music/style/guidelines/keep_one_voice_moving"
 require "head_music/style/guidelines/embellished_suspension_treatment"
 require "head_music/style/guidelines/mix_species_textures"
 

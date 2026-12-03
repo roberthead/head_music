@@ -227,6 +227,11 @@ describe HeadMusic::Style::Guide do
     # on the downbeat, the fifth of G sharp minor. No. 12, bar 9: the upper
     # voice holds G sharp through the second half of the bar and the lower
     # voice strikes it on the fourth beat, the fifth of C sharp minor.
+    #
+    # KeepOneVoiceMoving: one. No. 3, bar 58: a dotted eighth over a quarter
+    # on the dominant, a beat and a half in 3/8, before the last bar. Kennan
+    # prints the bar among his final cadences (p. 28, Example 16c), but the
+    # motion he lets stop is the tonic's, so the mark stands.
     departures = {
       AvoidAugmentedSeconds: {},
       AvoidConsecutiveLargeLeaps: {},
@@ -243,6 +248,9 @@ describe HeadMusic::Style::Guide do
       AvoidDoubledLeadingTone: {
         6 => [["32:1:000"], ["32:1:000"]],
         12 => [["9:7:000"], ["9:10:000"]]
+      },
+      KeepOneVoiceMoving: {
+        3 => [["58:2:000"], ["58:2:000"]]
       }
     }
 

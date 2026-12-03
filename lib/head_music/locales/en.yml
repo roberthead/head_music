@@ -679,6 +679,11 @@ en:
           instruction: "Give the voices different textures; let them share one species texture for no more than two bars."
           violations:
             default: "Give the voices different textures; they may share one species texture for no more than two bars."
+        keep_one_voice_moving:
+          name: "One voice kept moving"
+          instruction: "Keep at least one voice moving until the final arrival; let no more than a beat pass without a new note in either voice."
+          violations:
+            default: "Keep one voice moving; more than a beat passes here without a new note in either voice."
         large_leaps:
           name: "Leap recovery"
           instruction: "Follow each large leap with a step, a repeated note, a change of direction, or the rest of a triad."
