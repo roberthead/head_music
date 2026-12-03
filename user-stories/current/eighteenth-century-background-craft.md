@@ -4,7 +4,7 @@ metadata:
   activated_at: 2026-12-02T15:46:22-08:00
   planned_at:   2026-12-03T13:46:11-08:00
   finished_at:
-  updated_at:   2026-12-03T13:46:11-08:00
+  updated_at:   2026-12-03T13:53:27-08:00
 -->
 
 # Story: Eighteenth-Century Background Craft
@@ -98,6 +98,12 @@ Scratch scripts over the Humdrum encodings of the fifteen inventions (8,231 melo
 | Doubled leading tone | strong beat, the piece's key | 2: No. 6 bar 32, No. 12 bar 9 |
 
 Example 4d, the direct octave Kennan calls good, is the upper voice stepping while the lower leaps a fourth or fifth; it accounts for eight strong-beat arrivals, the final cadences among them. Example 20 rules out C-F-B♭, C-E-D, C-F-E, and C-G-D, so the major seventh chord and stacked fourths and fifths are not "a harmony acceptable in the style".
+
+### Decided with the plan (2026-12-03)
+
+- Direct fifths and octaves are marked on strong beats only. On every beat the item marks Bach 19 times, past the limit of twelve.
+- The chord vocabulary for consecutive leaps holds the minor and half-diminished seventh chords beside the triads and the dominant and diminished sevenths.
+- The fourteen new whole inventions pin the seven new items only. Reading the dissonance and rhythm marks of fourteen more inventions is a story of its own.
 
 ### Steps
 
