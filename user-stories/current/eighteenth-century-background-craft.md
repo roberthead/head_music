@@ -2,9 +2,9 @@
 metadata:
   created_at:   2026-11-29T17:20:09-08:00
   activated_at: 2026-12-02T15:46:22-08:00
-  planned_at:
+  planned_at:   2026-12-03T13:46:11-08:00
   finished_at:
-  updated_at:   2026-12-03T10:20:00-08:00
+  updated_at:   2026-12-03T13:46:11-08:00
 -->
 
 # Story: Eighteenth-Century Background Craft
@@ -75,4 +75,76 @@ Decided on 2026-12-03: all fifteen inventions are committed whole as fixtures, s
 
 ## Implementation Plan
 
-[to be filled in by /stories plan]
+Seven new guidelines, each a secondary item of one eighteenth-century leaf, built on fourteen new whole-invention fixtures. The closest pattern is the last story's: a guideline class with Kennan's sentence in its comment, a clause-by-clause guideline spec in ABC, and its Bach reading pinned in `spec/head_music/style/guide_eighteenth_century_inventions_spec.rb`. Build the fixtures first, then one guideline per commit, each with its own corpus capture.
+
+### Measured while planning (2026-12-03)
+
+Scratch scripts over the Humdrum encodings of the fifteen inventions (8,231 melodic intervals), at commit `1e974c03`. The definitions come from Kennan's music examples, read from the page images at `https://archive.org/download/KentKennanCounterpoint/page/n{page + 7}_w1000.jpg`; the text scan drops the examples. Every count is to be reproduced on the committed fixtures in step 2 before a guideline is written.
+
+| Item | Definition measured | Marks on Bach |
+| --- | --- | --- |
+| Augmented second | bare | 13, in Nos. 9 and 13 |
+| Augmented second | not inside a diminished seventh outline (four consecutive notes holding the pair, three or more pitch classes of one diminished seventh chord) | 0 |
+| Two large leaps one way | a sixth or more each, as Example 21 a to c | 0 |
+| Leaps one way outlining no chord | triads, dominant and diminished sevenths only | 14 of 535 pairs |
+| The same | adding minor and half-diminished sevenths, and excepting a third note that then steps (p. 14) | 3: No. 2 bar 20, No. 8 bar 15, No. 11 bar 13 |
+| Parallel fifths and octaves | successive attacks, both voices moving | 0 |
+| The same | successive attacks struck together, a beat apart or less, with notes between (Example 17 a, b, e, f) | 2: No. 6 bars 30-31, No. 13 bar 13 |
+| The same | an interval off the beat and the next beat's, one attack between (p. 64) | 1: No. 14 bar 2 |
+| Direct fifths and octaves | every arrival, Example 4d excepted | about 95 |
+| The same | arrivals on any beat | 19 |
+| The same | arrivals on a strong beat | 7, in Nos. 1, 3, 4, 10, 11 |
+| Halt | more than one beat with no attack in either voice | 1: No. 3 bar 58 |
+| Doubled leading tone | strong beat, the piece's key | 2: No. 6 bar 32, No. 12 bar 9 |
+
+Example 4d, the direct octave Kennan calls good, is the upper voice stepping while the lower leaps a fourth or fifth; it accounts for eight strong-beat arrivals, the final cadences among them. Example 20 rules out C-F-B♭, C-E-D, C-F-E, and C-G-D, so the major seventh chord and stacked fourths and fifths are not "a harmony acceptable in the style".
+
+### Steps
+
+1. **Fixtures for Nos. 2 to 15.** `spec/fixtures/notation/kern/bach_invention_NN.krn`, written by the gem's kern writer, notes, rests, and ties only, as the six excerpts are. No. 1 stays `music_xml/bach_invention_01.head_music.musicxml`.
+   - Eleven from Mutopia (Nos. 2, 3, 4, 5, 7, 8, 10, 11, 13, 14, 15). In scratch: `convert-ly` each file, compile it with LilyPond 2.26 under an engraver that prints each note's staff, moment, note name, alteration, octave, and duration, and each tie and rest (probed on Nos. 2 and 4: 656 and 454 note events, exit 0). Turn the dump into ABC, then `HeadMusic::Notation::ABC.parse(abc).to_kern`. No. 3 does not compile after `convert-ly` and needs its error fixed by hand first. Grace notes are left out; a chord is read by its top pitch, as the close of No. 8 already is.
+   - Three by hand (Nos. 6, 9, 12), transcribed into ABC from the Bach-Gesellschaft score. Find the scan through the Wikimedia Commons API; IMSLP is gated.
+   - Check every fixture note for note (position, spelled pitch, duration, both voices) against the gem's parse of the Humdrum file and against the Mutopia dump. Resolve each difference in the score. Humdrum and the two share-alike Mutopia files stay in scratch.
+   - Add `spec/head_music/notation/kern_invention_fixtures_spec.rb`: each fixture parses to two voices, with its key, meter, note counts, and last position, and the header says where each text came from and how it was checked. Check that the six excerpts equal the same bars of the wholes.
+   - Commit the eleven, then the three.
+2. **Reproduce the table on the fixtures.** Rerun the scratch measurements against the fifteen committed files and record any count that differs from the Humdrum figures above before going on.
+3. **`Style::Guidelines::AvoidAugmentedSeconds`** (melody leaf; p. 12). Marks a melodic augmented second unless it lies inside a diminished seventh outline. Reads each phrase through `Guideline::Phrases`, so nothing reaches across a rest. Strong.
+4. **`Style::Guidelines::AvoidConsecutiveLargeLeaps`** (melody leaf; p. 14). Marks two leaps of a sixth or more in one direction. A class of its own: `LargeLeaps` with `maximum_consecutive_leaps:` ignores direction and brings its recovery marks, which mark Bach sixteen times in the fixtures. Strong.
+5. **`Style::Guidelines::OutlineChordsWithLeaps`** (melody leaf; pp. 13-14). Marks two consecutive leaps in one direction whose three notes belong to no major, minor, or diminished triad and no dominant, diminished, half-diminished, or minor seventh chord, unless the third note then moves by step. Probe `Analysis::Sonority` and `PitchCollection#consonant_triad?` for the chord test first; if neither names an incomplete seventh chord, test the pitch classes against the seven chord shapes in a small class under `lib/head_music/style/guideline/`. Strong. Three Bach marks to read and pin.
+6. **`Style::Guidelines::AvoidParallelPerfectWithinBar`** (harmony leaf; pp. 46-47, 64). Subclasses `NoParallelPerfect` and supplies `interval_pairs`: successive attacks with both voices moving; successive attacks struck together a beat apart or less; and an interval off the beat with the next beat's, one attack between. A pair of downbeats is left to `NoParallelPerfectOnDownbeats`, so nothing is marked twice. Strong. Three Bach marks to read and pin; if one is Kennan's "second of the two is unessential" (p. 47), build that exception.
+7. **`Style::Guidelines::AvoidDirectPerfectConsonances`** (harmony leaf; p. 20). Marks similar motion in both voices into a unison, fifth, or octave on a strong beat, unless the upper voice steps and the lower leaps a fourth or fifth (Example 4d). Weak, because Kennan's label for the fault is "Weak" and his rule begins "As a rule". Seven Bach marks to read and pin, one of them in No. 1, bar 2, which changes the pinned "faults nothing but the dissonances" reading and is named there.
+8. **`Style::Guidelines::AvoidDoubledLeadingTone`** (harmony leaf; p. 23). Marks both voices on the leading tone of the piece's key on a strong beat, unless both step through it in contrary motion. Strong. Two Bach marks to read and pin. Measure the weak-beat doubling reached by leap and bring the count to Rob before adding it.
+9. **`Style::Guidelines::KeepOneVoiceMoving`** (harmony leaf; pp. 17, 28, 76). Marks a span longer than one beat in which neither voice attacks, the beat read from `Meter#beats_per_bar` so that 3/8, 9/8, and 4/4 agree; nothing is marked from the final arrival on. Weak, because "an occasional brief slackening of the motion is quite acceptable". One Bach mark to read and pin.
+10. **Close.** The spec for the summary's line (below), both leaf class comments, the CHANGELOG entry under Unreleased written from the diff, then `bundle exec rake validate` and `bundle exec rake spec`, judged by exit status.
+
+Each of steps 3 to 9 is one commit holding:
+
+- the class in `lib/head_music/style/guidelines/`, its `require` in `lib/head_music.rb`, and Kennan's sentence and page in the class comment;
+- name, instruction, and violation in `lib/head_music/locales/en.yml` only, then `rake style:snapshot_english` for `spec/fixtures/style/english_strings.yml`;
+- the item in `lib/head_music/style/guides/eighteenth_century_melody.rb` or `eighteenth_century_harmony.rb`, and the lists in `spec/head_music/style/guides/base_spec.rb`, `eighteenth_century_melody_spec.rb`, and `eighteenth_century_harmony_spec.rb`;
+- the Bach reading in `guide_eighteenth_century_inventions_spec.rb`: the marked positions in all fifteen inventions, each departure with its bar and a sentence, and any existing pin that moves named beside it;
+- `rake style:snapshot_corpus_fitness`, with the moved rows read and counted for the CHANGELOG;
+- `bundle exec rubocop -a`.
+
+Apply the adoption rule at each step: more than twelve remaining marks, or departures that turn out to be one idiom, stop the step and go to Rob.
+
+### Data model changes
+
+None. No public class changes shape; `EighteenthCenturyHarmony.items_by_tier` gains four secondary items and `EighteenthCenturyMelody` three.
+
+### Tests
+
+- One guideline spec per class in `spec/head_music/style/guidelines/`, in ABC with the `assess` helper: an example for each clause, positive and negative, each negative breaking exactly one clause. Each pins a rest between the notes, a tied note, and for the metric items a case in 3/8 and one in 9/8. Delete each clause in turn and confirm an example fails.
+- The Bach reading for each item across the fifteen fixtures.
+- `eighteenth_century_melody_spec.rb`: one line holding an augmented second, a pair of leaps that outlines no chord, and two large leaps one way is faulted for each of the three and for nothing else new.
+- The three closes still grade 1.0 in both voices; if an item marks one, that is a finding to read before the pin is touched.
+- `guide_strings_spec.rb`: the count of taught strings stays 76, since every new item is secondary.
+
+### Risks and open questions
+
+- **The three hand transcriptions** are 550 to 690 notes each from a score image. The two encodings catch wrong notes, but a difference between the Bach-Gesellschaft text and both encodings has to be settled by eye.
+- **`'old-relative` in Nos. 3, 4, and 8** may read octaves differently under LilyPond 2.26. The Humdrum check catches it; the fix is by hand.
+- **The chord vocabulary** is wider than Kennan's examples prove. They exclude the major seventh and stacked fourths; they do not show a minor or half-diminished seventh either way. Without those two the item marks Bach seven times, with them three.
+- **The seven direct-fifth marks and the three chord-outline marks are unread.** Any of them may be a gap in the definition.
+- **Suite time.** Fifteen whole inventions under seven items; grading one whole invention with the full guide took 1.1 s of CPU.
+- **Each new secondary item thins the others.** The eighteenth-century rows of the pinned corpus (588 mentions in `corpus_fitness.json`) move with every step.
