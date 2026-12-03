@@ -205,8 +205,11 @@ describe HeadMusic::Style::Guide do
 
     # AvoidAugmentedSeconds: none. Nos. 9 and 13 hold thirteen augmented
     # seconds between them, each inside a broken diminished seventh chord.
+    #
+    # AvoidConsecutiveLargeLeaps: none.
     departures = {
-      AvoidAugmentedSeconds: {}
+      AvoidAugmentedSeconds: {},
+      AvoidConsecutiveLargeLeaps: {}
     }
 
     departures.each do |item, marked|

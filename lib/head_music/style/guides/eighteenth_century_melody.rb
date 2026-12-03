@@ -14,6 +14,7 @@ class HeadMusic::Style::Guides::EighteenthCenturyMelody < HeadMusic::Style::Guid
   primary_items HeadMusic::Style::Guidelines::AllowEighteenthCenturyRhythmicValues
   secondary_items(
     HeadMusic::Style::Guidelines::EndOnTonic,
-    HeadMusic::Style::Guidelines::AvoidAugmentedSeconds
+    HeadMusic::Style::Guidelines::AvoidAugmentedSeconds,
+    HeadMusic::Style::Guidelines::AvoidConsecutiveLargeLeaps
   )
 end

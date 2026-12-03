@@ -822,6 +822,11 @@ en:
           instruction: "Avoid the melodic augmented second, except inside the outline of a diminished seventh chord."
           violations:
             default: "Avoid the augmented second: move between these two notes another way, unless the notes around them outline a diminished seventh chord."
+        avoid_consecutive_large_leaps:
+          name: "No two large leaps one way"
+          instruction: "After a leap of a sixth or more, do not leap a sixth or more again in the same direction."
+          violations:
+            default: "Turn back after a large leap: two leaps of a sixth or more in the same direction carry the line too far too suddenly."
         avoid_crossing_voices:
           name: "No voice crossing"
           instruction: "Keep your line on its own side of the other voice."
