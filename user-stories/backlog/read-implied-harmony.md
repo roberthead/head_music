@@ -19,7 +19,7 @@ SO THAT a chord tone reached by step is not marked as a fault, and a wrong note 
 
 ### The reader
 
-- A public class under `HeadMusic::Analysis` answers, for each beat of a two-voice flow, the chord implied there and which sounding notes are its chord tones. The chord is named by its degree in the local key, with its quality and inversion (V7 in G major, ii6 in C major), the key being the one `KeyFinder` finds with `home:` set to the notated key
+- A public class under `HeadMusic::Analysis` answers, for each beat of a two-voice flow, the chord implied there and which sounding notes are its chord tones. The chord is named by its degree in the local key, with its quality and inversion (V7 in G major, ii6 in C major), and a chord that tonicizes a degree inside the bar as an applied chord (V7/V in C major), the key being the one `KeyFinder` finds with `home:` set to the notated key
 - The answer reads as a Roman numeral with its key, so that a consumer such as BardTheory can show a student the chords their lines imply. The gem models no Roman numeral today, and BardTheory formats its own in `PivotChordService`
 - Where the notes allow more than one chord, it says so instead of choosing one, and each consumer then does what it does today: no mark is added or released on a guess
 - Its chord vocabulary is the one `Guideline::ChordOutline` holds (the major, minor, and diminished triads; the dominant, minor, half-diminished, and diminished seventh chords), moved to `Analysis` if both need it
@@ -36,7 +36,7 @@ SO THAT a chord tone reached by step is not marked as a fault, and a wrong note 
 - `EighteenthCenturyDissonanceTreatment` takes its essential intervals from the reader in place of "each note reached and left by leap"
 - Its marks on the fifteen inventions are counted before the change and after it; every mark that disappears is read in the score and found to be a chord tone, and every mark that appears is read and named
 - No example its guideline spec marks today becomes explained: an unresolved dissonance in a student's line stays marked, whatever chord could be built around it
-- The refusal of essential intervals on strong beats is kept or changed by the decision recorded below
+- An essential interval is still refused on a strong beat: the reader's chord explains a dissonance only off the strong beats
 - `AvoidParallelPerfectWithinBar` builds Kennan's Example 19 on p. 47: consecutive fifths whose second is unessential "may be used freely" and are not marked. A pair whose second fifth is essential is still marked. Its three marks on Bach (No. 6 bar 30, No. 13 bar 13, No. 14 bar 2) are read again, and each is kept or released with its reason in the spec
 
 ### Close
@@ -93,10 +93,10 @@ The 7-6 suspension chain, listed here before, does not wait on this story: it is
 - **Example 19 on p. 47 is a second consumer in this slice.** It asks the reader the dissonance guideline's question, whether a note is a chord tone, from the other side: there an unessential note releases a mark instead of a chord tone. A second caller keeps the reader's answer from being shaped by one.
 - **The reader names degrees.** Root, quality, and inversion are all this slice's two consumers need, but the degree in the local key is what everything after it needs: progressions, Kennan's cadence formulas (p. 27), harmonic sequences, and BardTheory showing the implied chords to a student. Both references label chords by degree, so the comparison needs no translation. Answering with root and quality alone would mean a second pass over the reader for every follow-up.
 
-### Open decisions, to settle before planning
+- **Applied chords are named as such.** `KeyFinder`, as `AvoidDoubledLeadingTone` calls it, reads one key for each bar, so a tonicization inside a bar (D7 to G in a bar of C major) is read in C. The reader names that chord V7/V, as DCML labels it, rather than a chromatic chord of C with no degree of its own; otherwise it would disagree with DCML wherever a key lasts less than a bar. Applied chords are also what `AvoidDoubledLeadingTone` needs to read the leading tone of a short tonicization.
+- **The strong-beat refusal stays.** Since 2026-11-29 an essential interval is refused on a strong beat. Kennan says essential intervals "occur most often on the beat" (p. 30), but that sentence is mostly about consonances, and his chart calls the dissonant ones infrequent. The reader decides essential intervals off the strong beats only; on a strong beat a dissonance is still explained by its resolution or not at all.
 
-1. **The strong-beat refusal.** Since 2026-11-29 an essential interval is refused on a strong beat. Kennan says essential intervals "occur most often on the beat" (p. 30), but that sentence is mostly about consonances; his chart calls the dissonant ones infrequent. Keep the refusal, or let the reader's chord decide on strong beats too.
-2. **Applied chords.** `KeyFinder`, as `AvoidDoubledLeadingTone` calls it, reads one key for each bar, so a tonicization inside a bar (D7 to G in a bar of C major) is read in C. Name such a chord as an applied chord (V7/V), as DCML labels it, or as a chromatic chord of C with no degree of its own. Applied chords are also what `AvoidDoubledLeadingTone` needs to read the leading tone of a short tonicization.
+No decision is left open before planning.
 
 ## Implementation Plan
 
