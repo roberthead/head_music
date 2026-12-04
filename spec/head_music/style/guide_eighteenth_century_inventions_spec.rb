@@ -12,6 +12,10 @@ require "spec_helper"
 # 32-34, and 30-32, each numbered from 1 in its fixture), transcribed from the
 # Mutopia Project's LilyPond sources (Allen Garvin, public domain) and written
 # by the gem's kern writer. Notes and rests only.
+#
+# The background craft is read in all fifteen inventions, whole:
+# kern/bach_invention_NN.krn, whose sources are named in
+# notation/kern_invention_fixtures_spec.rb.
 describe HeadMusic::Style::Guide do
   fixtures = File.expand_path("../../fixtures/notation", __dir__)
   kern = ->(name) { -> { HeadMusic::Notation::Kern.parse(File.read(File.join(fixtures, "kern", "bach_invention_#{name}.krn"))) } }
@@ -211,7 +215,7 @@ describe HeadMusic::Style::Guide do
     #
     # AvoidConsecutiveLargeLeaps: none.
     #
-    # OutlineChordsWithLeaps: three of 541 pairs of leaps in one direction.
+    # OutlineChordsWithLeaps: three of 542 pairs of leaps in one direction.
     # No. 2, bar 20, lower: E flat, A, D falling into bar 21. No. 8, bar 15,
     # upper: the repeated A falls a seventh to B flat and on to G as the
     # figure moves down a step. No. 11, bar 13, lower: A flat, B, G falling,
@@ -231,18 +235,20 @@ describe HeadMusic::Style::Guide do
     # second degree of F sharp minor. Read from the signature, each was marked.
     #
     # KeepOneVoiceMoving: two, each a dotted eighth where sixteenths have
-    # been running. No. 2, bars 2 and 12: the last beat of the subject, under
-    # which the other voice is silent or holds. Bach writes an ornament on
-    # the note, which the fixture leaves out and which keeps the motion
-    # going. The dotted eighth over a quarter in No. 3, bar 58, falls within
-    # a bar of the final arrival and is not measured.
+    # been running. No. 2, bars 2 and 12: the last beat of the subject. In
+    # bar 2 the other voice is silent, and in bar 12 it strikes a dotted
+    # eighth of its own. Bach writes an ornament on the subject's note, which
+    # the fixture leaves out and which keeps the motion going. The dotted
+    # eighth over a quarter in No. 3, bar 58, falls within a bar of the final
+    # arrival and is not measured.
     #
-    # AvoidDirectPerfectConsonances: seven, each named by the note both voices
-    # leave. No. 1, into bar 2, and No. 3, into bars 5 and 42: the upper voice
-    # steps up and the lower leaps up a fifth, into a fifth on the downbeat,
-    # the move Kennan allows into an octave. No. 4, into bar 36: both voices
-    # leap up to a fifth. No. 10, bar 13: both fall to an octave on A, and bar
-    # 26: both leap up to one. No. 11, bar 9: both fall to a fifth on D.
+    # AvoidDirectPerfectConsonances: seven, each named by the earlier of the
+    # two notes the voices leave. No. 1, into bar 2, and No. 3, into bars 5
+    # and 42: the upper voice steps up and the lower leaps up a fifth, into a
+    # fifth on the downbeat, the move Kennan allows into an octave. No. 4,
+    # into bar 36: both voices leap up to a fifth. No. 10, bar 13: both fall
+    # to an octave on A, and bar 26: both leap up to one. No. 11, bar 9: both
+    # fall to a fifth on D.
     departures = {
       AvoidAugmentedSeconds: {},
       AvoidConsecutiveLargeLeaps: {},

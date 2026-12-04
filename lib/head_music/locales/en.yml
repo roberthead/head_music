@@ -831,7 +831,7 @@ en:
           name: "No two large leaps one way"
           instruction: "After a leap of a sixth or more, do not leap a sixth or more again in the same direction."
           violations:
-            default: "Turn back after a large leap: two leaps of a sixth or more in the same direction carry the line too far too suddenly."
+            default: "Do not follow a large leap with another in the same direction: two leaps of a sixth or more one way carry the line too far too suddenly. Turn back, or go on by step."
         avoid_crossing_voices:
           name: "No voice crossing"
           instruction: "Keep your line on its own side of the other voice."
@@ -1047,7 +1047,7 @@ en:
             default: "Place one note per cantus firmus note. Notes may sustain across the barline."
         outline_chords_with_leaps:
           name: "Leaps that outline a chord"
-          instruction: "Let two leaps in the same direction outline a chord of the style."
+          instruction: "Let two leaps in the same direction outline a chord of the style, or resolve the last note by step."
           violations:
             default: "Keep two leaps in the same direction inside one chord, or resolve the last note by step."
         prefer_contrary_motion:

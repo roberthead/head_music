@@ -9,8 +9,8 @@ describe HeadMusic::Style::Guidelines::AvoidConsecutiveLargeLeaps do
 
   it "says what to do instead" do
     expect(violation_text(described_class)).to eq(
-      "Turn back after a large leap: two leaps of a sixth or more in the same direction " \
-      "carry the line too far too suddenly."
+      "Do not follow a large leap with another in the same direction: two leaps of a sixth or more one way " \
+      "carry the line too far too suddenly. Turn back, or go on by step."
     )
   end
 
