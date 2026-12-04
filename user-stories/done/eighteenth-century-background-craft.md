@@ -3,8 +3,8 @@ metadata:
   created_at:   2026-11-29T17:20:09-08:00
   activated_at: 2026-12-02T15:46:22-08:00
   planned_at:   2026-12-03T13:46:11-08:00
-  finished_at:
-  updated_at:   2026-12-04T11:04:02-08:00
+  finished_at:  2026-12-04T11:20:34-08:00
+  updated_at:   2026-12-04T11:20:34-08:00
 -->
 
 # Story: Eighteenth-Century Background Craft
@@ -249,3 +249,13 @@ A recount of all seven items on the fifteen fixtures, outside the spec helpers, 
 - Finding 11 needs nothing: the spec holds the passage as it now is, and the commit that rewrote it says why.
 - In finding 4, the subtick test at `avoid_parallel_perfect_within_bar.rb:86` is still held by no example; no fixture has a subtick.
 - The two halts in No. 2 stay pinned as they are; Rob has no view on them.
+
+## Learnings
+
+- **A unit of motion read once for a whole piece marks every slower passage in it.** `KeepOneVoiceMoving` first took the commonest distance between attacks in the piece; four bars of quarters before sixteenths earned sixteen marks. Read locally it had two more traps: counted by occurrence, two passing eighths set the unit of a fifth-species bar, so the unit is the distance that fills most of the time; and the first note of a piece has no motion before it to halt.
+- **The fifteen inventions and the pinned corpus were the only tests of several clauses.** Mutating each clause of the seven guidelines showed thirteen that passed their own spec and failed only on a Bach pin or a corpus row. The corpus row is then the example to lift into the guideline spec: Salzer and Schachter's fifth-species line in G minor was the one passage found that tells a minor home key from a major one for the doubled leading tone, after a dozen written by hand did not.
+- **A leading tone cannot tell a major home key from its parallel minor.** Both keys share it, so a spec that only doubles the leading tone passes with the home key read either way. The difference shows only where the home key holds a region that would otherwise go to the relative major.
+- **A kern fixture's counts, positions, and round trip do not depend on pitch.** 45 of 48 single-pitch edits passed the fixture spec. A digest of the text is what holds a transcription that was checked by hand once.
+- **Tick arithmetic that multiplies by one bar's meter is wrong across a meter change.** `Position#meter` is the meter of the position's own bar; a distance has to be summed bar by bar through `flow.meter_at`.
+- **`rake validate` sat exactly on RubyCritic's floor of 83.0 at the end of this story.** A first, clear version of the local halt windows took it to 82.99; the next story that adds complexity under `lib/` will need to pay for it.
+- **A review by several agents with different briefs found what one would not have.** The criteria reader found no unmet criterion; the two bugs came from the agent told to probe one leaf with scripts, and the fixture gap from the one told to mutate. Each brief named its files and asked for reproduction, and every finding reported was reproduced afterwards.
