@@ -4,7 +4,7 @@ metadata:
   activated_at: 2026-12-02T15:46:22-08:00
   planned_at:   2026-12-03T13:46:11-08:00
   finished_at:
-  updated_at:   2026-12-04T10:50:06-08:00
+  updated_at:   2026-12-04T11:04:02-08:00
 -->
 
 # Story: Eighteenth-Century Background Craft
@@ -173,11 +173,14 @@ Left as built, and open to change:
 
 - The three direct fifths in Nos. 1 and 3 are the move Kennan allows into an octave (upper voice steps, bass leaps a fifth), arriving on a fifth. The rule follows Kennan's wording and marks them (confirmed with Rob on 2026-12-03).
 - The doubled leading tone is read from the local key: the region `KeyFinder` finds in the bar where the note begins, called with `change_penalty: 0.5`, `window: 0`, and the new `home:` option set to the notated key (a mode counts as the major or minor key on its tonic, by its third). Read from the piece's key the item marked No. 6, bar 32, and No. 12, bar 9, both in passages that had modulated; it now marks nothing in the fifteen. Penalties from 0.4 to 0.8 agree; at 0.3 the item's own two-bar examples change key within themselves, at 1.0 the mark in No. 12 returns, and without `home:` thirteen of those examples fail. Bach offers no positive case, so the spec's G major passage inside C major is the only proof that a local leading tone is caught. Doublings on weak beats are not marked; the inventions hold eleven that are not stepped through in contrary motion (nineteen when read from the piece's key).
+- The cadence exception asks for a true root movement (decided with Rob on 2026-12-04): a perfect fourth or fifth in the lower voice under a whole or half step. A tritone leap below, or an augmented second above, is marked. The same approach to a unison stays excepted, and the instruction says so.
+- Fifths or octaves on successive beats are not marked where both voices strike another interval between them (Claude's reading, left to it by Rob on 2026-12-04). Kennan's Example 17 and his sentence on p. 47 concern notes added in one voice, "in a 2:1 version"; an interval struck by both voices separates the two as it does note against note, and Salzer and Schachter judge accented fifths the same way, by what lies between (p. 84).
 - The parallels item marks a diminished fifth that moves straight to a perfect fifth (p. 20, Example 3c; none in the inventions), and not with a note between, where the dissonance may have resolved. It does not build Kennan's Example 19 exception on p. 47 (consecutive fifths whose second is unessential "may be used freely"): telling an unessential note needs the implied chord, which the gem does not read for two free voices. Both decided with Rob on 2026-12-03.
 - Nothing is measured within a bar's length of the final arrival (the approach exempted with Rob on 2026-12-03; the bar's length is Claude's reading of it, since a short note follows the halt in No. 3): the halt in No. 3, bar 58, is in a bar Kennan prints among his final cadences (p. 28, Example 16c). This rests on his example, not on a sentence of his, and lets a student's halt before the last note pass.
 - The halt is measured against the passage's own motion, not the beat, after a rereading of p. 76 (decided with Rob on 2026-12-03): the unit is the commonest distance between attacks in either voice, one unit missed is Kennan's "brief slackening", and more than two units without an attack is a halt. The plan's beat version marked a half note in quarter motion and every species example in the corpus. The unit is local (decided with Rob on 2026-12-04, after the review): it is the distance that fills most of the time in the bar's length before the span, and again in the bar's length after it, and a span is a halt only against both, with motion already running before it. Read once for the whole piece, the unit marked every quarter of a slow opening before sixteenths; counted by attacks and not by time filled, two passing eighths set the unit of a fifth-species bar and marked a half note in two corpus examples. The two marks in No. 2 are dotted eighths that carry an ornament the fixture leaves out.
 
 The fixtures: Nos. 2, 3, 4, 5, 7, 8, 10, 11, 13, 14, and 15 from Mutopia, with three notes corrected against the Bach-Gesellschaft print (No. 5 bar 17, No. 7 bar 16, No. 13 bar 15); Nos. 6, 9, and 12 by hand from the Bach-Gesellschaft print. No. 9 differs from the Humdrum encoding by one note, in bar 21, where it follows the print.
+Each fixture is pinned by a digest of its text in `spec/head_music/notation/kern_invention_fixtures_spec.rb`, since no count or position there depends on pitch.
 
 ## Review
 
@@ -235,3 +238,14 @@ A recount of all seven items on the fifteen fixtures, outside the spec helpers, 
 10. **Inventions spec comments:** `:3` still says "Seven passages"; `:214` says 541 pairs where one recount found 542; `:234-235` says the other voice "is silent or holds" in No. 2, but in bar 12 both voices strike a dotted eighth together; `:240` says each direct mark is "named by the note both voices leave", but in Nos. 1, 4, and 11 the voices leave at different moments and the mark begins at the earlier.
 11. **`guides/eighteenth_century_harmony_spec.rb:349-354`:** the "model stated four times" passage was rewritten because the old one earns two direct-fifth marks; the commit says so and the spec does not.
 12. **Strings:** the violation for two large leaps says "Turn back after a large leap", where p. 14 faults only a second large leap the same way; the instruction for `outline_chords_with_leaps` omits the resolution by step that its violation offers.
+
+### After the review
+
+2026-12-04, at `e7a590b0`; `bundle exec rake validate` exits 0.
+
+- Fixed: findings 1 (`048b0596`), 2 (`0faf1513`), 3 (`9d3c0e2e`), 4 (`589303ce`, `6d283c18`), 5 (`f73bf314`, `71480e80`), 6 (`01183b57`), and 9, 10, and 12 (`e7a590b0`).
+- Finding 7 is left as built, with the class comment corrected and the case pinned (`589303ce`); see the Implementation Notes.
+- Finding 8 is accepted as it stands (Rob, 2026-12-04).
+- Finding 11 needs nothing: the spec holds the passage as it now is, and the commit that rewrote it says why.
+- In finding 4, the subtick test at `avoid_parallel_perfect_within_bar.rb:86` is still held by no example; no fixture has a subtick.
+- The two halts in No. 2 stay pinned as they are; Rob has no view on them.
