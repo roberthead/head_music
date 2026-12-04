@@ -4,7 +4,7 @@ metadata:
   activated_at: 2026-12-02T15:46:22-08:00
   planned_at:   2026-12-03T13:46:11-08:00
   finished_at:
-  updated_at:   2026-12-03T16:11:55-08:00
+  updated_at:   2026-12-03T16:23:28-08:00
 -->
 
 # Story: Eighteenth-Century Background Craft
@@ -167,14 +167,14 @@ All seven items are in. Each was measured again on the committed fixtures, and e
 | `AvoidDirectPerfectConsonances` | 7 | Nos. 1 (into bar 2), 3 (into bars 5 and 42), 4 (into bar 36), 10 (bars 13 and 26), 11 (bar 9) |
 | `AvoidParallelPerfectWithinBar` | 3 | Nos. 6 (bar 30), 13 (bar 13), 14 (bar 2) |
 | `AvoidDoubledLeadingTone` | 2 | Nos. 6 (bar 32), 12 (bar 9) |
-| `KeepOneVoiceMoving` | 3 | Nos. 2 (bars 2 and 12), 3 (bar 58) |
+| `KeepOneVoiceMoving` | 2 | No. 2 (bars 2 and 12) |
 
 Left as built, and open to change:
 
 - The three direct fifths in Nos. 1 and 3 are the move Kennan allows into an octave (upper voice steps, bass leaps a fifth), arriving on a fifth. The rule follows Kennan's wording and marks them (confirmed with Rob on 2026-12-03).
 - The doubled leading tone is read from the piece's key, so both of its marks fall in passages that have modulated. Doublings on weak beats are not marked; the inventions hold nineteen.
 - The parallels item does not build Kennan's Example 19 exception (fifths between nonharmonic tones) or a diminished fifth moving to a perfect one.
-- The halt in No. 3, bar 58, is in a bar Kennan prints among his final cadences (Example 16c). Only the motion after the last attack is exempt.
+- Nothing is measured within a bar's length of the final arrival (the approach exempted with Rob on 2026-12-03; the bar's length is Claude's reading of it, since a short note follows the halt in No. 3): the halt in No. 3, bar 58, is in a bar Kennan prints among his final cadences (p. 28, Example 16c). This rests on his example, not on a sentence of his, and lets a student's halt before the last note pass.
 - The halt is measured against the passage's own motion, not the beat, after a rereading of p. 76 (decided with Rob on 2026-12-03): the unit is the commonest distance between attacks in either voice, one unit missed is Kennan's "brief slackening", and more than two units without an attack is a halt. The plan's beat version marked a half note in quarter motion and every species example in the corpus. The two marks in No. 2 are dotted eighths that carry an ornament the fixture leaves out.
 
 The fixtures: Nos. 2, 3, 4, 5, 7, 8, 10, 11, 13, 14, and 15 from Mutopia, with three notes corrected against the Bach-Gesellschaft print (No. 5 bar 17, No. 7 bar 16, No. 13 bar 15); Nos. 6, 9, and 12 by hand from the Bach-Gesellschaft print. No. 9 differs from the Humdrum encoding by one note, in bar 21, where it follows the print.

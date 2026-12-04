@@ -231,13 +231,12 @@ describe HeadMusic::Style::Guide do
     # voice holds G sharp through the second half of the bar and the lower
     # voice strikes it on the fourth beat, the fifth of C sharp minor.
     #
-    # KeepOneVoiceMoving: three, each a dotted eighth where sixteenths have
+    # KeepOneVoiceMoving: two, each a dotted eighth where sixteenths have
     # been running. No. 2, bars 2 and 12: the last beat of the subject, under
     # which the other voice is silent or holds. Bach writes an ornament on
     # the note, which the fixture leaves out and which keeps the motion
-    # going. No. 3, bar 58: over a quarter on the dominant, before the last
-    # bar. Kennan prints the bar among his final cadences (p. 28, Example
-    # 16c), but the motion he lets stop is the tonic's, so the mark stands.
+    # going. The dotted eighth over a quarter in No. 3, bar 58, falls within
+    # a bar of the final arrival and is not measured.
     #
     # AvoidDirectPerfectConsonances: seven, each named by the note both voices
     # leave. No. 1, into bar 2, and No. 3, into bars 5 and 42: the upper voice
@@ -270,8 +269,7 @@ describe HeadMusic::Style::Guide do
         11 => [["9:2:480"], ["9:2:480"]]
       },
       KeepOneVoiceMoving: {
-        2 => [["2:4:000", "12:4:000"], ["2:4:000", "12:4:000"]],
-        3 => [["58:2:000"], ["58:2:000"]]
+        2 => [["2:4:000", "12:4:000"], ["2:4:000", "12:4:000"]]
       }
     }
 

@@ -11,10 +11,12 @@ module HeadMusic::Style::Guidelines; end
 # halt. At a cadence inside the piece "at least one of the voices keeps the
 # rhythm going" (p. 28).
 #
-# The last attack of the piece is the final arrival, and nothing is
-# measured after it: the motion may be "carried through to the last strong
-# beat" or "simply stopped in both voices at the beginning of the last
-# measure" (p. 76).
+# The last attack of the piece is the final arrival. Nothing is measured
+# after it, since the motion may be "carried through to the last strong beat"
+# or "simply stopped in both voices at the beginning of the last measure"
+# (p. 76), nor in the bar's length before it: among Kennan's final cadences
+# is the dotted eighth over a quarter that closes Bach's Invention No. 3
+# (p. 28, Example 16c).
 class HeadMusic::Style::Guidelines::KeepOneVoiceMoving < HeadMusic::Style::Guideline
   strength :weak, because: "an occasional brief slackening of the motion is quite acceptable; only a halt in both voices at once is worth a word"
 
@@ -31,7 +33,12 @@ class HeadMusic::Style::Guidelines::KeepOneVoiceMoving < HeadMusic::Style::Guide
   private
 
   def halts
-    spans.select { |span| ticks_in(span) > SLACKENING * unit }
+    spans.reject { |span| final_approach?(span) }.select { |span| ticks_in(span) > SLACKENING * unit }
+  end
+
+  def final_approach?(span)
+    meter = span.first.meter
+    ticks_in([span.first, positions.last]) < meter.counts_per_bar * meter.ticks_per_count
   end
 
   def spans

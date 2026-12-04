@@ -122,11 +122,12 @@ describe HeadMusic::Style::Guidelines::KeepOneVoiceMoving do
     end
 
     context "with eighths and quarters equally common" do
-      let(:upper) { "e/ d/ c d e-|e/ f7/2|]" }
-      let(:lower) { "C/ B,/ A, B, C-|C/ D7/2|]" }
+      let(:upper) { "e/ d/ c d e/ d/|e3/2 d/ c d|e3 d|c4|]" }
+      let(:lower) { "C/ B,/ A, B, C/ B,/|C3/2 B,/ A, B,|C3 B,|C4|]" }
+      let(:spans) { ["2:1:000 to 2:2:480", "3:1:000 to 3:4:000"] }
 
       it "takes the eighth for the unit, and marks three of them without a new note" do
-        expect(marked_spans).to eq [["1:4:000 to 2:1:480"], ["1:4:000 to 2:1:480"]]
+        expect(marked_spans).to eq [spans, spans]
       end
     end
 
@@ -249,12 +250,28 @@ describe HeadMusic::Style::Guidelines::KeepOneVoiceMoving do
       it_behaves_like "no marks in either voice"
     end
 
-    context "with a halt just before the final arrival" do
+    context "with both voices holding into the final arrival" do
       let(:upper) { "e d c d|e d3|c4|]" }
       let(:lower) { "C D E F|G F3|C4|]" }
 
+      it_behaves_like "no marks in either voice"
+    end
+
+    context "with both voices holding and then a short note before the final arrival (p. 28, Example 16c)" do
+      let(:meter) { "3/8" }
+      let(:unit) { "1/16" }
+      let(:upper) { "e d c d e d|d g e3 d|d6|]" }
+      let(:lower) { "C B, A, B, C B,|F, G, A,4|D,6|]" }
+
+      it_behaves_like "no marks in either voice"
+    end
+
+    context "with a halt a whole bar before the final arrival" do
+      let(:upper) { "e d c d|e3 d|c4|]" }
+      let(:lower) { "C D E F|G3 F|C4|]" }
+
       it "marks the halt, which the arrival does not excuse" do
-        expect(marked_spans).to eq [["2:2:000 to 3:1:000"], ["2:2:000 to 3:1:000"]]
+        expect(marked_spans).to eq [["2:1:000 to 2:4:000"], ["2:1:000 to 2:4:000"]]
       end
     end
   end
