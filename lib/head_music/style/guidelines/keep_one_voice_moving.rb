@@ -40,51 +40,53 @@ class HeadMusic::Style::Guidelines::KeepOneVoiceMoving < HeadMusic::Style::Guide
   end
 
   # A longer note that the motion slows to, or quickens from, is no halt: the
-  # span is measured against the motion on each side of it.
+  # span is measured against the motion on each side of it, and there must
+  # have been motion before it.
   def halt?(index)
-    return false if final_approach?(spans[index])
+    return false if final_approach?(index) || before(index).empty?
 
-    running = unit(before(index))
-    !!running && [running, unit(after(index))].compact.all? { |unit| lengths[index] > SLACKENING * unit }
+    [before(index), after(index)].reject(&:empty?).all? { |lengths| span_lengths[index] > SLACKENING * unit(lengths) }
   end
 
-  def final_approach?(span)
-    ticks_in([span.first, positions.last]) < bar_ticks(span.first.bar_number)
+  def final_approach?(index)
+    attacks.last - attacks[index] < bar_ticks_at(index)
   end
 
   # The distance that fills most of the time, so that two passing eighths do
   # not set the motion of a bar of quarters. Of two that fill as much, the
   # shorter.
-  def unit(indices)
-    indices.map { |index| lengths[index] }.tally.max_by { |ticks, count| [ticks * count, -ticks] }&.first
+  def unit(lengths)
+    lengths.tally.max_by { |ticks, count| [ticks * count, -ticks] }.first
   end
 
-  # The spans that end within a bar's length before this one begins.
+  # The lengths of the spans that end within a bar's length before this one
+  # begins.
   def before(index)
-    earliest = starts[index] - bar_ticks(spans[index].first.bar_number)
-    (0...index).reverse_each.take_while { |other| starts[other] + lengths[other] > earliest }
+    earliest = attacks[index] - bar_ticks_at(index)
+    span_lengths[attacks.bsearch_index { |ticks| ticks > earliest }.pred.clamp(0..)...index]
   end
 
-  # The spans that begin within a bar's length after this one ends.
+  # The lengths of the spans that begin within a bar's length after this one
+  # ends.
   def after(index)
-    latest = starts[index] + lengths[index] + bar_ticks(spans[index].last.bar_number)
-    (index + 1...spans.length).take_while { |other| starts[other] < latest }
+    latest = attacks[index + 1] + bar_ticks_at(index)
+    span_lengths[index + 1...attacks.bsearch_index { |ticks| ticks >= latest }]
   end
 
   def spans
     @spans ||= positions.each_cons(2).to_a
   end
 
-  def starts
-    @starts ||= spans.map { |span| ticks_to(span.first) }
+  def span_lengths
+    @span_lengths ||= attacks.each_cons(2).map { |earlier, later| later - earlier }
   end
 
-  def lengths
-    @lengths ||= spans.map { |span| ticks_in(span) }
+  def attacks
+    @attacks ||= positions.map { |position| ticks_to(position) }
   end
 
-  def ticks_in(span)
-    span.map { |position| ticks_to(position) }.reverse.reduce(:-)
+  def bar_ticks_at(index)
+    bar_ticks(positions[index].bar_number)
   end
 
   def ticks_to(position)
