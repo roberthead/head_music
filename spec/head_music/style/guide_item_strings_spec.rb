@@ -21,7 +21,7 @@ GUIDE_ITEM_STRINGS = [
   ["AuthenticCadence", {}, "Close with an authentic cadence: bring the lower voice from the fifth degree to the tonic under an upper voice that steps to the tonic from the second degree or the leading tone, and follow it with nothing but notes of the tonic chord."],
   ["AvoidAugmentedSeconds", {}, "Avoid the augmented second: move between these two notes another way, unless the notes around them outline a diminished seventh chord."],
   ["AvoidConsecutiveLargeLeaps", {}, "Turn back after a large leap: two leaps of a sixth or more in the same direction carry the line too far too suddenly."],
-  ["AvoidParallelPerfectWithinBar", {}, "Avoid moving both voices to the same fifth, octave, or unison that sounded at the attack before, a beat before, or just off the beat before."],
+  ["AvoidParallelPerfectWithinBar", {}, "Avoid moving both voices to the same fifth, octave, or unison that sounded at the attack before, a beat before, or just off the beat before, or from a diminished fifth straight to a perfect fifth."],
   ["AvoidCrossingVoices", {}, "Avoid crossing voices. Maintain the high-low relationship between voices."],
   ["AvoidDirectPerfectConsonances", {}, "Avoid moving both voices in the same direction into a unison, fifth, or octave on a strong beat."],
   ["AvoidDoubledLeadingTone", {}, "Avoid doubling the leading tone on a strong beat: both voices want to rise to the tonic, and that makes parallel octaves. Give one voice another note, or step through the doubling in contrary motion."],

@@ -859,9 +859,9 @@ en:
             default: "Break off the sequence after %{number} statements: a pattern heard once more in a row turns mechanical."
         avoid_parallel_perfect_within_bar:
           name: "No parallel perfect consonances within the bar"
-          instruction: "Where both voices move to a fifth, octave, or unison, do not come from the same interval at the attack before, a beat before, or just off the beat before."
+          instruction: "Where both voices move to a fifth, octave, or unison, do not come from the same interval at the attack before, a beat before, or just off the beat before, nor move from a diminished fifth straight to a perfect fifth."
           violations:
-            default: "Avoid moving both voices to the same fifth, octave, or unison that sounded at the attack before, a beat before, or just off the beat before."
+            default: "Avoid moving both voices to the same fifth, octave, or unison that sounded at the attack before, a beat before, or just off the beat before, or from a diminished fifth straight to a perfect fifth."
         bar_count:
           name: "Length in bars"
           instruction:

@@ -34,6 +34,32 @@ describe HeadMusic::Style::Guidelines::AvoidParallelPerfectWithinBar do
     expect(assess(described_class, flow.voices.first).marks).to be_empty
   end
 
+  describe "a diminished fifth to a perfect fifth (p. 20, Example 3c)" do
+    it "marks the succession at successive attacks" do
+      expect(marks_for("e f g2|]", "C B, C2|]")).to eq ["1:2:000 to 2:1:000"]
+    end
+
+    it "marks it across the barline, where both attacks are downbeats" do
+      expect(marks_for("f4|g4|]", "B,4|C4|]")).to eq ["1:1:000 to 3:1:000"]
+    end
+
+    it "leaves a perfect fifth that moves to a diminished fifth" do
+      expect(marks_for("e g f e|]", "C C B, C|]")).to be_empty
+    end
+
+    it "leaves the succession with a note between, which may resolve the dissonance" do
+      expect(marks_for("e f e g|]", "C B,2 C|]")).to be_empty
+    end
+
+    it "leaves a perfect twelfth reached in contrary motion" do
+      expect(marks_for("e f g2|]", "C B, C,2|]")).to be_empty
+    end
+
+    it "leaves an augmented fourth that moves to a perfect fifth" do
+      expect(marks_for("e B c2|]", "C F F2|]")).to be_empty
+    end
+  end
+
   describe "the same interval at successive attacks (pp. 19-20, 47)" do
     it "marks parallel octaves, note against note" do
       expect(marks_for("c d e2|]", "C D C2|]")).to eq ["1:1:000 to 1:3:000"]

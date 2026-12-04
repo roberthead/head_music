@@ -4,7 +4,7 @@ metadata:
   activated_at: 2026-12-02T15:46:22-08:00
   planned_at:   2026-12-03T13:46:11-08:00
   finished_at:
-  updated_at:   2026-12-03T17:01:09-08:00
+  updated_at:   2026-12-03T17:08:28-08:00
 -->
 
 # Story: Eighteenth-Century Background Craft
@@ -31,7 +31,7 @@ Each has a page in Kennan and is measured on the fifteen inventions before it is
 - Direct fifths and octaves, with the cadence excepted (p. 20). The species item marks the leading tone over 5 to 1 in the bass, which this guide requires.
 - Parallel fifths and octaves inside the bar (pp. 47, 64)
 - A halt in both voices at once (pp. 17, 28, 76), with the final cadence excepted. The rule is on p. 76: "Ordinarily a cessation of motion in both voices at the same time gives a static and undesirable effect", with "an occasional brief slackening" allowed. At a cadence inside the piece "at least one of the voices keeps the rhythm going" (p. 28). Fourteen of the fifteen inventions never pause more than a beat.
-- The doubled leading tone on a strong beat (p. 23), read from the piece's key, with the doubling that both voices step through in contrary motion excepted. Two strong-beat cases in the fifteen inventions, No. 6 bar 32 and No. 12 bar 9, both where the music has probably left the home key; each is read in the score and pinned. The key finder's regions were measured and set aside: at its defaults it opens five inventions in the wrong key. A doubling on a weak beat reached by leap is measured while building.
+- The doubled leading tone on a strong beat (p. 23), read from the key in force in the bar, with the doubling that both voices step through in contrary motion excepted. Read from the piece's key it marked No. 6 bar 32 and No. 12 bar 9, both where the music has left the home key; the key finder, told the home key, reads those regions and the item marks nothing in the fifteen inventions (see Implementation Notes). A doubling on a weak beat reached by leap is measured while building.
 - Two large leaps in one direction (p. 14). None in the inventions.
 - The melodic augmented second (p. 12)
 - Consecutive leaps in one direction that outline no chord (p. 13). The fixtures in the repository hold 57 such pairs, and every one outlines a triad, a diminished triad, or part of a seventh chord.
@@ -173,7 +173,7 @@ Left as built, and open to change:
 
 - The three direct fifths in Nos. 1 and 3 are the move Kennan allows into an octave (upper voice steps, bass leaps a fifth), arriving on a fifth. The rule follows Kennan's wording and marks them (confirmed with Rob on 2026-12-03).
 - The doubled leading tone is read from the local key: the region `KeyFinder` finds in the bar where the note begins, called with `change_penalty: 0.5`, `window: 0`, and the new `home:` option set to the notated key (a mode counts as the major or minor key on its tonic, by its third). Read from the piece's key the item marked No. 6, bar 32, and No. 12, bar 9, both in passages that had modulated; it now marks nothing in the fifteen. Penalties from 0.4 to 0.8 agree; at 0.3 the item's own two-bar examples change key within themselves, at 1.0 the mark in No. 12 returns, and without `home:` thirteen of those examples fail. Bach offers no positive case, so the spec's G major passage inside C major is the only proof that a local leading tone is caught. Doublings on weak beats are not marked; the inventions hold eleven that are not stepped through in contrary motion (nineteen when read from the piece's key).
-- The parallels item does not build Kennan's Example 19 exception (fifths between nonharmonic tones) or a diminished fifth moving to a perfect one.
+- The parallels item marks a diminished fifth that moves straight to a perfect fifth (p. 20, Example 3c; none in the inventions), and not with a note between, where the dissonance may have resolved. It does not build Kennan's Example 19 exception on p. 47 (consecutive fifths whose second is unessential "may be used freely"): telling an unessential note needs the implied chord, which the gem does not read for two free voices. Both decided with Rob on 2026-12-03.
 - Nothing is measured within a bar's length of the final arrival (the approach exempted with Rob on 2026-12-03; the bar's length is Claude's reading of it, since a short note follows the halt in No. 3): the halt in No. 3, bar 58, is in a bar Kennan prints among his final cadences (p. 28, Example 16c). This rests on his example, not on a sentence of his, and lets a student's halt before the last note pass.
 - The halt is measured against the passage's own motion, not the beat, after a rereading of p. 76 (decided with Rob on 2026-12-03): the unit is the commonest distance between attacks in either voice, one unit missed is Kennan's "brief slackening", and more than two units without an attack is a halt. The plan's beat version marked a half note in quarter motion and every species example in the corpus. The two marks in No. 2 are dotted eighths that carry an ornament the fixture leaves out.
 

@@ -18,12 +18,28 @@ module HeadMusic::Style::Guidelines; end
 #   a group of four and the first note of the next group are the least
 #   objectionable" (p. 64).
 #
-# A pair of downbeats is left to NoParallelPerfectOnDownbeats.
+# A pair of downbeats is left to NoParallelPerfectOnDownbeats. A diminished
+# fifth that moves straight to a perfect fifth is marked with them.
 class HeadMusic::Style::Guidelines::AvoidParallelPerfectWithinBar < HeadMusic::Style::Guidelines::NoParallelPerfect
   private
 
   def parallel_perfect_pairs
-    super.select { |first, second| !held_over?(second) && same_direction?(first, second) }
+    (super + unequal_fifths).select { |first, second| !held_over?(second) && same_direction?(first, second) }
+      .sort_by { |pair| pair.map(&:position) }
+  end
+
+  # "Any two parallel perfect 5ths are poor ... as is the succession of
+  # diminished 5th to perfect 5th. In the case of the latter succession, a
+  # further objection is that the dissonant diminished 5th is not resolved"
+  # (p. 20, Example 3c). With a note between, it may have resolved.
+  def unequal_fifths
+    successive_pairs.select do |first, second|
+      fifth_of?(first, :diminished?) && fifth_of?(second, :perfect?) && !oblique?(first, second)
+    end
+  end
+
+  def fifth_of?(interval, quality)
+    interval.simple_number == 5 && interval.diatonic_interval.public_send(quality)
   end
 
   def interval_pairs
