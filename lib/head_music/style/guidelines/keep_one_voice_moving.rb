@@ -3,7 +3,10 @@ module HeadMusic::Style::Guidelines; end
 
 # Marks a span in which no voice attacks a note for more than twice the
 # passage's unit of motion, whether the voices hold or rest. The unit is the
-# commonest distance between one attack and the next, in any voice.
+# commonest distance between one attack and the next, in any voice, read
+# twice: in the bar's length before the span and in the bar's length after.
+# A span is a halt against both, so a passage may move more slowly than the
+# one beside it.
 # "Ordinarily a cessation of motion in both voices at the same time gives a
 # static and undesirable effect ... but an occasional brief slackening of the
 # motion is quite acceptable", as an eighth and two sixteenths "rather than"
@@ -33,20 +36,51 @@ class HeadMusic::Style::Guidelines::KeepOneVoiceMoving < HeadMusic::Style::Guide
   private
 
   def halts
-    spans.reject { |span| final_approach?(span) }.select { |span| ticks_in(span) > SLACKENING * unit }
+    spans.each_index.select { |index| halt?(index) }.map { |index| spans[index] }
+  end
+
+  # A longer note that the motion slows to, or quickens from, is no halt: the
+  # span is measured against the motion on each side of it.
+  def halt?(index)
+    return false if final_approach?(spans[index])
+
+    running = unit(before(index))
+    !!running && [running, unit(after(index))].compact.all? { |unit| lengths[index] > SLACKENING * unit }
   end
 
   def final_approach?(span)
     ticks_in([span.first, positions.last]) < bar_ticks(span.first.bar_number)
   end
 
+  # The distance that fills most of the time, so that two passing eighths do
+  # not set the motion of a bar of quarters. Of two that fill as much, the
+  # shorter.
+  def unit(indices)
+    indices.map { |index| lengths[index] }.tally.max_by { |ticks, count| [ticks * count, -ticks] }&.first
+  end
+
+  # The spans that end within a bar's length before this one begins.
+  def before(index)
+    earliest = starts[index] - bar_ticks(spans[index].first.bar_number)
+    (0...index).reverse_each.take_while { |other| starts[other] + lengths[other] > earliest }
+  end
+
+  # The spans that begin within a bar's length after this one ends.
+  def after(index)
+    latest = starts[index] + lengths[index] + bar_ticks(spans[index].last.bar_number)
+    (index + 1...spans.length).take_while { |other| starts[other] < latest }
+  end
+
   def spans
     @spans ||= positions.each_cons(2).to_a
   end
 
-  # Of two distances equally common, the shorter is the motion.
-  def unit
-    @unit ||= spans.map { |span| ticks_in(span) }.tally.max_by { |ticks, count| [count, -ticks] }.first
+  def starts
+    @starts ||= spans.map { |span| ticks_to(span.first) }
+  end
+
+  def lengths
+    @lengths ||= spans.map { |span| ticks_in(span) }
   end
 
   def ticks_in(span)

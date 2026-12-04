@@ -121,13 +121,77 @@ describe HeadMusic::Style::Guidelines::KeepOneVoiceMoving do
       end
     end
 
-    context "with eighths and quarters equally common" do
-      let(:upper) { "e/ d/ c d e/ d/|e3/2 d/ c d|e3 d|c4|]" }
-      let(:lower) { "C/ B,/ A, B, C/ B,/|C3/2 B,/ A, B,|C3 B,|C4|]" }
-      let(:spans) { ["2:1:000 to 2:2:480", "3:1:000 to 3:4:000"] }
+    context "with eighths and quarters filling as much of the bar before a dotted quarter" do
+      let(:upper) { "e/ d/ c e/ d/ c|e3/2 d/ c/ B/ c/ d/|e/ d/ c/ d/ e/ d/ c/ d/|e/ d/ c/ d/ e/ d/ c/ d/|c4|]" }
+      let(:lower) { "C/ B,/ A, C/ B,/ A,|C3/2 B,/ A,/ G,/ A,/ B,/|C/ B,/ A,/ B,/ C/ B,/ A,/ B,/|C/ B,/ A,/ B,/ C/ B,/ A,/ B,/|C4|]" }
 
       it "takes the eighth for the unit, and marks three of them without a new note" do
-        expect(marked_spans).to eq [spans, spans]
+        expect(marked_spans).to eq [["2:1:000 to 2:2:480"], ["2:1:000 to 2:2:480"]]
+      end
+    end
+
+    context "with a long note in both voices before any motion has begun" do
+      let(:upper) { "e2 d/ c/ B/ c/|d/ c/ B/ c/ d/ c/ B/ c/|d/ c/ B/ c/ d/ c/ B/ c/|c4|]" }
+      let(:lower) { "C2 B,/ A,/ G,/ A,/|B,/ A,/ G,/ A,/ B,/ A,/ G,/ A,/|B,/ A,/ G,/ A,/ B,/ A,/ G,/ A,/|C4|]" }
+
+      it_behaves_like "no marks in either voice"
+    end
+
+    context "with a half note in both voices where quarters run and two eighths pass" do
+      let(:upper) { "c d e/ f/ g|a2 g f|e d c d|e d c d|c4|]" }
+      let(:lower) { "C D E/ F/ G|A2 G F|E D C D|E D C D|C4|]" }
+
+      it_behaves_like "no marks in either voice"
+    end
+
+    context "with a half note after a half, a quarter, and two eighths" do
+      let(:upper) { "e2 d c/ B/|c2 d e|d c B c|d c B c|c4|]" }
+      let(:lower) { "C2 B, A,/ G,/|A,2 B, C|B, A, G, A,|B, A, G, A,|C4|]" }
+
+      it "takes the half for the unit, which fills most of the bar, and marks nothing" do
+        expect(marked_spans).to eq [[], []]
+      end
+    end
+
+    context "with a half note after a bar of quarters, sixteenths having run before that" do
+      let(:unit) { "1/16" }
+      let(:upper) { "c d e f g f e d c d e f g f e d|c d e f g f e d c d e f g f e d|c4 d4 e4 f4|g8 f e d c d e f|c d e f g f e d c d e f g f e d|c d e f g f e d c d e f g f e d|c16|]" }
+      let(:lower) { "C4 D4 E4 F4|C4 D4 E4 F4|C4 D4 E4 F4|C8 D4 E4|C4 D4 E4 F4|C4 D4 E4 F4|C16|]" }
+
+      it_behaves_like "no marks in either voice"
+    end
+
+    context "with a half note before a bar of quarters, sixteenths running after that" do
+      let(:unit) { "1/16" }
+      let(:upper) { "c d e f g f e d c d e f g f e d|c d e f g f e d c8|c4 d4 e4 f4|c d e f g f e d c d e f g f e d|c d e f g f e d c d e f g f e d|c d e f g f e d c d e f g f e d|c16|]" }
+      let(:lower) { "C4 D4 E4 F4|C4 D4 E8|C4 D4 E4 F4|C4 D4 E4 F4|C4 D4 E4 F4|C4 D4 E4 F4|C16|]" }
+
+      it_behaves_like "no marks in either voice"
+    end
+
+    context "with two bars of quarters before sixteenths begin" do
+      let(:unit) { "1/16" }
+      let(:upper) { "c4 d4 e4 f4|g4 f4 e4 d4|c d e f g f e d c d e f g f e d|c d e f g f e d c d e f g f e d|c16|]" }
+      let(:lower) { "C4 D4 E4 F4|G4 F4 E4 D4|C4 D4 E4 F4|G4 F4 E4 D4|C16|]" }
+
+      it_behaves_like "no marks in either voice"
+    end
+
+    context "with sixteenths that slow to quarters in both voices" do
+      let(:unit) { "1/16" }
+      let(:upper) { "c d e f g f e d c d e f g f e d|c4 d4 e4 f4|g4 f4 e4 d4|c4 d4 e4 d4|c16|]" }
+      let(:lower) { "C4 D4 E4 F4|G4 F4 E4 D4|C4 D4 E4 F4|G4 F4 E4 D4|C16|]" }
+
+      it_behaves_like "no marks in either voice"
+    end
+
+    context "with one quarter in both voices where sixteenths run before and after" do
+      let(:unit) { "1/16" }
+      let(:upper) { "c d e f g f e d c d e f g f e d|c4 d e f g f e d c d e f|g f e d c d e f g f e d c d e f|c16|]" }
+      let(:lower) { "C4 D4 E4 F4|G4 F4 E4 D4|C4 D4 E4 F4|C16|]" }
+
+      it "marks the quarter, which the motion on neither side explains" do
+        expect(marked_spans).to eq [["2:1:000 to 2:2:000"], ["2:1:000 to 2:2:000"]]
       end
     end
 
@@ -238,17 +302,17 @@ describe HeadMusic::Style::Guidelines::KeepOneVoiceMoving do
 
   describe "ties" do
     context "with a note tied through a beat on which nothing else is struck" do
-      let(:upper) { "e2- e d|c B c d|e4|]" }
-      let(:lower) { "C3 B,|A, G, A, B,|C4|]" }
+      let(:upper) { "e d c d|e2- e d|c B c d|e4|]" }
+      let(:lower) { "C D E F|C3 B,|A, G, A, B,|C4|]" }
 
       it "does not count the tied note as an attack" do
-        expect(marked_spans).to eq [["1:1:000 to 1:4:000"], ["1:1:000 to 1:4:000"]]
+        expect(marked_spans).to eq [["2:1:000 to 2:4:000"], ["2:1:000 to 2:4:000"]]
       end
     end
 
     context "with the same note struck again" do
-      let(:upper) { "e2 e d|c B c d|e4|]" }
-      let(:lower) { "C3 B,|A, G, A, B,|C4|]" }
+      let(:upper) { "e d c d|e2 e d|c B c d|e4|]" }
+      let(:lower) { "C D E F|C3 B,|A, G, A, B,|C4|]" }
 
       it_behaves_like "no marks in either voice"
     end
