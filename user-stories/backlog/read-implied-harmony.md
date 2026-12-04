@@ -20,17 +20,23 @@ SO THAT a chord tone reached by step is not marked as a fault, and a wrong note 
 ### The reader
 
 - An analysis class answers, for each beat of a two-voice flow, the chord implied there and which sounding notes are its chord tones, read in the local key that `KeyFinder` finds with `home:` set to the notated key
-- Where the notes allow more than one chord, it says so instead of choosing one; a consumer never marks a note on a guess
+- Where the notes allow more than one chord, it says so instead of choosing one, and each consumer then does what it does today: no mark is added or released on a guess
 - Its chord vocabulary is the one `Guideline::ChordOutline` holds (the major, minor, and diminished triads; the dominant, minor, half-diminished, and diminished seventh chords), moved to `Analysis` if both need it
-- It agrees with the reference analysis chosen before planning (see Open decisions), pinned by bar; each disagreement is read and named in the spec
 - Across the fifteen whole inventions, the beats it names and the beats it leaves ambiguous are pinned for each piece
 
-### The first consumer
+### Checked against analyses made by others
+
+- **Kennan, in the everyday suite.** Every example in Kennan that prints an analysis of two voices (Roman numerals beneath, nonharmonic tones circled, as Example 19 on p. 30 does) is rebuilt in ABC, and the reader names its chords and its chord tones as he does, or the difference is named in the spec with his page
+- **DCML, as an oracle.** A spec under a new `rake oracles` entry reads the two-voice movements of the DCML English and French Suites from a local clone and compares the reader's chords with the annotators', beat by beat; without the clone it skips, saying how to set it up. The agreement is recorded in this story with the measuring commit, and a sample of the disagreements is read and sorted into gaps in the reader and differences of reading
+- Nothing from the DCML corpus is committed
+
+### The consumers
 
 - `EighteenthCenturyDissonanceTreatment` takes its essential intervals from the reader in place of "each note reached and left by leap"
 - Its marks on the fifteen inventions are counted before the change and after it; every mark that disappears is read in the score and found to be a chord tone, and every mark that appears is read and named
 - No example its guideline spec marks today becomes explained: an unresolved dissonance in a student's line stays marked, whatever chord could be built around it
 - The refusal of essential intervals on strong beats is kept or changed by the decision recorded below
+- `AvoidParallelPerfectWithinBar` builds Kennan's Example 19 on p. 47: consecutive fifths whose second is unessential "may be used freely" and are not marked. A pair whose second fifth is essential is still marked. Its three marks on Bach (No. 6 bar 30, No. 13 bar 13, No. 14 bar 2) are read again, and each is kept or released with its reason in the spec
 
 ### Close
 
@@ -71,9 +77,8 @@ The story first stated these on the four fixtures of that time: 19 of 190 beats 
 
 ### What else waits on it
 
-Each is a follow-up, not this story's scope, unless Open decision 2 brings the first into it:
+Each is a follow-up, not this story's scope:
 
-- `AvoidParallelPerfectWithinBar` does not build Kennan's Example 19 on p. 47, consecutive fifths whose second is unessential, which "may be used freely": telling an unessential note needs the implied chord. Three marks on Bach today (Nos. 6 bar 30, 13 bar 13, 14 bar 2).
 - `AvoidDoubledLeadingTone` misses the leading tone of a tonicization shorter than a bar.
 - `OutlineChordsWithLeaps` judges a run of leaps three notes at a time, so C E G B D passes though the whole outlines a ninth chord.
 - Harmonic sequences in `SequenceFinder`, such as a bass falling by fifths under a two-note model, which the melodic finder refuses. It needs chord roots over runs of spans, and its quality rests on a reader that only this story can measure.
@@ -81,12 +86,15 @@ Each is a follow-up, not this story's scope, unless Open decision 2 brings the f
 
 The 7-6 suspension chain, listed here before, does not wait on this story: it is a pattern of intervals across both voices and needs no chord names.
 
+### Decided on 2026-12-04
+
+- **The reference analysis is Kennan and DCML.** Counting the beats the reader names measures how much it covers, not whether it is right: a reader that names every beat scores 100%. Kennan prints exactly the reader's answer (Example 19 on p. 30 sets I I6 IV ii V7 I6 I beneath two voices and circles every nonharmonic tone; Example 15 on p. 27 marks harmonic rhythm), and he is the guide's source; his analysed examples have not been counted. They are his own exercises, not Bach, so the DCML English and French Suites (`github.com/DCMLab/bach_en_fr_suites`) check the reader on Bach at scale: expert Roman-numeral annotations, many movements in two parts. They are CC BY-NC-SA 4.0, which an MIT gem cannot ship, so they are an oracle against a local clone, as the Humdrum inventions and the `kern_corpus` chorales are. The scores are MuseScore 3.6 files; the corpus also holds note lists as TSV with spelled pitches, which may spare a conversion. Which movements count as two voices is chosen and listed while planning. When in Rome was looked at and holds no inventions; its Bach is the Well-Tempered Clavier. An analysis of invention bars by Claude was set aside, since Claude would write both the reader and its answers.
+- **Example 19 on p. 47 is a second consumer in this slice.** It asks the reader the dissonance guideline's question, whether a note is a chord tone, from the other side: there an unessential note releases a mark instead of a chord tone. A second caller keeps the reader's answer from being shaped by one.
+
 ### Open decisions, to settle before planning
 
-1. **The reference analysis.** Counting the beats the reader names measures how much it covers, not whether it is right: a reader that names every beat scores 100%. The criteria need analyses made by someone else to agree with.
-2. **Whether Example 19 on p. 47 is a second consumer in this slice.**
-3. **The strong-beat refusal.** Since 2026-11-29 an essential interval is refused on a strong beat. Kennan says essential intervals "occur most often on the beat" (p. 30), but that sentence is mostly about consonances; his chart calls the dissonant ones infrequent. Keep the refusal, or let the reader's chord decide on strong beats too.
-4. **The reader's answer.** A chord as root, quality, and inversion, or also its degree in the local key (V7 of G). The degree is what progressions and Kennan's cadence formulas (p. 27) need; root, quality, and inversion are all the dissonance guideline needs.
+1. **The strong-beat refusal.** Since 2026-11-29 an essential interval is refused on a strong beat. Kennan says essential intervals "occur most often on the beat" (p. 30), but that sentence is mostly about consonances; his chart calls the dissonant ones infrequent. Keep the refusal, or let the reader's chord decide on strong beats too.
+2. **The reader's answer.** A chord as root, quality, and inversion, or also its degree in the local key (V7 of G). The degree is what progressions and Kennan's cadence formulas (p. 27) need; root, quality, and inversion are all the two consumers need. Both references print degrees, so comparing with them by root and quality alone means translating their labels.
 
 ## Implementation Plan
 
