@@ -28,6 +28,10 @@ describe HeadMusic::Style::Guidelines::AvoidParallelPerfectWithinBar do
     expect(marks_in("c d e2|]", "C D C2|]")).to eq [["1:1:000 to 1:3:000"], ["1:1:000 to 1:3:000"]]
   end
 
+  it "marks an arrival once, though the fifth before it was struck and then held" do
+    expect(marks_in("g2- g a|c'4|]", "C2 C D|c4|]")).to eq [["1:1:000 to 2:1:000"], ["1:1:000 to 2:1:000"]]
+  end
+
   it "has nothing to mark in a voice alone" do
     flow = HeadMusic::Notation::ABC.parse("X:1\nM:4/4\nL:1/4\nK:C\nc d e2|]\n")
 

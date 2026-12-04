@@ -25,7 +25,7 @@ class HeadMusic::Style::Guidelines::AvoidParallelPerfectWithinBar < HeadMusic::S
 
   def parallel_perfect_pairs
     (super + unequal_fifths).select { |first, second| !held_over?(second) && same_direction?(first, second) }
-      .sort_by { |pair| pair.map(&:position) }
+      .sort_by { |pair| pair.map(&:position) }.uniq(&:last)
   end
 
   # "Any two parallel perfect 5ths are poor ... as is the succession of
