@@ -341,6 +341,20 @@ describe HeadMusic::Style::Guidelines::AvoidDirectPerfectConsonances do
       it_behaves_like "one mark in each voice"
     end
 
+    context "with the lower voice leaping an augmented fourth" do
+      let(:upper) { "a4|b4|]" }
+      let(:lower) { "F,4|B,4|]" }
+
+      it_behaves_like "one mark in each voice"
+    end
+
+    context "with the upper voice moving an augmented second" do
+      let(:upper) { "_a4|b4|]" }
+      let(:lower) { "^F,4|B,4|]" }
+
+      it_behaves_like "one mark in each voice"
+    end
+
     context "with the lower voice leaping an eleventh" do
       let(:upper) { "B4|c4|]" }
       let(:lower) { "G,,4|C4|]" }

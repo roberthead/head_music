@@ -7,7 +7,8 @@ module HeadMusic::Style::Guidelines; end
 # such motion gives to the perfect interval. ... However, the approach to the
 # octave shown in d, with the strong root movement in the lower voice, is
 # good; it is seen frequently in cadences" (Kennan, p. 20, Example 4): there
-# the upper voice steps while the lower leaps a fourth or fifth.
+# the upper voice steps while the lower leaps a perfect fourth or fifth. The
+# same approach to a unison is taken with it, the voices closing on one note.
 #
 # A voice that holds or repeats its pitch has not moved, and nothing is
 # approached across a rest. Parallel motion from the same perfect interval is
@@ -65,7 +66,17 @@ class HeadMusic::Style::Guidelines::AvoidDirectPerfectConsonances < HeadMusic::S
 
   def cadential?(approach)
     lower, upper = approach.map { |move| HeadMusic::Analysis::MelodicInterval.new(*move) }
-    upper.step? && ROOT_LEAPS.include?(lower.number) && interval_between(approach.map(&:last)).simple_number != 5
+    whole_or_half_step?(upper) && root_leap?(lower) && interval_between(approach.map(&:last)).simple_number != 5
+  end
+
+  # An augmented second is written as a step and heard as a leap.
+  def whole_or_half_step?(move)
+    move.step? && (move.diatonic_interval.major? || move.diatonic_interval.minor?)
+  end
+
+  # A tritone is no root movement.
+  def root_leap?(move)
+    ROOT_LEAPS.include?(move.number) && move.diatonic_interval.perfect?
   end
 
   def perfect?(sounding)
