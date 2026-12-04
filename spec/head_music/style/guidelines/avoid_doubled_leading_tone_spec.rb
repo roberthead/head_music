@@ -166,6 +166,16 @@ describe HeadMusic::Style::Guidelines::AvoidDoubledLeadingTone do
       end
     end
 
+    # Salzer and Schachter's fifth-species counterpoint in G minor. Read from
+    # G major it would pass through B flat major, whose leading tone is A.
+    context "when a piece in a minor key doubles its second degree over the relative major's notes" do
+      let(:key) { "Gm" }
+      let(:upper) { "z2 G2|F2 B2-|B A/ G/ A B|c B A G|F2 f2-|f2 e2|d D G2-|G ^F/ =E/ ^F2|G4|]" }
+      let(:lower) { "G,4|D4|C4|A,4|B,4|C4|B,4|A,4|G,4|]" }
+
+      it_behaves_like "no marks in either voice"
+    end
+
     context "when the notated key is a mode with a minor third" do
       let(:key) { "Ddor" }
       let(:upper) { "a2 ^c'2|d'4|]" }

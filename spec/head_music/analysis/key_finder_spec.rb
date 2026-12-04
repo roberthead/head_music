@@ -227,12 +227,20 @@ describe HeadMusic::Analysis::KeyFinder do
         expect(names([60] * 4 + [67] * 4 + [60] * 4, home: "C major")).to eq ["C major", "G major", "C major"]
       end
 
+      it "does not take the major key on a minor home key's tonic for home" do
+        expect(names([67, 67, 60, 60, 60, 60], home: "C minor")).to eq ["G major", "C major"]
+      end
+
       it "starts in another key where the music outweighs the penalty" do
         expect(names([67] * 6, home: "C major")).to eq ["G major"]
       end
 
       it "spells a region in the home key as the home key is spelled" do
         expect([names([66] * 4), names([66] * 4, home: "F♯ major")]).to eq [["G♭ major"], ["F♯ major"]]
+      end
+
+      it "keeps a home key as given where it is spelled past seven accidentals" do
+        expect([names([68] * 4), names([68] * 4, home: "G♯ major")]).to eq [["A♭ major"], ["G♯ major"]]
       end
 
       it "spells the home key as given on its return" do

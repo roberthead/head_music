@@ -14,6 +14,7 @@ describe HeadMusic::Style::Guideline::ChordOutline do
     "a half-diminished seventh chord" => "C4 Eb4 Gb4 Bb4",
     "a diminished seventh chord" => "C4 Eb4 Gb4 Bbb4",
     "a chord in another transposition" => "F#3 A3 C#4 E4",
+    "a chord on the last of the twelve roots" => "B3 D#4 F#4 A4",
     "an inverted chord" => "B3 D4 G4",
     "a chord spread over several octaves" => "G2 F4 B5",
     "a dominant seventh chord without its fifth" => "C4 E4 Bb4",
