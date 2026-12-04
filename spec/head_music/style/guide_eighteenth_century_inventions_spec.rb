@@ -229,7 +229,8 @@ describe HeadMusic::Style::Guide do
     # rule reads the leading tone from. No. 6, bar 32: D sharp in both voices
     # on the downbeat, the fifth of G sharp minor. No. 12, bar 9: the upper
     # voice holds G sharp through the second half of the bar and the lower
-    # voice strikes it on the fourth beat, the fifth of C sharp minor.
+    # voice strikes it on the fourth beat, the second degree of F sharp minor,
+    # over the chord on G sharp that leads to its dominant in bar 10.
     #
     # KeepOneVoiceMoving: two, each a dotted eighth where sixteenths have
     # been running. No. 2, bars 2 and 12: the last beat of the subject, under
