@@ -1,4 +1,5 @@
 require "spec_helper"
+require "digest"
 
 # Bach's two-part inventions, whole, in kern/bach_invention_NN.krn.
 #
@@ -33,27 +34,29 @@ require "spec_helper"
 # Humdrum has A flat.
 describe HeadMusic::Notation::Kern do
   # number => key, meter, notes and last note position in the upper voice,
-  # then the same for the lower voice
+  # the same for the lower voice, and the start of the SHA-256 of the text.
+  # The checks above were made once, by hand; the digest is what holds a
+  # fixture to them, since a changed pitch moves none of the counts.
   inventions = {
-    "02" => ["C minor", "4/4", 328, "27:1:000", 306, "27:1:000"],
-    "03" => ["D major", "3/8", 246, "59:1:000", 248, "59:1:000"],
-    "04" => ["D minor", "3/8", 243, "52:1:000", 200, "52:1:000"],
-    "05" => ["E♭ major", "4/4", 351, "32:3:000", 382, "32:3:000"],
-    "06" => ["E major", "3/8", 304, "62:2:240", 243, "62:3:000"],
-    "07" => ["E minor", "4/4", 242, "23:3:000", 231, "23:3:000"],
-    "08" => ["F major", "3/4", 295, "34:1:000", 301, "34:1:000"],
-    "09" => ["F minor", "3/4", 255, "34:1:000", 303, "34:1:000"],
-    "10" => ["G major", "9/8", 226, "32:4:000", 213, "32:7:000"],
-    "11" => ["G minor", "4/4", 288, "23:3:000", 280, "23:3:000"],
-    "12" => ["A major", "12/8", 358, "21:10:000", 327, "21:10:000"],
-    "13" => ["A minor", "4/4", 301, "25:4:000", 263, "25:3:000"],
-    "14" => ["B♭ major", "4/4", 295, "20:1:000", 297, "20:1:000"],
-    "15" => ["B minor", "4/4", 262, "22:1:000", 215, "22:1:000"]
+    "02" => ["C minor", "4/4", 328, "27:1:000", 306, "27:1:000", "b49ac1f3f37b"],
+    "03" => ["D major", "3/8", 246, "59:1:000", 248, "59:1:000", "dcea00e53602"],
+    "04" => ["D minor", "3/8", 243, "52:1:000", 200, "52:1:000", "f95fcf75a19f"],
+    "05" => ["E♭ major", "4/4", 351, "32:3:000", 382, "32:3:000", "70c6ff41c2aa"],
+    "06" => ["E major", "3/8", 304, "62:2:240", 243, "62:3:000", "11988ef94a2f"],
+    "07" => ["E minor", "4/4", 242, "23:3:000", 231, "23:3:000", "fe03caba044f"],
+    "08" => ["F major", "3/4", 295, "34:1:000", 301, "34:1:000", "09b7f13e402a"],
+    "09" => ["F minor", "3/4", 255, "34:1:000", 303, "34:1:000", "7d07b106ccc1"],
+    "10" => ["G major", "9/8", 226, "32:4:000", 213, "32:7:000", "334a0bac33c9"],
+    "11" => ["G minor", "4/4", 288, "23:3:000", 280, "23:3:000", "d0011c223785"],
+    "12" => ["A major", "12/8", 358, "21:10:000", 327, "21:10:000", "8be10dcd3495"],
+    "13" => ["A minor", "4/4", 301, "25:4:000", 263, "25:3:000", "9d11375336f2"],
+    "14" => ["B♭ major", "4/4", 295, "20:1:000", 297, "20:1:000", "adfe3792ca16"],
+    "15" => ["B minor", "4/4", 262, "22:1:000", 215, "22:1:000", "37df9f3873cc"]
   }
 
   fixture = ->(name) { File.read(File.expand_path("../../fixtures/notation/kern/bach_invention_#{name}.krn", __dir__)) }
 
-  inventions.each do |number, (key, meter, upper_count, upper_last, lower_count, lower_last)|
+  inventions.each do |number, (key, meter, upper_count, upper_last, lower_count, lower_last, digest)|
     context "with Invention #{number.to_i}" do
       subject(:flow) { described_class.parse(fixture.call(number)) }
 
@@ -72,6 +75,10 @@ describe HeadMusic::Notation::Kern do
 
       it "ends each voice where the piece ends" do
         expect(flow.voices.map { |voice| voice.notes.last.position.to_s }).to eq [upper_last, lower_last]
+      end
+
+      it "is the text that was checked against the score" do
+        expect(Digest::SHA256.hexdigest(fixture.call(number))[0, 12]).to eq digest
       end
 
       it "is what the kern writer writes" do
