@@ -19,7 +19,8 @@ SO THAT a chord tone reached by step is not marked as a fault, and a wrong note 
 
 ### The reader
 
-- An analysis class answers, for each beat of a two-voice flow, the chord implied there and which sounding notes are its chord tones, read in the local key that `KeyFinder` finds with `home:` set to the notated key
+- A public class under `HeadMusic::Analysis` answers, for each beat of a two-voice flow, the chord implied there and which sounding notes are its chord tones. The chord is named by its degree in the local key, with its quality and inversion (V7 in G major, ii6 in C major), the key being the one `KeyFinder` finds with `home:` set to the notated key
+- The answer reads as a Roman numeral with its key, so that a consumer such as BardTheory can show a student the chords their lines imply. The gem models no Roman numeral today, and BardTheory formats its own in `PivotChordService`
 - Where the notes allow more than one chord, it says so instead of choosing one, and each consumer then does what it does today: no mark is added or released on a guess
 - Its chord vocabulary is the one `Guideline::ChordOutline` holds (the major, minor, and diminished triads; the dominant, minor, half-diminished, and diminished seventh chords), moved to `Analysis` if both need it
 - Across the fifteen whole inventions, the beats it names and the beats it leaves ambiguous are pinned for each piece
@@ -27,7 +28,7 @@ SO THAT a chord tone reached by step is not marked as a fault, and a wrong note 
 ### Checked against analyses made by others
 
 - **Kennan, in the everyday suite.** Every example in Kennan that prints an analysis of two voices (Roman numerals beneath, nonharmonic tones circled, as Example 19 on p. 30 does) is rebuilt in ABC, and the reader names its chords and its chord tones as he does, or the difference is named in the spec with his page
-- **DCML, as an oracle.** A spec under a new `rake oracles` entry reads the two-voice movements of the DCML English and French Suites from a local clone and compares the reader's chords with the annotators', beat by beat; without the clone it skips, saying how to set it up. The agreement is recorded in this story with the measuring commit, and a sample of the disagreements is read and sorted into gaps in the reader and differences of reading
+- **DCML, as an oracle.** A spec under a new `rake oracles` entry reads the two-voice movements of the DCML English and French Suites from a local clone and compares the reader's chords with the annotators' by degree, quality, and inversion, beat by beat; without the clone it skips, saying how to set it up. The agreement is recorded in this story with the measuring commit, and a sample of the disagreements is read and sorted into gaps in the reader and differences of reading
 - Nothing from the DCML corpus is committed
 
 ### The consumers
@@ -90,11 +91,12 @@ The 7-6 suspension chain, listed here before, does not wait on this story: it is
 
 - **The reference analysis is Kennan and DCML.** Counting the beats the reader names measures how much it covers, not whether it is right: a reader that names every beat scores 100%. Kennan prints exactly the reader's answer (Example 19 on p. 30 sets I I6 IV ii V7 I6 I beneath two voices and circles every nonharmonic tone; Example 15 on p. 27 marks harmonic rhythm), and he is the guide's source; his analysed examples have not been counted. They are his own exercises, not Bach, so the DCML English and French Suites (`github.com/DCMLab/bach_en_fr_suites`) check the reader on Bach at scale: expert Roman-numeral annotations, many movements in two parts. They are CC BY-NC-SA 4.0, which an MIT gem cannot ship, so they are an oracle against a local clone, as the Humdrum inventions and the `kern_corpus` chorales are. The scores are MuseScore 3.6 files; the corpus also holds note lists as TSV with spelled pitches, which may spare a conversion. Which movements count as two voices is chosen and listed while planning. When in Rome was looked at and holds no inventions; its Bach is the Well-Tempered Clavier. An analysis of invention bars by Claude was set aside, since Claude would write both the reader and its answers.
 - **Example 19 on p. 47 is a second consumer in this slice.** It asks the reader the dissonance guideline's question, whether a note is a chord tone, from the other side: there an unessential note releases a mark instead of a chord tone. A second caller keeps the reader's answer from being shaped by one.
+- **The reader names degrees.** Root, quality, and inversion are all this slice's two consumers need, but the degree in the local key is what everything after it needs: progressions, Kennan's cadence formulas (p. 27), harmonic sequences, and BardTheory showing the implied chords to a student. Both references label chords by degree, so the comparison needs no translation. Answering with root and quality alone would mean a second pass over the reader for every follow-up.
 
 ### Open decisions, to settle before planning
 
 1. **The strong-beat refusal.** Since 2026-11-29 an essential interval is refused on a strong beat. Kennan says essential intervals "occur most often on the beat" (p. 30), but that sentence is mostly about consonances; his chart calls the dissonant ones infrequent. Keep the refusal, or let the reader's chord decide on strong beats too.
-2. **The reader's answer.** A chord as root, quality, and inversion, or also its degree in the local key (V7 of G). The degree is what progressions and Kennan's cadence formulas (p. 27) need; root, quality, and inversion are all the two consumers need. Both references print degrees, so comparing with them by root and quality alone means translating their labels.
+2. **Applied chords.** `KeyFinder`, as `AvoidDoubledLeadingTone` calls it, reads one key for each bar, so a tonicization inside a bar (D7 to G in a bar of C major) is read in C. Name such a chord as an applied chord (V7/V), as DCML labels it, or as a chromatic chord of C with no degree of its own. Applied chords are also what `AvoidDoubledLeadingTone` needs to read the leading tone of a short tonicization.
 
 ## Implementation Plan
 
