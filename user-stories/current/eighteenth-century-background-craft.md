@@ -4,7 +4,7 @@ metadata:
   activated_at: 2026-12-02T15:46:22-08:00
   planned_at:   2026-12-03T13:46:11-08:00
   finished_at:
-  updated_at:   2026-12-03T17:08:28-08:00
+  updated_at:   2026-12-03T17:31:22-08:00
 -->
 
 # Story: Eighteenth-Century Background Craft
@@ -178,3 +178,60 @@ Left as built, and open to change:
 - The halt is measured against the passage's own motion, not the beat, after a rereading of p. 76 (decided with Rob on 2026-12-03): the unit is the commonest distance between attacks in either voice, one unit missed is Kennan's "brief slackening", and more than two units without an attack is a halt. The plan's beat version marked a half note in quarter motion and every species example in the corpus. The two marks in No. 2 are dotted eighths that carry an ornament the fixture leaves out.
 
 The fixtures: Nos. 2, 3, 4, 5, 7, 8, 10, 11, 13, 14, and 15 from Mutopia, with three notes corrected against the Bach-Gesellschaft print (No. 5 bar 17, No. 7 bar 16, No. 13 bar 15); Nos. 6, 9, and 12 by hand from the Bach-Gesellschaft print. No. 9 differs from the Humdrum encoding by one note, in bar 21, where it follows the print.
+
+## Review
+
+2026-12-03, at `f517c255`. Five agents read the branch independently (criteria, melody leaf, harmony leaf, Kennan's pages, tests and fixtures); every finding below was reproduced or read in the source afterwards. The working tree was clean.
+
+### Criteria
+
+| Criterion | Verdict | Evidence |
+| --- | --- | --- |
+| Kennan's exceptions built first | ⚠️ | Built and tested: diminished seventh outline (`avoid_augmented_seconds.rb:41-54`), third note stepping (`outline_chords_with_leaps.rb:38-41`), Example 4d (`avoid_direct_perfect_consonances.rb:66-69`), contrary stepping (`avoid_doubled_leading_tone.rb:87-100`), slackening and final arrival (`keep_one_voice_moving.rb:35-42`). Not built: Example 19 on p. 47 (owned in the notes) and Example 19 on pp. 12-13, the augmented second "played up as a recurring characteristic feature" (not in the notes). |
+| Every remaining mark read; a gap or a departure | ⚠️ | All fifteen marks carry a sentence (inventions spec `:209-245`) and the pitches named match the fixtures. The two halts in No. 2 are neither: they come from an ornament the fixture leaves out. |
+| Nameable departures on by default, pinned by bar | ✅ | Inventions spec `:246-279`: 7 items by 15 inventions, `eq` on positions in both voices. |
+| An idiom goes behind an option | ⚠️ | No item has an option. The direct fifths in No. 1 (bar 2) and No. 3 (bars 5 and 42) are one shape in two inventions; the notes record that marking them was confirmed with Rob. The No. 2 halts fall on the last beat of the subject, with no decision recorded. |
+| An item that marks Bach throughout is left out | ✅ | None adopted; weak-beat doublings (11) are not marked. |
+| More than twelve marks goes to Rob | ✅ | The largest count is 7. |
+| Direct fifths and octaves (p. 20) | ✅ | Seven marks pinned, `:260-266`. See finding 6. |
+| Parallels inside the bar (pp. 47, 64) | ✅ | All eight cases of Example 17 rebuilt in ABC rate as Kennan rates them. See findings 2 and 7. |
+| Halt in both voices (pp. 17, 28, 76) | ⚠️ | Works on the inventions and in one meter. See findings 1 and 4. |
+| Doubled leading tone (p. 23), key in force | ✅ | None on Bach; from the piece's key it marks No. 6 at 32:1 and No. 12 at 9:7, as the notes say. |
+| Two large leaps one way (p. 14) | ✅ | None on Bach. |
+| Melodic augmented second (p. 12) | ✅ | Thirteen in Nos. 9 and 13, none marked. |
+| Leaps outlining no chord (p. 13) | ✅ | Three pinned. |
+| One line faulted for each of the three | ✅ | `guides/eighteenth_century_melody_spec.rb:55-67`. |
+| No pinned Bach reading changes unnamed | ✅ | One changed, No. 1, named at inventions spec `:107-113`. |
+| Strings follow the `TAUGHT_LEAF_GUIDES` rule | ✅ | `en.yml` only; taught strings still 76 (`guide_strings_spec.rb:431`). |
+| CHANGELOG entry under Unreleased | ✅ | `CHANGELOG.md:12-15`. See finding 9. |
+
+A recount of all seven items on the fifteen fixtures, outside the spec helpers, gave 0 / 0 / 3 / 7 / 3 / 0 / 2 at the pinned positions. The KeyFinder change leaves the default path unchanged, and the three melody items survived about ninety edge inputs and 29 mutants with no bug found.
+
+### Bugs
+
+1. **`KeepOneVoiceMoving` mismeasures across a meter change** (`keep_one_voice_moving.rb:57-60`). `ticks_to` multiplies every earlier bar by the meter of the position's own bar. Unbroken quarters from 3/4 into 4/4 (`c d e|f e d|[M:4/4] c d e f|...`) are marked `2:3:000 to 3:1:000`; a whole note in both voices just before a change from 4/4 to 3/4 is not marked, though the same bar without the change is. `final_approach?` shares the arithmetic.
+2. **One parallel can earn two marks** (`avoid_parallel_perfect_within_bar.rb:45-49`). Upper `g2- g a|c'4|]` over lower `C2 C D|c4|]`: the fifth D-A is paired with the C-G before it both as a successive attack and as a struck pair, and `.uniq` keeps both because the first interval differs. Fitness 0.382 for one fault.
+
+### Gaps in the tests
+
+3. **The fixture spec would not catch a wrong pitch** (`notation/kern_invention_fixtures_spec.rb:56-80`). Key, meter, note counts, last positions, and the writer round trip do not depend on pitch; pitch is compared only in the excerpts of Nos. 4, 8, and 10. Of 48 single-pitch edits tried in Nos. 2, 6, 9, and 13, 45 passed the fixture spec and the Bach pins caught four. A digest of each file's text, or a per-voice sum of pitches beside the counts, closes it.
+4. **Clauses held only by a spec that is not their own.** Each of these mutants passes the guideline's spec:
+   - `avoid_doubled_leading_tone.rb:72` forced to `:major`, and `key_finder.rb:116` without the quality test: no minor `home:` example anywhere; only corpus rows fail.
+   - `keep_one_voice_moving.rb:50` as the shortest distance instead of the commonest: only the Bach pins fail.
+   - `avoid_parallel_perfect_within_bar.rb:90-91` without the barline term, `:37` and `:42` without the perfect-fifth and the fifth tests, `:67` with `<=`: only Bach pins fail.
+   - `avoid_doubled_leading_tone.rb:61` with `<`: only two corpus rows fail.
+   - `!oblique?` at `avoid_parallel_perfect_within_bar.rb:37` and `return home` at `key_finder.rb:121` survive everything and look dead.
+
+### For Rob to decide
+
+5. **The halt's unit is the commonest distance in the whole piece**, though the class comment says "the passage's". Four bars of quarters in both voices followed by four bars of sixteenths marks every quarter of the opening: sixteen marks a voice, fitness 0.00045.
+6. **The cadence exception is wider than Example 4d.** It accepts a bass leap of a tritone (upper `a|b`, lower `F,|B,`), an upper step of an augmented second, and arrival on a unison; the last is pinned on purpose at `avoid_direct_perfect_consonances_spec.rb:309-314`, but the string and the CHANGELOG say "to an octave".
+7. **Fifths on successive beats pass when both voices move between them.** In eighths, upper `g f a g` over lower `C E D F` is unmarked; over `C2 D2` it is marked. The class comment reads as though both should be.
+8. **Looser than the page, and not in the notes:** a run of leaps is judged three notes at a time, so C E G B D passes though the whole is a ninth chord (p. 13, "all the notes"); "strong beat" takes in every beat of 9/8 and 12/8 and beat 2 of 2/4 (two of the seven direct marks, both in No. 10, fall on beats 2 and 3 of 9/8); the leading tone of a tonicization shorter than a bar is not read; the penultimate bar's halt is exempt only when it begins after the downbeat.
+
+### Text
+
+9. **CHANGELOG:** `OutlineChordsWithLeaps` is said to mark notes that "belong to no seventh chord"; the major seventh is a seventh chord and is refused. The entry gives no corpus counts, which the plan asked for: 382 rows move, all eighteenth-century, 33 in fitness, none in adherence.
+10. **Inventions spec comments:** `:3` still says "Seven passages"; `:214` says 541 pairs where one recount found 542; `:234-235` says the other voice "is silent or holds" in No. 2, but in bar 12 both voices strike a dotted eighth together; `:240` says each direct mark is "named by the note both voices leave", but in Nos. 1, 4, and 11 the voices leave at different moments and the mark begins at the earlier.
+11. **`guides/eighteenth_century_harmony_spec.rb:349-354`:** the "model stated four times" passage was rewritten because the old one earns two direct-fifth marks; the commit says so and the spec does not.
+12. **Strings:** the violation for two large leaps says "Turn back after a large leap", where p. 14 faults only a second large leap the same way; the instruction for `outline_chords_with_leaps` omits the resolution by step that its violation offers.
