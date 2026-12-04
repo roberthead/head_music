@@ -14,6 +14,12 @@ module HeadMusic::Analysis; end
 # first region's tonic is spelled as KEYS spells it, and each later one by the
 # enharmonic nearer the previous region's on the line of fifths, so a piece in
 # B major moves to F♯ major rather than to G♭ major.
+#
+# +home:+ names the key the piece is known to begin and end in, such as the one
+# its signature is written for. Beginning in another key then costs one change
+# penalty, and so does ending in another, which settles an opening or a close
+# too short to outweigh a neighbouring region. A region in the home key is that
+# key as given, and the first region is spelled nearer to it.
 class HeadMusic::Analysis::KeyFinder
   # The 24 keys a key finder chooses among, fixed by name rather than built
   # through Key#relative. Of each enharmonic pair the tonic with fewer
@@ -31,18 +37,22 @@ class HeadMusic::Analysis::KeyFinder
 
   Candidate = Data.define(:key, :correlation)
 
-  attr_reader :input, :profile, :change_penalty, :window
+  attr_reader :input, :profile, :change_penalty, :window, :home
 
-  def initialize(input, profile: :aarden_essen, change_penalty: 1.0, window: 0, **note_input_options)
+  def initialize(input, profile: :aarden_essen, change_penalty: 1.0, window: 0, home: nil, **note_input_options)
     unless change_penalty.is_a?(Numeric) && change_penalty.real? && change_penalty >= 0
       raise ArgumentError, "change_penalty: must be a non-negative Numeric"
     end
     raise ArgumentError, "window: must be a non-negative Integer" unless window.is_a?(Integer) && !window.negative?
+    if home && !(home.is_a?(HeadMusic::Rudiment::Key) && home.tonic_spelling)
+      raise ArgumentError, "home: must be a major or minor Key"
+    end
 
     @input = HeadMusic::Analysis::NoteInput.for(input, **note_input_options)
     @profile = HeadMusic::Analysis::KeyProfile.get(profile)
     @change_penalty = change_penalty
     @window = window
+    @home = home
   end
 
   # The best key for the whole input, or nil when nothing sounds.
@@ -69,11 +79,11 @@ class HeadMusic::Analysis::KeyFinder
       []
     else
       bar_starts = input.bar_starts.to_a
-      previous = nil
+      previous = home
       key_path.each_with_index.chunk_while { |(a, _), (b, _)| a == b }.map do |run|
         key_index, bar_index = run.first
         bar_number, onset = bar_starts[bar_index]
-        previous = previous ? self.class.enharmonic_nearer(KEYS[key_index], previous) : KEYS[key_index]
+        previous = spelled_after(previous, key_index)
         HeadMusic::Analysis::KeyRegion.new(bar_number: bar_number, onset: onset, key: previous)
       end.freeze
     end
@@ -96,7 +106,22 @@ class HeadMusic::Analysis::KeyFinder
 
   def key_path
     scores = Histograms.new(input).windowed(window).map { |histogram| profile.correlations(histogram) }
-    KeyPath.new(scores, change_penalty: change_penalty, preference: PREFERENCE).to_a
+    KeyPath.new(scores, change_penalty: change_penalty, preference: PREFERENCE, home_index: home_index).to_a
+  end
+
+  def home_index
+    return unless home
+
+    @home_index ||= KEYS.index do |key|
+      key.quality == home.quality && key.tonic_spelling.pitch_class.to_i == home.tonic_spelling.pitch_class.to_i
+    end
+  end
+
+  def spelled_after(previous, key_index)
+    return home if home && key_index == home_index
+    return KEYS[key_index] unless previous
+
+    self.class.enharmonic_nearer(KEYS[key_index], previous)
   end
 
   def ranked(correlations)

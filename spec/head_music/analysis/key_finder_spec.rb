@@ -203,6 +203,73 @@ describe HeadMusic::Analysis::KeyFinder do
       end
     end
 
+    describe "home:" do
+      def names(tonics, home: nil)
+        home_key = home && HeadMusic::Rudiment::Key.get(home)
+        described_class.new(bars_in(*tonics), meter: "4/4", change_penalty: 0.5, home: home_key).regions.map { |region| region.key.name }
+      end
+
+      it "takes no home key unless given one" do
+        expect(described_class.new(c_g_c, meter: "4/4").home).to be_nil
+      end
+
+      it "reads a short opening in another key as the home key" do
+        opening = [67, 67, 60, 60, 60, 60]
+        expect([names(opening), names(opening, home: "C major")]).to eq [["G major", "C major"], ["C major"]]
+      end
+
+      it "reads a short close in another key as the home key" do
+        close = [60, 60, 60, 60, 67, 67]
+        expect([names(close), names(close, home: "C major")]).to eq [["C major", "G major"], ["C major"]]
+      end
+
+      it "still finds the modulations between a home opening and a home close" do
+        expect(names([60] * 4 + [67] * 4 + [60] * 4, home: "C major")).to eq ["C major", "G major", "C major"]
+      end
+
+      it "starts in another key where the music outweighs the penalty" do
+        expect(names([67] * 6, home: "C major")).to eq ["G major"]
+      end
+
+      it "spells a region in the home key as the home key is spelled" do
+        expect([names([66] * 4), names([66] * 4, home: "F♯ major")]).to eq [["G♭ major"], ["F♯ major"]]
+      end
+
+      it "spells the home key as given on its return" do
+        tonics = [61] * 4 + [66] * 4 + [61] * 4
+        expect(names(tonics, home: "C♯ major")).to eq ["C♯ major", "F♯ major", "C♯ major"]
+      end
+
+      it "spells a first region in another key by the enharmonic nearer the home key" do
+        tonics = [66] * 4 + [61] * 8
+        expect([names(tonics), names(tonics, home: "C♯ major")]).to eq [["G♭ major", "D♭ major"], ["F♯ major", "C♯ major"]]
+      end
+
+      it "raises on a home that is not a major or minor Key" do
+        ["C major", HeadMusic::Rudiment::Mode.get("D dorian"), HeadMusic::Rudiment::Key.get("Q major")].each do |home|
+          expect { described_class.new(c_g_c, home: home) }.to raise_error(ArgumentError, /home: must be a major or minor Key/)
+        end
+      end
+
+      context "with Bach's Invention No. 12, whose six bars of A major open on a longer F♯ minor" do
+        let(:flow) { HeadMusic::Notation::Kern.parse(File.read(File.expand_path("../../fixtures/notation/kern/bach_invention_12.krn", __dir__))) }
+
+        def bars_and_keys(**options)
+          described_class.new(flow, change_penalty: 0.5, **options).regions.map { |region| [region.bar_number, region.key.name] }
+        end
+
+        it "opens in F♯ minor without the home key" do
+          expect(bars_and_keys).to eq [[1, "F♯ minor"], [10, "C♯ minor"], [13, "A major"]]
+        end
+
+        it "opens in A major with it" do
+          expect(bars_and_keys(home: HeadMusic::Rudiment::Key.get("A major"))).to eq [
+            [1, "A major"], [7, "F♯ minor"], [10, "C♯ minor"], [13, "A major"]
+          ]
+        end
+      end
+    end
+
     it "answers the same regions for the same input" do
       first = described_class.new(c_g_c, meter: "4/4", change_penalty: 0.5).regions
       expect(described_class.new(c_g_c, meter: "4/4", change_penalty: 0.5).regions).to eq first
