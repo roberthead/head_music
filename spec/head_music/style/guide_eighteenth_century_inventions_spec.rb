@@ -225,12 +225,10 @@ describe HeadMusic::Style::Guide do
     # arpeggio between them. No. 14, bar 2: a fifth on the upper voice's
     # passing thirty-second F, and a fifth again on the beat that follows.
     #
-    # AvoidDoubledLeadingTone: two, both where the music has left the key the
-    # rule reads the leading tone from. No. 6, bar 32: D sharp in both voices
-    # on the downbeat, the fifth of G sharp minor. No. 12, bar 9: the upper
-    # voice holds G sharp through the second half of the bar and the lower
-    # voice strikes it on the fourth beat, the second degree of F sharp minor,
-    # over the chord on G sharp that leads to its dominant in bar 10.
+    # AvoidDoubledLeadingTone: none. The rule reads the leading tone of the
+    # key in force in each bar, so the D sharp doubled in No. 6, bar 32, is
+    # the fifth of G sharp minor and the G sharp doubled in No. 12, bar 9, the
+    # second degree of F sharp minor. Read from the signature, each was marked.
     #
     # KeepOneVoiceMoving: two, each a dotted eighth where sixteenths have
     # been running. No. 2, bars 2 and 12: the last beat of the subject, under
@@ -258,10 +256,7 @@ describe HeadMusic::Style::Guide do
         13 => [["13:2:480"], ["13:2:480"]],
         14 => [["2:1:480"], ["2:1:480"]]
       },
-      AvoidDoubledLeadingTone: {
-        6 => [["32:1:000"], ["32:1:000"]],
-        12 => [["9:7:000"], ["9:10:000"]]
-      },
+      AvoidDoubledLeadingTone: {},
       AvoidDirectPerfectConsonances: {
         1 => [["1:4:480"], ["1:4:480"]],
         3 => [["4:3:240", "41:3:240"], ["4:3:240", "41:3:240"]],

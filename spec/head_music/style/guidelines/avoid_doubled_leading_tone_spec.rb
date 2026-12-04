@@ -124,6 +124,69 @@ describe HeadMusic::Style::Guidelines::AvoidDoubledLeadingTone do
     end
   end
 
+  # Bars 3 to 8 are in G major, which KeyFinder reads as a region between two
+  # in C major.
+  describe "the key in force" do
+    let(:regions) do
+      HeadMusic::Analysis::KeyFinder.new(flow, home: HeadMusic::Rudiment::Key.get("C major"), change_penalty: 0.5).regions
+    end
+
+    context "when a passage that has modulated doubles its own leading tone" do
+      let(:upper) { "c e g c'|f e d c|d ^f g b|a g ^f d|g b d ^f|g d ^f g|g d ^f2|g2 d2|e f g e|f d B d|c4|]" }
+      let(:lower) { "C2 E2|F,2 G,2|G,2 B,2|D2 D2|G,2 B,2|G,2 D2|G,2 ^F,2|G,2 B,2|C2 C2|F,2 G,2|C4|]" }
+
+      it "is read in C major, G major, and C major" do
+        expect(regions.map { |region| [region.bar_number, region.key.name] }).to eq [[1, "C major"], [3, "G major"], [9, "C major"]]
+      end
+
+      it "marks the note in each voice" do
+        expect(marked_positions).to eq [["7:3:000"], ["7:3:000"]]
+      end
+    end
+
+    context "when the piece's leading tone is doubled in the other key and again after the return" do
+      let(:upper) { "c e g c'|f e d c|d ^f g b|a g ^f d|b2 d ^f|g d ^f g|g d a2|g2 d2|e f g e|f d B2|c4|]" }
+      let(:lower) { "C2 E2|F,2 G,2|G,2 B,2|D2 D2|B,2 G,2|G,2 D2|G,2 ^F,2|G,2 B,2|C2 C2|F,2 B,2|C4|]" }
+
+      it "is read in C major, G major, and C major" do
+        expect(regions.map { |region| [region.bar_number, region.key.name] }).to eq [[1, "C major"], [3, "G major"], [9, "C major"]]
+      end
+
+      it "marks the doubling after the return and not the one in bar 5" do
+        expect(marked_positions).to eq [["10:3:000"], ["10:3:000"]]
+      end
+    end
+
+    context "when a two-bar passage ends on its dominant" do
+      let(:upper) { "c2 b2|d'4|]" }
+      let(:lower) { "E2 B,2|G,4|]" }
+
+      it "is read in its notated key" do
+        expect(marked_positions).to eq [["1:3:000"], ["1:3:000"]]
+      end
+    end
+
+    context "when the notated key is a mode with a minor third" do
+      let(:key) { "Ddor" }
+      let(:upper) { "a2 ^c'2|d'4|]" }
+      let(:lower) { "F2 ^C2|D4|]" }
+
+      it "reads the leading tone of the minor key on its tonic" do
+        expect(marked_positions).to eq [["1:3:000"], ["1:3:000"]]
+      end
+    end
+
+    context "when the notated key is a mode with a major third" do
+      let(:key) { "Gmix" }
+      let(:upper) { "d2 ^f2|g4|]" }
+      let(:lower) { "B,2 ^F,2|G,4|]" }
+
+      it "reads the leading tone of the major key on its tonic" do
+        expect(marked_positions).to eq [["1:3:000"], ["1:3:000"]]
+      end
+    end
+  end
+
   describe "stepping through in contrary motion (Example 10)" do
     context "when each voice steps to the note and on, one falling as the other rises" do
       let(:upper) { "d'2 c'2|b2 a2|]" }

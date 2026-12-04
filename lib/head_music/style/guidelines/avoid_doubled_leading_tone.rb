@@ -1,7 +1,7 @@
 # Module for style guidelines.
 module HeadMusic::Style::Guidelines; end
 
-# Both voices on the leading tone of the piece's key while a strong beat
+# Both voices on the leading tone of the key in force while a strong beat
 # sounds, in any octaves, whether struck there or held into it. "A doubling of
 # it is particularly to be avoided, for if the tendencies of both active tones
 # are fulfilled directly, parallel octaves will result. However, if both
@@ -13,7 +13,20 @@ module HeadMusic::Style::Guidelines; end
 # seventh degree in minor. Moving through is Example 10's: each voice reaches
 # the note by step and steps on the same way, one rising as the other falls.
 # A rest ends a line, so a note beside one is not passed through.
+#
+# The key in force is the key region KeyFinder reads in the bar where the note
+# begins, so a passage that has modulated is judged by its own leading tone.
+# The finder is told the piece begins and ends in its notated key, without
+# which a two-bar exercise that ends on its dominant reads in the dominant. A
+# mode, or a signature that names no key, counts as the major or minor key on
+# its tonic, by its third.
 class HeadMusic::Style::Guidelines::AvoidDoubledLeadingTone < HeadMusic::Style::Guideline
+  # Measured on Bach's fifteen inventions and this guideline's own examples,
+  # which agree from 0.4 to 0.8. At 0.3 a two-bar example changes key within
+  # itself, and at 1.0 the three bars of F♯ minor in Invention No. 12 stay in
+  # A major.
+  REGION_CHANGE_PENALTY = 0.5
+
   def marks
     return [] unless cantus_firmus
 
@@ -33,13 +46,30 @@ class HeadMusic::Style::Guidelines::AvoidDoubledLeadingTone < HeadMusic::Style::
   end
 
   def leading_tones(line)
-    line.notes.select { |note| note.pitch.spelling == leading_tone }
+    line.notes.select { |note| note.pitch.spelling == leading_tone_in(note.position.bar_number) }
   end
 
-  def leading_tone
-    @leading_tone ||= HeadMusic::Rudiment::Spelling.from_number_and_letter(
-      tonic_spelling.pitch_class.to_i - 1, tonic_spelling.letter_name.steps_down(1)
-    )
+  def leading_tone_in(bar_number)
+    @leading_tones ||= {}
+    @leading_tones[bar_number] ||= begin
+      tonic = key_in(bar_number).tonic_spelling
+      HeadMusic::Rudiment::Spelling.from_number_and_letter(tonic.pitch_class.to_i - 1, tonic.letter_name.steps_down(1))
+    end
+  end
+
+  def key_in(bar_number)
+    key_regions.reverse_each.find { |region| region.bar_number <= bar_number }.key
+  end
+
+  def key_regions
+    @key_regions ||= HeadMusic::Analysis::KeyFinder.new(
+      flow, home: home_key, change_penalty: REGION_CHANGE_PENALTY, window: 0
+    ).regions
+  end
+
+  def home_key
+    third = key_signature.scale_type.ascending_intervals.first(2).sum
+    HeadMusic::Rudiment::Key.get("#{tonic_spelling} #{(third == 3) ? :minor : :major}")
   end
 
   def on_strong_beat?(note, other)
