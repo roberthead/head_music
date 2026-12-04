@@ -179,6 +179,25 @@ describe HeadMusic::Style::Guidelines::KeepOneVoiceMoving do
     end
   end
 
+  describe "a change of meter" do
+    context "with quarters running from 3/4 into 4/4" do
+      let(:meter) { "3/4" }
+      let(:upper) { "c d e|f e d|[M:4/4] c d e f|g f e d|c d e f|c4|]" }
+      let(:lower) { "C D E|F E D|[M:4/4] C D E F|G F E D|C D E F|C4|]" }
+
+      it_behaves_like "no marks in either voice"
+    end
+
+    context "with a whole note in both voices before the meter changes to 3/4" do
+      let(:upper) { "c d e f|g f e d|c d e f|g4|[M:3/4] c d e|f e d|c d e|f e d|c3|]" }
+      let(:lower) { "C D E F|G F E D|C D E F|G4|[M:3/4] C D E|F E D|C D E|F E D|C3|]" }
+
+      it "marks the whole note in both voices" do
+        expect(marked_spans).to eq [["4:1:000 to 5:1:000"], ["4:1:000 to 5:1:000"]]
+      end
+    end
+  end
+
   describe "rests" do
     context "with both voices resting for two beats after a quarter" do
       let(:upper) { "e d z2|c d e f|e4|]" }

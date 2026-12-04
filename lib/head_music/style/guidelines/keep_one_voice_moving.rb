@@ -37,8 +37,7 @@ class HeadMusic::Style::Guidelines::KeepOneVoiceMoving < HeadMusic::Style::Guide
   end
 
   def final_approach?(span)
-    meter = span.first.meter
-    ticks_in([span.first, positions.last]) < meter.counts_per_bar * meter.ticks_per_count
+    ticks_in([span.first, positions.last]) < bar_ticks(span.first.bar_number)
   end
 
   def spans
@@ -55,8 +54,24 @@ class HeadMusic::Style::Guidelines::KeepOneVoiceMoving < HeadMusic::Style::Guide
   end
 
   def ticks_to(position)
-    meter = position.meter
-    ((position.bar_number - 1) * meter.counts_per_bar + position.count - 1) * meter.ticks_per_count + position.tick
+    ticks_before_bar(position.bar_number) + (position.count - 1) * position.meter.ticks_per_count + position.tick
+  end
+
+  # Bars are counted one at a time, since the meter may change between them.
+  def ticks_before_bar(bar_number)
+    @ticks_before_bar ||= Hash.new do |ticks, number|
+      ticks[number] = (number > first_bar_number) ? ticks[number - 1] + bar_ticks(number - 1) : 0
+    end
+    @ticks_before_bar[bar_number]
+  end
+
+  def first_bar_number
+    positions.first.bar_number
+  end
+
+  def bar_ticks(bar_number)
+    meter = flow.meter_at(bar_number)
+    meter.counts_per_bar * meter.ticks_per_count
   end
 
   def notes_sounding_between(earlier, later)
