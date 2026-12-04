@@ -9,9 +9,11 @@ module HeadMusic::Style::Guidelines; end
 # - at the very next attack: note against note, or "parallel octaves that may
 #   be formed by the addition of notes" (p. 47);
 # - a beat later or sooner, or with a single attack between, the first struck
-#   by both voices too: the open and the symmetrical parallels of Example 17,
-#   "the addition of intervening notes in a 2:1 version will not destroy the
-#   feeling of parallelism" (p. 47);
+#   by both voices too and the notes between in one voice only: the open and
+#   the symmetrical parallels of Example 17, "the addition of intervening
+#   notes in a 2:1 version will not destroy the feeling of parallelism"
+#   (p. 47). An interval that both voices strike between the two separates
+#   them, as it does note against note;
 # - on the next beat, from an interval off the beat with one attack between:
 #   "Parallel octaves and 5ths between part of one beat and the beginning of
 #   the next beat are to be avoided, although those between the second note of
@@ -34,7 +36,7 @@ class HeadMusic::Style::Guidelines::AvoidParallelPerfectWithinBar < HeadMusic::S
   # (p. 20, Example 3c). With a note between, it may have resolved.
   def unequal_fifths
     successive_pairs.select do |first, second|
-      fifth_of?(first, :diminished?) && fifth_of?(second, :perfect?) && !oblique?(first, second)
+      fifth_of?(first, :diminished?) && fifth_of?(second, :perfect?)
     end
   end
 

@@ -59,6 +59,14 @@ describe HeadMusic::Style::Guidelines::AvoidParallelPerfectWithinBar do
       expect(marks_for("e f g2|]", "C B, C,2|]")).to be_empty
     end
 
+    it "leaves a diminished fifth that moves to a sixth in similar motion" do
+      expect(marks_for("f a g2|]", "B, C E2|]")).to be_empty
+    end
+
+    it "leaves a diminished fourth that moves to an octave in similar motion" do
+      expect(marks_for("c e g2|]", "^G, E C2|]")).to be_empty
+    end
+
     it "leaves an augmented fourth that moves to a perfect fifth" do
       expect(marks_for("e B c2|]", "C F F2|]")).to be_empty
     end
@@ -157,6 +165,14 @@ describe HeadMusic::Style::Guidelines::AvoidParallelPerfectWithinBar do
       expect(marks_for("C D E F G4|]", "C,4 G,4|]", unit: "1/8")).to be_empty
     end
 
+    it "accepts them a beat before the barline and on the downbeat, with two notes between" do
+      expect(marks_for("z c d e|f4|]", "z C3|F4|]")).to be_empty
+    end
+
+    it "accepts fifths on successive beats where both voices strike another interval between" do
+      expect(marks_for("g e a f e2 d2|c8|]", "C G, D A, C2 B,2|C8|]", unit: "1/8")).to be_empty
+    end
+
     it "marks them a dotted quarter apart in 9/8, where that is the beat" do
       expect(marks_for("C D E F3 z3|]", "C,3 F,3 z3|]", meter: "9/8", unit: "1/8")).to eq ["1:1:000 to 1:7:000"]
     end
@@ -177,6 +193,10 @@ describe HeadMusic::Style::Guidelines::AvoidParallelPerfectWithinBar do
 
     it "accepts the octave at the second note of four, the least objectionable, as in d" do
       expect(marks_for("ECEF G4|]", "C,4 G,4|]", meter: "2/4", unit: "1/16")).to be_empty
+    end
+
+    it "accepts an octave that one voice strikes under a held note a whole beat before the next" do
+      expect(marks_for("c2 d2|]", "G, C/ E/ D2|]")).to be_empty
     end
 
     it "accepts an octave on one beat and another two beats on, a note between" do
