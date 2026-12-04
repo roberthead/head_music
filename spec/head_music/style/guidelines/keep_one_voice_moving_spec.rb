@@ -74,47 +74,112 @@ describe HeadMusic::Style::Guidelines::KeepOneVoiceMoving do
   end
 
   describe "the length of a halt" do
-    context "with both voices holding for one beat" do
+    context "with every attack one unit after the last" do
       let(:upper) { "e d c d|e4|]" }
       let(:lower) { "C B, A, B,|C4|]" }
 
       it_behaves_like "no marks in either voice"
     end
 
-    context "with both voices holding for a beat and a half" do
-      let(:upper) { "e3/2 d/ c d|e4|]" }
-      let(:lower) { "C2 A, B,|C4|]" }
+    context "with both voices holding for two units, a brief slackening" do
+      let(:upper) { "e d c2|d c B c|c4|]" }
+      let(:lower) { "C B, A,2|B, A, G, A,|C4|]" }
 
-      it "marks the span in both voices" do
-        expect(marked_spans).to eq [["1:1:000 to 1:2:480"], ["1:1:000 to 1:2:480"]]
-      end
+      it_behaves_like "no marks in either voice"
     end
 
-    context "with both voices holding for two beats inside the piece" do
-      let(:upper) { "e d c2|d c B c|c4|]" }
-      let(:lower) { "C B, A,2|B, A, G,2|C4|]" }
+    context "with both voices holding for three units" do
+      let(:upper) { "e d c d|e3 d|c B c d|c4|]" }
+      let(:lower) { "C B, A, B,|C3 B,|A, G, A, B,|C4|]" }
 
       it "marks the span in both voices" do
-        expect(marked_spans).to eq [["1:3:000 to 2:1:000"], ["1:3:000 to 2:1:000"]]
+        expect(marked_spans).to eq [["2:1:000 to 2:4:000"], ["2:1:000 to 2:4:000"]]
       end
 
       it "marks the note each voice holds" do
-        expect([upper_voice, lower_voice].map { |voice| pitches_marked_in(voice) }).to eq [[["C5"]], [["A3"]]]
+        expect([upper_voice, lower_voice].map { |voice| pitches_marked_in(voice) }).to eq [[["E5"]], [["C4"]]]
       end
     end
 
     context "with the notes of one voice changing under the other's halt" do
-      let(:upper) { "e d c2|d4|]" }
-      let(:lower) { "C B, A, z|B,4|]" }
+      let(:upper) { "e d c d|e3 d|e4|]" }
+      let(:lower) { "C B, A, B,|C z2 B,|C4|]" }
 
       it "marks the note that sounds in the span and not the ones around it" do
-        expect(pitches_marked_in(lower_voice)).to eq [["A3"]]
+        expect(pitches_marked_in(lower_voice)).to eq [["C4"]]
       end
     end
   end
 
+  describe "the unit of motion" do
+    context "with a half note in both voices where eighths have been running" do
+      let(:upper) { "e/ d/ c/ d/ e2|d/ c/ B/ c/ d/ c/ B/ c/|c4|]" }
+      let(:lower) { "C/ B,/ A,/ B,/ C2|B,/ A,/ G,/ A,/ B,/ A,/ G,/ A,/|C4|]" }
+
+      it "marks the half note, which quarters would have let pass" do
+        expect(marked_spans).to eq [["1:3:000 to 2:1:000"], ["1:3:000 to 2:1:000"]]
+      end
+    end
+
+    context "with eighths and quarters equally common" do
+      let(:upper) { "e/ d/ c d e-|e/ f7/2|]" }
+      let(:lower) { "C/ B,/ A, B, C-|C/ D7/2|]" }
+
+      it "takes the eighth for the unit, and marks three of them without a new note" do
+        expect(marked_spans).to eq [["1:4:000 to 2:1:480"], ["1:4:000 to 2:1:480"]]
+      end
+    end
+
+    context "with two voices that move in whole notes throughout" do
+      let(:upper) { "e4|d4|c4|d4|e4|]" }
+      let(:lower) { "C4|B,4|A,4|B,4|C4|]" }
+
+      it_behaves_like "no marks in either voice"
+    end
+
+    context "with a dotted eighth in both voices among sixteenths in 3/8" do
+      let(:meter) { "3/8" }
+      let(:unit) { "1/16" }
+      let(:upper) { "e d c d e d|c3 d c d|e6|]" }
+      let(:lower) { "C B, A, B, C B,|A,3 B, A, B,|C6|]" }
+
+      it "marks the span in both voices" do
+        expect(marked_spans).to eq [["2:1:000 to 2:2:240"], ["2:1:000 to 2:2:240"]]
+      end
+    end
+
+    context "with an eighth in both voices among sixteenths in 3/8" do
+      let(:meter) { "3/8" }
+      let(:unit) { "1/16" }
+      let(:upper) { "e d c d e d|c2 e d c d|e6|]" }
+      let(:lower) { "C B, A, B, C B,|A,2 C B, A, B,|C6|]" }
+
+      it_behaves_like "no marks in either voice"
+    end
+
+    context "with a dotted quarter in both voices among eighths in 9/8" do
+      let(:meter) { "9/8" }
+      let(:unit) { "1/8" }
+      let(:upper) { "e d c d e d c d e|d3 c d e d c d|e9|]" }
+      let(:lower) { "C B, A, B, C B, A, B, C|B,3 A, B, C B, A, B,|C9|]" }
+
+      it "marks the span in both voices" do
+        expect(marked_spans).to eq [["2:1:000 to 2:4:000"], ["2:1:000 to 2:4:000"]]
+      end
+    end
+
+    context "with a quarter in both voices among eighths in 9/8" do
+      let(:meter) { "9/8" }
+      let(:unit) { "1/8" }
+      let(:upper) { "e d c d e d c d e|d2 e c d e d c d|e9|]" }
+      let(:lower) { "C B, A, B, C B, A, B, C|B,2 C A, B, C B, A, B,|C9|]" }
+
+      it_behaves_like "no marks in either voice"
+    end
+  end
+
   describe "rests" do
-    context "with both voices resting for two beats" do
+    context "with both voices resting for two beats after a quarter" do
       let(:upper) { "e d z2|c d e f|e4|]" }
       let(:lower) { "C B, z2|A, B, C D|C4|]" }
 
@@ -124,11 +189,11 @@ describe HeadMusic::Style::Guidelines::KeepOneVoiceMoving do
     end
 
     context "with one voice resting while the other holds" do
-      let(:upper) { "e d c2|d c B c|c4|]" }
-      let(:lower) { "C B, z2|B, A, G,2|C4|]" }
+      let(:upper) { "e c3|d c B c|c4|]" }
+      let(:lower) { "C z3|B, A, G, A,|C4|]" }
 
       it "marks the span in both voices" do
-        expect(marked_spans).to eq [["1:3:000 to 2:1:000"], ["1:3:000 to 2:1:000"]]
+        expect(marked_spans).to eq [["1:2:000 to 2:1:000"], ["1:2:000 to 2:1:000"]]
       end
 
       it "marks no note in the voice that is silent" do
@@ -153,17 +218,17 @@ describe HeadMusic::Style::Guidelines::KeepOneVoiceMoving do
 
   describe "ties" do
     context "with a note tied through a beat on which nothing else is struck" do
-      let(:upper) { "e- e d c|e4|]" }
-      let(:lower) { "C2 B, A,|C4|]" }
+      let(:upper) { "e2- e d|c B c d|e4|]" }
+      let(:lower) { "C3 B,|A, G, A, B,|C4|]" }
 
       it "does not count the tied note as an attack" do
-        expect(marked_spans).to eq [["1:1:000 to 1:3:000"], ["1:1:000 to 1:3:000"]]
+        expect(marked_spans).to eq [["1:1:000 to 1:4:000"], ["1:1:000 to 1:4:000"]]
       end
     end
 
     context "with the same note struck again" do
-      let(:upper) { "e e d c|e4|]" }
-      let(:lower) { "C2 B, A,|C4|]" }
+      let(:upper) { "e2 e d|c B c d|e4|]" }
+      let(:lower) { "C3 B,|A, G, A, B,|C4|]" }
 
       it_behaves_like "no marks in either voice"
     end
@@ -185,53 +250,11 @@ describe HeadMusic::Style::Guidelines::KeepOneVoiceMoving do
     end
 
     context "with a halt just before the final arrival" do
-      let(:upper) { "e d c2|c4|]" }
-      let(:lower) { "C D E2|C4|]" }
+      let(:upper) { "e d c d|e d3|c4|]" }
+      let(:lower) { "C D E F|G F3|C4|]" }
 
       it "marks the halt, which the arrival does not excuse" do
-        expect(marked_spans).to eq [["1:3:000 to 2:1:000"], ["1:3:000 to 2:1:000"]]
-      end
-    end
-  end
-
-  describe "the beat of the meter" do
-    context "with a quarter held in both voices in 3/8, two beats" do
-      let(:meter) { "3/8" }
-      let(:unit) { "1/8" }
-      let(:upper) { "e d c|d2 c|d3|]" }
-      let(:lower) { "C B, A,|B,2 A,|B,3|]" }
-
-      it "marks the span in both voices" do
-        expect(marked_spans).to eq [["2:1:000 to 2:3:000"], ["2:1:000 to 2:3:000"]]
-      end
-    end
-
-    context "with an eighth held in both voices in 3/8, one beat" do
-      let(:meter) { "3/8" }
-      let(:unit) { "1/8" }
-      let(:upper) { "e d c|d e c|d3|]" }
-      let(:lower) { "C B, A,|B, C A,|B,3|]" }
-
-      it_behaves_like "no marks in either voice"
-    end
-
-    context "with a dotted quarter held in both voices in 9/8, one beat" do
-      let(:meter) { "9/8" }
-      let(:unit) { "1/8" }
-      let(:upper) { "e3 d3 c B c|d9|]" }
-      let(:lower) { "C3 B,3 A, G, A,|B,9|]" }
-
-      it_behaves_like "no marks in either voice"
-    end
-
-    context "with a half held in both voices in 9/8, a beat and a third" do
-      let(:meter) { "9/8" }
-      let(:unit) { "1/8" }
-      let(:upper) { "e3 d4 B c|d9|]" }
-      let(:lower) { "C3 B,4 G, A,|B,9|]" }
-
-      it "marks the span in both voices" do
-        expect(marked_spans).to eq [["1:4:000 to 1:8:000"], ["1:4:000 to 1:8:000"]]
+        expect(marked_spans).to eq [["2:2:000 to 3:1:000"], ["2:2:000 to 3:1:000"]]
       end
     end
   end

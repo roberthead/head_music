@@ -52,7 +52,7 @@ GUIDE_ITEM_STRINGS = [
   ["FrequentDirectionChanges", {}, "Change melodic direction frequently."],
   ["ImitativeOpening", {offset: nil, kind: nil, transposition: [1, 4, 5, 8], changes: []}, "Open in imitation: the second voice to enter should begin with the first voice's opening."],
   ["IndependentTextures", {}, "Give the voices different textures; they may share one species texture for no more than two bars."],
-  ["KeepOneVoiceMoving", {}, "Keep one voice moving; more than a beat passes here without a new note in either voice."],
+  ["KeepOneVoiceMoving", {}, "Keep one voice moving: both voices pause here for more than twice the usual distance between one new note and the next."],
   ["LargeLeaps", {violation_key: "guidelines.large_leaps.violations.fux_cantus_firmus", minimum: :perfect_fourth, descending: {minimum: :perfect_fourth, forbidden: :minor_sixth}, recovery: [:consonant_triad, :opposite_step]}, "Recover large leaps by step in the opposite direction."],
   ["LargeLeaps", {minimum: :perfect_fourth, recovery: [:consonant_triad, :any_step, :repetition, :opposite_leap_within]}, "Recover leaps by step, repetition, opposite direction, or spelling triad."],
   ["LimitOctaveLeaps", {}, "Use a maximum of one octave leap."],
