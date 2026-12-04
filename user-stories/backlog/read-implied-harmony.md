@@ -4,47 +4,89 @@ metadata:
   activated_at:
   planned_at:
   finished_at:
-  updated_at:   2026-11-29T17:20:09-08:00
+  updated_at:   2026-12-04T15:03:00-08:00
 -->
 
 # Story: Read Implied Harmony
 
 ## Summary
 
-AS a consumer of the gem analyzing two-voice tonal writing
-I WANT the chord each beat implies, read through its passing and neighbor tones
-SO THAT guidelines can ask about chord tones, progressions, and harmonic sequences instead of inferring them from intervals
+AS a student whose two-voice counterpoint is graded as `eighteenth_century_counterpoint`
+I WANT a dissonance judged essential or unessential by the chord my two lines imply, read in the key in force
+SO THAT a chord tone reached by step is not marked as a fault, and a wrong note is never excused just because it was reached and left by leap
 
 ## Acceptance Criteria
 
-- An analysis class answers, for a span of a two-voice flow, the chord implied and which sounding notes are chord tones
-- It reduces nonharmonic tones first and chooses a harmonic rhythm; planning decides how, with sources
-- Measured on the four invention fixtures: the share of beats it names, against the 10% `Sonority` names today
-- `EighteenthCenturyDissonanceTreatment` reads "chord tone" from it in place of "reached and left by leap", and the named Bach exceptions it explains are removed from the spec one by one
-- `SequenceFinder` can report a harmonic sequence by root motion
+### The reader
+
+- An analysis class answers, for each beat of a two-voice flow, the chord implied there and which sounding notes are its chord tones, read in the local key that `KeyFinder` finds with `home:` set to the notated key
+- Where the notes allow more than one chord, it says so instead of choosing one; a consumer never marks a note on a guess
+- Its chord vocabulary is the one `Guideline::ChordOutline` holds (the major, minor, and diminished triads; the dominant, minor, half-diminished, and diminished seventh chords), moved to `Analysis` if both need it
+- It agrees with the reference analysis chosen before planning (see Open decisions), pinned by bar; each disagreement is read and named in the spec
+- Across the fifteen whole inventions, the beats it names and the beats it leaves ambiguous are pinned for each piece
+
+### The first consumer
+
+- `EighteenthCenturyDissonanceTreatment` takes its essential intervals from the reader in place of "each note reached and left by leap"
+- Its marks on the fifteen inventions are counted before the change and after it; every mark that disappears is read in the score and found to be a chord tone, and every mark that appears is read and named
+- No example its guideline spec marks today becomes explained: an unresolved dissonance in a student's line stays marked, whatever chord could be built around it
+- The refusal of essential intervals on strong beats is kept or changed by the decision recorded below
+
+### Close
+
 - CHANGELOG entry under Unreleased
 
 ## Notes
 
-Proposed on 2026-11-28 by the planners of [free-species-with-sequence-guide](../done/free-species-with-sequence-guide.md) and [eighteenth-century-two-voice-counterpoint-guide](../done/eighteenth-century-two-voice-counterpoint-guide.md), which both stopped at the same wall.
+Proposed on 2026-11-28 by the planners of [free-species-with-sequence-guide](../done/free-species-with-sequence-guide.md) and [eighteenth-century-two-voice-counterpoint-guide](../done/eighteenth-century-two-voice-counterpoint-guide.md), which both stopped at the same wall. Revised on 2026-12-04, after [eighteenth-century-background-craft](../done/eighteenth-century-background-craft.md) committed all fifteen inventions whole.
 
-### The measurements that deferred it
+### Why it matters
 
-- `Sonority` names a triad or seventh chord in 19 of 190 beats of the four invention fixtures, in 43 after dropping nonharmonic tones, and two beats in a row 23 times in 189.
-- For sequences: a chord for 1 of 63 statements, 18 of 126 half statements, 38 of 252 quarter statements.
+Kennan's fourth principle is "The lines must imply a good harmonic succession" (p. 18), and his definition of the dissonance the guide grades rests on it: "An essential interval is one in which both notes belong to the harmony implied" (p. 30). The guide reads neither. It stands in for "belongs to the harmony" with a shape, a note reached and left by leap, which is wrong in both directions: a chord tone in a stepwise line is marked (No. 1, bar 8: C5 over D4, the seventh of V of G, with both voices moving by step), and a wrong note leapt to and from anywhere but a strong beat is excused whenever the interval is a fourth, a minor seventh, or a major second.
 
-Two voices spell harmony through passing tones, so a progression rule has nothing to stand on until this exists.
+### Measured on 2026-12-04, at `fc4dd6a6`
 
-### What waits on it
+Scratch scripts over the fifteen committed inventions (No. 1 from `music_xml/bach_invention_01.head_music.musicxml`, the rest from `kern/bach_invention_NN.krn`). A beat is one of `Meter#beats_per_bar`; its notes are every note of either voice that sounds during it. The reduction is crude: it drops a note that starts inside the beat and is reached and left by step.
 
-- Bach's named exceptions under the dissonance guideline: the seventh of V of G in Invention 1 bar 8, compound lines (Invention 1 bar 21, Invention 8 bars 15, 19, 22), the pedal trill in Invention 4 bars 29-33
-- Pedal points, the six-four rules, and progressions
-- Harmonic sequences, such as a bass falling by fifths under a two-note model, which the melodic finder refuses
-- The suspension chain (7-6) as a contrapuntal sequence, which needs the two voices read as one pattern
+| | Beats | Share |
+| --- | ---: | ---: |
+| `Sonority` names a triad or seventh chord | 259 of 1677 | 15% |
+| The same after the crude reduction | 544 | 32% |
+| Three or more pitch classes | 1500 | 89% |
+| Two or fewer after the crude reduction | 664 | 40% |
+| Named, and the beat before named too | 142 | |
 
-### Size
+The pieces differ widely: `Sonority` names no beat of Nos. 1, 5, and 9 and 78 of the 100 in No. 13. Two things follow. Most beats hold too many notes rather than too few (No. 1: 84 of 88 beats hold three or more pitch classes, and none spells a chord), so the reduction is the work. And two in five beats keep two pitch classes or fewer after it, so the reader infers a chord from the key and its neighbors, choosing among candidates as `KeyFinder` chooses among keys, rather than looking one up.
 
-Large and open-ended. Planning should cut a first slice, probably chord tones by the beat on the four fixtures.
+The story first stated these on the four fixtures of that time: 19 of 190 beats named, 43 after reduction, 23 consecutive pairs in 189. The definitions behind those numbers were not recorded.
+
+`EighteenthCenturyDissonanceTreatment` marks Bach 114 times in the fifteen inventions, upper and lower voice together. The spec pins five of them, all in No. 1 (bar 8 in both voices, bar 21); the background craft story left reading the other fourteen inventions "a story of its own". Those 109 marks are this story's before-count, not a list to clear: many will be compound lines, pedal points, and ornaments the fixtures leave out, which a chord reader does not explain.
+
+### What exists to build on
+
+- `Analysis::KeyFinder` with `home:` and `regions`, the local key used by `AvoidDoubledLeadingTone` (`change_penalty: 0.5`, `window: 0`)
+- `Guideline::ChordOutline`, the eighteenth-century chord vocabulary, complete or not; Kennan's Example 20 rules out the major seventh chord and stacked fourths and fifths
+- `Guideline::DissonanceFigures` (passing, neighbor, escape, anticipation, double neighbor), `Guideline::Phrases`, and `Position#strength`
+- `Analysis::Sonority` names complete chords only; nothing in `lib` reads a Roman numeral or a chord's degree in a key
+
+### What else waits on it
+
+Each is a follow-up, not this story's scope, unless Open decision 2 brings the first into it:
+
+- `AvoidParallelPerfectWithinBar` does not build Kennan's Example 19 on p. 47, consecutive fifths whose second is unessential, which "may be used freely": telling an unessential note needs the implied chord. Three marks on Bach today (Nos. 6 bar 30, 13 bar 13, 14 bar 2).
+- `AvoidDoubledLeadingTone` misses the leading tone of a tonicization shorter than a bar.
+- `OutlineChordsWithLeaps` judges a run of leaps three notes at a time, so C E G B D passes though the whole outlines a ninth chord.
+- Harmonic sequences in `SequenceFinder`, such as a bass falling by fifths under a two-note model, which the melodic finder refuses. It needs chord roots over runs of spans, and its quality rests on a reader that only this story can measure.
+- Progressions, harmonic rhythm, the six-four chord, and pedal points (Kennan pp. 24-27, 42).
+
+The 7-6 suspension chain, listed here before, does not wait on this story: it is a pattern of intervals across both voices and needs no chord names.
+
+### Open decisions, to settle before planning
+
+1. **The reference analysis.** Counting the beats the reader names measures how much it covers, not whether it is right: a reader that names every beat scores 100%. The criteria need analyses made by someone else to agree with.
+2. **Whether Example 19 on p. 47 is a second consumer in this slice.**
+3. **The strong-beat refusal.** Since 2026-11-29 an essential interval is refused on a strong beat. Kennan says essential intervals "occur most often on the beat" (p. 30), but that sentence is mostly about consonances; his chart calls the dissonant ones infrequent. Keep the refusal, or let the reader's chord decide on strong beats too.
+4. **The reader's answer.** A chord as root, quality, and inversion, or also its degree in the local key (V7 of G). The degree is what progressions and Kennan's cadence formulas (p. 27) need; root, quality, and inversion are all the dissonance guideline needs.
 
 ## Implementation Plan
 
