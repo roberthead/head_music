@@ -159,6 +159,11 @@ describe HeadMusic::Analysis::RomanNumeral do
       expect({numeral(5, :major_triad) => true}[numeral(5, :major_triad)]).to be true
     end
 
+    it "is one value however its key is named: C is C major" do
+      short, long = numeral(5, :major_triad, "C"), numeral(5, :major_triad, "C major")
+      expect([short == long, short.eql?(long), short.hash == long.hash, short.key]).to eq [true, true, true, long.key]
+    end
+
     it "differs by inversion, by key, and by what it is applied to" do
       chord = numeral(5, :major_triad)
       others = [numeral(5, :major_triad, inversion: 1), numeral(5, :major_triad, "G major"), numeral(5, :major_triad, applied_to: "V")]

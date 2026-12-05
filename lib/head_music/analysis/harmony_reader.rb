@@ -5,8 +5,8 @@ module HeadMusic::Analysis; end
 # beat, naming its chord as a RomanNumeral in the key region KeyFinder reads
 # in the beat's bar.
 #
-# +home:+ is the key the flow is known to begin and end in, by default the
-# one its signature is written for. Every voice is read, and the one lowest
+# +home:+ is the key the flow is known to begin and end in, a Key or its
+# name, by default the one its signature is written for. Every voice is read, and the one lowest
 # on average is the bass; +voices:+ narrows the reading to some of them. A
 # single voice has no bass, so its chords are in root position.
 class HeadMusic::Analysis::HarmonyReader
@@ -23,7 +23,8 @@ class HeadMusic::Analysis::HarmonyReader
 
     @flow = flow
     @voices = voices
-    @home = home || HeadMusic::Rudiment::Key.for_signature(flow.key_signature)
+    @home = home ? HeadMusic::Rudiment::Key.get(home) : HeadMusic::Rudiment::Key.for_signature(flow.key_signature)
+    raise ArgumentError, "home: must be a major or minor Key or its name, not #{home.inspect}" unless @home.tonic_spelling
   end
 
   # One for each beat, in order.

@@ -13,14 +13,15 @@ class HeadMusic::Analysis::HarmonyReader
     def initialize(beats)
       @beats = beats
       @lines = Lines.new(beats)
+      @weights = {}
     end
 
     # Twelve weights, by pitch class number; all zero in a silent beat.
     def weights(beat)
-      beats.notes_in(beat).each_with_object(Array.new(12, 0.0)) do |note, weights|
+      @weights[beat.index] ||= beats.notes_in(beat).each_with_object(Array.new(12, 0.0)) do |note, weights|
         weight = weight(note, beat)
         note.pitches.each { |pitch| weights[pitch.to_i % 12] += weight }
-      end
+      end.freeze
     end
 
     def spellings(beat)

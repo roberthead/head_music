@@ -9,9 +9,9 @@ class HeadMusic::Analysis::HarmonyReader
   # the six-four has few uses (Kennan, pp. 24-26).
   class Fit
     ABSENCE_COSTS = %i[absent_root_cost absent_third_cost absent_fifth_cost absent_seventh_cost].freeze
-    BASS_BONUSES = %i[bass_on_root_bonus bass_on_third_bonus].freeze
     FIFTH = 2
     SEVENTH = 3
+    BASS_BONUSES = {0 => :bass_on_root_bonus, 1 => :bass_on_third_bonus}.freeze
 
     def initialize(weights, bass_number: nil, bass_weight: 0.0)
       @weights = weights
@@ -42,8 +42,7 @@ class HeadMusic::Analysis::HarmonyReader
       member = chord.pitch_class_numbers.index(@bass_number)
       return -TUNING[:six_four_cost] if member == FIFTH && chord.triad?
 
-      bonus = BASS_BONUSES[member || SEVENTH]
-      bonus ? TUNING[bonus] : 0.0
+      TUNING.fetch(BASS_BONUSES[member], 0.0)
     end
   end
 end

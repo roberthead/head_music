@@ -1,10 +1,11 @@
 class HeadMusic::Analysis::HarmonyReader
-  # Every constant the reader is tuned by. Measured at b26478d1 on Kennan's
-  # printed analyses (harmony_reader_kennan_spec), the DCML annotations of
-  # Bach's suites (harmony_reader_dcml_spec), and the fifteen inventions. The
-  # margin is where the leading chord stops being a coin toss: in eight DCML
-  # movements it is the annotators' triad in 54% of the beats under 0.15 and
-  # in 69% of those from 0.15 to 0.2; in the eight held out, 56% and 76%.
+  # Every constant the reader is tuned by. The values were set in e6c2a585 on
+  # Kennan's printed analyses (harmony_reader_kennan_spec), the DCML
+  # annotations of Bach's suites (harmony_reader_dcml_spec), and the fifteen
+  # inventions, and measured again at 767bc250. The margin is where the
+  # leading chord stops being a coin toss: in eight DCML movements it is the
+  # annotators' triad in 54% of the beats under 0.15 and in 62% of those from
+  # 0.15 to 0.2; in the eight held out, 57% and 71%.
   TUNING = {
     # What a beat's notes weigh.
     weight_begun_inside_the_beat: 0.4,

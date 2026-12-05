@@ -41,8 +41,15 @@ describe HeadMusic::Analysis::HarmonyReader do
       expect(described_class.new(flow, home: home).home).to equal home
     end
 
-    it "must be a major or minor key" do
-      expect { described_class.new(flow, home: "G major").key_regions }.to raise_error ArgumentError, /home: must be a major or minor Key/
+    it "is the key it is given by name" do
+      expect(described_class.new(flow, home: "G major").home).to equal HeadMusic::Rudiment::Key.get("G major")
+    end
+
+    it "must be a major or minor key, and is refused before anything is read" do
+      ["Q major", "G dorian", 3, HeadMusic::Rudiment::KeySignature.get("G major")].each do |home|
+        expect { described_class.new(flow, home: home) }.to raise_error ArgumentError
+      end
+      expect { described_class.new(flow, home: "Q major") }.to raise_error ArgumentError, /home: must be a major or minor Key or its name, not "Q major"/
     end
   end
 

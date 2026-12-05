@@ -18,7 +18,7 @@ class HeadMusic::Analysis::RomanNumeral < Data.define(:degree, :quality, :invers
 
   def initialize(degree:, quality:, key:, inversion: 0, applied_to: nil)
     quality = quality.to_sym if quality.respond_to?(:to_sym)
-    key = HeadMusic::Rudiment::Key.get(key) unless key.nil?
+    key = HeadMusic::Rudiment::Key.get(HeadMusic::Rudiment::Key.get(key).name) unless key.nil?
     super
     validate
   end
