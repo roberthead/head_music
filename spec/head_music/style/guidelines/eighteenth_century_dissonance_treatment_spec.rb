@@ -364,15 +364,18 @@ describe HeadMusic::Style::Guidelines::EighteenthCenturyDissonanceTreatment do
       it_behaves_like "no marks in either voice"
     end
 
-    context "with a fourth between two broken chords" do
-      let(:upper) { "e g d'2|]" }
+    # "The essential 4th is acceptable because the implied harmony ... is felt
+    # to be in root position from the time the root is first heard in the
+    # bass" (p. 32).
+    context "with a fourth in a chord whose root the lower voice has sounded" do
+      let(:upper) { "b g d'2|]" }
       let(:lower) { "G, D B,2|]" }
 
       it_behaves_like "no marks in either voice"
     end
 
-    context "with a fourth between two broken chords on a strong beat" do
-      let(:upper) { "z e g d'|b4|]" }
+    context "with that fourth on a strong beat" do
+      let(:upper) { "z b g d'|b4|]" }
       let(:lower) { "z G, D B,|G,4|]" }
 
       it "marks both voices" do
@@ -380,26 +383,128 @@ describe HeadMusic::Style::Guidelines::EighteenthCenturyDissonanceTreatment do
       end
     end
 
-    context "with a minor seventh between two broken chords" do
+    context "with a fourth in a chord whose root the lower voice has not sounded" do
+      let(:upper) { "f g d'2|]" }
+      let(:lower) { "A, D B,2|]" }
+
+      it "marks both voices" do
+        expect(marked_positions).to eq [["1:2:000"], ["1:2:000"]]
+      end
+    end
+
+    context "with a fourth whose root the lower voice sounds only after it" do
+      let(:upper) { "g c' e'2|]" }
+      let(:lower) { "E G/2 C/2 C2|]" }
+
+      it "marks both voices" do
+        expect(marked_positions).to eq [["1:2:000"], ["1:2:000"]]
+      end
+    end
+
+    context "with a fourth whose root the lower voice sounded before another chord came between" do
+      let(:upper) { "e d g c'|e'4|]" }
+      let(:lower) { "C B, E G|C4|]" }
+
+      it "marks both voices" do
+        expect(marked_positions).to eq [["1:4:000"], ["1:4:000"]]
+      end
+    end
+
+    # C over G after A minor: the seventh and third of vi, or the tonic
+    # six-four.
+    context "with a fourth on a beat that may be either of two chords" do
+      let(:upper) { "c' c b2|]" }
+      let(:lower) { "A, G B,2|]" }
+
+      it "marks both voices, no chord standing out" do
+        expect(marked_positions).to eq [["1:2:000"], ["1:2:000"]]
+      end
+    end
+
+    # E over G is no part of the G major chord the fourth would belong to.
+    context "with a fourth between leaping notes that spell no one chord" do
+      let(:upper) { "e g d'2|]" }
+      let(:lower) { "G, D B,2|]" }
+
+      it "marks both voices, the leaps explaining nothing" do
+        expect(marked_positions).to eq [["1:2:000"], ["1:2:000"]]
+      end
+    end
+
+    # "Very rarely, the major 2nd and the minor 7th may occur as essential
+    # intervals in 2:1, providing that the other members of the implied
+    # seventh chord precede or follow closely (Example 13)" (p. 44).
+    context "with a minor seventh whose chord the next beat completes" do
       let(:upper) { "c' f d2|]" }
       let(:lower) { "E G, B,2|]" }
 
       it_behaves_like "no marks in either voice"
     end
 
-    context "with a major second between two broken chords" do
-      let(:upper) { "c' g e2|]" }
-      let(:lower) { "A, F C2|]" }
+    context "with the major second of Example 13a, V becoming V4/2" do
+      let(:upper) { "B/2 d/2 G/2 B/2 c2|]" }
+      let(:lower) { "G, F, E,2|]" }
+
+      it "is explained already by the bass, which passes by step" do
+        expect(marked_positions).to eq [[], []]
+      end
+    end
+
+    context "with the minor seventh of Example 13b, ii7, begun on a weak beat" do
+      let(:upper) { "e c/2 A/2 d/2 c/2 B|c4|]" }
+      let(:lower) { "C D F G|C4|]" }
 
       it_behaves_like "no marks in either voice"
     end
 
-    context "with a fourth one of whose notes is reached by step" do
-      let(:upper) { "f g d'2|]" }
-      let(:lower) { "A, D B,2|]" }
+    # He prints no meter, and his seventh stands on the first beat printed.
+    context "with the minor seventh of Example 13b on a strong beat" do
+      let(:upper) { "c/2 A/2 d/2 c/2 B2|]" }
+      let(:lower) { "D F G2|]" }
+
+      it "marks both voices" do
+        expect(marked_positions).to eq [["1:1:000"], ["1:1:000"]]
+      end
+    end
+
+    # Invention No. 1, bar 8, beat 4: each voice steps to its note and leaps
+    # from it.
+    context "with the seventh of a dominant seventh chord reached by step in both voices" do
+      let(:upper) { "d2 d/2 f/2 g/2 f/2|c4|]" }
+      let(:lower) { "G,2 B, F/2 G/2|C4|]" }
+
+      it_behaves_like "no marks in either voice"
+    end
+
+    # C E G over F A C is a major seventh chord, no harmony of the style
+    # (p. 13, Example 20). G over F alone would be the dominant seventh, none
+    # of whose other members sounds.
+    context "with a major second between the broken chords of a major seventh chord" do
+      let(:upper) { "c' g e2|]" }
+      let(:lower) { "A, F C2|]" }
 
       it "marks both voices" do
         expect(marked_positions).to eq [["1:2:000"], ["1:2:000"]]
+      end
+    end
+
+    context "with a seventh under a chord it is no part of, leapt to and from in both voices" do
+      let(:upper) { "e/2 c/2 e/2 c/2 e2|]" }
+      let(:lower) { "E,/4 C/4 E,/4 C/4 E,/4 C/4 D,/4 C/4 C,2|]" }
+
+      it "marks both voices" do
+        expect(marked_positions).to eq [["1:2:480"], ["1:2:480"]]
+      end
+    end
+
+    context "with a third voice that belongs to another chord" do
+      let(:flow) do
+        HeadMusic::Notation::ABC.parse("X:1\nM:4/4\nL:1/4\nK:C\nV:upper\nb g d'2|]\nV:lower\nG, D B,2|]\nV:third\nE4|]\n")
+      end
+      let(:lower_voice) { flow.voices[1] }
+
+      it "reads the harmony of the two voices it judges" do
+        expect(marked_positions).to eq [[], []]
       end
     end
 

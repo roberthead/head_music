@@ -11,8 +11,10 @@ module HeadMusic::Style::Guidelines; end
 #
 # A tritone is never a dissonance here, though a phrase that stops on one has
 # resolved nothing (p. 20). Nor, off the strong beat, is a fourth, minor
-# seventh, or major second between notes each reached and left by leap
-# (pp. 32, 44). A rest ends a phrase, and no figure reaches across one.
+# seventh, or major second that is essential: both notes belong to the chord
+# HarmonyReader reads in the beat, under the conditions EssentialInterval
+# holds (pp. 30, 32, 44). A rest ends a phrase, and no figure reaches across
+# one.
 class HeadMusic::Style::Guidelines::EighteenthCenturyDissonanceTreatment < HeadMusic::Style::Guideline
   include HeadMusic::Style::Guideline::VoicePairDissonance
 
@@ -94,23 +96,17 @@ class HeadMusic::Style::Guidelines::EighteenthCenturyDissonanceTreatment < HeadM
   end
 
   def essential_interval?(sounding, position)
-    return false if position.strong? || sounding.any? { |note| !leapt_to_and_from?(note) }
+    return false if position.strong?
 
     interval = HeadMusic::Analysis::DiatonicInterval.new(*sounding.map(&:pitch).sort)
     quality = ESSENTIAL_INTERVALS[interval.simple_number]
-    !quality.nil? && interval.public_send(quality)
+    !quality.nil? && interval.public_send(quality) && essential_intervals.essential?(sounding, position)
   end
 
-  # A note struck again is reached as its first sounding was and left as its
-  # last is. A missing neighbor is not a step.
-  def leapt_to_and_from?(note)
-    [:preceding, :following].none? { |side| step_between?(note, beyond_repetition(note, side)) }
-  end
-
-  def beyond_repetition(note, side)
-    neighbor = send(side, note)
-    neighbor = send(side, neighbor) while neighbor && neighbor.pitch == note.pitch
-    neighbor
+  def essential_intervals
+    @essential_intervals ||= HeadMusic::Style::Guideline::EssentialInterval.new(
+      HeadMusic::Analysis::HarmonyReader.new(flow, voices: [voice, companion])
+    )
   end
 
   def step_between?(first, second)

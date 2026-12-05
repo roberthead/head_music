@@ -51,19 +51,19 @@ describe HeadMusic::Style::Guide do
   # Every dissonance the guideline cannot explain in the seven passages, upper
   # voice then lower.
   #
-  # No. 1, bar 8, beat 4: D5 then C5 over C4 then D4. The lower voice's C4 is
-  # a neighbor between two D4s, and returns under C5, the seventh of the
-  # dominant of G: an essential seventh in a line that moves by step. The gem
-  # names no chord.
+  # No. 1, bar 8, beat 4, is no longer among them: D5 then C5 over C4 then
+  # D4, each voice stepping to its note and leaping from it. HarmonyReader
+  # names the beat V4/2 in G major, and the four notes are its root and its
+  # seventh, with A4 beside them: an essential second and seventh.
   #
   # No. 1, bar 21: C5 over G3, leapt to from D4 and left for F4 before the B4
   # it resolves to. A compound line, the fourth over the dominant resolving in
-  # its upper strand.
+  # its upper strand. The reader names the beat V7, and C5 is no part of it.
   #
   # No. 4, bar 17: F4 over C2, the fixture's last note. It anticipates the F4
   # of bar 18, which the fixture stops short of.
   unexplained = {
-    "No. 1" => [%w[8:4:000 8:4:480 21:4:240], %w[8:4:000 8:4:480]],
+    "No. 1" => [%w[21:4:240], []],
     "No. 4, opening" => [%w[17:3:240], []]
   }
 
@@ -110,25 +110,25 @@ describe HeadMusic::Style::Guide do
 
     # The direct fifth is the one into bar 2, named with the background craft
     # below.
-    it "faults nothing but the dissonances named above and one direct fifth" do
-      faults = [guidelines::EighteenthCenturyDissonanceTreatment, guidelines::AvoidDirectPerfectConsonances]
+    it "faults nothing but the dissonance named above, in the upper voice, and one direct fifth" do
+      direct = guidelines::AvoidDirectPerfectConsonances
 
-      expect(voices.map { |voice| faulted_guidelines(voice) }).to eq [faults, faults]
+      expect(voices.map { |voice| faulted_guidelines(voice) }).to eq [[guidelines::EighteenthCenturyDissonanceTreatment, direct], [direct]]
     end
 
     # What the guide is for: species rules mark Bach's accented dissonances
     # throughout.
-    it "marks three notes of the upper voice where free species treatment marks more than forty" do
+    it "marks one note of the upper voice where free species treatment marks more than forty" do
       upper = voices.first
 
       expect(marked_positions(guidelines::FreeDissonanceTreatment, upper).length).to be > 40
-      expect(marked_positions(guidelines::EighteenthCenturyDissonanceTreatment, upper).length).to eq 3
+      expect(marked_positions(guidelines::EighteenthCenturyDissonanceTreatment, upper).length).to eq 1
     end
 
-    it "spreads those three marks over its twenty-two bars" do
+    it "spreads that mark over its twenty-two bars" do
       fitness = assess(guidelines::EighteenthCenturyDissonanceTreatment, voices.first).fitness
 
-      expect(fitness).to be_within(0.001).of(HeadMusic::PENALTY_FACTOR**(3 / 2.2))
+      expect(fitness).to be_within(0.001).of(HeadMusic::PENALTY_FACTOR**(1 / 2.2))
     end
   end
 
@@ -281,6 +281,92 @@ describe HeadMusic::Style::Guide do
           marks = voices_of(read[number]).map { |voice| marked_positions(guidelines.const_get(item), voice) }
 
           expect(marks).to eq marked.fetch(number, [[], []])
+        end
+      end
+    end
+
+    # EighteenthCenturyDissonanceTreatment marks the fifteen 102 times, upper
+    # voice and lower together. It marked them 114 times while a fourth, minor
+    # seventh, or major second off the strong beat was excused by its leaps,
+    # each note reached and left by one. Now HarmonyReader's chord excuses it.
+    #
+    # 27 marks went, each read in the score and found between two chord
+    # tones: the seconds and sevenths of a dominant seventh chord in No. 1,
+    # bar 8; No. 9, bar 22; No. 12, bars 10, 13, and 14; No. 14, bar 8; and
+    # No. 15, bar 10; and fourths over a bass that has sounded the root in
+    # No. 5, bar 23; No. 6, bar 29; No. 10, bar 14; No. 13, bar 6; and No. 14,
+    # bars 6, 8, 16, and 17.
+    #
+    # 15 came, each between notes that leap, named below by where it begins:
+    #
+    # - No. 8, bars 20, 24, and 25, in both voices: a compound line. The lower
+    #   voice strikes D4, D3, or C3 again and again, and beneath it a second
+    #   strand moves by step, E3 between two F3s, A2 from G2 to B flat 2, G2
+    #   from F2 to A2. The note between is a seventh or a fourth under the
+    #   upper voice, and no part of the chord the reader names.
+    # - No. 7, bar 16: E5 over the dominant pedal B2, a tonic six-four above
+    #   it. The reader names the beat V.
+    # - No. 6, bar 12: E4 over B3, where the bass has climbed E3, G sharp 3,
+    #   B3. No. 12, bar 5, twice in both voices: E5 over F sharp, the seventh
+    #   of vi7, all four of whose notes sound. No. 13, bar 22, in both voices:
+    #   A4 over E3 in a broken A minor chord whose root the bass never
+    #   sounds. In each the reader finds two chords and names neither, so
+    #   nothing is excused.
+    # - No. 12, bar 16: G4 over A2, the seventh of the dominant seventh of D,
+    #   which the reader names in the beat before and takes for the tonic
+    #   here. A misreading.
+    #
+    # The 86 others outside No. 1 have not been read.
+    describe "the dissonances left unexplained" do
+      counts = {
+        1 => [1, 0], 2 => [1, 1], 3 => [8, 6], 4 => [5, 2], 5 => [0, 0], 6 => [3, 2], 7 => [4, 0], 8 => [6, 6],
+        9 => [1, 1], 10 => [0, 0], 11 => [0, 0], 12 => [4, 3], 13 => [8, 5], 14 => [6, 0], 15 => [16, 13]
+      }
+      newly_marked = {
+        6 => [%w[12:3:240], []],
+        7 => [%w[16:2:000], []],
+        8 => [%w[20:2:480 24:2:480 25:2:480]] * 2,
+        12 => [%w[5:8:000 5:11:000 16:5:240], %w[5:8:000 5:11:000]],
+        13 => [%w[22:3:480]] * 2
+      }
+      released = {
+        1 => [%w[8:4:000 8:4:480]] * 2,
+        5 => [[], %w[23:1:240]],
+        6 => [%w[29:3:000]] * 2,
+        9 => [%w[22:2:000]] * 2,
+        10 => [[], %w[14:3:000]],
+        12 => [%w[10:12:000 13:4:240 14:4:240]] * 2,
+        13 => [[], %w[6:3:240]],
+        14 => [%w[8:2:480 16:4:720 17:4:720], %w[6:3:720 8:2:240 8:2:480 16:4:720 17:4:720]],
+        15 => [%w[10:3:480]] * 2
+      }
+
+      it "counts 102 marks" do
+        expect(counts.values.flatten.sum).to eq 102
+      end
+
+      def marks_among(flow, named)
+        marks = voices_of(flow).map { |voice| marked_positions(guidelines::EighteenthCenturyDissonanceTreatment, voice) }
+        marks.zip(named).map { |found, positions| found & positions }
+      end
+
+      counts.each do |number, count|
+        it "marks No. #{number} #{count.sum} times" do
+          marks = voices_of(read[number]).map { |voice| marked_positions(guidelines::EighteenthCenturyDissonanceTreatment, voice) }
+
+          expect(marks.map(&:length)).to eq count
+        end
+      end
+
+      newly_marked.each do |number, named|
+        it "marks the notes named above in No. #{number}" do
+          expect(marks_among(read[number], named)).to eq named
+        end
+      end
+
+      released.each do |number, named|
+        it "no longer marks the chord tones of No. #{number}" do
+          expect(marks_among(read[number], named)).to eq [[], []]
         end
       end
     end
