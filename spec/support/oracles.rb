@@ -11,6 +11,7 @@ module Oracles
       "set MSCORE, or MUSESCORE_FIXTURES=1 with MuseScore 4 installed"
     ),
     kern_corpus: Oracle.new(-> { KernCorpus.directory }, "set KERN_CORPUS to a local clone of the Bach chorales"),
+    dcml_corpus: Oracle.new(-> { DCMLCorpus.directory }, "set DCML_CORPUS to a local clone of github.com/DCMLab/bach_en_fr_suites"),
     mei_corpus: Oracle.new(-> { !folders("MEI_CORPUS").empty? }, "set MEI_CORPUS to local folders of MEI files"),
     musicxml_corpus: Oracle.new(-> { !folders("MUSICXML_CORPUS").empty? }, "set MUSICXML_CORPUS to local folders of MusicXML files"),
     mei_schema: Oracle.new(-> { ENV["MEI_SCHEMA"] }, "set MEI_SCHEMA to a local copy of mei-CMN.rng"),
