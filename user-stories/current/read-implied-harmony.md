@@ -4,7 +4,7 @@ metadata:
   activated_at: 2026-12-04T15:19:28-08:00
   planned_at:   2026-12-04T16:17:36-08:00
   finished_at:
-  updated_at:   2026-12-04T18:04:05-08:00
+  updated_at:   2026-12-04T19:18:24-08:00
 -->
 
 # Story: Read Implied Harmony
@@ -81,7 +81,7 @@ The pieces differ widely: no beat of Nos. 1, 5, and 9 is named, and 78 of the 10
 ### What exists to build on
 
 - `Analysis::KeyFinder` with `home:` and `regions`. `AvoidDoubledLeadingTone` calls it with `change_penalty: 0.5` and `window: 0` and reads one key for each bar
-- `Guideline::ChordOutline`, which tests pitches against the eighteenth-century chord vocabulary, complete or not. Kennan's Example 20 rules out the major seventh chord and stacked fourths and fifths
+- `Guideline::ChordOutline`, which tests pitches against the eighteenth-century chord vocabulary, complete or not. Kennan's Example 20 (p. 13) asks that consecutive leaps "involve only notes that form a harmony acceptable in the style being used", and shows stacked fourths and fifths that do not
 - `Guideline::DissonanceFigures` (passing, neighbor, escape, anticipation, double neighbor), `Guideline::Phrases`, and `Position#strength`
 - `Analysis::Sonority` names complete chords only. Nothing in `lib` models a Roman numeral or a chord's degree in a key; BardTheory formats its own numerals in `PivotChordService`
 
@@ -117,30 +117,30 @@ Planning measured a prototype reader at `d6f44bf6` and read Kennan's pages and t
 - **Bar 8 of No. 1 was misdescribed.** Neither voice moves by step through its note; each steps in and leaps out. The sentence under "Why it matters" is corrected.
 - **"Every example in Kennan that prints an analysis of two voices" is the list in the plan.** Kennan prints numerals under about thirty examples and fragments between pp. 21 and 71. Only four carry both numerals and circles (Ch. 3 Exx. 6 and 19, Ch. 4 Exx. 10 and 12). The spec builds every one with numerals, both voices, and a meter, and names each difference with his page. Label-only examples (N, P, S, App) print no chord and are left out.
 - **The chord's notes alone do not make an interval essential.** A reader given two notes can build a chord around them: with no further test, three examples the guideline spec marks today became explained. Kennan's own conditions are the guard. A fourth is essential when "the implied harmony ... is felt to be in root position from the time the root is first heard in the bass" (p. 32). A second or seventh is essential "providing that the other members of the implied seventh chord precede or follow closely" (p. 44). With them, none of the 21 examples marked today is released.
-- **One example the spec accepts today is wrong by Kennan.** "A major second between two broken chords" sets C E G over F A C, a major seventh chord, which Kennan's Example 20 rules out. It becomes a marked example, and a second or seventh inside one seventh chord of the vocabulary takes its place.
+- **One example the spec accepts today is wrong by Kennan.** "A major second between two broken chords" sets C E G over F A C: two triads on different roots, a ninth chord together, and no one chord of the vocabulary. It becomes a marked example, and a second or seventh inside one seventh chord of the vocabulary takes its place.
 - **Marks appear on Bach as well as disappear.** The prototype released 25 of the 114 and added 15: notes that today's leap rule excuses and no chord explains. The criterion already asks that each be read and named.
 - **The DCML comparison is two measures, and it is recorded, not required.** By degree, quality, and inversion in the reader's own key; and by root, quality, and bass in the annotators' key, which separates chord reading from key finding. The prototype agreed on root and triad for about 77% of beats when made to choose and about 85% of the beats it named. The spec pins a floor under the measured figure so a regression shows, and the story records the figure itself.
 - **Example 19 on p. 47 releases fifths only.** Kennan's sentence is about "consecutive 5ths". Octaves and unisons are untouched.
 
 ### Measured when built, on 2026-12-04
 
-The reader's tuning was measured at `b26478d1` and its figures have not moved since; the counts below were rerun at `bf9a7d7f`.
+The reader's constants were set in `e6c2a585`. The review's fixes then moved its figures a little, and every count below was rerun at `dd4797b5`.
 
 **DCML, sixteen movements, 1842 beats.** 265 are counted apart: 6 before the first label, 16 under a pedal, 17 outside the vocabulary, and 226 in which the annotators change chord. Of the 1577 compared:
 
 | | Beats | Share |
 | --- | ---: | ---: |
-| Named by the reader | 1285 | 81.5% of compared |
-| Same root, quality, and bass | 958 | 74.6% of named |
-| Same root and triad | 1090 | 84.8% of named |
-| Same degree, quality, inversion, and applied degree, each in its own key | 585 | 45.5% of named |
-| Made to choose: same root and triad | | 79.5% of compared |
+| Named by the reader | 1295 | 82.1% of compared |
+| Same root, quality, and bass | 962 | 74.3% of named |
+| Same root and triad | 1093 | 84.4% of named |
+| Same degree, quality, inversion, and applied degree, each in its own key | 588 | 45.4% of named |
+| Made to choose: same root and triad | | 79.3% of compared |
 
-The named beats whose numeral differs: 3 are the cadential six-four the annotators label V, 68 are a chord the annotators name inside a tonicized key, 305 are the same chord under another numeral, and 324 are another chord. The movements differ widely: the numeral agrees at 13.9% in the Gigue of BWV 813, where the key regions go wrong, and at 65% in the movements that stay in one key. The spec's floors are 0.80, 0.74, 0.84, and 0.44.
+The named beats whose numeral differs: 3 are the cadential six-four the annotators label V, 68 are a chord the annotators name inside a tonicized key, 306 are the same chord under another numeral, and 330 are another chord. The movements differ widely: the numeral agrees at 13.9% in the Gigue of BWV 813, where the key regions go wrong, and at 65% in the movements that stay in one key. The spec's floors are 0.81, 0.74, 0.84, and 0.45.
 
-Tuning raised the share named from 69.6% to 81.5% and left the choice of chord where it was: made to choose, the reader had the annotators' triad at 79.6% before and 79.5% after. Among the named, the same triad fell from 86.9% to 84.8%.
+Tuning raised the share named from 69.6% to 81.5% and left the choice of chord where it was: made to choose, the reader had the annotators' triad at 79.6% before and 79.5% after. Among the named, the same triad fell from 86.9% to 84.8%. The review's fixes brought these to the figures in the table.
 
-**A sample of 55 disagreements, read in the notes: 25 gaps in the reader, 30 differences of reading.**
+**A sample of 55 disagreements, read in the notes at `e6c2a585`: 25 gaps in the reader, 30 differences of reading.**
 
 | Gap in the reader | Beats |
 | --- | ---: |
@@ -160,13 +160,15 @@ Tuning raised the share named from 69.6% to 81.5% and left the choice of chord w
 | iv against ii65 | 1 |
 | V7 with a flat ninth, reduced to its triad | 1 |
 
-**Kennan, forty-seven examples and fragments.** The reader agrees with his numeral at 204 of 284 beats. The other 80 are pinned with his page: 19 are key readings (Ch. 5 Exx. 2 and 6, which modulate inside a short excerpt), 11 a dominant he names whose root does not sound, 10 one chord he holds through other notes, 8 too close to call, 8 gaps in the reader, 7 chords outside the vocabulary, 6 six-four readings, 5 another numeral for the same chord, 3 a seventh figured or not, and 3 a chord that changes inside the beat. In the four examples with circles, 95 of 113 notes are read as he marks them; the other 18 follow from their beat's chord.
+**Kennan, forty-seven examples and fragments.** The reader agrees with him at 205 of 284 beats: about two in three by the whole numeral, the rest by root under a chord he holds, or by root and quality where he prints no figure. The other 79 are pinned with his page: 19 are key readings (Ch. 5 Exx. 2 and 6, which modulate inside a short excerpt), 11 a dominant he names whose root does not sound, 10 one chord he holds through other notes, 7 too close to call, 7 gaps in the reader, 7 chords outside the vocabulary, 6 six-four readings, 6 another numeral for the same chord, 3 a seventh figured or not, and 3 a chord that changes inside the beat. In the four examples with circles, 100 of 113 notes are read as he marks them; the other 13 follow from their beat's chord.
 
-**The inventions.** The reader names 1241 of 1678 beats and leaves 437 ambiguous. In No. 1, bar 1 reads I, I, I, and then is ambiguous; bar 2 reads V, V, V, V65; bar 8 reads V of G on every beat, and on beat 4 C5 and D4 are chord tones.
+**The inventions.** The reader names 1256 of 1678 beats and leaves 422 ambiguous. In No. 1, bar 1 reads I, I, I, and then is ambiguous; bar 2 reads V, V, V, V65; bar 8 reads V of G on every beat, and on beat 4 C5 and D4 are chord tones.
 
-**The dissonance guideline's marks on the inventions: 114 before, 95 after.** 27 are gone, each on a beat the reader names and each read in the score as lying between chord tones. 8 are new, each on a named beat: six in the compound line of No. 8 (bars 20, 24, and 25, both voices), one over the dominant pedal of No. 7 (bar 16), and one in No. 12 (bar 16), where the reader takes V7 of IV for the tonic and marks a chord tone. Seven places where the reader is ambiguous are left to the leaps, as before. The three parallels on Bach are all kept. No row of the corpus snapshot moved.
+**The dissonance guideline's marks on the inventions: 114 before, 95 after.** 27 are gone, each on a beat the reader names and each read in the score as lying between chord tones. 8 are new, each on a named beat: six in the compound line of No. 8 (bars 20, 24, and 25, both voices), one over the dominant pedal of No. 7 (bar 16), and one in No. 12 (bar 16), where the reader takes V7 of IV for the tonic and marks a chord tone. Seven places where the reader is ambiguous are left to the leaps, as before. A second or seventh is essential only with its chord's third within two beats; one beat was not enough for bar 8 of No. 1. The three parallels on Bach are all kept. No row of the corpus snapshot moved.
 
-**What the reader still gets wrong.** Key regions read by the bar are the largest source of error. It reads no suspensions and carries no root, so I6 can read as iii. It takes the first bass note of a beat. It weighs an accented passing tone as a chord tone. It names a dominant with no root sounding vii°.
+**The unessential fifth.** The Scarlatti's second fifth falls on a beat the reader cannot name: V7, which lacks its B, or i64, which lacks its E. The plan released a pair only on a named beat, which would have left Kennan's own example marked. The pair is released when each of the two chords lacks one of the fifth's notes, since the fifth is then unessential whichever chord is right. It is released only off the strong beat and only when the foreign note goes on by step, as Kennan defines an unessential interval (p. 30). Without the strong-beat test, a fix to the reader in minor keys cost a third-species example in the corpus a true mark for parallel fifths into a downbeat.
+
+**What the reader still gets wrong.** Key regions read by the bar are the largest source of error. It reads no suspensions and carries no root, so I6 can read as iii. It takes the first bass note of a beat. It weighs an accented passing tone as a chord tone. It names a dominant with no root sounding vii°. A lone pitch class is named as a chord. A pedal point misleads it: over a dominant pedal it reads iii6 and I64. The guideline cannot see a compound line, which is what the six new marks in No. 8 are. And the strong-beat refusal marks Kennan's own Example 13b (p. 44), whose seventh he prints on a first beat.
 
 ## Implementation Plan
 
@@ -255,3 +257,49 @@ Known wrong in the prototype, to be met in step 3: beat 4 of No. 1 bars 1 and 2 
 - **Tuned on dances, used on inventions.** The DCML movements are suite dances. Kennan's examples and the pinned bars of No. 1 are the only check on invention texture.
 - **RubyCritic.** The prototype's reader is one long class. The helpers above keep each file small, and the guard goes in its own class because the dissonance guideline is already 155 lines.
 - **Cost.** The reader takes about 0.04 s of CPU for an invention, against 0.3 s for the dissonance guideline on one voice. Each analyzer builds its own, as the key finder is built today; no cache is kept on the flow.
+
+## Review
+
+2026-12-04. Three agents read the branch independently at `596de6bb`: one against the criteria with the figures rerun, one on the music theory and every Kennan citation, one on the code. Each finding below was reproduced before it was fixed, and the fixes run through `dd4797b5`, where `rake validate` and `rake spec` both pass and the DCML oracle is green. The working tree was clean.
+
+### Criteria
+
+| Criterion | Verdict | Evidence |
+| --- | --- | --- |
+| A public class answers each beat's chord and its chord tones | ✅ | `lib/head_music/analysis/harmony_reader.rb`, `implied_harmony.rb`; 3/8, 6/8, and 9/8 pinned in `harmony_reader_spec.rb` |
+| Named by degree, quality, and inversion in the `KeyFinder` key with `home:` | ✅ | `harmony_reader/namer.rb`, `roman_numeral.rb`; 3,660 numerals over 30 keys probed, none wrong |
+| A tonicizing chord is named as applied | ✅ | `harmony_reader_spec.rb`, V7/V in C major |
+| Reads as a Roman numeral with its key | ✅ | `RomanNumeral#to_s`, `ImpliedHarmony#to_s` |
+| Says so when ambiguous; no mark added or released on a guess | ✅ as amended | The dissonance guideline falls back to the leaps. The fifths are released on an ambiguous beat only when each chord lacks a note; see "The unessential fifth" |
+| The vocabulary is `ChordOutline`'s, moved to `Analysis` | ✅ | `chord_vocabulary.rb`; equal to the old class over 24,096 pitch sets |
+| The spec pins named and ambiguous beats for each invention | ✅ | `harmony_reader_inventions_spec.rb` |
+| Kennan, in the everyday suite | ✅ | `spec/support/kennan_examples.rb`, 47 examples; 205 of 284 beats agree and 79 are named with his page. The transcriptions were read against the page images by the agent that wrote them, and not again in review |
+| DCML, as an oracle that skips with its setup | ✅ as amended | `harmony_reader_dcml_spec.rb`, `spec/support/dcml_corpus/`; two measures, with floors |
+| Agreement recorded with its commit; a sample sorted | ✅ | "Measured when built". The sample of 55 is one reader's judgment |
+| Nothing from DCML is committed | ✅ | The support code holds file stems, five key names, and counts |
+| The dissonance guideline takes its essential intervals from the reader | ✅ | `style/guideline/essential_interval.rb` |
+| An essential interval is still refused on a strong beat | ✅ | Pinned in the guideline spec; it marks Kennan's Example 13b, recorded as a limit |
+| Marks counted before and after, each one gone or new read and named | ✅ | 114 and 95; 27 gone and 8 new, pinned by position in `guide_eighteenth_century_inventions_spec.rb`, with reasons by group. The theory reviewer read all 35 again and agreed on each |
+| No example marked today becomes explained | ✅ | The spec as it stood before the story, run against the new code, fails only the example the story chose to reverse |
+| Scarlatti's fifths are not marked; an essential pair still is | ✅ | `avoid_parallel_perfect_within_bar_spec.rb` |
+| The three marks on Bach are kept or released with reasons | ✅ | All kept, reasons in `guide_eighteenth_century_inventions_spec.rb` |
+| CHANGELOG entry | ✅ | Unreleased; nothing is breaking, since every class changed is unreleased |
+
+### Found and fixed
+
+- **An inverted diminished seventh was named on its bass note.** B D F A♭ over A♭ in C major read `vii°7/vi`, with its root spelled G♯. A chord is now read only where the notes sounding spell it (`78bbe306`).
+- **The bass was held through silence.** After a bar of rests, an upper voice alone still read I6 (`16857a22`).
+- **In minor, the raised sixth lit an applied chord.** A passing F♯ in A minor read vii° of VII. It is now the key's own note (`767bc250`).
+- **The guard for the fourth was quadratic** in the length of a held chord. It is one pass, pinned by a call-counting spec, and it no longer reaches into the reader's beats (`308a39a7`).
+- **A seventh with no third anywhere was excused.** An essential second or seventh now needs its chord's third within two beats (`3aeaddd8`).
+- **The unessential fifth was too easily granted.** See "The unessential fifth" (`dd4797b5`).
+- **`RomanNumeral` accepted an applied target no key can lean on,** such as ii in minor (`e9464438`).
+- **Two citations were wrong.** Example 20 on p. 13 does not name the major seventh chord, and one quotation of p. 32 dropped a word (`7d20e493`, `3aeaddd8`).
+- **Smaller things:** `home:` given as a name failed late; the leading tone was spelled in two places; the tuning comment cited the wrong commit; the essential-interval table had no example that failed without it; the invention marks were assessed four times over; three sentences of the CHANGELOG were stale or impossible.
+
+### Left as it is
+
+- The reader's known faults, listed under "What the reader still gets wrong". None is new to the review except the lone pitch class, the pedal point, and Example 13b.
+- `271f37f8` took the corpus snapshot again after the minor-key fix, and `dd4797b5` restored it. Both are in the history.
+- `Voice::MelodicLine#note_at` is a linear scan, so the dissonance guideline is superlinear outside the new guard. It predates this branch.
+- RubyCritic stands at 83.03 against a minimum of 83.0.
