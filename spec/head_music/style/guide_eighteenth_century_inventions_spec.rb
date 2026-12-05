@@ -290,10 +290,11 @@ describe HeadMusic::Style::Guide do
       end
     end
 
-    # EighteenthCenturyDissonanceTreatment marks the fifteen 102 times, upper
+    # EighteenthCenturyDissonanceTreatment marks the fifteen 95 times, upper
     # voice and lower together. It marked them 114 times while a fourth, minor
     # seventh, or major second off the strong beat was excused by its leaps,
-    # each note reached and left by one. Now HarmonyReader's chord excuses it.
+    # each note reached and left by one. Now the chord HarmonyReader names
+    # excuses it, and the leaps only where the reader names none.
     #
     # 27 marks went, each read in the score and found between two chord
     # tones: the seconds and sevenths of a dominant seventh chord in No. 1,
@@ -302,7 +303,7 @@ describe HeadMusic::Style::Guide do
     # No. 5, bar 23; No. 6, bar 29; No. 10, bar 14; No. 13, bar 6; and No. 14,
     # bars 6, 8, 16, and 17.
     #
-    # 15 came, each between notes that leap, named below by where it begins:
+    # 8 came, each between notes that leap, on a beat the reader names:
     #
     # - No. 8, bars 20, 24, and 25, in both voices: a compound line. The lower
     #   voice strikes D4, D3, or C3 again and again, and beneath it a second
@@ -311,27 +312,28 @@ describe HeadMusic::Style::Guide do
     #   upper voice, and no part of the chord the reader names.
     # - No. 7, bar 16: E5 over the dominant pedal B2, a tonic six-four above
     #   it. The reader names the beat V.
-    # - No. 6, bar 12: E4 over B3, where the bass has climbed E3, G sharp 3,
-    #   B3. No. 12, bar 5, twice in both voices: E5 over F sharp, the seventh
-    #   of vi7, all four of whose notes sound. No. 13, bar 22, in both voices:
-    #   A4 over E3 in a broken A minor chord whose root the bass never
-    #   sounds. In each the reader finds two chords and names neither, so
-    #   nothing is excused.
     # - No. 12, bar 16: G4 over A2, the seventh of the dominant seventh of D,
     #   which the reader names in the beat before and takes for the tonic
     #   here. A misreading.
     #
+    # Where the reader names no chord the leaps still excuse, as they did:
+    # No. 6, bar 12 (vi6 or IV6/4); No. 12, bar 5, twice (vi7 or I); and
+    # No. 13, bar 22 (i6 or III) are unmarked before and after.
+    #
     # The 86 others outside No. 1 have not been read.
     describe "the dissonances left unexplained" do
       counts = {
-        1 => [1, 0], 2 => [1, 1], 3 => [8, 6], 4 => [5, 2], 5 => [0, 0], 6 => [3, 2], 7 => [4, 0], 8 => [6, 6],
-        9 => [1, 1], 10 => [0, 0], 11 => [0, 0], 12 => [4, 3], 13 => [8, 5], 14 => [6, 0], 15 => [16, 13]
+        1 => [1, 0], 2 => [1, 1], 3 => [8, 6], 4 => [5, 2], 5 => [0, 0], 6 => [2, 2], 7 => [4, 0], 8 => [6, 6],
+        9 => [1, 1], 10 => [0, 0], 11 => [0, 0], 12 => [2, 1], 13 => [7, 4], 14 => [6, 0], 15 => [16, 13]
       }
       newly_marked = {
-        6 => [%w[12:3:240], []],
         7 => [%w[16:2:000], []],
         8 => [%w[20:2:480 24:2:480 25:2:480]] * 2,
-        12 => [%w[5:8:000 5:11:000 16:5:240], %w[5:8:000 5:11:000]],
+        12 => [%w[16:5:240], []]
+      }
+      left_to_the_leaps = {
+        6 => [%w[12:3:240], []],
+        12 => [%w[5:8:000 5:11:000]] * 2,
         13 => [%w[22:3:480]] * 2
       }
       released = {
@@ -346,8 +348,8 @@ describe HeadMusic::Style::Guide do
         15 => [%w[10:3:480]] * 2
       }
 
-      it "counts 102 marks" do
-        expect(counts.values.flatten.sum).to eq 102
+      it "counts 95 marks" do
+        expect(counts.values.flatten.sum).to eq 95
       end
 
       def marks_among(flow, named)
@@ -369,9 +371,15 @@ describe HeadMusic::Style::Guide do
         end
       end
 
-      released.each do |number, named|
-        it "no longer marks the chord tones of No. #{number}" do
-          expect(marks_among(read[number], named)).to eq [[], []]
+      unmarked = {
+        "no longer marks the chord tones" => released,
+        "still excuses by their leaps, on beats the reader does not name, the notes" => left_to_the_leaps
+      }
+      unmarked.each do |claim, table|
+        table.each do |number, named|
+          it "#{claim} of No. #{number}" do
+            expect(marks_among(read[number], named)).to eq [[], []]
+          end
         end
       end
     end

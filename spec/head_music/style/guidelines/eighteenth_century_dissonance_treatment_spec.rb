@@ -410,23 +410,21 @@ describe HeadMusic::Style::Guidelines::EighteenthCenturyDissonanceTreatment do
       end
     end
 
-    # C over G after A minor: the seventh and third of vi, or the tonic
-    # six-four.
-    context "with a fourth on a beat that may be either of two chords" do
-      let(:upper) { "c' c b2|]" }
-      let(:lower) { "A, G B,2|]" }
-
-      it "marks both voices, no chord standing out" do
-        expect(marked_positions).to eq [["1:2:000"], ["1:2:000"]]
-      end
-    end
-
-    # E over G is no part of the G major chord the fourth would belong to.
-    context "with a fourth between leaping notes that spell no one chord" do
+    # G over D after E over G: the reader cannot choose between iii4/2 and
+    # V6/4, so the leaps decide.
+    context "with a fourth between two broken chords, on a beat that may be either of two chords" do
       let(:upper) { "e g d'2|]" }
       let(:lower) { "G, D B,2|]" }
 
-      it "marks both voices, the leaps explaining nothing" do
+      it_behaves_like "no marks in either voice"
+    end
+
+    # F over C: ii4/2 or IV6/4.
+    context "with a fourth on a beat that may be either of two chords, one of its notes reached by step" do
+      let(:upper) { "e f d'2|]" }
+      let(:lower) { "G, C F2|]" }
+
+      it "marks both voices" do
         expect(marked_positions).to eq [["1:2:000"], ["1:2:000"]]
       end
     end
@@ -488,7 +486,7 @@ describe HeadMusic::Style::Guidelines::EighteenthCenturyDissonanceTreatment do
       end
     end
 
-    context "with a seventh under a chord it is no part of, leapt to and from in both voices" do
+    context "with a seventh under a chord the reader names and it is no part of, leapt to and from in both voices" do
       let(:upper) { "e/2 c/2 e/2 c/2 e2|]" }
       let(:lower) { "E,/4 C/4 E,/4 C/4 E,/4 C/4 D,/4 C/4 C,2|]" }
 

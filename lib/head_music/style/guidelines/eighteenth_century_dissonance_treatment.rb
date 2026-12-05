@@ -12,9 +12,10 @@ module HeadMusic::Style::Guidelines; end
 # A tritone is never a dissonance here, though a phrase that stops on one has
 # resolved nothing (p. 20). Nor, off the strong beat, is a fourth, minor
 # seventh, or major second that is essential: both notes belong to the chord
-# HarmonyReader reads in the beat, under the conditions EssentialInterval
-# holds (pp. 30, 32, 44). A rest ends a phrase, and no figure reaches across
-# one.
+# HarmonyReader names in the beat, under the conditions EssentialInterval
+# holds (pp. 30, 32, 44). Where the reader names no chord, each note is
+# reached and left by leap. A rest ends a phrase, and no figure reaches
+# across one.
 class HeadMusic::Style::Guidelines::EighteenthCenturyDissonanceTreatment < HeadMusic::Style::Guideline
   include HeadMusic::Style::Guideline::VoicePairDissonance
 

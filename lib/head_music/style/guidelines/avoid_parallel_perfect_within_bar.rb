@@ -22,6 +22,12 @@ module HeadMusic::Style::Guidelines; end
 #
 # A pair of downbeats is left to NoParallelPerfectOnDownbeats. A diminished
 # fifth that moves straight to a perfect fifth is marked with them.
+#
+# Perfect fifths whose second is unessential are left (p. 47, Example 19):
+# one of its notes is foreign to the chord HarmonyReader reads in its beat.
+# On a beat the reader finds ambiguous they are left only when each of its
+# two chords lacks one of the notes; where either chord holds both, the mark
+# stays.
 class HeadMusic::Style::Guidelines::AvoidParallelPerfectWithinBar < HeadMusic::Style::Guidelines::NoParallelPerfect
   private
 
