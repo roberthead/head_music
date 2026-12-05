@@ -120,6 +120,34 @@ describe HeadMusic::Analysis::HarmonyReader::Candidates do
     end
   end
 
+  describe "the spelling of a chord's notes" do
+    def spelled_by(root, quality, *names)
+      candidates[chord(root, quality)].spelled_by?(names.map { |name| HeadMusic::Rudiment::Spelling.get(name) })
+    end
+
+    it "is its numeral's: the diminished seventh of the key on B, and that of vi on G sharp" do
+      own, applied = [chord("B", :diminished_seventh_chord), chord("G♯", :diminished_seventh_chord)].map { |chord| candidates[chord] }
+      expect([own.numeral.numeral, own.spellings.map(&:to_s), applied.numeral.numeral, applied.spellings.map(&:to_s)])
+        .to eq ["vii°7", %w[B D F A♭], "vii°7/vi", %w[G♯ B D F]]
+    end
+
+    it "tells two chords of the same pitch classes apart by the note sounding" do
+      expect([spelled_by("B", :diminished_seventh_chord, "A♭"), spelled_by("G♯", :diminished_seventh_chord, "A♭")]).to eq [true, false]
+      expect([spelled_by("B", :diminished_seventh_chord, "G♯"), spelled_by("G♯", :diminished_seventh_chord, "G♯")]).to eq [false, true]
+    end
+
+    it "is not contradicted by a note the chord does not hold, nor by silence" do
+      expect([spelled_by("C", :major_triad, "F♯", "D♭"), spelled_by("C", :major_triad)]).to eq [true, true]
+    end
+
+    it "masks a chord a sounding note is misspelled for" do
+      weights = Array.new(12, 0.0).tap { |beat| [8, 11, 2].each { |number| beat[number] = 1.0 } }
+      flat, sharp = %w[A♭ G♯].map { |name| candidates.scores(weights, spellings: [HeadMusic::Rudiment::Spelling.get(name)]) }
+      on_g_sharp = HeadMusic::Analysis::ChordVocabulary.chords.index(chord("G♯", :diminished_triad))
+      expect([flat[on_g_sharp], sharp[on_g_sharp] > 1]).to eq [described_class::MASKED, true]
+    end
+  end
+
   describe "a chord's function" do
     def function(root, quality, within = candidates)
       within[chord(root, quality)].function

@@ -8,16 +8,24 @@ class HeadMusic::Analysis::HarmonyReader
   # "a chromatic note that is a raised pitch will often be found to work best
   # as the third of a secondary dominant, a lowered note as the seventh"
   # (Kennan, p. 55). A diatonic dyad implies none.
+  #
+  # A note's spelling settles which chord it can belong to: B D F A♭ is the
+  # diminished seventh on B in whatever inversion, and no chord on G♯.
   class Candidates
-    # Rank 0 is a primary chord, 1 secondary, 2 rare, 3 applied. An applied
-    # chord's degree is counted in the key of the degree it is applied to.
-    # +evidence+ holds the sets of pitch classes one of which must sound whole
-    # for the chord to be heard; none for a chord of the key.
-    Candidate = Data.define(:chord, :rank, :degree, :applied_to, :cost, :evidence) do
-      def applied? = !applied_to.nil?
+    # Rank 0 is a primary chord, 1 secondary, 2 rare, 3 applied. +numeral+
+    # names the chord in root position; an applied chord's degree is counted
+    # in the key of the degree it is applied to. +evidence+ holds the sets of
+    # pitch classes one of which must sound whole for the chord to be heard;
+    # none for a chord of the key.
+    Candidate = Data.define(:chord, :rank, :numeral, :cost, :evidence) do
+      delegate :degree, :applied_to, :applied?, :spellings, to: :numeral
 
-      def heard_in?(weights)
-        evidence.empty? || evidence.any? { |numbers| numbers.all? { |number| weights[number].positive? } }
+      def heard_in?(weights, sounding = [])
+        spelled_by?(sounding) && (evidence.empty? || evidence.any? { |numbers| numbers.all? { |number| weights[number].positive? } })
+      end
+
+      def spelled_by?(sounding)
+        sounding.all? { |spelling| spellings.include?(spelling) || !chord.include?(spelling.pitch_class.to_i) }
       end
 
       # V, V7, and the leading tone chords of one key are one harmony: the
@@ -63,10 +71,11 @@ class HeadMusic::Analysis::HarmonyReader
     end
 
     # A score for each of ChordVocabulary.chords, in its order, from a beat's
-    # twelve weights and its bass. An applied chord not heard is masked too.
-    def scores(weights, bass_number: nil, bass_weight: 0.0)
+    # twelve weights, the spellings sounding in it, and its bass. A chord not
+    # heard is masked too.
+    def scores(weights, spellings: [], bass_number: nil, bass_weight: 0.0)
       fit = Fit.new(weights, bass_number: bass_number, bass_weight: bass_weight)
-      by_index.map { |candidate| candidate&.heard_in?(weights) ? fit.score(candidate) : MASKED }
+      by_index.map { |candidate| candidate&.heard_in?(weights, spellings) ? fit.score(candidate) : MASKED }
     end
 
     # Whether a note of some weight belongs neither to the chord nor to the

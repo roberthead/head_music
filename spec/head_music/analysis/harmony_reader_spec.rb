@@ -236,6 +236,35 @@ describe HeadMusic::Analysis::HarmonyReader do
     end
   end
 
+  describe "a diminished seventh chord" do
+    def seventh(upper, bass, resolution, key: "C")
+      read("#{upper} #{upper}|#{resolution}|]", "#{bass}8|#{resolution.upcase}|]", key: key, unit: "1/8")[1]
+    end
+
+    it "is rooted where its notes are spelled, whichever is in the bass: B D F A flat in C major" do
+      inversions = [["d f _a f", "B,"], ["B f _a f", "D"], ["B d _a d", "F"], ["B d f d", "_A,"]]
+      expect(inversions.map { |upper, bass| seventh(upper, bass, "c8").chord.numeral }).to eq %w[vii°7 vii°65 vii°43 vii°42]
+    end
+
+    it "is no applied chord on its bass note: A flat is not G sharp" do
+      expect(seventh("B d f d", "_A,", "c8")).to have_attributes(named?: true, to_s: "vii°42 in C major")
+    end
+
+    it "is applied when its notes are spelled so: G sharp B D F in C major is of vi" do
+      expect(seventh("B d f d", "^G,", "a8").to_s).to eq "vii°7/vi in C major"
+    end
+
+    it "is the key's own on the raised leading tone of a minor key" do
+      inversions = [["B d f d", "^G,"], ["^G B d B", "F"]]
+      expect(inversions.map { |upper, bass| seventh(upper, bass, "a8", key: "Am").to_s }).to eq ["vii°7 in A minor", "vii°42 in A minor"]
+    end
+
+    it "is never of III in A minor for standing on B, though ii° is then read under it" do
+      harmony = seventh("^G d f d", "B,", "a8", key: "Am")
+      expect([harmony.chord.numeral, harmony.chord.applied?, harmony.rival.applied?]).to eq ["ii°", false, false]
+    end
+  end
+
   describe "the dominant and the leading tone chord inside it" do
     let(:harmony) { read("e2 f2|e4|]", "C2 B,2|C4|]")[2] }
 

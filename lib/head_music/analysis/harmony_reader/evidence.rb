@@ -23,6 +23,10 @@ class HeadMusic::Analysis::HarmonyReader
       end
     end
 
+    def spellings(beat)
+      beats.notes_in(beat).flat_map(&:pitches).map(&:spelling).uniq
+    end
+
     def weight(note, beat)
       share(note, beat) * (on_the_beat?(note, beat) ? 1.0 : TUNING[:weight_begun_inside_the_beat]) * confidence(note, beat)
     end

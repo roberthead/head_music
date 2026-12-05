@@ -12,13 +12,8 @@ class HeadMusic::Analysis::HarmonyReader
 
     # A RomanNumeral, or nil for a chord the key does not allow.
     def name(chord, bass_number: nil)
-      candidate = HeadMusic::Analysis::HarmonyReader::Candidates.for(key)[chord]
-      return unless candidate
-
-      HeadMusic::Analysis::RomanNumeral.new(
-        degree: candidate.degree, quality: chord.quality, key: key,
-        inversion: chord.pitch_class_numbers.index(bass_number) || 0, applied_to: candidate.applied_to
-      )
+      numeral = HeadMusic::Analysis::HarmonyReader::Candidates.for(key)[chord]&.numeral
+      numeral&.with(inversion: chord.pitch_class_numbers.index(bass_number) || 0)
     end
   end
 end

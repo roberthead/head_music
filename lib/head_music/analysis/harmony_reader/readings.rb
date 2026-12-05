@@ -24,7 +24,8 @@ class HeadMusic::Analysis::HarmonyReader
       return if beats.notes_in(beat).empty?
 
       candidates(beat).scores(
-        @evidence.weights(beat), bass_number: @evidence.bass_number(beat), bass_weight: @evidence.bass_weight(beat)
+        @evidence.weights(beat), spellings: @evidence.spellings(beat),
+        bass_number: @evidence.bass_number(beat), bass_weight: @evidence.bass_weight(beat)
       )
     end
 

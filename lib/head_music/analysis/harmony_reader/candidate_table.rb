@@ -45,6 +45,7 @@ class HeadMusic::Analysis::HarmonyReader
       APPLIED_TO_MINOR = APPLIED.reject { |_, quality| quality == :half_diminished_seventh_chord }.freeze
 
       def initialize(key)
+        @key = key
         @mode = key.minor? ? :minor : :major
         @tonic_number = key.tonic_spelling.pitch_class.to_i
       end
@@ -74,7 +75,8 @@ class HeadMusic::Analysis::HarmonyReader
 
       def candidate(step, quality, rank, degree, applied_to = nil)
         chord = HeadMusic::Analysis::ChordVocabulary.chord(@tonic_number + step, quality)
-        Candidate.new(chord, rank, degree, applied_to, cost(chord, rank), applied_to ? evidence(chord, degree) : [])
+        numeral = HeadMusic::Analysis::RomanNumeral.new(degree: degree, quality: quality, key: @key, applied_to: applied_to)
+        Candidate.new(chord, rank, numeral, cost(chord, rank), applied_to ? evidence(chord, degree) : [])
       end
 
       # Any member outside the scale, with the root of a leading tone chord,

@@ -518,7 +518,7 @@ module KennanExamples
       differences: {
         [4, 3] => ["ambiguous: i64 or III6 in F minor", "p. 50: too close to call: A flat over C as the bass moves on; his pivot chord leads, as a six-four"],
         [4, 4] => ["VII in F minor", "p. 50: key reading: G over E flat is his i in C minor; the reader stays in F minor and takes the bass for the root of VII"],
-        [5, 1] => ["vii°/VI in F minor", "p. 50: key reading: in F minor F sharp is heard as G flat, in the leading tone chord of VI; in his C minor it is the leading tone of v"],
+        [5, 1] => ["ambiguous: v or III6 in F minor", "p. 50: key reading: F sharp over C, D, and E flat is the leading tone of v in his C minor; F minor, where the reader stays, has no chord that holds it as spelled"],
         [5, 2] => ["V42/V in F minor", "p. 50: key reading: the same chord, his V7 in C minor; the reader stays in F minor"],
         [5, 3] => ["i in F minor", "p. 50: key reading: C over E flat, F, and G is his i in C minor; the reader stays in F minor and hears the fifth of its tonic"],
         [5, 4] => ["i6 in F minor", "p. 50: key reading: the same chord, his iv in C minor; the reader stays in F minor"],
