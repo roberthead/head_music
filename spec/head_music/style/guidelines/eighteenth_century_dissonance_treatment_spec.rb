@@ -364,9 +364,9 @@ describe HeadMusic::Style::Guidelines::EighteenthCenturyDissonanceTreatment do
       it_behaves_like "no marks in either voice"
     end
 
-    # "The essential 4th is acceptable because the implied harmony ... is felt
-    # to be in root position from the time the root is first heard in the
-    # bass" (p. 32).
+    # "In such cases the essential 4th is acceptable because the implied
+    # harmony ... is felt to be in root position from the time the root is
+    # first heard in the bass" (p. 32).
     context "with a fourth in a chord whose root the lower voice has sounded" do
       let(:upper) { "b g d'2|]" }
       let(:lower) { "G, D B,2|]" }
