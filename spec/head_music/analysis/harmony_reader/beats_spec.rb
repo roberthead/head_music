@@ -160,6 +160,15 @@ describe HeadMusic::Analysis::HarmonyReader::Beats do
         .to eq [[0, Rational(1, 8)], [Rational(1, 8), Rational(3, 16)], [Rational(3, 16), Rational(1, 4)], [Rational(1, 4), Rational(3, 4)], [Rational(3, 4), 1]]
     end
 
+    it "lists every note that sounds" do
+      expect(beats.notes).to match_array upper.notes + lower.notes
+    end
+
+    it "sounds only the voices it is narrowed to, in the flow's beats" do
+      narrowed = described_class.new(flow, voices: [lower])
+      expect([sounding(narrowed), narrowed.notes]).to eq [["C4", "C4", "G3 A3", "B3"], lower.notes]
+    end
+
     it "lists a chord's note once" do
       chords = described_class.new(flow_for("4/4", "[ceg]8|]"))
       expect(chords.map { |beat| chords.notes_in(beat).length }).to eq [1, 1, 1, 1]

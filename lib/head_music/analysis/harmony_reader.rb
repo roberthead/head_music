@@ -6,25 +6,29 @@ module HeadMusic::Analysis; end
 # in the beat's bar.
 #
 # +home:+ is the key the flow is known to begin and end in, by default the
-# one its signature is written for.
+# one its signature is written for. Every voice is read, and the one lowest
+# on average is the bass; +voices:+ narrows the reading to some of them. A
+# single voice has no bass, so its chords are in root position.
 class HeadMusic::Analysis::HarmonyReader
   # The penalty AvoidDoubledLeadingTone measured on Bach's inventions.
   REGION_CHANGE_PENALTY = 0.5
 
   attr_reader :flow, :home
 
-  def initialize(flow, home: nil)
+  def initialize(flow, home: nil, voices: nil)
     raise ArgumentError, "expected a Flow, got #{flow.inspect}" unless flow.is_a?(HeadMusic::Content::Flow)
 
     @flow = flow
+    @voices = voices
     @home = home || HeadMusic::Rudiment::Key.for_signature(flow.key_signature)
   end
 
   # One for each beat, in order.
   def harmonies
-    @harmonies ||= beats.map do |beat|
-      HeadMusic::Analysis::ImpliedHarmony.new(position: beat.position, notes: beats.notes_in(beat))
-    end.freeze
+    @harmonies ||= begin
+      names = Names.new(evidence, keys)
+      beats.zip(Readings.new(evidence, keys).to_a).map { |beat, reading| names.harmony(beat, reading) }.freeze
+    end
   end
 
   # The harmony of the beat a position falls in, or nil outside the music.
@@ -43,11 +47,21 @@ class HeadMusic::Analysis::HarmonyReader
   # when nothing sounds.
   def key_at(position_or_bar_number)
     bar_number = position_or_bar_number.is_a?(Integer) ? position_or_bar_number : HeadMusic::Content::Position.get(flow, position_or_bar_number).bar_number
-    region = key_regions.reverse_each.find { |candidate| candidate.bar_number <= bar_number } || key_regions.first
-    region&.key
+    following = key_regions.bsearch_index { |region| region.bar_number > bar_number } || key_regions.length
+    key_regions[[following - 1, 0].max]&.key
   end
 
   def beats
-    @beats ||= Beats.new(flow)
+    @beats ||= Beats.new(flow, voices: @voices)
+  end
+
+  private
+
+  def evidence
+    @evidence ||= Evidence.new(beats)
+  end
+
+  def keys
+    @keys ||= Hash.new { |keys, bar_number| keys[bar_number] = key_at(bar_number) }
   end
 end

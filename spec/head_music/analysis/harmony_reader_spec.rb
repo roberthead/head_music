@@ -1,8 +1,22 @@
 require "spec_helper"
 
 describe HeadMusic::Analysis::HarmonyReader do
-  def flow_for(upper, lower, key: "C", meter: "4/4")
-    HeadMusic::Notation::ABC.parse("X:1\nM:#{meter}\nL:1/4\nK:#{key}\nV:upper\n#{upper}\nV:lower\n#{lower}\n")
+  def flow_for(upper, lower = nil, key: "C", meter: "4/4", unit: "1/4")
+    voices = {upper: upper, lower: lower}.compact.map { |name, line| "V:#{name}\n#{line}\n" }.join
+    HeadMusic::Notation::ABC.parse("X:1\nM:#{meter}\nL:#{unit}\nK:#{key}\n#{voices}")
+  end
+
+  def read(*lines, **options)
+    described_class.new(flow_for(*lines, **options)).harmonies
+  end
+
+  # Each beat's numeral, marked ? when it is ambiguous; a silent beat's "silent".
+  def numerals(harmonies)
+    harmonies.map { |harmony| harmony.chord ? "#{harmony.chord.numeral}#{"?" if harmony.ambiguous?}" : harmony.to_s }
+  end
+
+  def pitches(notes)
+    notes.map { |note| note.pitch.to_s }
   end
 
   subject(:reader) { described_class.new(flow) }
@@ -65,6 +79,200 @@ describe HeadMusic::Analysis::HarmonyReader do
 
     it "answers nothing outside the music" do
       expect([reader.at("0:4"), reader.at("4:1")]).to eq [nil, nil]
+    end
+
+    it "answers the chord read there" do
+      expect([reader.at("1:2"), reader.at("2:3:240"), reader.at("3:4")].map(&:to_s)).to eq ["I in C major", "V7 in C major", "I in C major"]
+    end
+  end
+
+  describe "the chord of each beat" do
+    it "is named by its degree in the key" do
+      expect(numerals(read("c e g e|d B G B|c4|]", "C4|G,4|C4|]"))).to eq %w[I I I I V V V V I I I I]
+    end
+
+    context "when the key changes" do
+      let(:flow) do
+        flow_for(
+          "c e g c'|f e d c|d ^f g b|a g ^f d|g b d ^f|g d ^f g|g d ^f2|g2 d2|e f g e|f d B d|c4|]",
+          "C2 E2|F,2 G,2|G,2 B,2|D2 D2|G,2 B,2|G,2 D2|G,2 ^F,2|G,2 B,2|C2 C2|F,2 G,2|C4|]"
+        )
+      end
+
+      it "is named in the key region of its bar" do
+        expect(%w[2:3 3:1 4:3 9:1].map { |position| reader.at(position).to_s }).to eq ["V in C major", "I in G major", "V in G major", "I in C major"]
+      end
+    end
+
+    it "holds the rival and the margin it is led by" do
+      harmony = read("c e g e|d B G B|c4|]", "C4|G,4|C4|]").first
+      expect(harmony).to have_attributes(named?: true, ambiguous?: false, rival: be_a(HeadMusic::Analysis::RomanNumeral), margin: be > 0.2)
+    end
+
+    it "tells its chord tones from the notes foreign to it" do
+      harmony = read("d3/2g/4f/4 e2|]", "G,2 C2|]")[1]
+      expect([pitches(harmony.notes), pitches(harmony.chord_tones)]).to eq [%w[D5 G5 F5 G3], %w[D5 G5 G3]]
+    end
+
+    it "is the same however often the flow is read" do
+      expect(described_class.new(flow).harmonies).to eq reader.harmonies
+    end
+
+    it "is frozen with the rest" do
+      expect(reader.harmonies).to be_frozen
+    end
+  end
+
+  describe "a seventh chord" do
+    it "is read where its seventh sounds, and not before" do
+      expect(numerals(read("d2 f2|e4|]", "G,2 G,2|C4|]"))).to eq %w[V V V7 V7 I I I I]
+    end
+
+    it "takes more of its seventh than a passing sixteenth" do
+      expect(numerals(read("d3/2g/4f/4 e2|]", "G,2 C2|]"))).to eq %w[V V I I]
+    end
+
+    it "is read from a seventh that passes in half the beat" do
+      expect(numerals(read("dg/f/ e2|]", "G,2 C2|]", meter: "2/4"))).to eq %w[V V7 I I]
+    end
+
+    it "is no rival of the triad it holds, so V against V7 is not ambiguity" do
+      harmony = read("dg/f/ e2|]", "G,2 C2|]", meter: "2/4")[1]
+      expect(harmony).to have_attributes(named?: true, rival: have_attributes(degree: be_between(1, 4).or(be > 5)))
+    end
+  end
+
+  describe "the bass" do
+    it "favors the chord whose root the lower voice sounds" do
+      expect(numerals(read("z4|d4|]", "E4|G,4|]")).first(4)).to eq %w[iii? iii? iii? iii?]
+    end
+
+    it "is the lower voice's only: the same note alone in the upper voice is no root" do
+      expect(numerals(read("e4|d4|]", "z4|G,4|]")).first(4)).to eq %w[I I I I]
+    end
+
+    it "gives the chord its inversion" do
+      expect(numerals(read("c2 c2|c2 d2|e4|]", "E2 G2|F2 G,2|C4|]"))).to eq %w[I6 I6 I64 I64 IV IV V V I I I I]
+    end
+
+    it "gives a seventh chord its inversion" do
+      expect(numerals(read("g2 g2|g2 d2|e4|]", "B,2 D2|F2 F2|E4|]")).first(6)).to eq %w[V6 V6 V64 V64 V42 V42]
+    end
+
+    it "is held while the lower voice rests and the root stays" do
+      expect(numerals(read("c2 e2|d4|]", "E2 z2|G,4|]")).first(4)).to eq %w[I6 I6 I6 I6]
+    end
+
+    it "is the root when the lower voice has not sounded: the upper voice gives no inversion" do
+      expect(read("e4|d4|]", "z4|G,4|]").first(4).map { |harmony| harmony.chord.inversion }).to eq [0, 0, 0, 0]
+    end
+  end
+
+  describe "the beats of a compound or a short meter" do
+    it "reads two chords in a bar of 6/8" do
+      expect(numerals(read("c e g f a c'|]", "C3 F,3|]", meter: "6/8", unit: "1/8"))).to eq %w[I IV]
+    end
+
+    it "reads three chords in a bar of 9/8" do
+      expect(numerals(read("c e g f a c' g b d'|]", "C3 F,3 G,3|]", meter: "9/8", unit: "1/8"))).to eq %w[I IV V]
+    end
+
+    it "reads three chords in a bar of 3/8" do
+      expect(numerals(read("e f d|e3|]", "C F, G,|C3|]", meter: "3/8", unit: "1/8"))).to eq %w[I IV V I I I]
+    end
+  end
+
+  describe "a beat in which every voice rests" do
+    let(:harmonies) { read("c2 z2|e4|]", "C2 z2|C4|]") }
+
+    it "is silent, with no chord" do
+      expect(harmonies[2]).to have_attributes(silent?: true, named?: false, ambiguous?: false, chord: nil, rival: nil, margin: nil, notes: [])
+    end
+
+    it "leaves the beats around it read" do
+      expect(numerals(harmonies)).to eq %w[I I silent silent I I I I]
+    end
+  end
+
+  describe "two chords too close to call" do
+    let(:harmonies) { read("e2 g2|]") }
+
+    it "are ambiguous: G alone after E is the root of V or the fifth of I" do
+      expect(harmonies[2]).to have_attributes(ambiguous?: true, named?: false, margin: be < 0.2)
+    end
+
+    it "are both held, the leader as the chord and the other as its rival" do
+      expect([harmonies[2].chord.numeral, harmonies[2].rival.numeral, harmonies[2].to_s]).to eq ["V", "I", "ambiguous: V or I in C major"]
+    end
+
+    it "leave the beats that are clear named" do
+      expect(numerals(harmonies)).to eq %w[I I V? V?]
+    end
+  end
+
+  describe "an applied chord" do
+    it "is named by the degree it is the dominant of: D7 before G in C major is V7/V" do
+      harmony = read("e2 e2 ^fc' ac'|b2 d'2 b4|c'8|]", "C4 D4|G,4 G,4|C8|]", unit: "1/8")[2]
+      expect(harmony.chord).to have_attributes(numeral: "V7/V", applied?: true, applied_to: "V", degree: 5)
+      expect([harmony.to_s, harmony.chord.root_spelling.to_s, pitches(harmony.chord_tones)]).to eq ["V7/V in C major", "D", %w[F♯5 C6 D4]]
+    end
+
+    it "is named by a minor degree in lower case: A7 before D minor in C major is V7/ii" do
+      harmonies = read("e2 e2 ^cg eg|f2 a2 d2 B2|c8|]", "C4 A,4|D4 G,4|C8|]", unit: "1/8")
+      expect([harmonies[2].to_s, harmonies[4].to_s]).to eq ["V7/ii in C major", "ii in C major"]
+    end
+  end
+
+  describe "in a minor key" do
+    let(:harmonies) { read("c2 B2|c2 d2|e2 ^G2|A4|]", "A,2 ^G,2|A,2 B,2|C2 E2|A,4|]", key: "Am") }
+
+    it "names the chords of the key" do
+      expect(numerals(harmonies).each_slice(2).map(&:first)).to eq %w[i vii° i ii° III V i i]
+    end
+
+    it "roots vii° on the raised leading tone" do
+      expect([harmonies[2].chord.root_spelling.to_s, harmonies[2].chord.quality]).to eq ["G♯", :diminished_triad]
+    end
+
+    it "reads V major, by the raised leading tone" do
+      expect([harmonies[10].to_s, harmonies[10].chord.spellings.map(&:to_s), pitches(harmonies[10].chord_tones)]).to eq ["V in A minor", %w[E G♯ B], %w[G♯4 E4]]
+    end
+
+    it "reads VII on the subtonic, the leading tone not raised" do
+      subtonic = read("e2 d2|c2 B2|A4|]", "A,2 G,2|C2 E2|A,4|]", key: "Am")
+      expect(numerals(subtonic).first(8).each_slice(2).map(&:first)).to eq %w[i VII III V]
+      expect([subtonic[2].chord.root_spelling.to_s, subtonic[2].chord.quality]).to eq ["G", :major_triad]
+    end
+  end
+
+  describe "a flow of one voice" do
+    let(:harmonies) { read("c e g e|d B G B|c4|]") }
+
+    it "is read, a broken chord being a chord" do
+      expect(numerals(harmonies)).to eq %w[I I I I V V V V I I I I]
+    end
+
+    it "has no bass, so every chord is in root position" do
+      expect(harmonies.map { |harmony| harmony.chord.inversion }.uniq).to eq [0]
+    end
+  end
+
+  describe "a flow of three voices" do
+    let(:flow) { HeadMusic::Notation::ABC.parse("X:1\nM:4/4\nL:1/4\nK:C\nV:1\ng4|g4|]\nV:2\nc4|d4|]\nV:3\nE4|G,4|]\n") }
+
+    it "is read from every voice, the lowest being the bass" do
+      expect(numerals(reader.harmonies)).to eq %w[I6 I6 I6 I6 V V V V]
+      expect(pitches(reader.harmonies.first.notes)).to eq %w[G5 C5 E4]
+    end
+
+    it "is read from the voices it is narrowed to, the lowest of them being the bass" do
+      narrowed = described_class.new(flow, voices: flow.voices.first(2))
+      expect(numerals(narrowed.harmonies)).to eq %w[I I I I V64 V64 V64 V64]
+      expect(pitches(narrowed.harmonies.first.notes)).to eq %w[G5 C5]
+    end
+
+    it "keeps the flow's keys when it is narrowed" do
+      expect(described_class.new(flow, voices: flow.voices.first(1)).key_regions).to eq reader.key_regions
     end
   end
 

@@ -25,16 +25,21 @@ class HeadMusic::Analysis::HarmonyReader
 
     delegate :each, :length, :[], :empty?, to: :beats
 
-    def initialize(flow)
+    # Every note that sounds, and where each begins and ends in whole notes
+    # on the beats' clock.
+    delegate :notes, :onset_of, :finish_of, to: :spans
+
+    # +voices:+ narrows the notes to those of some of the flow's voices.
+    def initialize(flow, voices: nil)
       @flow = flow
+      @voices = voices
     end
 
     # The beat a position falls in, or nil before the first and after the last.
     def at(position)
       position = HeadMusic::Content::Position.get(flow, position)
-      following = beats.bsearch_index { |beat| beat.position > position } || beats.length
-      beat = beats[following - 1] if following.positive?
-      beat if beat && position < beat.next_position
+      beat = beats.bsearch { |candidate| candidate.next_position > position }
+      beat if beat && beat.position <= position
     end
 
     # The notes sounding in a beat, voice by voice in the flow's order, each
@@ -47,16 +52,11 @@ class HeadMusic::Analysis::HarmonyReader
       notes_in(beat).select { |note| note.voice.equal?(voice) }
     end
 
-    # Where a note begins and ends, in whole notes on the beats' clock.
-    def onset_of(note) = spans.fetch(note).first
-
-    def finish_of(note) = spans.fetch(note).last
-
     private
 
     def beats
       @beats ||= begin
-        bars = spans.empty? ? [] : input.bar_starts.to_a
+        bars = spans.bar_starts
         values = bars.each_with_index.flat_map { |(bar_number, start), index| bar_beats(bar_number, start, bars[index + 1]&.last) }
         values.each_with_index.map { |beat_values, index| Beat.new(index, *beat_values) }.freeze
       end
@@ -72,7 +72,7 @@ class HeadMusic::Analysis::HarmonyReader
       downbeat = (bar_number < 1 && next_start) ? next_start - bar_length : start
       (0...meter.beats_per_bar).filter_map do |beat|
         onset = downbeat + beat * length
-        next if onset + length <= start || onset >= (next_start || finish)
+        next if onset + length <= start || onset >= (next_start || spans.finish)
 
         count = beat * counts + 1
         [flow.position(bar_number, count, 0), flow.position(bar_number, count + counts, 0), onset, onset + length, meter.beat_strength(count)]
@@ -80,37 +80,11 @@ class HeadMusic::Analysis::HarmonyReader
     end
 
     def sounding
-      @sounding ||= begin
-        lists = Array.new(beats.length) { [] }
-        spans.each do |note, (onset, finish)|
-          index = [beats.bsearch_index { |beat| beat.finish > onset } || beats.length, 0].max
-          while index < beats.length && beats[index].onset < finish
-            lists[index] << note
-            index += 1
-          end
-        end
-        lists.each(&:freeze).freeze
-      end
+      @sounding ||= spans.overlapping(beats)
     end
 
-    # NoteInput lays the bars end to end and reads a note's place among them,
-    # so the notes are found through it: each address is the path to its
-    # voice event. A grace note has no length and sounds in no beat.
     def spans
-      @spans ||= input.notes.each_with_index.with_object({}.compare_by_identity) do |(note, index), spans|
-        _, part, _, voice, _, event, kind = input.addresses[index]
-        next unless kind == "sounds"
-
-        spans[flow.parts[part].voices[voice].voice_events[event]] ||= [note.onset, note.onset + note.duration].freeze
-      end
-    end
-
-    def finish
-      @finish ||= spans.each_value.map(&:last).max
-    end
-
-    def input
-      @input ||= HeadMusic::Analysis::NoteInput.for(flow)
+      @spans ||= Spans.new(flow, voices: @voices)
     end
   end
 end
