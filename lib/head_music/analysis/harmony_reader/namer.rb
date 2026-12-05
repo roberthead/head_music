@@ -10,7 +10,6 @@ class HeadMusic::Analysis::HarmonyReader
       @key = key
     end
 
-    # A RomanNumeral, or nil for a chord the key does not allow.
     def name(chord, bass_number: nil)
       numeral = HeadMusic::Analysis::HarmonyReader::Candidates.for(key)[chord]&.numeral
       numeral&.with(inversion: chord.pitch_class_numbers.index(bass_number) || 0)

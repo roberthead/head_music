@@ -14,12 +14,11 @@ class HeadMusic::Analysis::HarmonyReader
     # A note's pitch as a MIDI note number; a chord's is its top note's.
     def number(note) = @numbers[note]
 
-    # How many of a note's two neighbors lie a step away.
     def steps_around(note)
       neighbors.fetch(note).count { |other| STEP.cover?((number(other) - number(note)).abs) }
     end
 
-    # The voice whose notes are lowest on average; nil unless two voices sound.
+    # Lowest on average; nil unless two voices sound.
     def lower_voice
       return @lower_voice if defined?(@lower_voice)
 

@@ -25,17 +25,13 @@ class HeadMusic::Analysis::HarmonyReader
 
     delegate :each, :length, :[], :empty?, to: :beats
 
-    # Every note that sounds, and where each begins and ends in whole notes
-    # on the beats' clock.
     delegate :notes, :onset_of, :finish_of, to: :spans
 
-    # +voices:+ narrows the notes to those of some of the flow's voices.
     def initialize(flow, voices: nil)
       @flow = flow
       @voices = voices
     end
 
-    # The beat a position falls in, or nil before the first and after the last.
     def at(position)
       position = HeadMusic::Content::Position.get(flow, position)
       beat = beats.bsearch { |candidate| candidate.next_position > position }

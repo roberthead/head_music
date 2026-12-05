@@ -4,7 +4,6 @@ class HeadMusic::Analysis::HarmonyReader
   # so the notes are found through it: each address is the path to its voice
   # event. A grace note has no length and so no span.
   class Spans
-    # +voices:+ narrows the notes to those of some of the flow's voices.
     def initialize(flow, voices: nil)
       @flow = flow
       @voices = voices
@@ -16,18 +15,14 @@ class HeadMusic::Analysis::HarmonyReader
 
     def finish_of(note) = spans.fetch(note).last
 
-    # Where the last note ends.
     def finish
       @finish ||= spans.each_value.map(&:last).max
     end
 
-    # Each bar's number and where it starts; none when nothing sounds.
     def bar_starts
       spans.empty? ? [] : input.bar_starts.to_a
     end
 
-    # For each beat, the notes that overlap it, voice by voice in the flow's
-    # order, each voice's in the order they begin.
     def overlapping(beats)
       lists = Array.new(beats.length) { [] }
       spans.each do |note, (onset, finish)|

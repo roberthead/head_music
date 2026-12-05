@@ -33,6 +33,11 @@
 #
 #   differences: {[1, 3] => ["ambiguous: IV or ii6 in C major", "p. 30: ..."]}
 #
+# A reason gives his page, then its kind. One kind is the "dominant twin":
+# the dominant and the leading tone chords of one key, he naming one and the
+# reader the other. They are one harmony to the reader, the leading tone
+# chord's tritone lying "within the dominant seventh harmony" (p. 31).
+#
 # tone_differences: does the same for a note of a circled example:
 #
 #   tone_differences: {[:upper, 1, 3, "A4"] => "p. 30: ..."}

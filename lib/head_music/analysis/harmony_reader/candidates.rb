@@ -35,7 +35,6 @@ class HeadMusic::Analysis::HarmonyReader
       end
     end
 
-    # The qualities of dominant function, by degree.
     DOMINANTS = {
       5 => %i[major_triad major_minor_seventh_chord].freeze,
       7 => %i[diminished_triad diminished_seventh_chord half_diminished_seventh_chord].freeze
@@ -54,17 +53,15 @@ class HeadMusic::Analysis::HarmonyReader
       @key = key
     end
 
-    # The candidate a chord is, or nil outside the key.
     def [](chord) = table[chord]
 
     def include?(chord) = table.key?(chord)
 
-    # One for each of ChordVocabulary.chords, in its order; nil outside the key.
+    # In the order of ChordVocabulary.chords; nil for a chord outside the key.
     def by_index
       @by_index ||= HeadMusic::Analysis::ChordVocabulary.chords.map { |chord| table[chord] }.freeze
     end
 
-    # Each candidate's function, in the same order.
     def functions
       @functions ||= by_index.map { |candidate| candidate&.function }.freeze
     end

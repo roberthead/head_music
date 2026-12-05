@@ -16,7 +16,6 @@ class HeadMusic::Analysis::HarmonyReader
       @weights = {}
     end
 
-    # Twelve weights, by pitch class number; all zero in a silent beat.
     def weights(beat)
       @weights[beat.index] ||= beats.notes_in(beat).each_with_object(Array.new(12, 0.0)) do |note, weights|
         weight = weight(note, beat)
@@ -40,13 +39,11 @@ class HeadMusic::Analysis::HarmonyReader
       within ? notes.find { |note| within.include?(floor(note)) } : notes.first
     end
 
-    # The bass as a pitch class number, a chord's being its lowest note's.
     def bass_number(beat, within: nil)
       note = bass(beat, within: within)
       note && floor(note)
     end
 
-    # The weight the bass lends a chord whose root it is, from 0 to 1.
     def bass_weight(beat)
       note = bass(beat)
       note ? [weight(note, beat) * TUNING[:bass_weight_scale], 1.0].min : 0.0

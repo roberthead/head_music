@@ -9,13 +9,10 @@ class HeadMusic::Analysis::HarmonyReader
       @keys = keys
     end
 
-    # A Reading for each beat; nil for a silent beat.
     def to_a
       ChordPath.new(scores, beats.map(&:strength)).totals.zip(beats).map { |totals, beat| totals && reading(totals, beat) }
     end
 
-    # For each beat, a score for each of ChordVocabulary.chords; nil for a
-    # silent beat.
     def scores
       beats.map { |beat| scores_in(beat) }
     end

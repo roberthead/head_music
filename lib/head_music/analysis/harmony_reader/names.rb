@@ -16,7 +16,6 @@ class HeadMusic::Analysis::HarmonyReader
 
     private
 
-    # Nothing for a silent beat, which has no reading.
     def named(beat, reading)
       unless reading
         @basses.rest

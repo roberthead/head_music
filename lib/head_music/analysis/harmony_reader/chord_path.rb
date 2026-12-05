@@ -29,7 +29,6 @@ class HeadMusic::Analysis::HarmonyReader
       @sounding ||= @scores.each_index.select { |beat| @scores[beat] }
     end
 
-    # The best total up to and including each beat, for every chord there.
     def sweep(order)
       reached = order.first(1).to_h { |beat| [beat, @scores[beat]] }
       order.each_cons(2) { |from, to| reached[to] = advance(reached[from], @scores[to], change_cost([from, to].max)) }

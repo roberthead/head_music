@@ -92,8 +92,6 @@ class HeadMusic::Analysis::HarmonyReader
         chromatic.map { |number| (degree == LEADING_TONE) ? [numbers.first, number].uniq : [number] }
       end
 
-      # What a chord pays before a note is heard: for its rank, for being a
-      # seventh chord, and for each member outside the key's scale.
       def cost(chord, rank)
         TUNING[:rank_costs][rank] +
           (chord.seventh? ? TUNING[:seventh_chord_cost] : 0.0) +
