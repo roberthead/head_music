@@ -6,10 +6,13 @@ class HeadMusic::Analysis::HarmonyReader
       TRITONE = 6
       LEADING_TONE = 7
 
-      # Semitones above the tonic to the degree rooted there.
+      # Semitones above the tonic to the degree there, both forms of the
+      # sixth and seventh in minor: the raised sixth of the melodic minor is
+      # the third of IV (Kennan, p. 21, Example 6) and no sign of a chord
+      # applied to VII.
       DEGREES = {
         major: {0 => 1, 2 => 2, 4 => 3, 5 => 4, 7 => 5, 9 => 6, 11 => 7}.freeze,
-        minor: {0 => 1, 2 => 2, 3 => 3, 5 => 4, 7 => 5, 8 => 6, 10 => 7, 11 => 7}.freeze
+        minor: {0 => 1, 2 => 2, 3 => 3, 5 => 4, 7 => 5, 8 => 6, 9 => 6, 10 => 7, 11 => 7}.freeze
       }.freeze
 
       # [semitones above the tonic, quality, rank]

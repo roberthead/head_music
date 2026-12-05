@@ -262,16 +262,10 @@ module KennanExamples
         lower: {1 => [[], [], [], %w[F3]], 2 => [[], %w[Eb3], [], []]}
       },
       differences: {
-        [2, 1] => ["ambiguous: vii°/VII or IV6 in G minor", "p. 21: too close to call: E natural, the raised sixth degree, is heard first as the leading tone of F; his IV6 is the rival"],
-        [2, 2] => ["vii°/VII in G minor", "p. 21: gap in the reader: E natural, G, and B flat are named the leading tone chord of F, where he hears IV on the raised sixth degree with passing notes"],
+        [2, 2] => ["V65/VII in G minor", "p. 21: another numeral for the same chord: C, E natural, G, and B flat are his IV with the seventh his line adds, which the reader names by the VII it would lead to"],
         [2, 4] => ["i in G minor", "p. 21: gap in the reader: the bass G tied into the beat, which he circles, is taken for a root, and the V7 above it is lost"]
       },
       tone_differences: {
-        [:upper, 2, 1, "G4"] => "p. 21: follows from the chord: the beat is not named, so no note of it is a chord tone",
-        [:upper, 2, 1, "E4"] => "p. 21: follows from the chord: the beat is not named, so no note of it is a chord tone",
-        [:lower, 2, 1, "E3"] => "p. 21: follows from the chord: the beat is not named, so no note of it is a chord tone",
-        [:lower, 2, 1, "G3"] => "p. 21: follows from the chord: the beat is not named, so no note of it is a chord tone",
-        [:upper, 2, 2, "C4"] => "p. 21: follows from the chord: C is the fifth of his IV, and no note of the reader's leading tone chord of F",
         [:upper, 2, 4, "C5"] => "p. 21: follows from the chord: the reader reads i where he reads V7",
         [:upper, 2, 4, "Bb4"] => "p. 21: follows from the chord: the reader reads i where he reads V7",
         [:upper, 2, 4, "A4"] => "p. 21: follows from the chord: the reader reads i where he reads V7",
@@ -524,7 +518,7 @@ module KennanExamples
         [5, 4] => ["i6 in F minor", "p. 50: key reading: the same chord, his iv in C minor; the reader stays in F minor"],
         [6, 1] => ["V64 in F minor", "p. 50: key reading: the same chord, his I in C minor; the reader stays in F minor"],
         [6, 2] => ["v in F minor", "p. 50: key reading: the same chord, his i in C minor; the reader stays in F minor"],
-        [6, 3] => ["viiø42/VII in F minor", "p. 50: key reading: D over C, B, and A is his V in C minor; the reader stays in F minor"],
+        [6, 3] => ["vii°/V in F minor", "p. 50: key reading: D over C, B, and A is his V in C minor; the reader stays in F minor and names the leading tone triad inside it"],
         [6, 4] => ["vii°/V in F minor", "p. 50: key reading: D over B is his V in C minor; the reader stays in F minor and names the leading tone triad inside it"],
         [7, 1] => ["V in F minor", "p. 50: key reading: the same root, his i in C minor; the reader stays in F minor"]
       }
@@ -638,7 +632,7 @@ module KennanExamples
       lower: "C, F, E, | D, G, E, | D, C, =B,, | C, _B,, =A,, | =B,, C, _B,, | =A,, _A,, G,, | E, F, G, | C,3",
       numerals: {1 => [nil, nil, "V42/VII"], 2 => ["VII6", NONE], 4 => [nil, "V42/IV", "IV6"], 5 => [NONE, nil, "V42/IV"], 6 => ["IV6", "It+6", NONE]},
       differences: {
-        [2, 1] => ["ambiguous: v64 or VII6 in C minor", "p. 57: too close to call: B flat over D; his VII6 is the rival, level with v64"],
+        [2, 1] => ["ambiguous: VII6 or v64 in C minor", "p. 57: too close to call: B flat over D; his VII6 leads, level with v64"],
         [6, 2] => ["ambiguous: iv6 or VI in C minor", "p. 57: outside the vocabulary: the augmented sixth, F sharp over A flat; F sharp, foreign to the key, stops the reader naming the beat"]
       }
     ),

@@ -40,7 +40,6 @@ class HeadMusic::Analysis::HarmonyReader
       5 => %i[major_triad major_minor_seventh_chord].freeze,
       7 => %i[diminished_triad diminished_seventh_chord half_diminished_seventh_chord].freeze
     }.freeze
-    RAISED_SIXTH = 9
 
     MASKED = -100.0
 
@@ -96,8 +95,6 @@ class HeadMusic::Analysis::HarmonyReader
       @table ||= builder.to_h
     end
 
-    def key_numbers
-      @key_numbers ||= key.minor? ? builder.scale_numbers + [(key.tonic_spelling.pitch_class.to_i + RAISED_SIXTH) % 12] : builder.scale_numbers
-    end
+    def key_numbers = builder.scale_numbers
   end
 end

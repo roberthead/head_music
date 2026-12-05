@@ -113,6 +113,12 @@ describe HeadMusic::Analysis::HarmonyReader::Candidates do
       expect(evidence("G", :major_minor_seventh_chord, minor)).to eq [[11, 5]]
     end
 
+    it "is the tritone for a chord applied to VII in minor: the raised sixth alone is the melodic minor's" do
+      minor = described_class.for(HeadMusic::Rudiment::Key.get("A minor"))
+      expect([evidence("F♯", :diminished_triad, minor), evidence("D", :major_minor_seventh_chord, minor)]).to eq [[[6, 0]], [[6, 0]]]
+      expect(evidence("F♯", :diminished_seventh_chord, minor)).to eq [[6, 3]]
+    end
+
     it "is heard when one of its sets sounds whole" do
       seventh = candidates[chord("E", :half_diminished_seventh_chord)]
       heard = [[10, 2], [4, 10]].map { |numbers| Array.new(12, 0.0).tap { |weights| numbers.each { |number| weights[number] = 0.5 } } }
@@ -212,9 +218,10 @@ describe HeadMusic::Analysis::HarmonyReader::Candidates do
       expect([cost("D", :major_triad), cost("C♯", :diminished_seventh_chord)]).to eq [0.28, 0.41]
     end
 
-    it "counts both sevenths as the scale's in minor" do
+    it "counts both sixths and both sevenths as the scale's in minor" do
       minor = described_class.for(HeadMusic::Rudiment::Key.get("A minor"))
-      expect([minor[chord("E", :major_triad)].cost, minor[chord("G", :major_triad)].cost.round(4)]).to eq [0.0, 0.2]
+      costs = [chord("E", :major_triad), chord("G", :major_triad), chord("D", :major_triad)].map { |chord| minor[chord].cost.round(4) }
+      expect(costs).to eq [0.0, 0.2, 0.2]
     end
   end
 

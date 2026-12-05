@@ -316,6 +316,15 @@ describe HeadMusic::Analysis::HarmonyReader do
       expect(numerals(subtonic).first(8).each_slice(2).map(&:first)).to eq %w[i VII III V]
       expect([subtonic[2].chord.root_spelling.to_s, subtonic[2].chord.quality]).to eq ["G", :major_triad]
     end
+
+    it "takes the raised sixth of the melodic minor for the third of IV, and no chord applied to VII" do
+      rising = read("e f ^f ^g|a4|]", "A,4|A,4|]", key: "Am")
+      expect([rising[2].chord.numeral, rising.map { |harmony| harmony.chord.applied? }.uniq]).to eq ["IV64", [false]]
+    end
+
+    it "reads a chord applied to VII where its tritone sounds: C over F sharp" do
+      expect(read("c2 c2|B2 c2|]", "A,2 ^F,2|G,2 C2|]", key: "Am")[2].to_s).to eq "vii°/VII in A minor"
+    end
   end
 
   describe "a flow of one voice" do
