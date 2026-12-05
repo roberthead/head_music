@@ -1,5 +1,10 @@
 class HeadMusic::Analysis::HarmonyReader
-  # Every constant the reader is tuned by.
+  # Every constant the reader is tuned by. Measured at b26478d1 on Kennan's
+  # printed analyses (harmony_reader_kennan_spec), the DCML annotations of
+  # Bach's suites (harmony_reader_dcml_spec), and the fifteen inventions. The
+  # margin is where the leading chord stops being a coin toss: in eight DCML
+  # movements it is the annotators' triad in 54% of the beats under 0.15 and
+  # in 69% of those from 0.15 to 0.2; in the eight held out, 56% and 76%.
   TUNING = {
     # What a beat's notes weigh.
     weight_begun_inside_the_beat: 0.4,
@@ -19,6 +24,7 @@ class HeadMusic::Analysis::HarmonyReader
     rank_costs: [0.0, 0.08, 0.2, 0.2].freeze,
     bass_on_root_bonus: 0.4,
     bass_on_third_bonus: 0.05,
+    six_four_cost: 0.15,
     bass_weight_scale: 1.5,
 
     # What the path pays to change root, by the strength of the beat it changes on.
@@ -26,6 +32,9 @@ class HeadMusic::Analysis::HarmonyReader
     root_change_scale: {100 => 0.25, 80 => 0.6, 60 => 1.0}.freeze,
 
     # The lead below which a chord's rival is too close to call.
-    ambiguity_margin: 0.2
+    ambiguity_margin: 0.15,
+
+    # The weight at which a note foreign to the chord and the key stops the beat being named.
+    least_weight_of_a_foreign_note: 0.25
   }.freeze
 end

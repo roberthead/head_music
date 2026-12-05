@@ -3,52 +3,36 @@ class HeadMusic::Analysis::HarmonyReader
   # and V, V7, vii°, and vii°7 of each major or minor degree, with viiø7 of
   # the major ones. Every other chord is masked out; a mask reads better than
   # a penalty, which let a chord foreign to the key win on its notes alone.
+  #
+  # An applied chord is a candidate only in a beat that sounds its evidence:
+  # "a chromatic note that is a raised pitch will often be found to work best
+  # as the third of a secondary dominant, a lowered note as the seventh"
+  # (Kennan, p. 55). A diatonic dyad implies none.
   class Candidates
     # Rank 0 is a primary chord, 1 secondary, 2 rare, 3 applied. An applied
     # chord's degree is counted in the key of the degree it is applied to.
-    Candidate = Data.define(:chord, :rank, :degree, :applied_to, :cost) do
+    # +evidence+ holds the sets of pitch classes one of which must sound whole
+    # for the chord to be heard; none for a chord of the key.
+    Candidate = Data.define(:chord, :rank, :degree, :applied_to, :cost, :evidence) do
       def applied? = !applied_to.nil?
+
+      def heard_in?(weights)
+        evidence.empty? || evidence.any? { |numbers| numbers.all? { |number| weights[number].positive? } }
+      end
+
+      # V, V7, and the leading tone chords of one key are one harmony: the
+      # tritone lies "within the dominant seventh harmony" (Kennan, p. 31).
+      def function
+        [:dominant, applied_to] if DOMINANTS.fetch(degree, []).include?(chord.quality)
+      end
     end
 
-    APPLIED_RANK = 3
-
-    # Semitones above the tonic to the degree rooted there.
-    DEGREES = {
-      major: {0 => 1, 2 => 2, 4 => 3, 5 => 4, 7 => 5, 9 => 6, 11 => 7}.freeze,
-      minor: {0 => 1, 2 => 2, 3 => 3, 5 => 4, 7 => 5, 8 => 6, 10 => 7, 11 => 7}.freeze
+    # The qualities of dominant function, by degree.
+    DOMINANTS = {
+      5 => %i[major_triad major_minor_seventh_chord].freeze,
+      7 => %i[diminished_triad diminished_seventh_chord half_diminished_seventh_chord].freeze
     }.freeze
-
-    # [semitones above the tonic, quality, rank]
-    OWN = {
-      major: [
-        [0, :major_triad, 0], [5, :major_triad, 0], [7, :major_triad, 0], [7, :major_minor_seventh_chord, 0],
-        [2, :minor_triad, 1], [9, :minor_triad, 1], [11, :diminished_triad, 1],
-        [2, :minor_minor_seventh_chord, 1], [11, :half_diminished_seventh_chord, 1],
-        [4, :minor_triad, 2], [9, :minor_minor_seventh_chord, 2], [4, :minor_minor_seventh_chord, 2],
-        [11, :diminished_seventh_chord, 2]
-      ].freeze,
-      minor: [
-        [0, :minor_triad, 0], [5, :minor_triad, 0], [7, :major_triad, 0], [7, :major_minor_seventh_chord, 0],
-        [2, :diminished_triad, 1], [8, :major_triad, 1], [3, :major_triad, 1], [11, :diminished_triad, 1],
-        [2, :half_diminished_seventh_chord, 1], [11, :diminished_seventh_chord, 1],
-        [10, :major_triad, 2], [7, :minor_triad, 2], [5, :major_triad, 2],
-        [5, :minor_minor_seventh_chord, 2], [0, :minor_minor_seventh_chord, 2], [7, :minor_minor_seventh_chord, 2]
-      ].freeze
-    }.freeze
-
-    # The degrees a chord may be applied to, those with a major or minor
-    # triad of the key on them, by their semitones above the tonic.
-    TARGETS = {
-      major: {"ii" => 2, "iii" => 4, "IV" => 5, "V" => 7, "vi" => 9}.freeze,
-      minor: {"III" => 3, "iv" => 5, "V" => 7, "VI" => 8, "VII" => 10}.freeze
-    }.freeze
-
-    # [semitones above the degree applied to, quality, degree in its key]
-    APPLIED = [
-      [7, :major_triad, 5], [7, :major_minor_seventh_chord, 5],
-      [11, :diminished_triad, 7], [11, :diminished_seventh_chord, 7], [11, :half_diminished_seventh_chord, 7]
-    ].freeze
-    APPLIED_TO_MINOR = APPLIED.reject { |_, quality| quality == :half_diminished_seventh_chord }.freeze
+    RAISED_SIXTH = 9
 
     MASKED = -100.0
 
@@ -73,52 +57,38 @@ class HeadMusic::Analysis::HarmonyReader
       @by_index ||= HeadMusic::Analysis::ChordVocabulary.chords.map { |chord| table[chord] }.freeze
     end
 
+    # Each candidate's function, in the same order.
+    def functions
+      @functions ||= by_index.map { |candidate| candidate&.function }.freeze
+    end
+
     # A score for each of ChordVocabulary.chords, in its order, from a beat's
-    # twelve weights and its bass.
+    # twelve weights and its bass. An applied chord not heard is masked too.
     def scores(weights, bass_number: nil, bass_weight: 0.0)
       fit = Fit.new(weights, bass_number: bass_number, bass_weight: bass_weight)
-      by_index.map { |candidate| candidate ? fit.score(candidate) : MASKED }
+      by_index.map { |candidate| candidate&.heard_in?(weights) ? fit.score(candidate) : MASKED }
+    end
+
+    # Whether a note of some weight belongs neither to the chord nor to the
+    # key, both forms of its sixth and seventh degrees counted in minor. Such
+    # a beat holds a chord outside the vocabulary, or the key is misread.
+    def foreign_to?(chord, weights)
+      least = TUNING[:least_weight_of_a_foreign_note]
+      weights.each_index.any? { |number| weights[number] >= least && !chord.include?(number) && !key_numbers.include?(number) }
     end
 
     private
 
-    # A chord of the key that could also be applied is the key's own.
+    def builder
+      @builder ||= Table.new(key)
+    end
+
     def table
-      @table ||= (applied + own).to_h { |candidate| [candidate.chord, candidate] }.freeze
+      @table ||= builder.to_h
     end
 
-    def mode = key.minor? ? :minor : :major
-
-    def tonic_number = key.tonic_spelling.pitch_class.to_i
-
-    def scale_numbers
-      @scale_numbers ||= DEGREES.fetch(mode).keys.map { |step| (tonic_number + step) % 12 }
-    end
-
-    def own
-      OWN.fetch(mode).map { |step, quality, rank| candidate(step, quality, rank, DEGREES.fetch(mode).fetch(step)) }
-    end
-
-    def applied
-      TARGETS.fetch(mode).flat_map do |numeral, step|
-        ((numeral == numeral.upcase) ? APPLIED : APPLIED_TO_MINOR).map do |above, quality, degree|
-          candidate(step + above, quality, APPLIED_RANK, degree, numeral)
-        end
-      end
-    end
-
-    def candidate(step, quality, rank, degree, applied_to = nil)
-      chord = HeadMusic::Analysis::ChordVocabulary.chord(tonic_number + step, quality)
-      Candidate.new(chord, rank, degree, applied_to, cost(chord, rank))
-    end
-
-    # What a chord pays before a note is heard: for its rank, for being a
-    # seventh chord, and for each member outside the key's scale.
-    def cost(chord, rank)
-      numbers = chord.pitch_class_numbers
-      TUNING[:rank_costs][rank] +
-        (chord.seventh? ? TUNING[:seventh_chord_cost] : 0.0) +
-        TUNING[:chromatic_member_cost] * (numbers - scale_numbers).length
+    def key_numbers
+      @key_numbers ||= key.minor? ? builder.scale_numbers + [(key.tonic_spelling.pitch_class.to_i + RAISED_SIXTH) % 12] : builder.scale_numbers
     end
   end
 end

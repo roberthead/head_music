@@ -144,7 +144,11 @@ describe HeadMusic::Analysis::HarmonyReader do
 
   describe "the bass" do
     it "favors the chord whose root the lower voice sounds" do
-      expect(numerals(read("z4|d4|]", "E4|G,4|]")).first(4)).to eq %w[iii? iii? iii? iii?]
+      expect(numerals(read("z4|d4|]", "E4|G,4|]")).first(4)).to eq %w[iii iii iii iii]
+    end
+
+    it "doubts the triad whose fifth it sounds: E over G is not named the six-four" do
+      expect(numerals(read("c2 e2|d4|c4|]", "C2 G,2|G,4|C4|]")).first(4)).to eq %w[I I iii6? iii6?]
     end
 
     it "is the lower voice's only: the same note alone in the upper voice is no root" do
@@ -198,7 +202,7 @@ describe HeadMusic::Analysis::HarmonyReader do
     let(:harmonies) { read("e2 g2|]") }
 
     it "are ambiguous: G alone after E is the root of V or the fifth of I" do
-      expect(harmonies[2]).to have_attributes(ambiguous?: true, named?: false, margin: be < 0.2)
+      expect(harmonies[2]).to have_attributes(ambiguous?: true, named?: false, margin: be < 0.15)
     end
 
     it "are both held, the leader as the chord and the other as its rival" do
@@ -220,6 +224,42 @@ describe HeadMusic::Analysis::HarmonyReader do
     it "is named by a minor degree in lower case: A7 before D minor in C major is V7/ii" do
       harmonies = read("e2 e2 ^cg eg|f2 a2 d2 B2|c8|]", "C4 A,4|D4 G,4|C8|]", unit: "1/8")
       expect([harmonies[2].to_s, harmonies[4].to_s]).to eq ["V7/ii in C major", "ii in C major"]
+    end
+
+    it "is read from its chromatic note: F sharp over D is V of V, and A over D is ii" do
+      expect([read("e2 ^f2|g4|]", "C2 D2|G,4|]")[2].to_s, read("e2 a2|g4|]", "C2 D2|G,4|]")[2].to_s]).to eq ["V/V in C major", "ii in C major"]
+    end
+
+    it "is no rival in a beat of the key's own notes: E over A is vi, with no V of ii beside it" do
+      harmony = read("c2 e2|d4|]", "C2 A,2|G,4|]")[2]
+      expect(harmony).to have_attributes(to_s: "vi in C major", rival: have_attributes(applied?: false))
+    end
+  end
+
+  describe "the dominant and the leading tone chord inside it" do
+    let(:harmony) { read("e2 f2|e4|]", "C2 B,2|C4|]")[2] }
+
+    it "are one harmony: F over B is named, not left between vii° and V7" do
+      expect(harmony).to have_attributes(named?: true, to_s: "vii° in C major")
+    end
+
+    it "are no rivals of each other" do
+      expect(harmony.rival.degree).not_to eq 5
+    end
+  end
+
+  describe "a chord outside the vocabulary" do
+    it "is not named the nearest triad: B flat over D in A minor, the Neapolitan, is not iv" do
+      harmony = read("c2 _B2|^G2 A2|]", "A,2 D2|E2 A,2|]", key: "Am")[2]
+      expect(harmony).to have_attributes(named?: false, ambiguous?: true, margin: be > 0.15)
+    end
+
+    it "leaves the same beat named when its note is the key's: B over D is ii°6" do
+      expect(read("c2 B2|^G2 A2|]", "A,2 D2|E2 A,2|]", key: "Am")[2].to_s).to eq "ii°6 in A minor"
+    end
+
+    it "is named when the foreign note is slight" do
+      expect(read("c2 d3/2_B/2|^G2 A2|]", "A,2 D2|E2 A,2|]", key: "Am")[3].to_s).to eq "iv in A minor"
     end
   end
 

@@ -5,10 +5,12 @@ class HeadMusic::Analysis::HarmonyReader
   # ordinarily be present" and "the third of the chord is a highly necessary
   # member" (Kennan, p. 22). A seventh chord needs its seventh, and more of
   # it than a passing note gives. The bass favors the chord whose root it is
-  # and, a little, the one whose third.
+  # and, a little, the one whose third; a triad whose fifth it is pays, since
+  # the six-four has few uses (Kennan, pp. 24-26).
   class Fit
     ABSENCE_COSTS = %i[absent_root_cost absent_third_cost absent_fifth_cost absent_seventh_cost].freeze
     BASS_BONUSES = %i[bass_on_root_bonus bass_on_third_bonus].freeze
+    FIFTH = 2
     SEVENTH = 3
 
     def initialize(weights, bass_number: nil, bass_weight: 0.0)
@@ -19,9 +21,10 @@ class HeadMusic::Analysis::HarmonyReader
     end
 
     def score(candidate)
-      numbers = candidate.chord.pitch_class_numbers
+      chord = candidate.chord
+      numbers = chord.pitch_class_numbers
       matched = numbers.sum { |number| @weights[number] }
-      matched - TUNING[:non_chord_tone_cost] * (@total - matched) - absence(numbers) - candidate.cost + bass_bonus(numbers)
+      matched - TUNING[:non_chord_tone_cost] * (@total - matched) - absence(numbers) - candidate.cost + @bass_weight * bass_bonus(chord)
     end
 
     private
@@ -35,9 +38,12 @@ class HeadMusic::Analysis::HarmonyReader
       (member == SEVENTH) ? weight < TUNING[:least_weight_of_a_seventh] : weight.zero?
     end
 
-    def bass_bonus(numbers)
-      bonus = BASS_BONUSES[numbers.index(@bass_number) || SEVENTH]
-      bonus ? @bass_weight * TUNING[bonus] : 0.0
+    def bass_bonus(chord)
+      member = chord.pitch_class_numbers.index(@bass_number)
+      return -TUNING[:six_four_cost] if member == FIFTH && chord.triad?
+
+      bonus = BASS_BONUSES[member || SEVENTH]
+      bonus ? TUNING[bonus] : 0.0
     end
   end
 end

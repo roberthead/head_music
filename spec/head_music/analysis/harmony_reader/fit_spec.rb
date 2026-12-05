@@ -73,7 +73,11 @@ describe HeadMusic::Analysis::HarmonyReader::Fit do
       expect(score("C", :major_triad, third, bass_number: 4, bass_weight: 1.0)).to eq 1.95
     end
 
-    it "does nothing for the chord whose fifth or seventh it is, or that it is foreign to" do
+    it "costs the triad whose fifth it is, a six-four, by its weight" do
+      expect([score("C", :major_triad, third, bass_number: 7, bass_weight: 1.0), score("C", :major_triad, third, bass_number: 7, bass_weight: 0.5)]).to eq [1.75, 1.825]
+    end
+
+    it "does nothing for the seventh chord whose fifth or seventh it is, or that it is foreign to" do
       seventh = {"G" => 1.0, "B" => 1.0, "F" => 1.0}
       plain = score("G", :major_minor_seventh_chord, seventh)
       expect([2, 5, 0].map { |number| score("G", :major_minor_seventh_chord, seventh, bass_number: number, bass_weight: 1.0) }).to eq [plain, plain, plain]

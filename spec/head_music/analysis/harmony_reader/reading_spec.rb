@@ -38,17 +38,43 @@ describe HeadMusic::Analysis::HarmonyReader::Reading do
     expect(reading).to have_attributes(chord: chord(0, :major_triad), rival: chord(7, :major_triad), margin: 0.0)
   end
 
-  describe "#ambiguous?" do
-    def reading_with(margin)
-      described_class.new(chord(0, :major_triad), chord(7, :major_triad), margin)
+  describe "chords of one function" do
+    let(:given) { totals([11, :diminished_triad] => 2.0, [7, :major_minor_seventh_chord] => 1.95, [2, :minor_triad] => 1.0) }
+
+    def functions(dominants)
+      HeadMusic::Analysis::ChordVocabulary.chords.map { |chord| [:dominant, nil] if dominants.include?([chord.root_number, chord.quality]) }
     end
 
-    it "is true when the rival is within a fifth of a note's weight" do
-      expect([reading_with(0.0), reading_with(0.19)].map(&:ambiguous?)).to eq [true, true]
+    it "are no rivals: vii° against V7 is none" do
+      reading = described_class.from(given, functions([[11, :diminished_triad], [7, :major_minor_seventh_chord]]))
+      expect(reading).to have_attributes(chord: chord(11, :diminished_triad), rival: chord(2, :minor_triad), margin: 1.0)
+    end
+
+    it "are rivals when only one of them has it" do
+      reading = described_class.from(given, functions([[11, :diminished_triad]]))
+      expect(reading.rival).to eq chord(7, :major_minor_seventh_chord)
+    end
+
+    it "are rivals when neither has one" do
+      expect(described_class.from(given).rival).to eq chord(7, :major_minor_seventh_chord)
+    end
+  end
+
+  describe "#ambiguous?" do
+    def reading_with(margin, **given)
+      described_class.new(chord: chord(0, :major_triad), rival: chord(7, :major_triad), margin: margin, **given)
+    end
+
+    it "is true when the rival is within fifteen hundredths of a note's weight" do
+      expect([reading_with(0.0), reading_with(0.14)].map(&:ambiguous?)).to eq [true, true]
     end
 
     it "is false at that margin and beyond" do
-      expect([reading_with(0.2), reading_with(1.0)].map(&:ambiguous?)).to eq [false, false]
+      expect([reading_with(0.15), reading_with(1.0)].map(&:ambiguous?)).to eq [false, false]
+    end
+
+    it "is true whatever the margin when a note is foreign to the chord and the key" do
+      expect(reading_with(1.0, foreign: true).ambiguous?).to be true
     end
   end
 end

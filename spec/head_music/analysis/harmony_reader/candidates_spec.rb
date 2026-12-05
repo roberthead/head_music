@@ -91,6 +91,78 @@ describe HeadMusic::Analysis::HarmonyReader::Candidates do
     end
   end
 
+  describe "the evidence an applied chord needs" do
+    def evidence(root, quality, within = candidates)
+      within[chord(root, quality)].evidence
+    end
+
+    it "is none for a chord of the key" do
+      expect([evidence("C", :major_triad), evidence("B", :diminished_triad)]).to eq [[], []]
+    end
+
+    it "is any member outside the scale: the raised third of V of V, the lowered seventh of V7 of IV" do
+      expect([evidence("D", :major_triad), evidence("C", :major_minor_seventh_chord)]).to eq [[[6]], [[10]]]
+    end
+
+    it "holds the leading tone with it for a leading tone chord, so B flat and D alone are no viiø7 of IV" do
+      expect([evidence("C♯", :diminished_triad), evidence("E", :half_diminished_seventh_chord)]).to eq [[[1]], [[4, 10]]]
+    end
+
+    it "is the tritone of a chord that lies whole in the scale, as V7 of III does in minor" do
+      minor = described_class.for(HeadMusic::Rudiment::Key.get("A minor"))
+      expect(evidence("G", :major_minor_seventh_chord, minor)).to eq [[11, 5]]
+    end
+
+    it "is heard when one of its sets sounds whole" do
+      seventh = candidates[chord("E", :half_diminished_seventh_chord)]
+      heard = [[10, 2], [4, 10]].map { |numbers| Array.new(12, 0.0).tap { |weights| numbers.each { |number| weights[number] = 0.5 } } }
+      expect(heard.map { |weights| seventh.heard_in?(weights) }).to eq [false, true]
+    end
+  end
+
+  describe "a chord's function" do
+    def function(root, quality, within = candidates)
+      within[chord(root, quality)].function
+    end
+
+    it "is the dominant for V, V7, and the leading tone chords of the key" do
+      qualities = {"G" => %i[major_triad major_minor_seventh_chord], "B" => %i[diminished_triad half_diminished_seventh_chord diminished_seventh_chord]}
+      expect(qualities.flat_map { |root, list| list.map { |quality| function(root, quality) } }.uniq).to eq [[:dominant, nil]]
+    end
+
+    it "is the dominant of the degree an applied chord leans on" do
+      expect([function("D", :major_minor_seventh_chord), function("F♯", :diminished_triad)]).to eq [[:dominant, "V"], [:dominant, "V"]]
+    end
+
+    it "is none for any other chord, the minor v and the subtonic VII among them" do
+      minor = described_class.for(HeadMusic::Rudiment::Key.get("A minor"))
+      expect([function("D", :minor_triad), function("E", :minor_triad, minor), function("G", :major_triad, minor), function("B", :diminished_triad, minor)]).to all be_nil
+      expect(function("G♯", :diminished_triad, minor)).to eq [:dominant, nil]
+    end
+  end
+
+  describe "a note foreign to the chord and the key" do
+    def weights_of(given)
+      Array.new(12, 0.0).tap { |weights| given.each { |number, weight| weights[number] = weight } }
+    end
+
+    it "is one of a quarter of a beat's weight that neither holds" do
+      subdominant = chord("F", :major_triad)
+      expect([0.25, 0.2].map { |weight| candidates.foreign_to?(subdominant, weights_of(5 => 1.0, 1 => weight)) }).to eq [true, false]
+    end
+
+    it "is no note of the chord, though the key has none such" do
+      expect(candidates.foreign_to?(chord("C", :major_minor_seventh_chord), weights_of(0 => 1.0, 10 => 1.0))).to be false
+    end
+
+    it "is neither form of the sixth or seventh degree in minor" do
+      minor = described_class.for(HeadMusic::Rudiment::Key.get("A minor"))
+      tonic = chord("A", :minor_triad)
+      expect([5, 6, 7, 8].map { |number| minor.foreign_to?(tonic, weights_of(number => 1.0)) }).to eq [false, false, false, false]
+      expect(minor.foreign_to?(tonic, weights_of(10 => 1.0))).to be true
+    end
+  end
+
   describe "what a chord costs before a note is heard" do
     def cost(root, quality)
       candidates[chord(root, quality)].cost.round(4)
@@ -130,8 +202,19 @@ describe HeadMusic::Analysis::HarmonyReader::Candidates do
 
     it "scores a masked chord beneath every chord of the key" do
       masked, allowed = scores.each_index.partition { |index| candidates.by_index[index].nil? }
+      own = allowed.reject { |index| candidates.by_index[index].applied? }
       expect(masked.map { |index| scores[index] }.uniq).to eq [described_class::MASKED]
-      expect(allowed.map { |index| scores[index] }.min).to be > described_class::MASKED
+      expect(own.map { |index| scores[index] }.min).to be > described_class::MASKED
+    end
+
+    it "masks an applied chord whose evidence does not sound: D and A alone are no V of V" do
+      dyad = Array.new(12, 0.0).tap { |weights| [2, 9].each { |number| weights[number] = 1.0 } }
+      expect(candidates.scores(dyad)[vocabulary.index(chord("D", :major_triad))]).to eq described_class::MASKED
+    end
+
+    it "scores an applied chord whose raised third sounds" do
+      raised = Array.new(12, 0.0).tap { |weights| [2, 6].each { |number| weights[number] = 1.0 } }
+      expect(candidates.scores(raised)[vocabulary.index(chord("D", :major_triad))]).to be > 1
     end
 
     it "scores a chord as its fit, with the bass" do

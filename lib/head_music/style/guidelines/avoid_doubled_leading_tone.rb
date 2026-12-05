@@ -14,19 +14,13 @@ module HeadMusic::Style::Guidelines; end
 # the note by step and steps on the same way, one rising as the other falls.
 # A rest ends a line, so a note beside one is not passed through.
 #
-# The key in force is the key region KeyFinder reads in the bar where the note
-# begins, so a passage that has modulated is judged by its own leading tone.
-# The finder is told the piece begins and ends in its notated key, without
+# The key in force is the key region HarmonyReader has KeyFinder read in the
+# bar where the note begins, so a passage that has modulated is judged by its
+# own leading tone. The finder is told the piece begins and ends in its notated key, without
 # which a two-bar exercise that ends on its dominant reads in the dominant. A
 # mode, or a signature that names no key, counts as the major or minor key on
 # its tonic, by its third.
 class HeadMusic::Style::Guidelines::AvoidDoubledLeadingTone < HeadMusic::Style::Guideline
-  # Measured on Bach's fifteen inventions and this guideline's own examples,
-  # which agree from 0.4 to 0.8. At 0.3 a two-bar example changes key within
-  # itself, and at 1.0 the three bars of F♯ minor in Invention No. 12 stay in
-  # A major.
-  REGION_CHANGE_PENALTY = 0.5
-
   def marks
     return [] unless cantus_firmus
 
@@ -52,23 +46,14 @@ class HeadMusic::Style::Guidelines::AvoidDoubledLeadingTone < HeadMusic::Style::
   def leading_tone_in(bar_number)
     @leading_tones ||= {}
     @leading_tones[bar_number] ||= begin
-      tonic = key_in(bar_number).tonic_spelling
+      tonic = harmony_reader.key_at(bar_number).tonic_spelling
       HeadMusic::Rudiment::Spelling.from_number_and_letter(tonic.pitch_class.to_i - 1, tonic.letter_name.steps_down(1))
     end
   end
 
-  def key_in(bar_number)
-    key_regions.reverse_each.find { |region| region.bar_number <= bar_number }.key
-  end
-
-  def key_regions
-    @key_regions ||= HeadMusic::Analysis::KeyFinder.new(
-      flow, home: home_key, change_penalty: REGION_CHANGE_PENALTY, window: 0
-    ).regions
-  end
-
-  def home_key
-    HeadMusic::Rudiment::Key.for_signature(key_signature)
+  # Asked for its key regions only, which it reads without reading a chord.
+  def harmony_reader
+    @harmony_reader ||= HeadMusic::Analysis::HarmonyReader.new(flow)
   end
 
   def on_strong_beat?(note, other)

@@ -11,7 +11,7 @@ class HeadMusic::Analysis::HarmonyReader
 
     # A Reading for each beat; nil for a silent beat.
     def to_a
-      ChordPath.new(scores, beats.map(&:strength)).totals.map { |totals| totals && Reading.from(totals) }
+      ChordPath.new(scores, beats.map(&:strength)).totals.zip(beats).map { |totals, beat| totals && reading(totals, beat) }
     end
 
     # For each beat, a score for each of ChordVocabulary.chords; nil for a
@@ -23,7 +23,7 @@ class HeadMusic::Analysis::HarmonyReader
     def scores_in(beat)
       return if beats.notes_in(beat).empty?
 
-      Candidates.for(@keys[beat.bar_number]).scores(
+      candidates(beat).scores(
         @evidence.weights(beat), bass_number: @evidence.bass_number(beat), bass_weight: @evidence.bass_weight(beat)
       )
     end
@@ -31,5 +31,13 @@ class HeadMusic::Analysis::HarmonyReader
     private
 
     def beats = @evidence.beats
+
+    def candidates(beat) = Candidates.for(@keys[beat.bar_number])
+
+    def reading(totals, beat)
+      candidates = candidates(beat)
+      reading = Reading.from(totals, candidates.functions)
+      reading.with(foreign: candidates.foreign_to?(reading.chord, @evidence.weights(beat)))
+    end
   end
 end

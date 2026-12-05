@@ -10,7 +10,10 @@ module HeadMusic::Analysis; end
 # on average is the bass; +voices:+ narrows the reading to some of them. A
 # single voice has no bass, so its chords are in root position.
 class HeadMusic::Analysis::HarmonyReader
-  # The penalty AvoidDoubledLeadingTone measured on Bach's inventions.
+  # Measured on Bach's fifteen inventions and the examples of
+  # AvoidDoubledLeadingTone, which agree from 0.4 to 0.8. At 0.3 a two-bar
+  # example changes key within itself, and at 1.0 the three bars of F♯ minor
+  # in Invention No. 12 stay in A major.
   REGION_CHANGE_PENALTY = 0.5
 
   attr_reader :flow, :home
