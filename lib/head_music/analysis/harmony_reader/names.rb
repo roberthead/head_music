@@ -18,7 +18,10 @@ class HeadMusic::Analysis::HarmonyReader
 
     # Nothing for a silent beat, which has no reading.
     def named(beat, reading)
-      return {} unless reading
+      unless reading
+        @basses.rest
+        return {}
+      end
 
       namer = Namer.new(@keys[beat.bar_number])
       chord, rival = reading.chord, reading.rival

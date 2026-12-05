@@ -45,6 +45,12 @@ describe HeadMusic::Analysis::HarmonyReader::Basses do
       expect(basses.under(beats[6], tonic)).to be_nil
     end
 
+    it "is not held past a rest, the root unchanged" do
+      basses.under(beats[0], tonic)
+      basses.rest
+      expect(basses.under(beats[1], tonic)).to be_nil
+    end
+
     it "is not held by a chord without that note" do
       basses.under(beats[0], tonic)
       expect(basses.under(beats[1], chord(0, :minor_triad))).to be_nil

@@ -167,6 +167,10 @@ describe HeadMusic::Analysis::HarmonyReader do
       expect(numerals(read("c2 e2|d4|]", "E2 z2|G,4|]")).first(4)).to eq %w[I6 I6 I6 I6]
     end
 
+    it "is not held through a beat in which nothing sounds: a rest ends the line" do
+      expect(numerals(read("c4|z4|c e g e|]", "E4|z4|z4|]"))).to eq %w[I6 I6 I6 I6 silent silent silent silent I I I I]
+    end
+
     it "is the root when the lower voice has not sounded: the upper voice gives no inversion" do
       expect(read("e4|d4|]", "z4|G,4|]").first(4).map { |harmony| harmony.chord.inversion }).to eq [0, 0, 0, 0]
     end
