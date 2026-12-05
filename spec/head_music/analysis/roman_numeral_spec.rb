@@ -194,8 +194,32 @@ describe HeadMusic::Analysis::RomanNumeral do
 
     it "refuses to apply a chord to anything but a bare numeral" do
       ["vii°", "V7", "Ii", "VIII", :V, 5].each do |applied_to|
-        expect { numeral(5, :major_triad, applied_to: applied_to) }.to raise_error ArgumentError, /applied_to: must be a bare numeral/
+        expect { numeral(5, :major_triad, applied_to: applied_to) }.to raise_error ArgumentError, /applied_to: must be a degree C major can lean on/
       end
+    end
+
+    def keys_leant_on(key, degrees)
+      degrees.map { |degree| numeral(5, :major_triad, key, applied_to: degree).local_key.name }
+    end
+
+    it "applies a chord to each major or minor triad of a major key but the tonic" do
+      expect(keys_leant_on("C major", %w[ii iii IV V vi])).to eq ["D minor", "E minor", "F major", "G major", "A minor"]
+    end
+
+    it "applies a chord to each of a minor key, the dominant minor or major" do
+      expect(keys_leant_on("A minor", %w[III iv v V VI VII])).to eq ["C major", "D minor", "E minor", "E major", "F major", "G major"]
+    end
+
+    it "refuses to apply a chord to the tonic or to a diminished triad: vii° in major, ii° in minor" do
+      [["C major", "I"], ["C major", "vii"], ["A minor", "i"], ["A minor", "ii"]].each do |key, applied_to|
+        expect { numeral(5, :major_triad, key, applied_to: applied_to) }.to raise_error ArgumentError, /applied_to: must be a degree #{key} can lean on/
+      end
+    end
+
+    it "refuses a degree in the wrong case, naming the ones allowed" do
+      expect { numeral(5, :major_triad, applied_to: "II") }
+        .to raise_error ArgumentError, 'applied_to: must be a degree C major can lean on (ii, iii, IV, V, vi), not "II"'
+      expect { numeral(5, :major_triad, "A minor", applied_to: "vii") }.to raise_error ArgumentError, /III, iv, v, V, VI, VII/
     end
 
     it "refuses a key that is neither major nor minor" do
