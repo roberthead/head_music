@@ -6,13 +6,14 @@ require "spec_helper"
 # for what each figure counts). The figures are recorded in
 # user-stories/current/read-implied-harmony.md.
 describe HeadMusic::Analysis::HarmonyReader, oracle: :dcml_corpus do
-  # A floor under each measured share, part of whole, so that a regression
-  # shows. They are 0.0 until the reader is tuned and measured.
+  # A floor a little under each measured share, part of whole, so that a
+  # regression shows: 81.5% of the compared beats named, and of those the
+  # same chord in 74.6%, the same triad in 84.8%, the same numeral in 45.5%.
   floors = {
-    [:named, :compared] => 0.0,
-    [:same_chord, :named] => 0.0,
-    [:same_triad, :named] => 0.0,
-    [:same_numeral, :named] => 0.0
+    [:named, :compared] => 0.80,
+    [:same_chord, :named] => 0.74,
+    [:same_triad, :named] => 0.84,
+    [:same_numeral, :named] => 0.44
   }.freeze
 
   def counts
