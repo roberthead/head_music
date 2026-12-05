@@ -492,10 +492,12 @@ describe HeadMusic::Style::Guidelines::EighteenthCenturyDissonanceTreatment do
       it_behaves_like "no marks in either voice"
     end
 
-    # C E G over F A C is a major seventh chord, no harmony of the style
-    # (p. 13, Example 20). G over F alone would be the dominant seventh, none
-    # of whose other members sounds.
-    context "with a major second between the broken chords of a major seventh chord" do
+    # C E G over F A C: each voice leaps through a triad, as consecutive leaps
+    # "should involve only notes that form a harmony acceptable in the style
+    # being used" (p. 13), but the triads stand on different roots and no one
+    # chord of the vocabulary holds both. G over F alone would be the dominant
+    # seventh, whose third never sounds.
+    context "with a major second between two broken chords on different roots" do
       let(:upper) { "c' g e2|]" }
       let(:lower) { "A, F C2|]" }
 
@@ -538,6 +540,19 @@ describe HeadMusic::Style::Guidelines::EighteenthCenturyDissonanceTreatment do
       let(:lower) { "E C G,2|]" }
 
       it "marks both voices, neither explaining it" do
+        expect(marked_positions).to eq [["1:2:000"], ["1:2:000"]]
+      end
+    end
+
+    # B over C after G over G: the reader cannot choose between I and V, and
+    # the leaps do not decide. No chord of the vocabulary holds a major
+    # seventh, which with the minor second is "very infrequent" as an
+    # essential interval (p. 30).
+    context "with a major seventh on a beat that may be either of two chords, leapt to and from in both voices" do
+      let(:upper) { "g b e'2|]" }
+      let(:lower) { "G, C G,2|]" }
+
+      it "marks both voices" do
         expect(marked_positions).to eq [["1:2:000"], ["1:2:000"]]
       end
     end
