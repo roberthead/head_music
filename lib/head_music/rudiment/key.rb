@@ -33,6 +33,13 @@ class HeadMusic::Rudiment::Key < HeadMusic::Rudiment::QualifiedDiatonicContext
     get("#{tonic} major")
   end
 
+  # The major or minor key a signature is written for: the key on its tonic,
+  # minor when the signature's scale has a minor third, as a mode's may.
+  def self.for_signature(key_signature)
+    third = key_signature.scale_type.ascending_intervals.first(2).sum
+    get("#{key_signature.tonic_spelling} #{(third == 3) ? :minor : :major}")
+  end
+
   def self.default_qualifier
     :major
   end

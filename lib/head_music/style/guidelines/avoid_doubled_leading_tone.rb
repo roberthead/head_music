@@ -68,8 +68,7 @@ class HeadMusic::Style::Guidelines::AvoidDoubledLeadingTone < HeadMusic::Style::
   end
 
   def home_key
-    third = key_signature.scale_type.ascending_intervals.first(2).sum
-    HeadMusic::Rudiment::Key.get("#{tonic_spelling} #{(third == 3) ? :minor : :major}")
+    HeadMusic::Rudiment::Key.for_signature(key_signature)
   end
 
   def on_strong_beat?(note, other)

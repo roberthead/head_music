@@ -175,4 +175,18 @@ describe HeadMusic::Rudiment::Key do
         .to raise_error ArgumentError, /no conventional key for a signature of 8 fifths/
     end
   end
+
+  describe ".for_signature" do
+    def key_for(name)
+      described_class.for_signature(HeadMusic::Rudiment::KeySignature.get(name)).name
+    end
+
+    it "reads a major or minor signature as its own key" do
+      expect([key_for("E♭ major"), key_for("F♯ minor")]).to eq ["E♭ major", "F♯ minor"]
+    end
+
+    it "reads a mode as the major or minor key on its tonic, by its third" do
+      expect([key_for("D dorian"), key_for("G mixolydian")]).to eq ["D minor", "G major"]
+    end
+  end
 end

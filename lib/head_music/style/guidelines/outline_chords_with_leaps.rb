@@ -32,7 +32,7 @@ class HeadMusic::Style::Guidelines::OutlineChordsWithLeaps < HeadMusic::Style::G
   end
 
   def chord?(outline)
-    HeadMusic::Style::Guideline::ChordOutline.new(outline.map(&:pitch)).chord?
+    HeadMusic::Analysis::ChordVocabulary.include?(outline.map(&:pitch))
   end
 
   def resolved?(note)
