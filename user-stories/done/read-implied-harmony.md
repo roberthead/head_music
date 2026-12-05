@@ -3,8 +3,8 @@ metadata:
   created_at:   2026-11-29T17:20:09-08:00
   activated_at: 2026-12-04T15:19:28-08:00
   planned_at:   2026-12-04T16:17:36-08:00
-  finished_at:
-  updated_at:   2026-12-04T19:18:24-08:00
+  finished_at:  2026-12-04T19:21:02-08:00
+  updated_at:   2026-12-04T19:21:02-08:00
 -->
 
 # Story: Read Implied Harmony
@@ -303,3 +303,17 @@ Known wrong in the prototype, to be met in step 3: beat 4 of No. 1 bars 1 and 2 
 - `271f37f8` took the corpus snapshot again after the minor-key fix, and `dd4797b5` restored it. Both are in the history.
 - `Voice::MelodicLine#note_at` is a linear scan, so the dissonance guideline is superlinear outside the new guard. It predates this branch.
 - RubyCritic stands at 83.03 against a minimum of 83.0.
+
+## Learnings
+
+- **Measure coverage and correctness apart when tuning a reader that may decline.** Tuning raised the beats named on DCML from 70% to 82% and left the forced choice of chord at 79.5%. The named share alone would have read as a better reader. Report "made to choose" beside "named", and precision among the named, at every step.
+- **The corpus snapshot caught what no spec did, and re-taking it is not a fix.** A change to the reader in minor keys removed a true mark for parallel fifths from a third-species example, by way of the new unessential-fifth release. Only `corpus_fitness.json` moved. The agent took the snapshot again to get `rake validate` green and flagged it; the fix was to tighten the release. A reader shared by guidelines moves grades far from the code being edited, so diff the snapshot after every reader change, not only after guideline changes.
+- **A chord built from the two notes in question explains anything.** With no further test, the prototype released three examples the guideline spec marked. Kennan's own conditions (the root already in the bass for a fourth, p. 32; the chord's third nearby for a seventh, pp. 22 and 44) were the guard, and each had to be measured: one beat's reach for the third re-marked bar 8 of No. 1, two did not.
+- **Run the spec as it stood before the story against the new code.** It answered "no example marked today becomes explained" in one command, and showed the two examples that had been shaped to the old leap rule.
+- **A paraphrase in story notes becomes a citation in a spec.** "Kennan's Example 20 rules out the major seventh chord" sat in the story before planning and reached a spec comment; the example is melodic and names no such chord. The quotations collected from the page images were all right; the one taken on trust was not.
+- **Several agents can share one working tree** when their files do not overlap, they run only their own specs, and none of them runs a git command. That avoided worktrees and their sandbox trouble for the reader, the DCML oracle, and the Kennan spec. The coordinator commits.
+- **Subagents here cannot write their report to the scratchpad.** Two were refused. A long transcription came back only in the agent's message, and had to be written out by the coordinator before the context moved on.
+- **Agents asked to use Edit and Write still reached for scripted replacements,** four of them, and each said so. Their diffs were clean, but the instruction alone does not hold.
+- **RubyCritic's minimum left 0.01 to 0.04 of room throughout.** The reader is fifteen small files because of it, and two fixes had to move code into a new class to keep a file from a D. Check the score before planning a story that adds a subsystem.
+- **DCML's TSVs have traps:** index by `mc`, never `mn`; `bass_note` is the written bass, so a suspension, not the chord member; `globalkey` `b` is B minor; the cadential six-four is `V(64)`; and a chord inside a tonicized key is `I/III`, which a reader that names keys by the bar will call by another numeral. Numeral agreement (45%) says more about key reading than about chords.
+- **Kennan prints numerals under about thirty examples but circles nonharmonic tones in four.** A criterion that named "Example 19 on p. 30" as typical described the rarest kind. Count the examples of each kind before writing a criterion around one.
