@@ -106,7 +106,8 @@ module DCMLCorpus
     end
 
     def rows
-      @reader.beats.zip(@reader.harmonies).map do |beat, harmony|
+      @reader.harmonies.map do |harmony|
+        beat = @reader.beats.at(harmony.position)
         Row.new(
           stem: @stem, beat: beat, harmony: harmony,
           label: @labels.reverse_each.find { |label| label.position <= beat.position },

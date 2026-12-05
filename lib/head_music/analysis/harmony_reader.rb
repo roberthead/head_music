@@ -41,6 +41,13 @@ class HeadMusic::Analysis::HarmonyReader
     beat && harmonies[beat.index]
   end
 
+  # The harmonies within so many beats of a harmony's, in order, itself
+  # among them.
+  def around(harmony, reach = 1)
+    index = beats.at(harmony.position).index
+    harmonies[[index - reach, 0].max..index + reach]
+  end
+
   def key_regions
     @key_regions ||= HeadMusic::Analysis::KeyFinder.new(
       flow, home: home, change_penalty: REGION_CHANGE_PENALTY, window: 0

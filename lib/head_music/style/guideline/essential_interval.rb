@@ -24,39 +24,44 @@ class HeadMusic::Style::Guideline
     end
 
     def essential?(notes, position)
-      index = @reader.beats.at(position)&.index
-      harmony = index && harmonies[index]
+      harmony = @reader.at(position)
       return notes.all? { |note| leapt_to_and_from?(note) } unless harmony&.named?
       return false unless notes.all? { |note| harmony.chord_tone?(note) }
 
       lower, upper = notes.sort_by { |note| note.pitch.to_i }
       if (upper.pitch.to_i - lower.pitch.to_i) % 12 == FOURTH
-        root_heard?(index, lower, position)
+        root_heard?(harmony, lower.voice, position)
       else
-        other_member?(index, notes)
+        other_member?(harmony, notes)
       end
     end
 
     private
 
-    delegate :harmonies, to: :@reader
+    def root_heard?(harmony, voice, position)
+      first = roots_heard.fetch(harmony)[voice]
+      !first.nil? && first <= position
+    end
 
-    def root_heard?(index, lower, position)
-      since_root(index).flat_map(&:notes).any? do |note|
-        note.voice.equal?(lower.voice) && note.position <= position && number(note) == root(harmonies[index])
+    # For each harmony, where each voice first sounded its root in the beats
+    # read on that root without a break, up to it.
+    def roots_heard
+      @roots_heard ||= runs_on_a_root.each_with_object({}.compare_by_identity) do |run, all|
+        heard = {}
+        run.each do |harmony|
+          harmony.notes.each { |note| heard[note.voice] ||= note.position if number(note) == root(harmony) }
+          all[harmony] = heard.dup
+        end
       end
     end
 
-    # The beats read on this beat's root without a break, up to it.
-    def since_root(index)
-      first = index
-      first -= 1 while first.positive? && harmonies[first - 1].chord && root(harmonies[first - 1]) == root(harmonies[index])
-      harmonies[first..index]
+    def runs_on_a_root
+      @reader.harmonies.chunk_while { |earlier, later| root(earlier) && root(earlier) == root(later) }
     end
 
-    def other_member?(index, notes)
-      members = harmonies[index].chord.pitch_class_numbers - notes.map { |note| number(note) }
-      harmonies[[index - 1, 0].max..index + 1].flat_map(&:notes).any? { |note| members.include?(number(note)) }
+    def other_member?(harmony, notes)
+      members = harmony.chord.pitch_class_numbers - notes.map { |note| number(note) }
+      @reader.around(harmony).flat_map(&:notes).any? { |note| members.include?(number(note)) }
     end
 
     # A note struck again is reached as its first sounding was and left as its
@@ -70,7 +75,7 @@ class HeadMusic::Style::Guideline
       end
     end
 
-    def root(harmony) = harmony.chord.pitch_class_numbers.first
+    def root(harmony) = harmony.chord&.pitch_class_numbers&.first
 
     def number(note) = note.pitch.pitch_class.to_i
   end

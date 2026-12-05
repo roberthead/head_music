@@ -93,6 +93,27 @@ describe HeadMusic::Analysis::HarmonyReader do
     end
   end
 
+  describe "#around" do
+    let(:harmonies) { reader.harmonies }
+
+    it "answers a harmony with the harmonies of the beats on either side, in order" do
+      expect(reader.around(harmonies[5])).to eq harmonies[4..6]
+    end
+
+    it "reaches as many beats as it is asked to" do
+      expect(reader.around(harmonies[5], 3)).to eq harmonies[2..8]
+    end
+
+    it "stops at the first beat and at the last" do
+      expect([reader.around(harmonies.first), reader.around(harmonies.last, 2)]).to eq [harmonies[0..1], harmonies[-3..]]
+    end
+
+    it "answers a silent beat as its harmony" do
+      silent = described_class.new(flow_for("c2 z2|e4|]", "C2 z2|C4|]"))
+      expect(silent.around(silent.harmonies[1]).map(&:silent?)).to eq [false, false, true]
+    end
+  end
+
   describe "the chord of each beat" do
     it "is named by its degree in the key" do
       expect(numerals(read("c e g e|d B G B|c4|]", "C4|G,4|C4|]"))).to eq %w[I I I I V V V V I I I I]
