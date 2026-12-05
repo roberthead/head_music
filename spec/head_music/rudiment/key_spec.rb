@@ -117,6 +117,20 @@ describe HeadMusic::Rudiment::Key do
     end
   end
 
+  describe "#leading_tone_spelling" do
+    it "is the seventh degree of a major key" do
+      expect(described_class.get("E♭ major").leading_tone_spelling).to eq "D"
+    end
+
+    it "is the raised seventh degree of a sharp minor key" do
+      expect(described_class.get("G♯ minor").leading_tone_spelling).to eq "F𝄪"
+    end
+
+    it "is the raised seventh degree of a flat minor key" do
+      expect(described_class.get("F minor").leading_tone_spelling).to eq "E"
+    end
+  end
+
   describe "#parallel" do
     context "for a major key" do
       subject(:major_key) { described_class.get("C major") }

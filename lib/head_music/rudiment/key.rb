@@ -78,11 +78,18 @@ class HeadMusic::Rudiment::Key < HeadMusic::Rudiment::QualifiedDiatonicContext
     end
   end
 
+  # The spelling a half step below the tonic: the raised seventh degree in minor.
+  def leading_tone_spelling
+    spelling_at(-1, tonic_spelling.letter_name.steps_down(1))
+  end
+
   private
 
   def relative_key(semitones, letter_name, quality)
-    number = tonic_spelling.pitch_class.to_i + semitones
-    spelling = HeadMusic::Rudiment::Spelling.from_number_and_letter(number, letter_name)
-    self.class.get("#{spelling} #{quality}")
+    self.class.get("#{spelling_at(semitones, letter_name)} #{quality}")
+  end
+
+  def spelling_at(semitones, letter_name)
+    HeadMusic::Rudiment::Spelling.from_number_and_letter(tonic_spelling.pitch_class.to_i + semitones, letter_name)
   end
 end

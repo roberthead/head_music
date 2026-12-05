@@ -48,7 +48,7 @@ class HeadMusic::Analysis::RomanNumeral < Data.define(:degree, :quality, :invers
 
   def root_spelling
     context = local_key
-    return leading_tone_of(context) if degree == 7 && context.minor? && ON_LEADING_TONE.include?(quality)
+    return context.leading_tone_spelling if degree == 7 && ON_LEADING_TONE.include?(quality)
 
     context.spellings[degree - 1]
   end
@@ -73,11 +73,6 @@ class HeadMusic::Analysis::RomanNumeral < Data.define(:degree, :quality, :invers
   private
 
   def figures = seventh? ? SEVENTH_FIGURES : TRIAD_FIGURES
-
-  def leading_tone_of(context)
-    tonic = context.tonic_spelling
-    HeadMusic::Rudiment::Spelling.from_number_and_letter(tonic.pitch_class.to_i - 1, tonic.letter_name.steps_down(1))
-  end
 
   def validate
     raise ArgumentError, "degree: must be 1 to 7, not #{degree.inspect}" unless degree.is_a?(Integer) && (1..7).cover?(degree)
