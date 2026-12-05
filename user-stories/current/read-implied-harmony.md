@@ -4,7 +4,7 @@ metadata:
   activated_at: 2026-12-04T15:19:28-08:00
   planned_at:   2026-12-04T16:17:36-08:00
   finished_at:
-  updated_at:   2026-12-04T16:17:36-08:00
+  updated_at:   2026-12-04T18:04:05-08:00
 -->
 
 # Story: Read Implied Harmony
@@ -121,6 +121,52 @@ Planning measured a prototype reader at `d6f44bf6` and read Kennan's pages and t
 - **Marks appear on Bach as well as disappear.** The prototype released 25 of the 114 and added 15: notes that today's leap rule excuses and no chord explains. The criterion already asks that each be read and named.
 - **The DCML comparison is two measures, and it is recorded, not required.** By degree, quality, and inversion in the reader's own key; and by root, quality, and bass in the annotators' key, which separates chord reading from key finding. The prototype agreed on root and triad for about 77% of beats when made to choose and about 85% of the beats it named. The spec pins a floor under the measured figure so a regression shows, and the story records the figure itself.
 - **Example 19 on p. 47 releases fifths only.** Kennan's sentence is about "consecutive 5ths". Octaves and unisons are untouched.
+
+### Measured when built, on 2026-12-04
+
+The reader's tuning was measured at `b26478d1` and its figures have not moved since; the counts below were rerun at `bf9a7d7f`.
+
+**DCML, sixteen movements, 1842 beats.** 265 are counted apart: 6 before the first label, 16 under a pedal, 17 outside the vocabulary, and 226 in which the annotators change chord. Of the 1577 compared:
+
+| | Beats | Share |
+| --- | ---: | ---: |
+| Named by the reader | 1285 | 81.5% of compared |
+| Same root, quality, and bass | 958 | 74.6% of named |
+| Same root and triad | 1090 | 84.8% of named |
+| Same degree, quality, inversion, and applied degree, each in its own key | 585 | 45.5% of named |
+| Made to choose: same root and triad | | 79.5% of compared |
+
+The named beats whose numeral differs: 3 are the cadential six-four the annotators label V, 68 are a chord the annotators name inside a tonicized key, 305 are the same chord under another numeral, and 324 are another chord. The movements differ widely: the numeral agrees at 13.9% in the Gigue of BWV 813, where the key regions go wrong, and at 65% in the movements that stay in one key. The spec's floors are 0.80, 0.74, 0.84, and 0.44.
+
+Tuning raised the share named from 69.6% to 81.5% and left the choice of chord where it was: made to choose, the reader had the annotators' triad at 79.6% before and 79.5% after. Among the named, the same triad fell from 86.9% to 84.8%.
+
+**A sample of 55 disagreements, read in the notes: 25 gaps in the reader, 30 differences of reading.**
+
+| Gap in the reader | Beats |
+| --- | ---: |
+| The key region is wrong | 10 |
+| An accented nonharmonic tone on the beat is taken for a chord tone | 6 |
+| The bass moves, and the reader takes its first note where the annotators hear the lowest or the last | 5 |
+| A passing seventh is counted | 2 |
+| A chord is named on two upper notes alone | 1 |
+| A sounding seventh is not read, there being no tritone | 1 |
+
+| Difference of reading | Beats |
+| --- | ---: |
+| The same chord, its numeral counted in another key | 17 |
+| The cadential six-four, labelled V by convention | 4 |
+| A seventh or an inversion figured differently | 4 |
+| The annotators supply a root or a leading tone that does not sound | 3 |
+| iv against ii65 | 1 |
+| V7 with a flat ninth, reduced to its triad | 1 |
+
+**Kennan, forty-seven examples and fragments.** The reader agrees with his numeral at 204 of 284 beats. The other 80 are pinned with his page: 19 are key readings (Ch. 5 Exx. 2 and 6, which modulate inside a short excerpt), 11 a dominant he names whose root does not sound, 10 one chord he holds through other notes, 8 too close to call, 8 gaps in the reader, 7 chords outside the vocabulary, 6 six-four readings, 5 another numeral for the same chord, 3 a seventh figured or not, and 3 a chord that changes inside the beat. In the four examples with circles, 95 of 113 notes are read as he marks them; the other 18 follow from their beat's chord.
+
+**The inventions.** The reader names 1241 of 1678 beats and leaves 437 ambiguous. In No. 1, bar 1 reads I, I, I, and then is ambiguous; bar 2 reads V, V, V, V65; bar 8 reads V of G on every beat, and on beat 4 C5 and D4 are chord tones.
+
+**The dissonance guideline's marks on the inventions: 114 before, 95 after.** 27 are gone, each on a beat the reader names and each read in the score as lying between chord tones. 8 are new, each on a named beat: six in the compound line of No. 8 (bars 20, 24, and 25, both voices), one over the dominant pedal of No. 7 (bar 16), and one in No. 12 (bar 16), where the reader takes V7 of IV for the tonic and marks a chord tone. Seven places where the reader is ambiguous are left to the leaps, as before. The three parallels on Bach are all kept. No row of the corpus snapshot moved.
+
+**What the reader still gets wrong.** Key regions read by the bar are the largest source of error. It reads no suspensions and carries no root, so I6 can read as iii. It takes the first bass note of a beat. It weighs an accented passing tone as a chord tone. It names a dominant with no root sounding vii°.
 
 ## Implementation Plan
 
