@@ -439,6 +439,24 @@ describe HeadMusic::Style::Guidelines::EighteenthCenturyDissonanceTreatment do
       it_behaves_like "no marks in either voice"
     end
 
+    # "The third of the chord is a highly necessary member" (p. 22): F over G
+    # with D beside it and no B is no dominant seventh.
+    context "with a minor seventh whose chord has its root, fifth, and seventh but no third" do
+      let(:upper) { "g' f' d' g'|e'4|]" }
+      let(:lower) { "G,2 G,2|C4|]" }
+
+      it "marks the seventh, which steps in and leaps away" do
+        expect(marked_positions).to eq [["1:2:000"], []]
+      end
+    end
+
+    context "with that seventh and the third two beats after it" do
+      let(:upper) { "g' f' d' b|c'4|]" }
+      let(:lower) { "G,2 G,2|C4|]" }
+
+      it_behaves_like "no marks in either voice"
+    end
+
     context "with the major second of Example 13a, V becoming V4/2" do
       let(:upper) { "B/2 d/2 G/2 B/2 c2|]" }
       let(:lower) { "G, F, E,2|]" }

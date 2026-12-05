@@ -5,7 +5,7 @@ require "spec_helper"
 # calls rather than timing them.
 describe HeadMusic::Style::Guideline::EssentialInterval do
   def counted
-    %i[essential? root_heard? other_member? leapt_to_and_from? root number]
+    %i[essential? root_heard? third_close? leapt_to_and_from? root number]
   end
 
   def measure(flow)
@@ -36,7 +36,7 @@ describe HeadMusic::Style::Guideline::EssentialInterval do
 
   it "judges two sevenths in each of N pairs of bars in linear time" do
     small, ratios = scaling("d2 d/2 f/2 g/2 f/2|c4|", "G,2 B, F/2 G/2|C4|")
-    expect(small.values_at(:essential?, :other_member?)).to eq [64, 64]
+    expect(small.values_at(:essential?, :third_close?)).to eq [64, 64]
     expect(ratios.values).to all(be <= 2.2), ratios.inspect
   end
 end

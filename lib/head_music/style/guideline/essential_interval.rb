@@ -7,16 +7,22 @@ class HeadMusic::Style::Guideline
   # and:
   #
   # - a fourth has had its root in the lower voice since the reader began to
-  #   read that root, "the implied harmony ... felt to be in root position
-  #   from the time the root is first heard in the bass" (p. 32);
-  # - a second or seventh has another member of its chord in its beat or in
-  #   the beat before or after, "providing that the other members of the
-  #   implied seventh chord precede or follow closely" (p. 44).
+  #   read that root: "the implied harmony (for instance, B-flat major in
+  #   Example 22a) is felt to be in root position from the time the root is
+  #   first heard in the bass" (p. 32);
+  # - a second or seventh, which lies between a seventh chord's root and its
+  #   seventh, has the chord's third within two beats: "providing that the
+  #   other members of the implied seventh chord precede or follow closely"
+  #   (p. 44), and "the third of the chord is a highly necessary member"
+  #   (p. 22). Two beats is as far as Bach's third stands from the seventh in
+  #   bar 8 of Invention No. 1.
   #
   # On a beat the reader does not name, no chord is guessed at: the interval
   # is essential when each note is reached and left by leap.
   class EssentialInterval
     FOURTH = 5
+    THIRD = 1
+    CLOSELY = 2
 
     def initialize(reader)
       @reader = reader
@@ -32,7 +38,7 @@ class HeadMusic::Style::Guideline
       if (upper.pitch.to_i - lower.pitch.to_i) % 12 == FOURTH
         root_heard?(harmony, lower.voice, position)
       else
-        other_member?(harmony, notes)
+        third_close?(harmony)
       end
     end
 
@@ -59,9 +65,9 @@ class HeadMusic::Style::Guideline
       @reader.harmonies.chunk_while { |earlier, later| root(earlier) && root(earlier) == root(later) }
     end
 
-    def other_member?(harmony, notes)
-      members = harmony.chord.pitch_class_numbers - notes.map { |note| number(note) }
-      @reader.around(harmony).flat_map(&:notes).any? { |note| members.include?(number(note)) }
+    def third_close?(harmony)
+      third = harmony.chord.pitch_class_numbers[THIRD]
+      @reader.around(harmony, CLOSELY).flat_map(&:notes).any? { |note| number(note) == third }
     end
 
     # A note struck again is reached as its first sounding was and left as its
