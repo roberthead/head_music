@@ -27,7 +27,24 @@ class HeadMusic::Style::Guidelines::AvoidParallelPerfectWithinBar < HeadMusic::S
 
   def parallel_perfect_pairs
     (super + unequal_fifths).select { |first, second| !held_over?(second) && same_direction?(first, second) }
+      .reject { |pair| pair.all? { |interval| fifth_of?(interval, :perfect?) } && unessential?(pair.last) }
       .sort_by { |pair| pair.map(&:position) }.uniq(&:last)
+  end
+
+  # "The consecutive 5ths illustrated in the next example are not considered
+  # objectionable, since the second of the two is unessential. They may
+  # therefore be used freely" (p. 47, Example 19). The chord HarmonyReader
+  # reads in its beat lacks one of its notes. Where the reader cannot choose
+  # between two chords, each of them must lack one.
+  def unessential?(interval)
+    harmony = harmony_reader.at(interval.position)
+    chords = [harmony.chord, (harmony.rival if harmony.ambiguous?)].compact
+    numbers = interval.notes.map { |note| note.pitch.pitch_class.to_i }
+    chords.all? { |chord| (numbers - chord.pitch_class_numbers).any? }
+  end
+
+  def harmony_reader
+    @harmony_reader ||= HeadMusic::Analysis::HarmonyReader.new(flow, voices: [voice, cantus_firmus])
   end
 
   # "Any two parallel perfect 5ths are poor ... as is the succession of

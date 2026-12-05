@@ -222,12 +222,17 @@ describe HeadMusic::Style::Guide do
     # the ninth, third, and root of a dominant ninth chord, which the rule's
     # vocabulary of seventh chords does not hold.
     #
-    # AvoidParallelPerfectWithinBar: three. No. 6, bar 30: fifths a beat
-    # apart, A sharp over D sharp and then D sharp over G sharp on the next
-    # downbeat, as the sequence falls. No. 13, bar 13: octaves on B and then
+    # AvoidParallelPerfectWithinBar: three, each read again with the chords
+    # HarmonyReader names, and kept. Fifths are released only when the second
+    # is unessential (Kennan, p. 47). No. 6, bar 30: fifths a beat apart, A
+    # sharp over D sharp and then D sharp over G sharp on the next downbeat,
+    # as the sequence falls. The second is the root and fifth of the tonic of
+    # G sharp minor, after its dominant. No. 13, bar 13: octaves on B and then
     # on E at the cadence in E minor, one note of the upper voice's dominant
-    # arpeggio between them. No. 14, bar 2: a fifth on the upper voice's
-    # passing thirty-second F, and a fifth again on the beat that follows.
+    # arpeggio between them. Octaves are not released. No. 14, bar 2: a fifth
+    # on the upper voice's passing thirty-second F, and a fifth again on the
+    # beat that follows. It is the first that is unessential: the second, B
+    # flat over E flat, is the root and fifth of IV.
     #
     # AvoidDoubledLeadingTone: none. The rule reads the leading tone of the
     # key in force in each bar, so the D sharp doubled in No. 6, bar 32, is

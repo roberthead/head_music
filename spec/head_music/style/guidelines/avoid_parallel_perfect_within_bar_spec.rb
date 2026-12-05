@@ -186,6 +186,46 @@ describe HeadMusic::Style::Guidelines::AvoidParallelPerfectWithinBar do
     end
   end
 
+  # "One special case should be mentioned. The consecutive 5ths illustrated in
+  # the next example are not considered objectionable, since the second of the
+  # two is unessential. They may therefore be used freely" (p. 47).
+  describe "fifths whose second is unessential (p. 47, Example 19)" do
+    # His third bar is the fourth here, after a pickup: C sharp over F sharp,
+    # then B over E. The reader cannot choose between V7 and the tonic
+    # six-four there, and B is no part of the one, nor E of the other.
+    it "accepts the fifths of Scarlatti's Sonata K. 377" do
+      marks = KennanExamples::SCARLATTI_K377.flow.voices.map { |voice| assess(described_class, voice).marks.map(&:code) }
+
+      expect(marks).to eq [[], []]
+    end
+
+    it "accepts a fifth on a passing tone of a chord the reader names" do
+      expect(marks_for("e g f/4 d/4 c/4 A/4 c|]", "C E G,/2 F,/2 E,|]")).to be_empty
+    end
+
+    it "reads the harmony of the two voices it judges, whatever a third adds" do
+      flow = HeadMusic::Notation::ABC.parse("X:1\nM:4/4\nL:1/4\nK:C\nV:upper\ne g f/4 d/4 c/4 A/4 c|]\nV:lower\nC E G,/2 F,/2 E,|]\nV:third\nz2 A z|]\n")
+
+      expect(assess(described_class, flow.voices.first).marks).to be_empty
+    end
+
+    it "marks fifths whose second is the root and fifth of its chord" do
+      expect(marks_for("e g g/2 d/2 c2|]", "C E B,/2 G,/2 F,2|]")).to eq ["1:3:480 to 2:2:000"]
+    end
+
+    it "marks fifths whose second is the root and fifth of one of two chords the reader cannot choose between" do
+      expect(marks_for("e' d'/2 c'/2 c'2|]", "A G,/2 E/2 C2|]")).to eq ["1:1:000 to 1:2:480"]
+    end
+
+    it "marks octaves whose second is unessential" do
+      expect(marks_for("e2 e/2 d/2 c2|]", "C2 E/2 D/2 C2|]")).to include "1:3:000 to 1:4:000"
+    end
+
+    it "marks a diminished fifth that moves to an unessential perfect fifth" do
+      expect(marks_for("d2 f/2 g/2 f|e4|]", "G,2 B,/2 C/2 D|C4|]")).to eq ["1:3:000 to 1:4:000"]
+    end
+  end
+
   describe "the same interval off the beat and on the next beat, one attack between (p. 64, Example 9)" do
     it "marks the octave at the third note of four, as in b" do
       expect(marks_for("EDCE G4|]", "C,4 G,4|]", meter: "2/4", unit: "1/16")).to eq ["1:1:000 to 2:1:000"]
