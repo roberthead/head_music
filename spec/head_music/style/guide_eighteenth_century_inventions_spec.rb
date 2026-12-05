@@ -352,22 +352,25 @@ describe HeadMusic::Style::Guide do
         expect(counts.values.flatten.sum).to eq 95
       end
 
-      def marks_among(flow, named)
-        marks = voices_of(flow).map { |voice| marked_positions(guidelines::EighteenthCenturyDissonanceTreatment, voice) }
-        marks.zip(named).map { |found, positions| found & positions }
+      # Each invention is assessed once, for every example that reads its marks.
+      assessed = {}
+      define_method(:marks_in) do |number|
+        assessed[number] ||= voices_of(read[number]).map { |voice| marked_positions(guidelines::EighteenthCenturyDissonanceTreatment, voice) }
+      end
+
+      def marks_among(number, named)
+        marks_in(number).zip(named).map { |found, positions| found & positions }
       end
 
       counts.each do |number, count|
         it "marks No. #{number} #{count.sum} times" do
-          marks = voices_of(read[number]).map { |voice| marked_positions(guidelines::EighteenthCenturyDissonanceTreatment, voice) }
-
-          expect(marks.map(&:length)).to eq count
+          expect(marks_in(number).map(&:length)).to eq count
         end
       end
 
       newly_marked.each do |number, named|
         it "marks the notes named above in No. #{number}" do
-          expect(marks_among(read[number], named)).to eq named
+          expect(marks_among(number, named)).to eq named
         end
       end
 
@@ -378,7 +381,7 @@ describe HeadMusic::Style::Guide do
       unmarked.each do |claim, table|
         table.each do |number, named|
           it "#{claim} of No. #{number}" do
-            expect(marks_among(read[number], named)).to eq [[], []]
+            expect(marks_among(number, named)).to eq [[], []]
           end
         end
       end
