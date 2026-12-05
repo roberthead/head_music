@@ -200,11 +200,23 @@ describe HeadMusic::Style::Guidelines::AvoidParallelPerfectWithinBar do
     end
 
     it "accepts a fifth on a passing tone of a chord the reader names" do
-      expect(marks_for("e g f/4 d/4 c/4 A/4 c|]", "C E G,/2 F,/2 E,|]")).to be_empty
+      expect(marks_for("e g f/4 d/4 c/4 B/4 c|]", "C E G,/2 F,/2 E,|]")).to be_empty
+    end
+
+    # "It then resolves to a harmony note or becomes harmonic itself as the
+    # other voice moves" (p. 30).
+    it "marks the fifth where the note foreign to the chord is left by leap" do
+      expect(marks_for("e g f/4 d/4 c/4 A/4 c|]", "C E G,/2 F,/2 E,|]")).to eq ["1:3:000 to 1:4:000"]
+    end
+
+    it "keeps the mark of a second fifth on a strong beat, though one of its notes is foreign" do
+      flow = HeadMusic::Notation::ABC.parse("X:1\nM:4/4\nL:1/4\nK:Dm\nV:upper\nf c' =b a|a4|]\nV:lower\nD F E ^C|D4|]\n")
+
+      expect(assess(described_class, flow.voices.first).marks.map(&:code)).to eq ["1:2:000 to 1:4:000"]
     end
 
     it "reads the harmony of the two voices it judges, whatever a third adds" do
-      flow = HeadMusic::Notation::ABC.parse("X:1\nM:4/4\nL:1/4\nK:C\nV:upper\ne g f/4 d/4 c/4 A/4 c|]\nV:lower\nC E G,/2 F,/2 E,|]\nV:third\nz2 A z|]\n")
+      flow = HeadMusic::Notation::ABC.parse("X:1\nM:4/4\nL:1/4\nK:C\nV:upper\ne g f/4 d/4 c/4 B/4 c|]\nV:lower\nC E G,/2 F,/2 E,|]\nV:third\nz2 A z|]\n")
 
       expect(assess(described_class, flow.voices.first).marks).to be_empty
     end

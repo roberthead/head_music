@@ -23,11 +23,15 @@ module HeadMusic::Style::Guidelines; end
 # A pair of downbeats is left to NoParallelPerfectOnDownbeats. A diminished
 # fifth that moves straight to a perfect fifth is marked with them.
 #
-# Perfect fifths whose second is unessential are left (p. 47, Example 19):
-# one of its notes is foreign to the chord HarmonyReader reads in its beat.
-# On a beat the reader finds ambiguous they are left only when each of its
-# two chords lacks one of the notes; where either chord holds both, the mark
-# stays.
+# Perfect fifths whose second is unessential are left (p. 47, Example 19).
+# "In an unessential interval at least one of the notes is foreign to the
+# harmony (nonharmonic). It then resolves to a harmony note or becomes
+# harmonic itself as the other voice moves" (p. 30). So the second fifth
+# falls off the strong beats, one of its notes is foreign to the chord
+# HarmonyReader reads in its beat, and a foreign note goes on by step, as
+# UnessentialInterval judges. On a beat the reader finds ambiguous each of
+# its two chords must lack one of the notes; where either chord holds both,
+# the mark stays.
 class HeadMusic::Style::Guidelines::AvoidParallelPerfectWithinBar < HeadMusic::Style::Guidelines::NoParallelPerfect
   private
 
@@ -39,18 +43,15 @@ class HeadMusic::Style::Guidelines::AvoidParallelPerfectWithinBar < HeadMusic::S
 
   # "The consecutive 5ths illustrated in the next example are not considered
   # objectionable, since the second of the two is unessential. They may
-  # therefore be used freely" (p. 47, Example 19). The chord HarmonyReader
-  # reads in its beat lacks one of its notes. Where the reader cannot choose
-  # between two chords, each of them must lack one.
+  # therefore be used freely" (p. 47, Example 19). The harmony is that of
+  # the two voices judged.
   def unessential?(interval)
-    harmony = harmony_reader.at(interval.position)
-    chords = [harmony.chord, (harmony.rival if harmony.ambiguous?)].compact
-    numbers = interval.notes.map { |note| note.pitch.pitch_class.to_i }
-    chords.all? { |chord| (numbers - chord.pitch_class_numbers).any? }
+    @unessential ||= HeadMusic::Style::Guideline::UnessentialInterval.new(harmony_reader)
+    @unessential.unessential?(interval)
   end
 
   def harmony_reader
-    @harmony_reader ||= HeadMusic::Analysis::HarmonyReader.new(flow, voices: [voice, cantus_firmus])
+    HeadMusic::Analysis::HarmonyReader.new(flow, voices: [voice, cantus_firmus])
   end
 
   # "Any two parallel perfect 5ths are poor ... as is the succession of
