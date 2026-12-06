@@ -76,16 +76,20 @@ class HeadMusic::Rudiment::RhythmicUnit < HeadMusic::Rudiment::Base
     ].flat_map { |names| names.map { |name| normalize_name(name) } }.uniq
   end
 
+  attr_reader :fraction
+
   def initialize(canonical_name)
     raise ArgumentError, "Name cannot be nil or empty" if canonical_name.to_s.strip.empty?
 
     self.name = canonical_name
-    @numerator = 2**numerator_exponent
-    @denominator = 2**denominator_exponent
+    @record = Parser.record_for(canonical_name) || raise(ArgumentError, "unknown rhythmic unit: #{canonical_name.inspect}")
+    @fraction = Rational(@record["duration"])
+    @numerator = fraction.numerator
+    @denominator = fraction.denominator
   end
 
   def relative_value
-    @numerator.to_f / @denominator
+    fraction.to_f
   end
 
   def ticks
@@ -93,30 +97,20 @@ class HeadMusic::Rudiment::RhythmicUnit < HeadMusic::Rudiment::Base
   end
 
   def notehead
-    value = relative_value
-    return :maxima if value == NOTEHEADS[:maxima]
-    return :longa if value == NOTEHEADS[:longa]
-    return :breve if value == NOTEHEADS[:breve]
-    return :open if NOTEHEADS[:open].include?(value)
-
-    :closed
+    @record["notehead"].to_sym
   end
 
   def flags
-    record["flags"]
+    @record["flags"]
   end
 
   def stemmed?
-    relative_value < 1
+    @record["stem"]
   end
 
-  # Returns true if this note value is commonly used in modern notation
+  # From the whole note down to the sixty-fourth.
   def common?
-    AMERICAN_DIVISIONS_NAMES[0..6].include?(name) || BRITISH_DIVISIONS_NAMES[0..6].include?(name)
-  end
-
-  def fraction
-    Rational(numerator, denominator)
+    fraction.between?(Rational(1, 64), 1)
   end
 
   def ==(other)
@@ -124,48 +118,12 @@ class HeadMusic::Rudiment::RhythmicUnit < HeadMusic::Rudiment::Base
   end
 
   def british_name
-    british_equivalent(AMERICAN_MULTIPLES_NAMES, BRITISH_MULTIPLES_NAMES) ||
-      british_equivalent(AMERICAN_DIVISIONS_NAMES, BRITISH_DIVISIONS_NAMES) ||
-      own_british_name
+    @record["british_name"]
   end
 
   private_class_method :new
 
   def self.normalize_name(name)
     name.to_s.gsub(/\W+/, "_")
-  end
-
-  private
-
-  def record
-    @record ||= Parser.record_for(name)
-  end
-
-  # Translate this unit's American name to its British equivalent, matched by
-  # position in the parallel American/British name arrays.
-  def british_equivalent(american_names, british_names)
-    index = american_names.index(name)
-    index && british_names[index]
-  end
-
-  def own_british_name
-    name if BRITISH_MULTIPLES_NAMES.include?(name) || BRITISH_DIVISIONS_NAMES.include?(name)
-  end
-
-  def numerator_exponent
-    exponent_from(AMERICAN_MULTIPLES_NAMES, BRITISH_MULTIPLES_NAMES)
-  end
-
-  def denominator_exponent
-    exponent_from(AMERICAN_DIVISIONS_NAMES, BRITISH_DIVISIONS_NAMES)
-  end
-
-  def exponent_from(american_names, british_names)
-    key = self.class.normalize_name(name)
-    normalized_keys(american_names).index(key) || normalized_keys(british_names).index(key) || 0
-  end
-
-  def normalized_keys(names)
-    names.map { |name| self.class.normalize_name(name) }
   end
 end
