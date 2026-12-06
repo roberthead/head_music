@@ -84,12 +84,10 @@ class HeadMusic::Rudiment::Meter < HeadMusic::Rudiment::Base
   end
 
   def beat_strength(count, tick: 0)
-    return 100 if downbeat?(count, tick)
-    return 80 if strong_beat?(count, tick)
-    return 60 if beat?(tick)
-    return 40 if strong_ticks.include?(tick)
+    return strong_ticks.include?(tick) ? 40 : 20 unless tick.to_i.zero?
+    return 100 if count == 1
 
-    20
+    strong_count?(count) ? 80 : 60
   end
 
   def ticks_per_count
@@ -133,9 +131,7 @@ class HeadMusic::Rudiment::Meter < HeadMusic::Rudiment::Base
   end
 
   def strong_counts
-    @strong_counts ||= (1..counts_per_bar).select do |count|
-      downbeat?(count) || strong_beat_in_duple?(count) || strong_beat_in_triple?(count)
-    end
+    @strong_counts ||= (1..counts_per_bar).select { |count| count == 1 || strong_count?(count) }
   end
 
   def strong_ticks
@@ -161,7 +157,7 @@ class HeadMusic::Rudiment::Meter < HeadMusic::Rudiment::Base
   # single power-of-two unit, so the group unit falls back to the count unit
   # (each count its own group) rather than raising on a nil unit.
   def whole_bar_beam_group_unit
-    return dotted_denominator_value(bottom_number / 2) if (top_number % 3).zero?
+    return dotted_denominator_value(bottom_number / 2) if triple?
 
     unit = HeadMusic::Rudiment::RhythmicUnit.for_denominator_value(bottom_number / top_number)
     HeadMusic::Rudiment::RhythmicValue.new(unit || count_unit)
@@ -178,30 +174,9 @@ class HeadMusic::Rudiment::Meter < HeadMusic::Rudiment::Base
     unit && HeadMusic::Rudiment::RhythmicValue.new(unit, dots: 1)
   end
 
-  def downbeat?(count, tick = 0)
-    beat?(tick) && count == 1
-  end
-
-  def strong_beat?(count, tick = 0)
-    beat?(tick) && (strong_beat_in_duple?(count, tick) || strong_beat_in_triple?(count, tick))
-  end
-
-  def strong_beat_in_duple?(count, tick = 0)
-    return false unless beat?(tick)
-    return false unless counts_per_bar.even?
-
-    (count - 1) == counts_per_bar / 2
-  end
-
-  def strong_beat_in_triple?(count, tick = 0)
-    return false unless beat?(tick)
-    return false unless (counts_per_bar % 3).zero?
-    return false if counts_per_bar < 6
-
-    count % 3 == 1
-  end
-
-  def beat?(tick)
-    tick.to_i.zero?
+  # The middle count of an even bar, or the first of each group of three in a
+  # compound one.
+  def strong_count?(count)
+    (counts_per_bar.even? && count - 1 == counts_per_bar / 2) || (compound? && count % 3 == 1)
   end
 end
