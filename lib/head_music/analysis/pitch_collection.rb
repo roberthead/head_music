@@ -62,19 +62,15 @@ class HeadMusic::Analysis::PitchCollection
     # questions:
     # - should this be absolute? 0 = C?
     # - should there be both absolute and relative versions?
-    @integer_notation ||= integer_notation_values
+    @integer_notation ||= pitches.empty? ? [] : [0, *diatonic_intervals_above_bass_pitch.map { |interval| interval.semitones % 12 }.sort].uniq
   end
 
   def invert
-    inverted_pitch = pitches.first + octave
-    new_pitches = pitches.drop(1) + [inverted_pitch]
-    HeadMusic::Analysis::PitchCollection.new(new_pitches)
+    self.class.new([*pitches.drop(1), pitches.first + octave])
   end
 
   def uninvert
-    inverted_pitch = pitches.last - octave
-    new_pitches = [inverted_pitch] + pitches[0..-2]
-    HeadMusic::Analysis::PitchCollection.new(new_pitches)
+    self.class.new([pitches.last - octave, *pitches[0..-2]])
   end
 
   def bass_pitch
@@ -90,16 +86,13 @@ class HeadMusic::Analysis::PitchCollection
     end
   end
 
-  def inspect
-    pitches.join(" ")
-  end
-
   def to_s
     pitches.join(" ")
   end
+  alias_method :inspect, :to_s
 
   def ==(other)
-    pitches.sort == other.pitches.sort
+    pitches == other.pitches
   end
 
   def equivalent?(other)
@@ -130,12 +123,6 @@ class HeadMusic::Analysis::PitchCollection
 
   def octave
     @octave ||= HeadMusic::Analysis::DiatonicInterval.get("perfect octave")
-  end
-
-  def integer_notation_values
-    return [] if pitches.empty?
-
-    diatonic_intervals_above_bass_pitch.map { |interval| interval.semitones % 12 }.sort.unshift(0).uniq
   end
 
   def reduction_pitches
