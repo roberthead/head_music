@@ -8,8 +8,6 @@ module HeadMusic::Notation::MusicXML
   # divisions from wherever in the measure it is written. Which slot of the
   # DirectionPlan a mark is written in is the plan's to say.
   class DirectionWriter
-    include HeadMusic::Notation::XmlText
-
     def initialize(plan)
       @plan = plan
     end
@@ -22,10 +20,10 @@ module HeadMusic::Notation::MusicXML
       return [] if marks.empty?
 
       start = direction_plan.start(slot)
-      numbers = [voice_number && "#{INDENT * 4}<voice>#{voice_number}</voice>", staff_number && "#{INDENT * 4}<staff>#{staff_number}</staff>"]
+      numbers = [voice_number && "<voice>#{voice_number}</voice>", staff_number && "<staff>#{staff_number}</staff>"]
       marks.flat_map do |mark|
         offset = offset_from(start, slot, mark)
-        next plan.tempo_writer.lines(mark.item, offset, numbers.compact) if mark.type == :tempo
+        next plan.tempo_writer.lines(mark.item, offset, numbers) if mark.type == :tempo
 
         direction_lines(direction_type(slot.part, mark), offset, numbers)
       end
@@ -62,12 +60,10 @@ module HeadMusic::Notation::MusicXML
 
     def direction_lines(direction_type, offset, numbers)
       [
-        %(#{INDENT * 3}<direction placement="below">),
-        "#{INDENT * 4}<direction-type>#{direction_type}</direction-type>",
-        offset.positive? ? "#{INDENT * 4}<offset>#{offset}</offset>" : nil,
-        *numbers,
-        "#{INDENT * 3}</direction>"
-      ].compact
+        %(<direction placement="below">),
+        ["<direction-type>#{direction_type}</direction-type>", offset.positive? && "<offset>#{offset}</offset>", *numbers],
+        "</direction>"
+      ]
     end
   end
 end

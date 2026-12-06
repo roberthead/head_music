@@ -47,14 +47,7 @@ module HeadMusic::Notation::MusicXML
     end
 
     def direction_lines(content, sound = nil)
-      [
-        %(#{INDENT * 3}<direction placement="above">),
-        "#{INDENT * 4}<direction-type>",
-        "#{INDENT * 5}#{content}",
-        "#{INDENT * 4}</direction-type>",
-        sound && "#{INDENT * 4}<sound #{sound}/>",
-        "#{INDENT * 3}</direction>"
-      ].compact
+      [%(<direction placement="above">), ["<direction-type>", [content], "</direction-type>", sound && "<sound #{sound}/>"], "</direction>"]
     end
   end
 end

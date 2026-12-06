@@ -3,8 +3,6 @@ module HeadMusic::Notation::MusicXML
   # Renders a measure's <attributes> element: everything in the first measure,
   # and thereafter only the changes that fall on the measure.
   class AttributesWriter
-    include HeadMusic::Notation::XmlText
-
     CLEF_REGISTERS = {"G" => 4, "F" => 3, "C" => 4}.freeze
 
     delegate(
@@ -21,7 +19,7 @@ module HeadMusic::Notation::MusicXML
       inner = (bar_number == bar_numbers.first) ? first_measure_lines(part) : change_lines(part, bar_number)
       return [] if inner.empty?
 
-      ["#{INDENT * 3}<attributes>", *inner, "#{INDENT * 3}</attributes>"]
+      ["<attributes>", inner, "</attributes>"]
     end
 
     private
@@ -30,7 +28,7 @@ module HeadMusic::Notation::MusicXML
 
     def first_measure_lines(part)
       [
-        "#{INDENT * 4}<divisions>#{divisions}</divisions>",
+        "<divisions>#{divisions}</divisions>",
         *key_lines(first_measure_key(part)),
         *time_lines(first_measure_meter),
         *staves_lines(part),
@@ -68,12 +66,14 @@ module HeadMusic::Notation::MusicXML
       chromatic = semitones.remainder(12)
       octaves = (semitones - chromatic) / 12
       [
-        "#{INDENT * 4}<transpose>",
-        "#{INDENT * 5}<diatonic>#{diatonic_steps(chromatic)}</diatonic>",
-        "#{INDENT * 5}<chromatic>#{chromatic}</chromatic>",
-        (octaves.zero? ? nil : "#{INDENT * 5}<octave-change>#{octaves}</octave-change>"),
-        "#{INDENT * 4}</transpose>"
-      ].compact
+        "<transpose>",
+        [
+          "<diatonic>#{diatonic_steps(chromatic)}</diatonic>",
+          "<chromatic>#{chromatic}</chromatic>",
+          (octaves.zero? ? nil : "<octave-change>#{octaves}</octave-change>")
+        ],
+        "</transpose>"
+      ]
     end
 
     def semitones(instrument)
@@ -90,31 +90,21 @@ module HeadMusic::Notation::MusicXML
       system = part.staff_system
       return [] unless system.length > 1
 
-      symbol = (system.bracket == :brace) ? nil : "#{INDENT * 4}<part-symbol>#{system.bracket}</part-symbol>"
-      ["#{INDENT * 4}<staves>#{system.length}</staves>", symbol].compact
+      symbol = (system.bracket == :brace) ? nil : "<part-symbol>#{system.bracket}</part-symbol>"
+      ["<staves>#{system.length}</staves>", symbol]
     end
 
     def key_lines(key)
       return [] unless key
 
-      [
-        "#{INDENT * 4}<key>",
-        "#{INDENT * 5}<fifths>#{key[:fifths]}</fifths>",
-        key[:mode] && "#{INDENT * 5}<mode>#{key[:mode]}</mode>",
-        "#{INDENT * 4}</key>"
-      ].compact
+      ["<key>", ["<fifths>#{key[:fifths]}</fifths>", key[:mode] && "<mode>#{key[:mode]}</mode>"], "</key>"]
     end
 
     def time_lines(meter)
       return [] unless meter
 
       symbol = meter.symbol && %( symbol="#{meter.symbol}")
-      [
-        "#{INDENT * 4}<time#{symbol}>",
-        "#{INDENT * 5}<beats>#{meter.top_number}</beats>",
-        "#{INDENT * 5}<beat-type>#{meter.bottom_number}</beat-type>",
-        "#{INDENT * 4}</time>"
-      ]
+      ["<time#{symbol}>", ["<beats>#{meter.top_number}</beats>", "<beat-type>#{meter.bottom_number}</beat-type>"], "</time>"]
     end
 
     # An authored clef wins; the selector is the fallback for a part whose staves
@@ -142,12 +132,14 @@ module HeadMusic::Notation::MusicXML
       sign = pitch.letter_name
       octave_change = pitch.register - CLEF_REGISTERS.fetch(sign.to_s)
       [
-        "#{INDENT * 4}<clef#{number}>",
-        "#{INDENT * 5}<sign>#{sign}</sign>",
-        "#{INDENT * 5}<line>#{clef.line}</line>",
-        octave_change.zero? ? nil : "#{INDENT * 5}<clef-octave-change>#{octave_change}</clef-octave-change>",
-        "#{INDENT * 4}</clef>"
-      ].compact
+        "<clef#{number}>",
+        [
+          "<sign>#{sign}</sign>",
+          "<line>#{clef.line}</line>",
+          octave_change.zero? ? nil : "<clef-octave-change>#{octave_change}</clef-octave-change>"
+        ],
+        "</clef>"
+      ]
     end
   end
 end

@@ -21,7 +21,7 @@ module HeadMusic::Notation::MusicXML
     def to_s
       Preflight.check!(flow, [work_title, movement_number, arranger])
       plan
-      document_lines.join("\n") + "\n"
+      NestedLines.indent(document_lines).join("\n") + "\n"
     end
 
     private
@@ -41,42 +41,34 @@ module HeadMusic::Notation::MusicXML
         %(<?xml version="1.0" encoding="UTF-8"?>),
         %(<!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 4.0 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">),
         %(<score-partwise version="4.0">),
-        *work_lines,
-        *movement_lines,
-        *identification_lines,
-        *part_list_lines,
-        *part_lines,
+        [*work_lines, *movement_lines, *identification_lines, *part_list_lines, *part_lines],
         "</score-partwise>"
       ]
     end
 
     def work_lines
-      [
-        "#{INDENT}<work>",
-        "#{INDENT * 2}<work-title>#{escape(work_title || flow.name)}</work-title>",
-        "#{INDENT}</work>"
-      ]
+      ["<work>", ["<work-title>#{escape(work_title || flow.name)}</work-title>"], "</work>"]
     end
 
     # A movement titles itself only where a work titles the whole; a document
     # standing alone would otherwise say the same name twice.
     def movement_lines
       [
-        movement_number && "#{INDENT}<movement-number>#{escape(movement_number.to_s)}</movement-number>",
-        work_title && "#{INDENT}<movement-title>#{escape(flow.name)}</movement-title>"
-      ].compact
+        movement_number && "<movement-number>#{escape(movement_number.to_s)}</movement-number>",
+        work_title && "<movement-title>#{escape(flow.name)}</movement-title>"
+      ]
     end
 
     def identification_lines
       [
-        "#{INDENT}<identification>",
-        flow.composer && %(#{INDENT * 2}<creator type="composer">#{escape(flow.composer)}</creator>),
-        arranger && %(#{INDENT * 2}<creator type="arranger">#{escape(arranger)}</creator>),
-        "#{INDENT * 2}<encoding>",
-        "#{INDENT * 3}<software>head_music #{HeadMusic::VERSION}</software>",
-        "#{INDENT * 2}</encoding>",
-        "#{INDENT}</identification>"
-      ].compact
+        "<identification>",
+        [
+          flow.composer && %(<creator type="composer">#{escape(flow.composer)}</creator>),
+          arranger && %(<creator type="arranger">#{escape(arranger)}</creator>),
+          "<encoding>", ["<software>head_music #{HeadMusic::VERSION}</software>"], "</encoding>"
+        ],
+        "</identification>"
+      ]
     end
 
     # One <score-part> per part, not per voice. A part holding one voice renders
@@ -84,13 +76,12 @@ module HeadMusic::Notation::MusicXML
     def part_list_lines
       score_part_lines = flow.parts.each_with_index.flat_map do |part, index|
         [
-          %(#{INDENT * 2}<score-part id="P#{index + 1}">),
-          "#{INDENT * 3}<part-name>#{escape(part_name(part, index))}</part-name>",
-          *score_instrument_lines(part, index),
-          "#{INDENT * 2}</score-part>"
+          %(<score-part id="P#{index + 1}">),
+          ["<part-name>#{escape(part_name(part, index))}</part-name>", *score_instrument_lines(part, index)],
+          "</score-part>"
         ]
       end
-      ["#{INDENT}<part-list>", *score_part_lines, "#{INDENT}</part-list>"]
+      ["<part-list>", score_part_lines, "</part-list>"]
     end
 
     # The name identifies the instrument; a sound alone may be shared.
@@ -98,11 +89,10 @@ module HeadMusic::Notation::MusicXML
       part.instruments.each_with_index.flat_map do |instrument, instrument_index|
         sound = InstrumentSounds.sound(instrument)
         [
-          %(#{INDENT * 3}<score-instrument id="#{ScoreInstruments.id(index, instrument_index)}">),
-          "#{INDENT * 4}<instrument-name>#{escape(instrument.name)}</instrument-name>",
-          sound && "#{INDENT * 4}<instrument-sound>#{sound}</instrument-sound>",
-          "#{INDENT * 3}</score-instrument>"
-        ].compact
+          %(<score-instrument id="#{ScoreInstruments.id(index, instrument_index)}">),
+          ["<instrument-name>#{escape(instrument.name)}</instrument-name>", sound && "<instrument-sound>#{sound}</instrument-sound>"],
+          "</score-instrument>"
+        ]
       end
     end
 

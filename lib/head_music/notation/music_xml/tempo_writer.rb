@@ -27,17 +27,19 @@ module HeadMusic::Notation::MusicXML
     # bare <sound>, since a <direction> needs a <direction-type>.
     def lines(mark, offset, numbers = [])
       types = direction_types(mark)
-      return [%(#{INDENT * 3}<sound tempo="#{number(sound_tempo(mark))}"/>)] if types.empty? && offset.zero?
+      return [%(<sound tempo="#{number(sound_tempo(mark))}"/>)] if types.empty? && offset.zero?
 
       sound = sound_tempo(mark)
       [
-        %(#{INDENT * 3}<direction placement="above">),
-        *types.map { |type| "#{INDENT * 4}<direction-type>#{type}</direction-type>" },
-        offset.zero? ? nil : %(#{INDENT * 4}<offset sound="yes">#{offset}</offset>),
-        *numbers,
-        sound && %(#{INDENT * 4}<sound tempo="#{number(sound)}"/>),
-        "#{INDENT * 3}</direction>"
-      ].compact
+        %(<direction placement="above">),
+        [
+          *types.map { |type| "<direction-type>#{type}</direction-type>" },
+          offset.zero? ? nil : %(<offset sound="yes">#{offset}</offset>),
+          *numbers,
+          sound && %(<sound tempo="#{number(sound)}"/>)
+        ],
+        "</direction>"
+      ]
     end
 
     private

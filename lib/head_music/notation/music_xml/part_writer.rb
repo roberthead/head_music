@@ -3,8 +3,6 @@ module HeadMusic::Notation::MusicXML
   # Serializes a part's <part> element, measure by measure: each measure's
   # barlines, attributes, directions and navigation, and every voice's notes.
   class PartWriter
-    include HeadMusic::Notation::XmlText
-
     delegate :bar_numbers, :written_duration, to: :plan
 
     def initialize(plan)
@@ -13,9 +11,9 @@ module HeadMusic::Notation::MusicXML
 
     def lines(part, index)
       [
-        %(#{INDENT}<part id="P#{index + 1}">),
-        *bar_numbers.flat_map { |bar_number| measure_lines(part, index, bar_number) },
-        "#{INDENT}</part>"
+        %(<part id="P#{index + 1}">),
+        bar_numbers.flat_map { |bar_number| measure_lines(part, index, bar_number) },
+        "</part>"
       ]
     end
 
@@ -47,16 +45,18 @@ module HeadMusic::Notation::MusicXML
       bar = plan.direction_plan(part).bar(bar_number)
       [
         measure_open_tag(bar_number),
-        *barline_writer.left_lines(bar_number),
-        *attributes_writer.lines(part, bar_number),
-        *instrument_change_lines(part, index, bar_number),
-        *direction_writer.slot_lines(bar.part_slot),
-        *navigation_writer.opening_lines(bar_number),
-        *part_content_lines(part, bar),
-        *(bar.closing_slot ? direction_writer.slot_lines(bar.closing_slot) : []),
-        *navigation_writer.closing_lines(bar_number),
-        *barline_writer.right_lines(bar_number),
-        "#{INDENT * 2}</measure>"
+        [
+          *barline_writer.left_lines(bar_number),
+          *attributes_writer.lines(part, bar_number),
+          *instrument_change_lines(part, index, bar_number),
+          *direction_writer.slot_lines(bar.part_slot),
+          *navigation_writer.opening_lines(bar_number),
+          *part_content_lines(part, bar),
+          *(bar.closing_slot ? direction_writer.slot_lines(bar.closing_slot) : []),
+          *navigation_writer.closing_lines(bar_number),
+          *barline_writer.right_lines(bar_number)
+        ],
+        "</measure>"
       ]
     end
 
@@ -68,13 +68,7 @@ module HeadMusic::Notation::MusicXML
       return [] unless id
 
       sound = InstrumentSounds.sound(instrument)
-      [
-        "#{INDENT * 3}<sound>",
-        %(#{INDENT * 4}<instrument-change id="#{id}">),
-        sound && "#{INDENT * 5}<instrument-sound>#{sound}</instrument-sound>",
-        "#{INDENT * 4}</instrument-change>",
-        "#{INDENT * 3}</sound>"
-      ].compact
+      ["<sound>", [%(<instrument-change id="#{id}">), [sound && "<instrument-sound>#{sound}</instrument-sound>"], "</instrument-change>"], "</sound>"]
     end
 
     # A <backup> before each voice after the first is how MusicXML writes
@@ -90,18 +84,14 @@ module HeadMusic::Notation::MusicXML
     end
 
     def backup_lines(duration)
-      [
-        "#{INDENT * 3}<backup>",
-        "#{INDENT * 4}<duration>#{duration}</duration>",
-        "#{INDENT * 3}</backup>"
-      ]
+      ["<backup>", ["<duration>#{duration}</duration>"], "</backup>"]
     end
 
     # A bar before bar 1 is marked implicit by convention. A partially filled
     # first bar is rejected as a gap in Preflight.
     def measure_open_tag(bar_number)
       implicit = (bar_number < 1) ? %( implicit="yes") : ""
-      %(#{INDENT * 2}<measure number="#{bar_number}"#{implicit}>)
+      %(<measure number="#{bar_number}"#{implicit}>)
     end
 
     # A voice of nil is a part nobody plays in, which renders as whole-measure

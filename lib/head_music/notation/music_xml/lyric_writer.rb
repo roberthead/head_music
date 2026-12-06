@@ -29,11 +29,9 @@ module HeadMusic::Notation::MusicXML
     def sung_lines(voice_event, syllable)
       extend = !syllable.hyphen_after? && voice_event.melisma_continues_after?(syllable.verse)
       [
-        %(#{INDENT * 4}<lyric number="#{syllable.verse}">),
-        "#{INDENT * 5}<syllabic>#{syllabic(voice_event, syllable)}</syllabic>",
-        "#{INDENT * 5}<text>#{escape(syllable.text)}</text>",
-        *(extend ? [%(#{INDENT * 5}<extend type="start"/>)] : []),
-        "#{INDENT * 4}</lyric>"
+        %(<lyric number="#{syllable.verse}">),
+        ["<syllabic>#{syllabic(voice_event, syllable)}</syllabic>", "<text>#{escape(syllable.text)}</text>", extend && %(<extend type="start"/>)],
+        "</lyric>"
       ]
     end
 
@@ -41,7 +39,7 @@ module HeadMusic::Notation::MusicXML
       return [] if opening_syllable(voice_event, verse).hyphen_after?
 
       type = voice_event.melisma_continues_after?(verse) ? "continue" : "stop"
-      [%(#{INDENT * 4}<lyric number="#{verse}">), %(#{INDENT * 5}<extend type="#{type}"/>), "#{INDENT * 4}</lyric>"]
+      [%(<lyric number="#{verse}">), [%(<extend type="#{type}"/>)], "</lyric>"]
     end
 
     # The syllable a held note's melisma began on, through the held notes

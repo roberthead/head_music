@@ -5,12 +5,16 @@ describe HeadMusic::Notation::MusicXML::DirectionWriter do
 
   let(:plan) { HeadMusic::Notation::MusicXML::RenderPlan.new(flow) }
 
+  def written(lines)
+    HeadMusic::Notation::MusicXML::NestedLines.indent(lines).map(&:strip)
+  end
+
   def dynamics_written(lines)
-    lines.grep(/<dynamics>/).map { |line| line[%r{<dynamics><(\w+)/>}, 1] }
+    written(lines).grep(/<dynamics>/).map { |line| line[%r{<dynamics><(\w+)/>}, 1] }
   end
 
   def offset_in(lines)
-    lines.grep(/<offset>/).map { |line| line[/<offset>(\d+)</, 1].to_i }
+    written(lines).grep(/<offset>/).map { |line| line[/<offset>(\d+)</, 1].to_i }
   end
 
   def slot(kind, voice, bar_number, segment = nil)
@@ -41,12 +45,12 @@ describe HeadMusic::Notation::MusicXML::DirectionWriter do
 
     it "gives a mid-bar dynamic an offset from the bar's own start" do
       lines = writer.slot_lines(part_slot(flow.parts.first, 1))
-      expect(lines.grep(/<offset>/).length).to eq 1
+      expect(written(lines).grep(/<offset>/).length).to eq 1
     end
 
     it "writes neither a voice nor a staff on a part event" do
       lines = writer.slot_lines(part_slot(flow.parts.first, 1))
-      expect(lines.grep(%r{<voice>|<staff>})).to be_empty
+      expect(written(lines).grep(%r{<voice>|<staff>})).to be_empty
     end
 
     it "writes nothing for a bar with no part dynamic" do
@@ -162,7 +166,7 @@ describe HeadMusic::Notation::MusicXML::DirectionWriter do
 
       it "writes the given voice and staff numbers" do
         lines = writer.slot_lines(slot(:segment, voice, 1, segment), voice_number: 2, staff_number: 1)
-        expect(lines.map(&:strip)).to include("<voice>2</voice>", "<staff>1</staff>")
+        expect(written(lines)).to include("<voice>2</voice>", "<staff>1</staff>")
       end
     end
 

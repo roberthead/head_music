@@ -4,8 +4,6 @@ module HeadMusic::Notation::MusicXML
   # ending starts, and a right barline for a styled barline, the end of a
   # repeat or an ending, or the implied final barline of the last measure.
   class BarlineWriter
-    include HeadMusic::Notation::XmlText
-
     BAR_STYLES = {
       regular: nil,
       double: "light-light",
@@ -28,7 +26,7 @@ module HeadMusic::Notation::MusicXML
       barline_lines("left", [
         current.starts_repeat? && bar_style_line("heavy-light"),
         ending,
-        current.starts_repeat? && %(#{INDENT * 4}<repeat direction="forward"/>)
+        current.starts_repeat? && %(<repeat direction="forward"/>)
       ])
     end
 
@@ -75,28 +73,24 @@ module HeadMusic::Notation::MusicXML
     end
 
     def barline_lines(location, children)
-      [
-        %(#{INDENT * 3}<barline location="#{location}">),
-        *children.select { |child| child },
-        "#{INDENT * 3}</barline>"
-      ]
+      [%(<barline location="#{location}">), children, "</barline>"]
     end
 
     def bar_style_line(style)
-      "#{INDENT * 4}<bar-style>#{style}</bar-style>"
+      "<bar-style>#{style}</bar-style>"
     end
 
     def ending_line(current, type)
       number = current.plays_on_passes.join(", ")
-      return %(#{INDENT * 4}<ending number="#{number}" type="#{type}"/>) unless type == "start"
+      return %(<ending number="#{number}" type="#{type}"/>) unless type == "start"
 
-      %(#{INDENT * 4}<ending number="#{number}" type="start">#{number}.</ending>)
+      %(<ending number="#{number}" type="start">#{number}.</ending>)
     end
 
     def backward_repeat_line(current)
       plays = current.ends_repeat_after_num_plays
       times = (plays > 2) ? %( times="#{plays}") : ""
-      %(#{INDENT * 4}<repeat direction="backward"#{times}/>)
+      %(<repeat direction="backward"#{times}/>)
     end
   end
 end

@@ -54,23 +54,25 @@ module HeadMusic::Notation::MusicXML
     def note_lines(grace, pitch, ties, chord:, slurs:, voice_number:, staff_number:)
       rhythmic_value = grace.rhythmic_value
       [
-        "#{INDENT * 3}<note>",
-        grace.slashed? ? %(#{INDENT * 4}<grace slash="yes"/>) : "#{INDENT * 4}<grace/>",
-        *(chord ? ["#{INDENT * 4}<chord/>"] : []),
-        *PitchWriter.lines(pitch),
-        *tie_lines("tie", 4, ties),
-        number_line("voice", voice_number),
-        "#{INDENT * 4}<type>#{type_for(rhythmic_value)}</type>",
-        *Array.new(rhythmic_value.dots) { "#{INDENT * 4}<dot/>" },
-        number_line("staff", staff_number),
-        *notation_lines(grace, ties, chord: chord, slurs: slurs),
-        "#{INDENT * 3}</note>"
-      ].compact
+        "<note>",
+        [
+          grace.slashed? ? %(<grace slash="yes"/>) : "<grace/>",
+          chord && "<chord/>",
+          *PitchWriter.lines(pitch),
+          *tie_lines("tie", ties),
+          number_line("voice", voice_number),
+          "<type>#{type_for(rhythmic_value)}</type>",
+          *Array.new(rhythmic_value.dots) { "<dot/>" },
+          number_line("staff", staff_number),
+          *notation_lines(grace, ties, chord: chord, slurs: slurs)
+        ],
+        "</note>"
+      ]
     end
 
     def notation_lines(grace, ties, chord:, slurs:)
       notations_lines([
-        *tie_lines("tied", 5, ties),
+        *tie_lines("tied", ties),
         *slurs.map { |number| slur_line("start", number) },
         *(chord ? [] : marking_group_lines("articulations", grace.articulations, MarkingElements.method(:articulation_element)))
       ])

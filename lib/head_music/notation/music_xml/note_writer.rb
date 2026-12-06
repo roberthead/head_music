@@ -9,7 +9,7 @@ module HeadMusic::Notation::MusicXML
     include NoteLines
     include HeadMusic::Notation::VoiceEventValidation
 
-    FERMATA_LINE = %(#{INDENT * 5}<fermata type="upright"/>)
+    FERMATA_LINE = %(<fermata type="upright"/>)
     # A position may round its onset by up to half a subtick.
     ROUNDING = Rational(1, 2 * HeadMusic::Rudiment::Rhythm::SUBTICKS_PER_WHOLE)
 
@@ -43,14 +43,16 @@ module HeadMusic::Notation::MusicXML
     # stacks it onto voice 1 of staff 1.
     def whole_measure_rest_lines(bar_number, voice_number: nil, staff_number: nil)
       [
-        "#{INDENT * 3}<note>",
-        %(#{INDENT * 4}<rest measure="yes"/>),
-        "#{INDENT * 4}<duration>#{plan.whole_measure_duration(bar_number)}</duration>",
-        number_line("voice", voice_number),
-        number_line("staff", staff_number),
-        *notations_lines(fermata_begins_in?(bar_number) ? [FERMATA_LINE] : []),
-        "#{INDENT * 3}</note>"
-      ].compact
+        "<note>",
+        [
+          %(<rest measure="yes"/>),
+          "<duration>#{plan.whole_measure_duration(bar_number)}</duration>",
+          number_line("voice", voice_number),
+          number_line("staff", staff_number),
+          *notations_lines(fermata_begins_in?(bar_number) ? [FERMATA_LINE] : [])
+        ],
+        "</note>"
+      ]
     end
 
     private
@@ -104,22 +106,24 @@ module HeadMusic::Notation::MusicXML
     def element_lines(voice_event, component, pitch, chord:, beams:, tuplet_mark:, fermata:, instrument_id:, voice_number:, staff_number:)
       ties = ties(voice_event, component, pitch)
       [
-        "#{INDENT * 3}<note>",
-        ("#{INDENT * 4}<chord/>" if chord),
-        *(pitch ? PitchWriter.lines(pitch) : ["#{INDENT * 4}<rest/>"]),
-        "#{INDENT * 4}<duration>#{component.duration}</duration>",
-        *tie_lines("tie", 4, ties),
-        (%(#{INDENT * 4}<instrument id="#{instrument_id}"/>) if pitch && instrument_id),
-        number_line("voice", voice_number),
-        "#{INDENT * 4}<type>#{component.type}</type>",
-        *Array.new(component.dots) { "#{INDENT * 4}<dot/>" },
-        *tuplet_marks.time_modification_lines(tuplet_mark),
-        number_line("staff", staff_number),
-        *beams.map { |beam| %(#{INDENT * 4}<beam number="#{beam.number}">#{beam.type}</beam>) },
-        *notations_lines([*tie_lines("tied", 5, ties), *(chord ? [] : lead_notation_lines(voice_event, component, tuplet_mark, fermata))]),
-        *lyric_writer.lines(voice_event, component, chord: chord),
-        "#{INDENT * 3}</note>"
-      ].compact
+        "<note>",
+        [
+          chord && "<chord/>",
+          *(pitch ? PitchWriter.lines(pitch) : ["<rest/>"]),
+          "<duration>#{component.duration}</duration>",
+          *tie_lines("tie", ties),
+          (%(<instrument id="#{instrument_id}"/>) if pitch && instrument_id),
+          number_line("voice", voice_number),
+          "<type>#{component.type}</type>",
+          *Array.new(component.dots) { "<dot/>" },
+          *tuplet_marks.time_modification_lines(tuplet_mark),
+          number_line("staff", staff_number),
+          *beams.map { |beam| %(<beam number="#{beam.number}">#{beam.type}</beam>) },
+          *notations_lines([*tie_lines("tied", ties), *(chord ? [] : lead_notation_lines(voice_event, component, tuplet_mark, fermata))]),
+          *lyric_writer.lines(voice_event, component, chord: chord)
+        ],
+        "</note>"
+      ]
     end
 
     # Which of its part's instruments plays a note, said only where the part

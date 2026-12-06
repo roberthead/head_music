@@ -7,8 +7,6 @@ module HeadMusic::Notation::MusicXML
   # in the part, since a voice's brackets never overlap but two voices'
   # may, and a bracket may cross measures.
   class TupletMarks
-    include HeadMusic::Notation::XmlText
-
     Mark = Data.define(:ratio, :normal_type, :normal_dots, :starts, :stops)
 
     def initialize(plan)
@@ -28,13 +26,15 @@ module HeadMusic::Notation::MusicXML
       return [] unless mark
 
       [
-        "#{INDENT * 4}<time-modification>",
-        "#{INDENT * 5}<actual-notes>#{mark.ratio.actual}</actual-notes>",
-        "#{INDENT * 5}<normal-notes>#{mark.ratio.normal}</normal-notes>",
-        mark.normal_type && "#{INDENT * 5}<normal-type>#{mark.normal_type}</normal-type>",
-        *Array.new(mark.normal_dots) { "#{INDENT * 5}<normal-dot/>" },
-        "#{INDENT * 4}</time-modification>"
-      ].compact
+        "<time-modification>",
+        [
+          "<actual-notes>#{mark.ratio.actual}</actual-notes>",
+          "<normal-notes>#{mark.ratio.normal}</normal-notes>",
+          mark.normal_type && "<normal-type>#{mark.normal_type}</normal-type>",
+          *Array.new(mark.normal_dots) { "<normal-dot/>" }
+        ],
+        "</time-modification>"
+      ]
     end
 
     # A bracket of one note starts and stops on it.
@@ -49,7 +49,7 @@ module HeadMusic::Notation::MusicXML
     attr_reader :plan
 
     def tuplet_line(type, number)
-      %(#{INDENT * 5}<tuplet type="#{type}" number="#{number}"/>)
+      %(<tuplet type="#{type}" number="#{number}"/>)
     end
 
     def mark_voice(voice, number)
