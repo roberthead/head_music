@@ -14,7 +14,7 @@ module HeadMusic::Notation::Kern
     module_function
 
     def token(link)
-      sounding = fraction(link)
+      sounding = link.fraction
       undotted = sounding / DurationReader.dotted_scale(link.dots)
       dots = "." * link.dots
       return "#{LONG_RECIPROCALS.fetch(undotted.to_i)}#{dots}" if long?(undotted)
@@ -24,11 +24,6 @@ module HeadMusic::Notation::Kern
       return token(plain) if plain
 
       "#{undotted.denominator}%#{undotted.numerator}#{dots}"
-    end
-
-    # The link's sounding length, under its ratio.
-    def fraction(link)
-      HeadMusic::Notation::DottedDuration.sounding_fraction(link)
     end
 
     def long?(undotted)

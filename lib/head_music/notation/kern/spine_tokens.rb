@@ -23,16 +23,15 @@ module HeadMusic::Notation::Kern
   # with invisible rests, which the reader leaves out.
   class SpineTokens
     Event = Data.define(:offset, :link, :pitches, :tie, :syllables, :extended, :marks, :opens, :closes, :invisible, :graces, :fermata) do
-      def initialize(extended: [], opens: "", closes: "", invisible: false, graces: [], fermata: false, **fields)
+      def initialize(
+        pitches: nil, tie: nil, syllables: {}, extended: [], marks: "", opens: "", closes: "", invisible: false, graces: [],
+        fermata: false, **fields
+      )
         super
       end
 
-      def fraction
-        DurationWriter.fraction(link)
-      end
-
       def finish
-        offset + fraction
+        offset + link.fraction
       end
 
       def rest?
@@ -41,12 +40,11 @@ module HeadMusic::Notation::Kern
 
       def token
         recip = DurationWriter.token(link)
+        held = FERMATA if fermata
         first, *others = if rest?
-          ["#{recip}r#{FERMATA if fermata}#{"yy" if invisible}"]
+          ["#{recip}r#{held}#{"yy" if invisible}"]
         else
-          pitches.sort.map do |pitch|
-            "#{TIE_OPENING[tie]}#{recip}#{PitchWriter.token(pitch)}#{marks}#{FERMATA if fermata}#{TIE_CLOSING[tie]}"
-          end
+          pitches.sort.map { |pitch| "#{TIE_OPENING[tie]}#{recip}#{PitchWriter.token(pitch)}#{marks}#{held}#{TIE_CLOSING[tie]}" }
         end
         ["#{opens}#{first}#{closes}", *others].join(" ")
       end
@@ -58,13 +56,12 @@ module HeadMusic::Notation::Kern
     # A note a grace note is tied into continues the grace note's tie.
     TIED_IN = {nil => :end, :start => :middle}.freeze
 
-    def self.rests(from, to)
+    def self.rests(from, to, invisible: false)
       return [] unless to > from
 
       offset = from
       HeadMusic::Notation::DottedDuration.rest_duration(to - from).values.map do |link|
-        Event.new(offset: offset, link: link, pitches: nil, tie: nil, syllables: {}, marks: "")
-          .tap { offset += DurationWriter.fraction(link) }
+        Event.new(offset: offset, link: link, invisible: invisible).tap { offset += link.fraction }
       end
     end
 
@@ -94,40 +91,29 @@ module HeadMusic::Notation::Kern
         events = placed.fetch(bar_number, [])
         next [bar_number, filled(events, length)] unless bar_number == end_bar
 
-        invisible = self.class.rests(end_offset, length).map { |rest| rest.with(invisible: true) }
-        [bar_number, filled(events, end_offset) + invisible]
+        [bar_number, filled(events, end_offset) + self.class.rests(end_offset, length, invisible: true)]
       end
     end
 
     private
 
-    def voice_event_links(voice_event)
-      HeadMusic::Notation::BarSplitter.segments_of(voice_event).flat_map do |segment|
-        offset = segment.offset
-        segment.rhythmic_duration!(RenderError).values.map do |link|
-          [segment.bar_number, link, offset].tap { offset += DurationWriter.fraction(link) }
-        end
-      end
-    end
-
     # Each link as [its bar number, its event]. The first link carries the
     # voice event's grace notes, syllables, marks, and opens, and its closing
     # link its closes.
     def events_of(voice_event)
-      links = voice_event_links(voice_event)
+      links = HeadMusic::Notation::WrittenLinks.for(HeadMusic::Notation::BarSplitter.segments_of(voice_event), error_class: RenderError)
       last = links.length - 1
       rest = voice_event.rest?
       closing = rest ? 0 : last
       fermata_indexes = fermata_links(voice_event, links)
-      links.each_with_index.map do |(bar_number, link, offset), index|
+      links.each_with_index.map do |link, index|
         event = Event.new(
-          offset: offset, link: link, pitches: (voice_event.pitches unless rest), tie: (tie_for(index, last) unless rest),
-          syllables: {}, marks: ""
+          offset: link.offset, link: link.rhythmic_value, pitches: (voice_event.pitches unless rest), tie: (tie_for(index, last) unless rest),
+          fermata: fermata_indexes.include?(index)
         )
         event = first_link(event, voice_event) if index.zero?
-        event = event.with(fermata: true) if fermata_indexes.include?(index)
         event = event.with(closes: span_marks.closes_at(voice_event.position)) if index == closing
-        [bar_number, event]
+        [link.bar_number, event]
       end
     end
 
@@ -135,7 +121,7 @@ module HeadMusic::Notation::Kern
     def fermata_links(voice_event, links)
       fermata_carriers.fetch(voice_event, []).map do |fermata|
         start = [fermata.from.bar_number, HeadMusic::Notation::BarSplitter.offset_in_bar(fermata.from)]
-        links.rindex { |bar_number, _link, offset| ([bar_number, offset] <=> start) <= 0 }
+        links.rindex { |link| (link.onset <=> start) <= 0 }
       end
     end
 
