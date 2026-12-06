@@ -114,9 +114,22 @@ class HeadMusic::Content::Position
     self.class.new(flow, bar_number + 1, 1, 0)
   end
 
+  def downbeat?
+    [count, tick, subtick] == [1, 0, 0]
+  end
+
+  def strong_beats_in_bar
+    (1..meter.counts_per_bar).map { |beat| self.class.new(flow, bar_number, beat, 0) }.select(&:strong?)
+  end
+
+  # Later in its bar, or else the next bar's downbeat.
+  def next_strong_beat
+    strong_beats_in_bar.detect { |beat| beat > self } || start_of_next_bar
+  end
+
   # Music ending exactly at a barline ends in the bar before it.
   def ending_bar_number
-    ([count, tick, subtick] == [1, 0, 0]) ? bar_number - 1 : bar_number
+    downbeat? ? bar_number - 1 : bar_number
   end
 
   protected

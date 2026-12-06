@@ -101,6 +101,34 @@ describe HeadMusic::Content::Position do
     end
   end
 
+  describe "#downbeat?" do
+    it "is beat one of a bar only" do
+      expect(%w[2:1:000 1:3:000 2:1:001].map { |code| flow.position(code).downbeat? }).to eq [true, false, false]
+    end
+  end
+
+  describe "#strong_beats_in_bar and #next_strong_beat" do
+    def beats(meter, codes)
+      flow = HeadMusic::Content::Flow.new(meter: meter)
+      codes.map { |code| yield(flow.position(code)) }
+    end
+
+    it "finds beats one and three of 4/4, then the next downbeat" do
+      expect(described_class.new(flow, 1, 2, 0).strong_beats_in_bar.map(&:to_s)).to eq %w[1:1:000 1:3:000]
+      expect(beats("4/4", %w[1:1:000 1:2:000 1:3:000 1:4:000]) { |beat| beat.next_strong_beat.to_s })
+        .to eq %w[1:3:000 1:3:000 2:1:000 2:1:000]
+    end
+
+    it "counts both beats of 2/2 strong" do
+      expect(beats("2/2", %w[1:1:000 1:2:000], &:strong?)).to eq [true, true]
+    end
+
+    it "counts only beat one of 3/2 strong, so the next strong beat is in the next bar" do
+      expect(beats("3/2", %w[1:1:000 1:2:000 1:3:000], &:strong?)).to eq [true, false, false]
+      expect(beats("3/2", %w[1:1:000]) { |beat| beat.next_strong_beat.to_s }).to eq %w[2:1:000]
+    end
+  end
+
   describe "value rollover" do
     context "when in 4/4" do
       context "given too many ticks" do

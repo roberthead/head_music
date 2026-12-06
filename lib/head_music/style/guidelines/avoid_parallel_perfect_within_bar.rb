@@ -66,7 +66,7 @@ class HeadMusic::Style::Guidelines::AvoidParallelPerfectWithinBar < HeadMusic::S
 
   def interval_pairs
     (successive_pairs + struck_pairs + off_beat_pairs).uniq
-      .reject { |pair| pair.all? { |interval| downbeat_position?(interval.position) } }
+      .reject { |pair| pair.all? { |interval| interval.position.downbeat? } }
       .sort_by { |pair| pair.map(&:position) }
   end
 

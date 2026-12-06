@@ -44,7 +44,7 @@ class HeadMusic::Style::Guideline
     # The notes that follow +note+ in +line+, as far as the second strong beat
     # after the position: where a suspension's resolution is looked for.
     def notes_within_two_strong_beats(line, note, position)
-      deadline = next_strong_beat(next_strong_beat(position))
+      deadline = position.next_strong_beat.next_strong_beat
       line[(line.index(note) + 1)..].take_while { |later| later.position <= deadline }
     end
   end

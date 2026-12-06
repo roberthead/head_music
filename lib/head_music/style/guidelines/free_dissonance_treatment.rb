@@ -23,7 +23,7 @@ class HeadMusic::Style::Guidelines::FreeDissonanceTreatment < HeadMusic::Style::
   def faults_at(position)
     sounding = sounding_notes(position)
     attackers = sounding.select { |note| note.position == position }
-    return [] if !downbeat_position?(position) && attackers.any? { |note| explained_by_figure?(note) }
+    return [] if !position.downbeat? && attackers.any? { |note| explained_by_figure?(note) }
 
     suspended = sounding.detect { |note| suspension?(note, position) }
     return (properly_suspended?(suspended, position) ? [] : [suspended]) if suspended
@@ -33,7 +33,7 @@ class HeadMusic::Style::Guidelines::FreeDissonanceTreatment < HeadMusic::Style::
 
   # Held into a strong beat from a weaker one, or struck again there.
   def suspension?(note, position)
-    return false unless strong_beat_position?(position)
+    return false unless position.strong?
     return restruck_on_stronger_beat?(note) if note.position == position
 
     note.position.strength < position.strength

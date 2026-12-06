@@ -22,6 +22,6 @@ class HeadMusic::Style::Guidelines::WeakBeatDissonanceTreatment < HeadMusic::Sty
   end
 
   def weak_beat_notes
-    notes.reject { |note| downbeat_position?(note.position) }
+    notes.reject { |note| note.position.downbeat? }
   end
 end

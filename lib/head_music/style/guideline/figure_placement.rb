@@ -40,12 +40,12 @@ class HeadMusic::Style::Guideline
 
     def cambiata_from_downbeat?(dissonance)
       onset = accented_onset(dissonance)
-      !onset.nil? && downbeat_position?(onset)
+      !onset.nil? && onset.downbeat?
     end
 
     def double_neighbor_placed?(figure)
       onset = accented_onset(figure[1])
-      !onset.nil? && downbeat_position?(onset) && returns_in_time?(figure, onset)
+      !onset.nil? && onset.downbeat? && returns_in_time?(figure, onset)
     end
 
     # Within the bar, or on the next downbeat where the neighbors in even
@@ -62,7 +62,7 @@ class HeadMusic::Style::Guideline
     # reaches the note. Found forwards, since a position does not subtract
     # across a barline.
     def accented_onset(note)
-      strong_beats_in_bar(note.position.bar_number).detect { |beat| beat + note.rhythmic_duration == note.position }
+      note.position.strong_beats_in_bar.detect { |beat| beat + note.rhythmic_duration == note.position }
     end
 
     def quarter_note?(note)

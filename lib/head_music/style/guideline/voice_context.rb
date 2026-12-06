@@ -39,26 +39,6 @@ class HeadMusic::Style::Guideline
       @lower_voices ||= unsorted_lower_voices.sort_by(&:lowest_pitch).reverse
     end
 
-    def downbeat_position?(position)
-      position.count == 1 && position.tick.zero? && position.subtick.zero?
-    end
-
-    def strong_beat_position?(position)
-      position.strong?
-    end
-
-    # The first strong beat after the position: later in its bar, or else the
-    # next bar's downbeat.
-    def next_strong_beat(position)
-      strong_beats_in_bar(position.bar_number).detect { |beat| beat > position } || position.start_of_next_bar
-    end
-
-    def strong_beats_in_bar(bar_number)
-      (1..voice.flow.meter_at(bar_number).counts_per_bar)
-        .map { |count| HeadMusic::Content::Position.new(voice.flow, bar_number, count, 0) }
-        .select(&:strong?)
-    end
-
     # A suspension's shape without the tie: the pitch struck again on a beat
     # stronger than the one it was first attacked on.
     def restruck_on_stronger_beat?(note)

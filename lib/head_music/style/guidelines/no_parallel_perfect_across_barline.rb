@@ -46,7 +46,7 @@ class HeadMusic::Style::Guidelines::NoParallelPerfectAcrossBarline < HeadMusic::
   end
 
   def weak_beat_positions
-    notes.map(&:position).reject { |pos| downbeat_position?(pos) }
+    notes.map(&:position).reject { |pos| pos.downbeat? }
   end
 
   def next_downbeat_interval(weak_interval)

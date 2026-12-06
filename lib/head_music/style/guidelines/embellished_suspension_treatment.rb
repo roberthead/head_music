@@ -24,7 +24,7 @@ class HeadMusic::Style::Guidelines::EmbellishedSuspensionTreatment < HeadMusic::
     position = cf_note.position
     return unless position.count == 1 && position.tick.zero?
 
-    slot = next_strong_beat(position)
+    slot = position.next_strong_beat
     slot if slot.bar_number == position.bar_number && slot.within_voice_event?(cf_note)
   end
 end

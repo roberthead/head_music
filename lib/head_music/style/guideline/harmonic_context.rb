@@ -11,7 +11,7 @@ class HeadMusic::Style::Guideline
     # line arrives from its last note, not from the downbeat a bar earlier.
     def motions
       @motions ||= harmonic_intervals.each_cons(2).filter_map do |before, arrival|
-        HeadMusic::Analysis::Motion.new(before, arrival) if downbeat_position?(arrival.position)
+        HeadMusic::Analysis::Motion.new(before, arrival) if arrival.position.downbeat?
       end
     end
 

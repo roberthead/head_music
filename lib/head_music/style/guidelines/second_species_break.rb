@@ -41,12 +41,12 @@ class HeadMusic::Style::Guidelines::SecondSpeciesBreak < HeadMusic::Style::Guide
   end
 
   def break_bar?(bar)
-    downbeats, off_beats = notes_in_bar(bar).partition { |note| downbeat_position?(note.position) }
+    downbeats, off_beats = notes_in_bar(bar).partition { |note| note.position.downbeat? }
     downbeats.any? && off_beats.any?
   end
 
   def break_bar_off_beat_notes
-    break_bars.flat_map { |bar| notes_in_bar(bar).reject { |note| downbeat_position?(note.position) } }
+    break_bars.flat_map { |bar| notes_in_bar(bar).reject { |note| note.position.downbeat? } }
   end
 
   def total_bars

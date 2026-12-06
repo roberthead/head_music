@@ -26,7 +26,7 @@ class HeadMusic::Style::Guidelines::FloridDissonanceTreatment < HeadMusic::Style
   end
 
   def properly_treated?(note)
-    return false if downbeat_position?(note.position)
+    return false if note.position.downbeat?
     return passing_tone?(note) if half_note_or_longer?(note)
 
     passing_tone?(note) || neighbor_tone?(note) || leaping_figure?(dissonance_figures, note, quarter_dissonances: true)
