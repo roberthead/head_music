@@ -11,9 +11,8 @@ module HeadMusic::Notation::LilyPond
       def groups
         return [[from, to]] unless span
 
-        starts = [from]
         step = (span * HeadMusic::Rudiment::Rhythm::SUBTICKS_PER_WHOLE).to_i
-        starts << starts.last.advance(subticks: step) while starts.last.advance(subticks: step) < to
+        starts = Enumerator.produce(from) { |start| start.advance(subticks: step) }.take_while { |start| start < to }
         starts.zip(starts.drop(1) + [to])
       end
 
