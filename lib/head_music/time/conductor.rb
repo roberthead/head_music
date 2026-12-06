@@ -90,14 +90,8 @@ module HeadMusic
         @framerate = framerate
 
         # Create or use provided maps
-        @tempo_map = tempo_map || TempoMap.new(
-          starting_tempo: starting_tempo || HeadMusic::Rudiment::Tempo.new("quarter", 120),
-          starting_position: @starting_musical_position
-        )
-        @meter_map = meter_map || MeterMap.new(
-          starting_meter: starting_meter || "4/4",
-          starting_position: @starting_musical_position
-        )
+        @tempo_map = tempo_map || TempoMap.new(starting_tempo: starting_tempo, starting_position: @starting_musical_position)
+        @meter_map = meter_map || MeterMap.new(starting_meter: starting_meter, starting_position: @starting_musical_position)
         @tempo_ramps = tempo_ramps
         @fermatas = fermatas
       end

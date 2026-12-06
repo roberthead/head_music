@@ -31,8 +31,7 @@ module HeadMusic
       end
 
       def add_change(position, meter_or_identifier)
-        meter = meter_or_identifier.is_a?(HeadMusic::Rudiment::Meter) ? meter_or_identifier : HeadMusic::Rudiment::Meter.get(meter_or_identifier)
-        MeterEvent.new(position, meter).tap { |event| @map.add(position, event) }
+        MeterEvent.new(position, HeadMusic::Rudiment::Meter.get(meter_or_identifier)).tap { |event| @map.add(position, event) }
       end
 
       def meter_at(position)
