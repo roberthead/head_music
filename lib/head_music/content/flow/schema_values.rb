@@ -28,13 +28,9 @@ class HeadMusic::Content::Flow
       value
     end
 
-    def rhythmic_duration(value, path)
-      HeadMusic::Rudiment::RhythmicDuration.get(value) || raise(ArgumentError, "#{path}: unknown rhythmic value #{value.inspect}")
-    end
+    def rhythmic_duration(value, path) = rhythmic(HeadMusic::Rudiment::RhythmicDuration, value, path)
 
-    def rhythmic_value(value, path)
-      HeadMusic::Rudiment::RhythmicValue.get(value) || raise(ArgumentError, "#{path}: unknown rhythmic value #{value.inspect}")
-    end
+    def rhythmic_value(value, path) = rhythmic(HeadMusic::Rudiment::RhythmicValue, value, path)
 
     # An optional list of {"position" => ..., "level" => ...} hashes, answered
     # as [position, level] pairs.
@@ -97,6 +93,10 @@ class HeadMusic::Content::Flow
     end
 
     private
+
+    def rhythmic(type, value, path)
+      type.get(value) || raise(ArgumentError, "#{path}: unknown rhythmic value #{value.inspect}")
+    end
 
     def bar_jump(value)
       return if value.nil?
