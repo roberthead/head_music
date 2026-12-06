@@ -68,33 +68,13 @@ module HeadMusic::Notation::MusicXML
     def note_record(pending)
       grace = pending.grace
       event = grace ? grace.event : pending.event
-      voice_event, onset = event ? placed(event) : [nil, nil]
+      voice_event, onset = event&.placement(@voices.fetch(event.label), @bar_map)
       NoteRecord.new(
         part: @part, voice: @voices[(grace || event).label], voice_event: voice_event,
-        grace: !grace.nil?, grace_index: grace_index(grace, voice_event), chord: pending.chord,
+        grace: !grace.nil?, grace_index: grace&.index_before(voice_event), chord: pending.chord,
         continuation: !event&.continuation.nil? && !grace, bar_number: bar_of(event&.measure_index || pending.measure_index),
         onset: onset, measure: measure_number(pending), element: pending.element
       )
-    end
-
-    # A whole-measure rest is the rest at the start of its bar.
-    def placed(event)
-      bar = bar_of(event.measure_index)
-      return [voice_for(event).voice_event_at(@part.flow.position(bar, 1, 0)), 0] if event.fills_bar
-
-      head = event.head
-      time = head.time + event.link_start
-      [head.voice_event, time - @bar_map.start(bar)]
-    end
-
-    def voice_for(event)
-      @voices.fetch(event.label)
-    end
-
-    def grace_index(grace, voice_event)
-      return unless grace && voice_event && !voice_event.rest? && !grace.event.continuation
-
-      grace.event.graces.index { |candidate| candidate.equal?(grace) }
     end
 
     def direction_record(pending)
