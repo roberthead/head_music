@@ -58,14 +58,13 @@ module HeadMusic::Notation
 
     def marks
       @starts.flat_map do |voice_event, starts|
-        starts = starts.uniq(&:to_a).sort_by(&:to_a)
+        starts = starts.uniq.sort
         starts.zip(starts.drop(1)).map { |from, following| Mark.new(from, following || voice_event.next_position) }
       end
     end
 
     def fermatas
-      sorted = marks.uniq { |mark| [mark.from.to_a, mark.to.to_a] }.sort_by { |mark| [mark.from.to_a, mark.to.to_a] }
-      sorted.each_with_object([]) do |mark, spans|
+      marks.uniq.sort_by { |mark| [mark.from, mark.to] }.each_with_object([]) do |mark, spans|
         latest = spans.last
         if latest && mark.from < latest[1]
           spans[-1] = [mark.from, [latest[1], mark.to].min]
