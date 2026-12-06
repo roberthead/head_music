@@ -46,6 +46,8 @@ class HeadMusic::Rudiment::Tempo
     prestissimo: ["quarter", 200]      # 200 bpm and over
   }.freeze
 
+  NAMED_TEMPO_PHRASES = NAMED_TEMPO_DEFAULTS.transform_keys { |key| key.to_s.tr("_", " ") }.freeze
+
   # Memoized on the exact identifier, since a named tempo keeps its spelling.
   def self.get(identifier)
     @tempos ||= {}
@@ -60,26 +62,21 @@ class HeadMusic::Rudiment::Tempo
     text = text.to_s.strip
     raise ArgumentError, "tempo text must not be blank" if text.empty?
 
-    name = NAMED_TEMPO_DEFAULTS.keys.map { |key| key.to_s.tr("_", " ") }
-      .select { |phrase| text.match?(/(?<![[:alnum:]])#{Regexp.escape(phrase)}(?![[:alnum:]])/i) }
+    phrase = NAMED_TEMPO_PHRASES.keys
+      .select { |candidate| text.match?(/(?<![[:alnum:]])#{Regexp.escape(candidate)}(?![[:alnum:]])/i) }
       .max_by(&:length)
-    beat_value, beats_per_minute = name ? NAMED_TEMPO_DEFAULTS[name.tr(" ", "_").to_sym] : [DEFAULT_BEAT_VALUE, DEFAULT_BEATS_PER_MINUTE]
+    beat_value, beats_per_minute = NAMED_TEMPO_PHRASES.fetch(phrase, [DEFAULT_BEAT_VALUE, DEFAULT_BEATS_PER_MINUTE])
     new(beat_value, beats_per_minute, text: text, metronome_mark: false)
   end
 
+  # A named tempo, or a beat and its rate, as in "q = 120" or "q at 120bpm".
   def self.from_identifier(identifier)
-    named = NAMED_TEMPO_DEFAULTS[identifier.strip.downcase.tr(" ", "_").to_sym]
-    if named
-      new(*named, text: identifier.tr("_", " "), metronome_mark: false)
-    elsif identifier.match?(/=|at/)
-      parts = identifier.split(/\s*(=|at)\s*/)
-      unit = parts[0]
-      bpm = parts[2] || parts[1]  # Handle both "q = 120" and "q at 120bpm"
-      bpm_value = bpm.to_s.gsub(/[^0-9]/, "").to_i
-      new(standardized_unit(unit), bpm_value)
-    else
-      new(DEFAULT_BEAT_VALUE, DEFAULT_BEATS_PER_MINUTE)
-    end
+    named = NAMED_TEMPO_PHRASES[identifier.strip.downcase.tr("_", " ")]
+    return new(*named, text: identifier.tr("_", " "), metronome_mark: false) if named
+    return new(DEFAULT_BEAT_VALUE, DEFAULT_BEATS_PER_MINUTE) unless identifier.match?(/=|at/)
+
+    unit, _, beats_per_minute = identifier.split(/\s*(=|at)\s*/)
+    new(standardized_unit(unit), beats_per_minute.to_s.gsub(/[^0-9]/, "").to_i)
   end
   private_class_method :from_identifier
 
@@ -107,10 +104,6 @@ class HeadMusic::Rudiment::Tempo
   end
 
   def self.standardized_unit(unit)
-    return "quarter" if unit.nil?
-
-    # Use RhythmicValue parser to handle all formats (shorthand, fractions, British names, dots, etc.)
-    rhythmic_value = HeadMusic::Rudiment::RhythmicValue.get(unit)
-    rhythmic_value ? rhythmic_value.to_s : "quarter"
+    HeadMusic::Rudiment::RhythmicValue.get(unit)&.to_s || DEFAULT_BEAT_VALUE
   end
 end
