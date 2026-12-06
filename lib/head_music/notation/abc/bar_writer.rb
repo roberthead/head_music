@@ -50,22 +50,18 @@ module HeadMusic::Notation::ABC
     # accidentals they write hold for it.
     def token(segment, bar_marks)
       voice_event = segment.voice_event
-      bar_number = segment.bar_number
-      position = voice_event.position
-      first_part = bar_number == position.bar_number
+      start = segment.start
+      first_part = start == voice_event.position
       graces, opens, decorations = first_part ? lead_in(voice_event) : ["", "", ""]
       marker, body = token_body(segment, first_part)
-      start = first_part ? position : voice_event.flow.position(bar_number, 1, 0)
       "#{marker}#{graces}#{opens}#{bar_marks.decorations_at(start)}#{fermata(segment, start)}#{decorations}#{body}" \
         "#{@slur_writer.closes(voice_event) unless segment.continues}"
     end
 
     def fermata(segment, start)
-      finish = segment.continues ? start.start_of_next_bar : segment.voice_event.next_position
-      begins = @fermatas.fetch(segment.voice_event, []).any? do |fermata|
-        start <= fermata.from && fermata.from < finish && !fermata_split(segment)
-      end
-      begins ? "!fermata!" : ""
+      finish = segment.finish
+      begins = @fermatas.fetch(segment.voice_event, []).any? { |fermata| start <= fermata.from && fermata.from < finish }
+      (begins && !fermata_split(segment)) ? "!fermata!" : ""
     end
 
     # How far into a segment written whole a fermata begins, where it begins

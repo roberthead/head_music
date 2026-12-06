@@ -30,6 +30,17 @@ module HeadMusic
             "in bar #{bar_number} in binary note values#{under_ratio}")
         end
 
+        # Where the piece is written to start: its voice event's position, or
+        # the downbeat of a later bar the event sounds on into.
+        def start
+          position = voice_event.position
+          (bar_number == position.bar_number) ? position : voice_event.flow.position(bar_number, 1, 0)
+        end
+
+        def finish
+          continues ? start.start_of_next_bar : voice_event.next_position
+        end
+
         private
 
         # A chain mixing ratios is cut link by link, each piece under its own.
@@ -133,8 +144,6 @@ module HeadMusic
         tick, tick_part = (count_part * meter.ticks_per_count).divmod(1)
         flow.position(bar_number, count + 1, tick, (tick_part * HeadMusic::Time::SUBTICKS_PER_TICK).round)
       end
-
-      private_class_method :bar_length
     end
   end
 end
