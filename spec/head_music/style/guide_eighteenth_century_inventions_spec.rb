@@ -290,7 +290,7 @@ describe HeadMusic::Style::Guide do
       end
     end
 
-    # EighteenthCenturyDissonanceTreatment marks the fifteen 94 times, upper
+    # EighteenthCenturyDissonanceTreatment marks the fifteen 93 times, upper
     # voice and lower together. It marked them 114 times while a fourth, minor
     # seventh, or major second off the strong beat was excused by its leaps,
     # each note reached and left by one. Now the chord HarmonyReader names
@@ -313,6 +313,10 @@ describe HeadMusic::Style::Guide do
     # - No. 7, bar 16: E5 over the dominant pedal B2, a tonic six-four above
     #   it. The reader names the beat V.
     #
+    # One more went when the second and seventh were let stand on a strong
+    # beat: D4 over E3 on the downbeat of No. 4, bar 31, the seventh of the
+    # dominant seventh over its pedal, with G sharp two beats on.
+    #
     # An eighth, G4 over A2 in No. 12, bar 16, was a misreading and is gone:
     # the reader took the dominant seventh of D for the tonic there until a
     # note outside the key came to cost the chord that leaves it out.
@@ -324,7 +328,7 @@ describe HeadMusic::Style::Guide do
     # The 86 others outside No. 1 have not been read.
     describe "the dissonances left unexplained" do
       counts = {
-        1 => [1, 0], 2 => [1, 1], 3 => [8, 6], 4 => [5, 2], 5 => [0, 0], 6 => [2, 2], 7 => [4, 0], 8 => [6, 6],
+        1 => [1, 0], 2 => [1, 1], 3 => [8, 6], 4 => [4, 2], 5 => [0, 0], 6 => [2, 2], 7 => [4, 0], 8 => [6, 6],
         9 => [1, 1], 10 => [0, 0], 11 => [0, 0], 12 => [1, 1], 13 => [7, 4], 14 => [6, 0], 15 => [16, 13]
       }
       newly_marked = {
@@ -338,6 +342,7 @@ describe HeadMusic::Style::Guide do
       }
       released = {
         1 => [%w[8:4:000 8:4:480]] * 2,
+        4 => [%w[31:1:000], []],
         5 => [[], %w[23:1:240]],
         6 => [%w[29:3:000]] * 2,
         9 => [%w[22:2:000]] * 2,
@@ -348,8 +353,8 @@ describe HeadMusic::Style::Guide do
         15 => [%w[10:3:480]] * 2
       }
 
-      it "counts 94 marks" do
-        expect(counts.values.flatten.sum).to eq 94
+      it "counts 93 marks" do
+        expect(counts.values.flatten.sum).to eq 93
       end
 
       # Each invention is assessed once, for every example that reads its marks.

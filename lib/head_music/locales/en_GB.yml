@@ -120,7 +120,7 @@ en_GB:
           violations:
             default: "Continue by step in the same direction after a double neighbour."
         eighteenth_century_dissonance_treatment:
-          instruction: "Explain every dissonance between the two voices. On any beat it may resolve by step, as a passing tone, neighbour tone, appoggiatura, suspension, or retardation. Off the strong beat it may be an escape tone or an anticipation. It may belong to changing tones, or to the chord: a tritone, or, off the strong beat, a fourth, minor seventh, or major second between notes that are each reached and left by leap."
+          instruction: "Explain every dissonance between the two voices. On any beat it may resolve by step, as a passing tone, neighbour tone, appoggiatura, suspension, or retardation. Off the strong beat it may be an escape tone or an anticipation. It may belong to changing tones, or to the chord: a tritone; a minor seventh or major second with the rest of its seventh chord close by; or, off the strong beat, a fourth over a bass that has sounded the root."
         first_bar_half_notes:
           name: "Minims in the first bar"
           instruction: "Open the first bar with minims, or enter after a minim rest."

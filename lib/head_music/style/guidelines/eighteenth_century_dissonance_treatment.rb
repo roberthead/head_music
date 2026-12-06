@@ -10,11 +10,11 @@ module HeadMusic::Style::Guidelines; end
 # into it from a weaker beat.
 #
 # A tritone is never a dissonance here, though a phrase that stops on one has
-# resolved nothing (p. 20). Nor, off the strong beat, is a fourth, minor
-# seventh, or major second that is essential: both notes belong to the chord
-# HarmonyReader names in the beat, under the conditions EssentialInterval
-# holds (pp. 30, 32, 44). Where the reader names no chord, each note is
-# reached and left by leap. A rest ends a phrase, and no figure reaches
+# resolved nothing (p. 20). Nor is a fourth, minor seventh, or major second
+# that is essential: both notes belong to the chord HarmonyReader names in
+# the beat, under the conditions EssentialInterval holds (pp. 30, 32, 44),
+# the fourth off the strong beat only. Where the reader names no chord, each
+# note is reached and left by leap, off the strong beat. A rest ends a phrase, and no figure reaches
 # across one.
 class HeadMusic::Style::Guidelines::EighteenthCenturyDissonanceTreatment < HeadMusic::Style::Guideline
   include HeadMusic::Style::Guideline::VoicePairDissonance
@@ -36,9 +36,13 @@ class HeadMusic::Style::Guidelines::EighteenthCenturyDissonanceTreatment < HeadM
 
   def faults_at(position)
     sounding = sounding_notes(position)
-    return [] if essential_interval?(sounding, position) || sounding.any? { |note| treated?(note, position) }
+    return [] if essential?(sounding, position) || sounding.any? { |note| treated?(note, position) }
 
     sounding.select { |note| note.position == position || note.position.strength < position.strength }
+  end
+
+  def essential?(sounding, position)
+    essential_interval?(sounding, position) && !parallel_dissonance_follows?(position)
   end
 
   def treated?(note, position)
@@ -97,8 +101,6 @@ class HeadMusic::Style::Guidelines::EighteenthCenturyDissonanceTreatment < HeadM
   end
 
   def essential_interval?(sounding, position)
-    return false if position.strong?
-
     interval = HeadMusic::Analysis::DiatonicInterval.new(*sounding.map(&:pitch).sort)
     quality = ESSENTIAL_INTERVALS[interval.simple_number]
     !quality.nil? && interval.public_send(quality) && essential_intervals.essential?(sounding, position)

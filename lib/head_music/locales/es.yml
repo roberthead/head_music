@@ -536,7 +536,7 @@ es:
             unraised: "Elevar la sensible para que ascienda un semitono hacia la final."
         eighteenth_century_dissonance_treatment:
           name: "tratamiento de la disonancia en el siglo XVIII"
-          instruction: "Justificar cada disonancia entre las dos voces. En cualquier tiempo puede resolver por grado conjunto, como nota de paso, bordadura, apoyatura, retardo o retardo ascendente. Fuera del tiempo fuerte puede ser una escapada o una anticipación. Puede pertenecer a una doble bordadura, o al acorde: un tritono, o, fuera del tiempo fuerte, una cuarta, una séptima menor o una segunda mayor entre notas alcanzadas y abandonadas por salto."
+          instruction: "Justificar cada disonancia entre las dos voces. En cualquier tiempo puede resolver por grado conjunto, como nota de paso, bordadura, apoyatura, retardo o retardo ascendente. Fuera del tiempo fuerte puede ser una escapada o una anticipación. Puede pertenecer a una doble bordadura, o al acorde: un tritono; una séptima menor o una segunda mayor, si las demás notas de su acorde de séptima suenan cerca; o, fuera del tiempo fuerte, una cuarta sobre un bajo que ya ha dado la fundamental."
           violations:
             default: "Resolver esta disonancia por grado conjunto, o hacer de ella una escapada o una anticipación fuera del tiempo fuerte, parte de una doble bordadura o un intervalo del acorde."
         embellished_suspension_treatment:

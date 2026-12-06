@@ -6,8 +6,9 @@ class HeadMusic::Style::Guideline
   # HarmonyReader reads the harmony. Both are chord tones of a beat it names,
   # and:
   #
-  # - a fourth has had its root in the lower voice since the reader began to
-  #   read that root: "the implied harmony (for instance, B-flat major in
+  # - a fourth falls off the strong beat, "on a weak beat in a fast tempo or
+  #   with a short time value" (p. 32), and has had its root in the lower
+  #   voice since the reader began to read that root: "the implied harmony (for instance, B-flat major in
   #   Example 22a) is felt to be in root position from the time the root is
   #   first heard in the bass" (p. 32);
   # - a second or seventh, which lies between a seventh chord's root and its
@@ -15,10 +16,12 @@ class HeadMusic::Style::Guideline
   #   other members of the implied seventh chord precede or follow closely"
   #   (p. 44), and "the third of the chord is a highly necessary member"
   #   (p. 22). Two beats is as far as Bach's third stands from the seventh in
-  #   bar 8 of Invention No. 1.
+  #   bar 8 of Invention No. 1. He names no beat for it, and prints the
+  #   seventh of Example 13b (p. 44) on a first beat.
   #
   # On a beat the reader does not name, no chord is guessed at: the interval
-  # is essential when each note is reached and left by leap.
+  # is essential when it falls off the strong beat and each note is reached
+  # and left by leap.
   class EssentialInterval
     FOURTH = 5
     THIRD = 1
@@ -31,12 +34,12 @@ class HeadMusic::Style::Guideline
 
     def essential?(notes, position)
       harmony = @reader.at(position)
-      return notes.all? { |note| leapt_to_and_from?(note) } unless harmony&.named?
+      return !position.strong? && notes.all? { |note| leapt_to_and_from?(note) } unless harmony&.named?
       return false unless notes.all? { |note| harmony.chord_tone?(note) }
 
       lower, upper = notes.sort_by { |note| note.pitch.to_i }
       if (upper.pitch.to_i - lower.pitch.to_i) % 12 == FOURTH
-        root_heard?(harmony, lower.voice, position)
+        !position.strong? && root_heard?(harmony, lower.voice, position)
       else
         third_close?(harmony)
       end

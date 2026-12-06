@@ -473,10 +473,18 @@ describe HeadMusic::Style::Guidelines::EighteenthCenturyDissonanceTreatment do
       it_behaves_like "no marks in either voice"
     end
 
-    # He prints no meter, and his seventh stands on the first beat printed.
+    # He prints no meter, and his seventh stands on the first beat printed. He
+    # names a weak beat for the fourth alone (p. 32).
     context "with the minor seventh of Example 13b on a strong beat" do
       let(:upper) { "c/2 A/2 d/2 c/2 B2|]" }
       let(:lower) { "D F G2|]" }
+
+      it_behaves_like "no marks in either voice"
+    end
+
+    context "with a minor seventh on a strong beat whose chord has no third nearby" do
+      let(:upper) { "c2 e2|g4|]" }
+      let(:lower) { "D2 G,2|C4|]" }
 
       it "marks both voices" do
         expect(marked_positions).to eq [["1:1:000"], ["1:1:000"]]
