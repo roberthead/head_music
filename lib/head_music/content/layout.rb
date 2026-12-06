@@ -111,7 +111,8 @@ class HeadMusic::Content::Layout
   end
 
   def to_s
-    "#{title} — #{kind} layout of #{rendered_flows.length} #{"flow".pluralize(rendered_flows.length)}"
+    count = rendered_flows.length
+    "#{title} — #{kind} layout of #{count} #{"flow".pluralize(count)}"
   end
 
   private

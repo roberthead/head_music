@@ -223,7 +223,8 @@ class HeadMusic::Content::Flow
   end
 
   def to_s
-    "#{name} — #{voices.count} #{"voice".pluralize(voices.count)}"
+    count = voices.count
+    "#{name} — #{count} #{"voice".pluralize(count)}"
   end
 
   def to_abc(**options)
