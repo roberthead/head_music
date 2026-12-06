@@ -35,14 +35,13 @@ module HeadMusic::Notation::Kern
     def sing(events)
       syllables.each do |syllable|
         event = events[syllable.track]
-        next if syllable.held? && !event&.pitches&.any?
-
-        unless event&.pitches&.any?
+        if event&.pitches&.any?
+          event.syllables << syllable
+        elsif !syllable.held?
           raise ParseError.new(
-            %(The syllable "#{syllable.text}" in spine #{syllable.column} has no note under it), line_number: @row.record.line
+            %(The syllable "#{syllable.text}" in spine #{syllable.column} has no note under it), line_number: @row.line
           )
         end
-        event.syllables << syllable
       end
     end
 
@@ -71,7 +70,7 @@ module HeadMusic::Notation::Kern
       return kern_index if kern_index
 
       raise ParseError.new(
-        "A #{@tracks[index].exclusive} spine must follow the **kern spine it is sung to", line_number: @row.record.line
+        "A #{@tracks[index].exclusive} spine must follow the **kern spine it is sung to", line_number: @row.line
       )
     end
 
