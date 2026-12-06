@@ -60,15 +60,11 @@ class HeadMusic::Content::Flow
 
     # After the meter changes, whose bars a mid-bar position is counted in.
     def apply_timeline_expressions(flow)
-      each_timeline_expression(:tempo_ramps) do |from, to, tempo, text|
+      each_listed(:tempo_ramps, timeline_hash, "timeline") do |from, to, tempo, text|
         flow.add_tempo_ramp(from: from, to: to, to_tempo: tempo, text: text)
       end
-      each_timeline_expression(:a_tempos) { |position, text| flow.add_a_tempo(position, text: text) }
-      each_timeline_expression(:fermatas) { |from, to, stretch| flow.add_fermata(from, to: to, stretch: stretch) }
-    end
-
-    def each_timeline_expression(key, &)
-      each_placed(values.public_send(key, timeline_hash[key.to_s], "timeline"), key.to_s, "timeline", &)
+      each_listed(:a_tempos, timeline_hash, "timeline") { |position, text| flow.add_a_tempo(position, text: text) }
+      each_listed(:fermatas, timeline_hash, "timeline") { |from, to, stretch| flow.add_fermata(from, to: to, stretch: stretch) }
     end
 
     def each_timeline_change(key, &block)

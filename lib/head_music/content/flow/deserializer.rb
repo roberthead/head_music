@@ -134,7 +134,7 @@ class HeadMusic::Content::Flow
 
     # Added after the voice events they bracket.
     def add_tuplets(voice, voice_hash, path)
-      each_placed(values.tuplets(voice_hash["tuplets"], path), "tuplets", path) do |from, to, unit|
+      each_listed(:tuplets, voice_hash, path) do |from, to, unit|
         voice.group_tuplet(from: from, to: to, unit: unit)
       end
     end
@@ -151,16 +151,22 @@ class HeadMusic::Content::Flow
     end
 
     def place_dynamic_events(target, container_hash, path)
-      each_placed(values.dynamic_events(container_hash["dynamic_events"], path), "dynamic_events", path) do |position, level|
+      each_listed(:dynamic_events, container_hash, path) do |position, level|
         target.place_dynamic(position, level)
       end
     end
 
     # Added after the voice events, whose positions a span's ends must find.
     def add_spans(target, container_hash, path)
-      each_placed(values.spans(container_hash["spans"], path), "spans", path) do |kind, from, to, from_grace|
+      each_listed(:spans, container_hash, path) do |kind, from, to, from_grace|
         target.add_span(kind, from: from, to: to, from_grace: from_grace)
       end
+    end
+
+    # A container's list, each item validated by the SchemaValues method of
+    # the list's name.
+    def each_listed(key, container_hash, path, &)
+      each_placed(values.public_send(key, container_hash[key.to_s], path), key.to_s, path, &)
     end
 
     # Each item is placed through the public API, so a mistake such as a
