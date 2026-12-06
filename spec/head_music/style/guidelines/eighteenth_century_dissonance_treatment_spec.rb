@@ -534,6 +534,17 @@ describe HeadMusic::Style::Guidelines::EighteenthCenturyDissonanceTreatment do
       end
     end
 
+    context "with an essential ninth that both voices leave for a rest while a third voice moves on" do
+      let(:flow) do
+        HeadMusic::Notation::ABC.parse("X:1\nM:4/4\nL:1/4\nK:C\nV:upper\na d z e|f4|]\nV:lower\nF C z C|F,4|]\nV:third\nE, E, F, G,|A,4|]\n")
+      end
+      let(:lower_voice) { flow.voices[1] }
+
+      it "finds no parallel dissonance in the silence that follows" do
+        expect(marked_positions).to eq [[], []]
+      end
+    end
+
     context "with a fourth one of whose notes is left by step" do
       let(:upper) { "e g c'2|]" }
       let(:lower) { "G, D E2|]" }

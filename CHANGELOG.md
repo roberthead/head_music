@@ -86,6 +86,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A rhythmic unit named in British terms, such as a quaver, now reports its flags.
 - An interval between enharmonic pitches, such as B♯3 and C4, is named the same whichever pitch is given first.
 - Kern export writes a part's dynamic at another part's rounded tuplet onset on that note's row, instead of hundreds of thousands of null rows.
+- EighteenthCenturyDissonanceTreatment no longer raises when both voices rest after an essential dissonance while a third voice moves.
 
 ## [24.0.0] - 2026-11-16
 
