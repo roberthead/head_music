@@ -5,13 +5,16 @@ module HeadMusic
     # Measures musical positions in subticks along a meter map, so a span that
     # crosses a meter change counts each bar in its own meter.
     class MeterScale
-      Segment = Data.define(:position, :meter, :offset)
+      # The origin is where bar 0 would begin were the segment's meter in
+      # force from there, so a position in the segment lies its count from
+      # bar 0 past the origin.
+      Segment = Data.define(:position, :meter, :offset, :origin)
 
       def initialize(meter_map)
         @segments = []
         meter_map.events.each do |event|
           offset = @segments.empty? ? 0 : subticks_in(@segments.last, event.position)
-          @segments << Segment.new(event.position, event.meter, offset)
+          @segments << Segment.new(event.position, event.meter, offset, offset - local_subticks(event.position, event.meter))
         end
       end
 
@@ -22,14 +25,13 @@ module HeadMusic
 
       def position_at(subticks)
         segment = segment_for_subticks(subticks)
-        local = subticks - segment.offset + local_subticks(segment.position, segment.meter)
-        MusicalPosition.new(0, MusicalPosition::FIRST_COUNT, 0, local).normalize!(segment.meter)
+        MusicalPosition.new(0, MusicalPosition::FIRST_COUNT, 0, subticks - segment.origin).normalize!(segment.meter)
       end
 
       private
 
       def subticks_in(segment, position)
-        segment.offset + local_subticks(position, segment.meter) - local_subticks(segment.position, segment.meter)
+        segment.origin + local_subticks(position, segment.meter)
       end
 
       def segment_for(position)
