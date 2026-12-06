@@ -1,4 +1,4 @@
-require_relative "xml_reading"
+require_relative "located_reading"
 require_relative "duration_writer"
 
 # A namespace for MusicXML-notation reading helpers
@@ -6,7 +6,7 @@ module HeadMusic::Notation::MusicXML
   # Reads one <note> element into what the part reader needs of it, walking
   # its children once.
   class NoteReader
-    include XmlReading
+    include LocatedReading
 
     UNIT_NAMES_BY_TYPE = DurationWriter::TYPES_BY_UNIT_NAME.invert.freeze
     MAX_DOTS = 3
@@ -28,7 +28,7 @@ module HeadMusic::Notation::MusicXML
 
     def note
       note = Note.new(element: @element, dots: 0, ties: [], tied: [], tuplets: [], articulations: [], voice: "1")
-      note.hidden = attribute(@element, "print-object", **where) == "no"
+      note.hidden = attribute(@element, "print-object") == "no"
       @element.each_element { |child| read_child(note, child) }
       raise ParseError.new("A <note> has no <pitch>, <unpitched>, or <rest>", **where) unless note.pitch || note.unpitched || note.rest
 
@@ -57,15 +57,15 @@ module HeadMusic::Notation::MusicXML
       when "chord", "cue", "unpitched" then note[child.name] = true
       when "grace", "rest" then read_flag(note, child)
       when "pitch" then note.pitch = PitchReader.pitch(child, **where)
-      when "duration" then note.duration = text(child, **where)
-      when "tie" then note.ties << attribute(child, "type", **where)
+      when "duration" then note.duration = text(child)
+      when "tie" then note.ties << attribute(child, "type")
       when "voice"
-        note.voice = text(child, **where).to_s.then { |label| label.empty? ? "1" : label }
+        note.voice = text(child).to_s.then { |label| label.empty? ? "1" : label }
         note.voice_stated = true
-      when "type" then note.type = text(child, **where)
+      when "type" then note.type = text(child)
       when "dot" then note.dots += 1
       when "time-modification" then read_time_modification(note, child)
-      when "staff" then note.staff = integer(text(child, **where), "<staff>", **where)
+      when "staff" then note.staff = integer(text(child), "<staff>")
       when "notations" then read_notations(note, child)
       end
     end
@@ -74,14 +74,14 @@ module HeadMusic::Notation::MusicXML
     def read_flag(note, child)
       note[child.name] = true
       attribute_name, field = FLAG_ATTRIBUTES.fetch(child.name)
-      note[field] = attribute(child, attribute_name, **where) == "yes"
+      note[field] = attribute(child, attribute_name) == "yes"
     end
 
     def read_time_modification(note, element)
-      actual = integer(text(element, "actual-notes", **where), "<actual-notes>", **where)
-      normal = integer(text(element, "normal-notes", **where), "<normal-notes>", **where)
+      actual = integer(text(element, "actual-notes"), "<actual-notes>")
+      normal = integer(text(element, "normal-notes"), "<normal-notes>")
       note.ratio = HeadMusic::Rudiment::TupletRatio.get([actual, normal]) if actual && normal && actual != normal
-      note.normal_type = text(element, "normal-type", **where)
+      note.normal_type = text(element, "normal-type")
       note.normal_dots = children(element, "normal-dot").length
     rescue ArgumentError
       raise ParseError.new("Unreadable <time-modification> #{actual}:#{normal}", **where)
@@ -90,8 +90,8 @@ module HeadMusic::Notation::MusicXML
     def read_notations(note, element)
       element.each_element do |child|
         case child.name
-        when "tied" then note.tied << attribute(child, "type", **where)
-        when "tuplet" then note.tuplets << [attribute(child, "type", **where), attribute(child, "number", **where) || "1"]
+        when "tied" then note.tied << attribute(child, "type")
+        when "tuplet" then note.tuplets << [attribute(child, "type"), attribute(child, "number") || "1"]
         when "articulations" then child.each_element { |articulation| note.articulations << articulation.name }
         end
       end

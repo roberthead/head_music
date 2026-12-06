@@ -1,4 +1,4 @@
-require_relative "xml_reading"
+require_relative "located_reading"
 require_relative "duration_writer"
 
 # A namespace for MusicXML-notation reading helpers
@@ -14,7 +14,7 @@ module HeadMusic::Notation::MusicXML
   # are read as that word instead, unless a <metronome> beside them makes
   # them the text of a tempo, as any format's tempo construct does.
   class TempoDirection
-    include XmlReading
+    include LocatedReading
 
     UNIT_NAMES_BY_TYPE = DurationWriter::TYPES_BY_UNIT_NAME.invert.freeze
     NAMED_TEMPO = /\A(?:#{HeadMusic::Rudiment::Tempo::NAMED_TEMPO_DEFAULTS.keys.map { |key| Regexp.escape(key.to_s.tr("_", " ")) }.join("|")})(?![[:alnum:]])/i
@@ -61,15 +61,15 @@ module HeadMusic::Notation::MusicXML
     def read_type(direction_type, words)
       direction_type.each_element do |child|
         case child.name
-        when "words" then words << text(child, **where).to_s
+        when "words" then words << text(child).to_s
         when "metronome" then @metronome ||= metronome_tempo(child)
-        when "dashes" then @dashes << [attribute(child, "type", **where), attribute(child, "number", **where) || "1"]
+        when "dashes" then @dashes << [attribute(child, "type"), attribute(child, "number") || "1"]
         end
       end
     end
 
     def read_sound(element)
-      tempo = rational(attribute(element, "tempo", **where), "tempo", **where)
+      tempo = rational(attribute(element, "tempo"), "tempo")
       @sound = tempo if tempo&.positive?
     end
 
@@ -80,8 +80,8 @@ module HeadMusic::Notation::MusicXML
       units = children(element, "beat-unit")
       return unless units.one?
 
-      unit_name = UNIT_NAMES_BY_TYPE[text(units.first, **where)]
-      per_minute = PER_MINUTE.match(text(element, "per-minute", **where).to_s)
+      unit_name = UNIT_NAMES_BY_TYPE[text(units.first)]
+      per_minute = PER_MINUTE.match(text(element, "per-minute").to_s)
       return unless unit_name && per_minute && per_minute[1].to_r.positive?
 
       beat = HeadMusic::Rudiment::RhythmicValue.new(unit_name, dots: children(element, "beat-unit-dot").length)
