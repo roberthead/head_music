@@ -19,14 +19,10 @@ module HeadMusic::Notation::LilyPond
     end
 
     def rhythmic_value(token)
-      duration = token.duration
-      if duration
-        value = build(duration, token)
-        @last_duration = duration
-        value
-      else
-        build(@last_duration, token)
-      end
+      duration = token.duration || @last_duration
+      value = build(duration, token)
+      @last_duration = duration
+      value
     end
 
     # The fraction of a whole note a whole-bar rest spans: its duration
@@ -67,13 +63,11 @@ module HeadMusic::Notation::LilyPond
     private
 
     def own_fraction(token)
-      fraction = HeadMusic::Notation::DottedDuration.dotted_unit_fraction(build(token.duration, token))
-      token.multiplier ? fraction * multiplier(token) : fraction
+      HeadMusic::Notation::DottedDuration.dotted_unit_fraction(build(token.duration, token)) * multiplier(token)
     end
 
     def spanned_fraction(token, name)
-      fraction = HeadMusic::Notation::DottedDuration.dotted_unit_fraction(rhythmic_value(token))
-      fraction *= multiplier(token) if token.multiplier
+      fraction = HeadMusic::Notation::DottedDuration.dotted_unit_fraction(rhythmic_value(token)) * multiplier(token)
       raise error("#{name} must span a positive duration", token) unless fraction.positive?
 
       fraction
@@ -91,6 +85,8 @@ module HeadMusic::Notation::LilyPond
     end
 
     def multiplier(token)
+      return 1 unless token.multiplier
+
       numerator, denominator = token.multiplier.split("/").map(&:to_i)
       denominator ||= 1
       raise error("Zero denominator in duration multiplier", token) if denominator.zero?

@@ -47,10 +47,11 @@ module HeadMusic::Notation::LilyPond
     attr_reader :flow, :document, :voices_by_stream, :parts_by_group, :staves_by_group_staff, :staves_by_name, :parts_by_staff
 
     def ungrouped_voice(stream)
-      streams = stream.staff ? document.staff_streams(stream.staff) : [stream]
+      staff = stream.staff
+      streams = staff ? document.staff_streams(staff) : [stream]
       return voices_by_stream[stream] = flow.add_voice(role: stream.role) if streams.one?
 
-      part = parts_by_staff[stream.staff] ||= flow.add_part(player: staff_player(stream.staff), instrument: staff_instrument(stream.staff, streams.first))
+      part = parts_by_staff[staff] ||= flow.add_part(player: staff_player(staff), instrument: staff_instrument(staff, streams.first))
       voices_by_stream[stream] = part.add_voice(role: stream.voice_name)
     end
 
