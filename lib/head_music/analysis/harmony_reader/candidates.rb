@@ -7,7 +7,8 @@ class HeadMusic::Analysis::HarmonyReader
   # An applied chord is a candidate only in a beat that sounds its evidence:
   # "a chromatic note that is a raised pitch will often be found to work best
   # as the third of a secondary dominant, a lowered note as the seventh"
-  # (Kennan, p. 55). A diatonic dyad implies none.
+  # (Kennan, p. 55). A diatonic dyad implies none, and neither does one note
+  # of the chord alone.
   #
   # A note's spelling settles which chord it can belong to: B D F A♭ is the
   # diminished seventh on B in whatever inversion, and no chord on G♯.
@@ -21,7 +22,16 @@ class HeadMusic::Analysis::HarmonyReader
       delegate :degree, :applied_to, :applied?, :spellings, to: :numeral
 
       def heard_in?(weights, sounding = [])
-        spelled_by?(sounding) && (evidence.empty? || evidence.any? { |numbers| numbers.all? { |number| weights[number].positive? } })
+        spelled_by?(sounding) && (evidence.empty? || (evident?(weights) && sounded?(weights)))
+      end
+
+      def evident?(weights)
+        evidence.any? { |numbers| numbers.all? { |number| weights[number].positive? } }
+      end
+
+      # One note implies no applied chord.
+      def sounded?(weights)
+        chord.pitch_class_numbers.count { |number| weights[number].positive? } > 1
       end
 
       def spelled_by?(sounding)
@@ -70,7 +80,7 @@ class HeadMusic::Analysis::HarmonyReader
     # twelve weights, the spellings sounding in it, and its bass. A chord not
     # heard is masked too.
     def scores(weights, spellings: [], bass_number: nil, bass_weight: 0.0)
-      fit = Fit.new(weights, bass_number: bass_number, bass_weight: bass_weight)
+      fit = Fit.new(weights, bass_number: bass_number, bass_weight: bass_weight, foreign: foreign_numbers)
       by_index.map { |candidate| candidate&.heard_in?(weights, spellings) ? fit.score(candidate) : MASKED }
     end
 
@@ -93,5 +103,9 @@ class HeadMusic::Analysis::HarmonyReader
     end
 
     def key_numbers = builder.scale_numbers
+
+    def foreign_numbers
+      @foreign_numbers ||= (0..11).to_a - key_numbers
+    end
   end
 end

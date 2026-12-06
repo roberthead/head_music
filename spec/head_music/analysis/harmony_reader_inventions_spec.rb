@@ -20,9 +20,9 @@ describe HeadMusic::Analysis::HarmonyReader do
 
   # [beats, named, ambiguous, silent]
   {
-    1 => [88, 67, 21, 0], 2 => [108, 60, 48, 0], 3 => [178, 120, 58, 0], 4 => [156, 115, 41, 0], 5 => [128, 82, 46, 0],
-    6 => [186, 160, 26, 0], 7 => [92, 75, 17, 0], 8 => [100, 83, 17, 0], 9 => [102, 67, 35, 0], 10 => [96, 89, 7, 0],
-    11 => [92, 71, 21, 0], 12 => [84, 63, 21, 0], 13 => [100, 70, 30, 0], 14 => [80, 68, 12, 0], 15 => [88, 63, 25, 0]
+    1 => [88, 67, 21, 0], 2 => [108, 61, 47, 0], 3 => [178, 121, 57, 0], 4 => [156, 115, 41, 0], 5 => [128, 89, 39, 0],
+    6 => [186, 157, 29, 0], 7 => [92, 77, 15, 0], 8 => [100, 83, 17, 0], 9 => [102, 70, 32, 0], 10 => [96, 89, 7, 0],
+    11 => [92, 72, 20, 0], 12 => [84, 65, 19, 0], 13 => [100, 74, 26, 0], 14 => [80, 70, 10, 0], 15 => [88, 61, 27, 0]
   }.each do |number, (beats, named, ambiguous, silent)|
     it "names #{named} of the #{beats} beats of No. #{number} and leaves #{ambiguous} ambiguous" do
       harmonies = described_class.new(self.class.invention(fixtures, number)).harmonies
@@ -43,6 +43,16 @@ describe HeadMusic::Analysis::HarmonyReader do
         harmony.notes.select { |note| note.voice.equal?(reader.flow.voices.first) }.map { |note| harmony.chord_tone?(note) }
       end
       expect(tones).to eq [[false, true], [false, true], [false, true]]
+    end
+  end
+
+  context "with No. 12" do
+    let(:reader) { described_class.new(self.class.invention(fixtures, 12)) }
+
+    it "holds the dominant seventh of IV through the first half of bar 16, G natural a chord tone" do
+      harmonies = reader.harmonies.select { |harmony| harmony.position.bar_number == 16 }.first(2)
+      naturals = harmonies.last.notes.select { |note| note.pitch.to_s == "G4" }
+      expect([harmonies.map(&:to_s), naturals.map { |note| harmonies.last.chord_tone?(note) }]).to eq [["V7/IV in A major", "V7/IV in A major"], [true, true]]
     end
   end
 

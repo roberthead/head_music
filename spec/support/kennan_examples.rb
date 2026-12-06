@@ -511,7 +511,7 @@ module KennanExamples
         [4, 3] => ["ambiguous: i64 or III6 in F minor", "p. 50: too close to call: A flat over C as the bass moves on; his pivot chord leads, as a six-four"],
         [4, 4] => ["VII in F minor", "p. 50: key reading: G over E flat is his i in C minor; the reader stays in F minor and takes the bass for the root of VII"],
         [5, 1] => ["ambiguous: v or III6 in F minor", "p. 50: key reading: F sharp over C, D, and E flat is the leading tone of v in his C minor; F minor, where the reader stays, has no chord that holds it as spelled"],
-        [5, 2] => ["V42/V in F minor", "p. 50: key reading: the same chord, his V7 in C minor; the reader stays in F minor"],
+        [5, 2] => ["vii°64/V in F minor", "p. 50: key reading: his V7 in C minor; the reader stays in F minor, and with no G in the beat names the leading tone triad inside it"],
         [5, 3] => ["i in F minor", "p. 50: key reading: C over E flat, F, and G is his i in C minor; the reader stays in F minor and hears the fifth of its tonic"],
         [5, 4] => ["i6 in F minor", "p. 50: key reading: the same chord, his iv in C minor; the reader stays in F minor"],
         [6, 1] => ["V64 in F minor", "p. 50: key reading: the same chord, his I in C minor; the reader stays in F minor"],
@@ -559,7 +559,7 @@ module KennanExamples
         [6, 1] => ["ambiguous: i64 or III6 in G♯ minor", "p. 52: too close to call: C sharp tied over the bar is read as suspended; B over D sharp with no G sharp, and his i leads as a six-four"],
         [7, 1] => ["ambiguous: iv or IV in G♯ minor", "p. 52: outside the vocabulary: the Neapolitan; A natural, foreign to the key and to iv, stops the reader naming the beat"],
         [7, 2] => ["iv in G♯ minor", "p. 52: outside the vocabulary: the Neapolitan, named iv, with which it shares C sharp; its A natural is slight in the beat"],
-        [7, 3] => ["ambiguous: iv or IV in G♯ minor", "p. 52: outside the vocabulary: the Neapolitan; A natural, foreign to the key and to iv, stops the reader naming the beat"],
+        [7, 3] => ["ambiguous: iv or viiø42/VI in G♯ minor", "p. 52: outside the vocabulary: the Neapolitan; A natural, foreign to the key and to iv, stops the reader naming the beat"],
         [8, 1] => ["iv in G♯ minor", "p. 52: outside the vocabulary: the Neapolitan, named iv, with which it shares C sharp and E; no A natural sounds in the beat"],
         [8, 2] => ["vii°6 in G♯ minor", "p. 52: dominant twin: the leading tone chord with no D sharp in the beat; he names V"],
         [8, 3] => ["vii° in G♯ minor", "p. 52: dominant twin: the leading tone chord with no D sharp in the beat; he holds V"]

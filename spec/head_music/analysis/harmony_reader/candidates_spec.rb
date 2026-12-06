@@ -247,6 +247,11 @@ describe HeadMusic::Analysis::HarmonyReader::Candidates do
       expect(candidates.scores(dyad)[vocabulary.index(chord("D", :major_triad))]).to eq described_class::MASKED
     end
 
+    it "masks an applied chord of which one note sounds: F sharp over A flat is no V of V" do
+      lone = Array.new(12, 0.0).tap { |weights| [6, 8].each { |number| weights[number] = 1.0 } }
+      expect(candidates.scores(lone)[vocabulary.index(chord("D", :major_triad))]).to eq described_class::MASKED
+    end
+
     it "scores an applied chord whose raised third sounds" do
       raised = Array.new(12, 0.0).tap { |weights| [2, 6].each { |number| weights[number] = 1.0 } }
       expect(candidates.scores(raised)[vocabulary.index(chord("D", :major_triad))]).to be > 1

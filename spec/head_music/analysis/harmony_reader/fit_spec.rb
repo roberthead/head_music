@@ -25,6 +25,17 @@ describe HeadMusic::Analysis::HarmonyReader::Fit do
     expect(score("C", :major_triad, {"C" => 1.0, "E" => 0.5, "G" => 0.25, "D" => 0.5})).to eq 1.55
   end
 
+  it "is less again, by half as much more, for an unmatched note outside the key" do
+    spellings = {"C" => 1.0, "E" => 0.5, "G" => 0.25, "B♭" => 0.5}
+    expect(score("C", :major_triad, spellings, foreign: [1, 3, 6, 8, 10])).to eq 0.8
+  end
+
+  it "takes a note outside the key into the applied chord that holds it" do
+    spellings = {"C" => 1.0, "E" => 0.5, "G" => 0.25, "B♭" => 0.15}
+    scores = %i[major_triad major_minor_seventh_chord].map { |quality| score("C", quality, spellings, foreign: [1, 3, 6, 8, 10]) }
+    expect(scores.first).to be < scores.last
+  end
+
   it "is less by what the chord costs in its key" do
     expect(score("D", :minor_triad, {"D" => 1.0, "F" => 1.0, "A" => 1.0})).to eq 2.92
   end

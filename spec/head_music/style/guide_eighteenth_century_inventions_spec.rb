@@ -290,7 +290,7 @@ describe HeadMusic::Style::Guide do
       end
     end
 
-    # EighteenthCenturyDissonanceTreatment marks the fifteen 95 times, upper
+    # EighteenthCenturyDissonanceTreatment marks the fifteen 94 times, upper
     # voice and lower together. It marked them 114 times while a fourth, minor
     # seventh, or major second off the strong beat was excused by its leaps,
     # each note reached and left by one. Now the chord HarmonyReader names
@@ -303,7 +303,7 @@ describe HeadMusic::Style::Guide do
     # No. 5, bar 23; No. 6, bar 29; No. 10, bar 14; No. 13, bar 6; and No. 14,
     # bars 6, 8, 16, and 17.
     #
-    # 8 came, each between notes that leap, on a beat the reader names:
+    # 7 came, each between notes that leap, on a beat the reader names:
     #
     # - No. 8, bars 20, 24, and 25, in both voices: a compound line. The lower
     #   voice strikes D4, D3, or C3 again and again, and beneath it a second
@@ -312,9 +312,10 @@ describe HeadMusic::Style::Guide do
     #   upper voice, and no part of the chord the reader names.
     # - No. 7, bar 16: E5 over the dominant pedal B2, a tonic six-four above
     #   it. The reader names the beat V.
-    # - No. 12, bar 16: G4 over A2, the seventh of the dominant seventh of D,
-    #   which the reader names in the beat before and takes for the tonic
-    #   here. A misreading.
+    #
+    # An eighth, G4 over A2 in No. 12, bar 16, was a misreading and is gone:
+    # the reader took the dominant seventh of D for the tonic there until a
+    # note outside the key came to cost the chord that leaves it out.
     #
     # Where the reader names no chord the leaps still excuse, as they did:
     # No. 6, bar 12 (vi6 or IV6/4); No. 12, bar 5, twice (vi7 or I); and
@@ -324,12 +325,11 @@ describe HeadMusic::Style::Guide do
     describe "the dissonances left unexplained" do
       counts = {
         1 => [1, 0], 2 => [1, 1], 3 => [8, 6], 4 => [5, 2], 5 => [0, 0], 6 => [2, 2], 7 => [4, 0], 8 => [6, 6],
-        9 => [1, 1], 10 => [0, 0], 11 => [0, 0], 12 => [2, 1], 13 => [7, 4], 14 => [6, 0], 15 => [16, 13]
+        9 => [1, 1], 10 => [0, 0], 11 => [0, 0], 12 => [1, 1], 13 => [7, 4], 14 => [6, 0], 15 => [16, 13]
       }
       newly_marked = {
         7 => [%w[16:2:000], []],
-        8 => [%w[20:2:480 24:2:480 25:2:480]] * 2,
-        12 => [%w[16:5:240], []]
+        8 => [%w[20:2:480 24:2:480 25:2:480]] * 2
       }
       left_to_the_leaps = {
         6 => [%w[12:3:240], []],
@@ -348,8 +348,8 @@ describe HeadMusic::Style::Guide do
         15 => [%w[10:3:480]] * 2
       }
 
-      it "counts 95 marks" do
-        expect(counts.values.flatten.sum).to eq 95
+      it "counts 94 marks" do
+        expect(counts.values.flatten.sum).to eq 94
       end
 
       # Each invention is assessed once, for every example that reads its marks.

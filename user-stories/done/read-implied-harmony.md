@@ -4,7 +4,7 @@ metadata:
   activated_at: 2026-12-04T15:19:28-08:00
   planned_at:   2026-12-04T16:17:36-08:00
   finished_at:  2026-12-04T19:21:02-08:00
-  updated_at:   2026-12-05T16:52:59-08:00
+  updated_at:   2026-12-06T11:47:22-08:00
 -->
 
 # Story: Read Implied Harmony
@@ -176,6 +176,8 @@ Tuning raised the share named from 69.6% to 81.5% and left the choice of chord w
 - The two references disagree about the figure itself. The rule fires in three DCML beats, and in each the annotators name a seventh chord (V2, iv7/v, V7/VII) where Kennan reads the same shape as a suspension. Two of the three agreed with them before.
 - A held note that steps down to another dissonance is not a suspension (Kennan's Ex. 19, p. 30, bar 2: G under A is the root, and A passes). Upward resolution was tried and left out: it fired once in DCML, wrongly, and never in Kennan, whose Ex. 15 (p. 67) holds a consonant fifth.
 - Carrying a root heard in the beat before was tried and left out. Forgiving the absent root made 52 more DCML beats ambiguous and took the forced triad from 79.2% to 78.2%; five agreeing Kennan beats became ambiguous for five gained. With a credit added it fell further (76.5%, 74.2%). I6 can still read as iii.
+
+**On 2026-12-06.** The misreading in Invention No. 12, bar 16, is mended. G natural sounds for two sixteenths over A, C sharp, and E, too little to outweigh what an applied chord costs, so the reader named I and the guideline marked a chord tone. A note outside the key now costs a chord that leaves it out 1.5 times its weight more (Kennan, p. 55). The beat reads V7/IV, the mark is gone, and no mark is new: 94 on the inventions. DCML names 1306 beats (82.8%), 1101 with the annotators' triad (84.3%); the forced triad is 79.2%; the inventions name 1271. The same numeral holds at 587 beats, now 44.9% of more named, so its floor in the oracle spec went from 0.45 to 0.44. The cost alone named chords outside the vocabulary by whatever applied chord held their one chromatic note: the Neapolitan's B flat over D became V7/VI, and Kennan's augmented sixth (p. 57) V/V. So an applied chord now needs two of its notes sounding, and both are unnamed again.
 
 ## Implementation Plan
 

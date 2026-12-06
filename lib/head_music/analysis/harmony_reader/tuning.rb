@@ -15,6 +15,9 @@ class HeadMusic::Analysis::HarmonyReader
 
     # What a chord scores against them.
     non_chord_tone_cost: 0.4,
+    # At 1.0 the G natural of Invention No. 12, bar 16, is still left out of I
+    # over A; it is taken into V7/IV from 1.5.
+    unexplained_chromatic_note_cost: 1.5,
     absent_root_cost: 0.2,
     absent_third_cost: 0.2,
     absent_fifth_cost: 0.1,
