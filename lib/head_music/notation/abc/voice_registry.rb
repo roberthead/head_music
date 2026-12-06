@@ -46,6 +46,11 @@ module HeadMusic::Notation::ABC
       @current ||= state(nil)
     end
 
+    # The current state, or nil before any voice has begun.
+    def entered
+      current if any?
+    end
+
     def switch_to(role)
       @current = state(role)
     end

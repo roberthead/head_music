@@ -65,7 +65,7 @@ module HeadMusic::Notation::ABC
     end
 
     def handle(token)
-      current_state.reject_overlay_music(token) if @voices.any?
+      @voices.entered&.reject_overlay_music(token)
       handler = HANDLERS[token.type]
       send(handler, token) if handler
     end
@@ -165,7 +165,7 @@ module HeadMusic::Notation::ABC
 
     # A meter or key field, read by TimelineFields#meter or #key.
     def handle_timeline_field(token)
-      timeline_fields.public_send(token.type, (current_state if @voices.any?), token)
+      timeline_fields.public_send(token.type, @voices.entered, token)
     end
 
     # Only an annotation's ramp and "a tempo" words are read.
@@ -175,11 +175,11 @@ module HeadMusic::Notation::ABC
 
     # A mark before any voice has begun stands at the start of the music.
     def mark_position
-      @voices.any? ? current_state.mark_position : @building.position(HeadMusic::Time::MusicalPosition::DEFAULT_FIRST_BAR)
+      @voices.entered&.mark_position || @building.position(HeadMusic::Time::MusicalPosition::DEFAULT_FIRST_BAR)
     end
 
     def handle_part_label(token)
-      bar_marks.part_label((current_state if @voices.any?), token)
+      bar_marks.part_label(@voices.entered, token)
     end
 
     def finish
