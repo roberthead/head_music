@@ -52,13 +52,10 @@ class HeadMusic::Rudiment::PitchClass < HeadMusic::Rudiment::Base
   end
 
   def smart_spelling(max_sharps_in_major_key_signature: 6)
-    sharp_key = HeadMusic::Rudiment::KeySignature.get(sharp_spelling)
-    return HeadMusic::Rudiment::Spelling.get(sharp_spelling) if sharp_key.num_sharps <= max_sharps_in_major_key_signature
-
-    flat_key = HeadMusic::Rudiment::KeySignature.get(flat_spelling)
-    return HeadMusic::Rudiment::Spelling.get(flat_spelling) if flat_key.num_sharps <= max_sharps_in_major_key_signature
-
-    HeadMusic::Rudiment::Spelling.get(flatter_spelling)
+    spelling = [sharp_spelling, flat_spelling].detect do |candidate|
+      HeadMusic::Rudiment::KeySignature.get(candidate).num_sharps <= max_sharps_in_major_key_signature
+    end
+    HeadMusic::Rudiment::Spelling.get(spelling || flatter_spelling)
   end
 
   # Pass in the number of semitones
