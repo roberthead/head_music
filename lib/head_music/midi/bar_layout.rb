@@ -128,23 +128,16 @@ module HeadMusic::MIDI
     # Appends the bars of one meter from +start+ to +to+, which must be a
     # barline unless it is the end, and returns where they end.
     def fill(bars, start, to, meter, partial:)
-      count = (to - start) / length_of(meter)
-      raise UnsupportedFeatureError, "a time signature changes the meter within bar #{next_number(bars) + count.floor}" unless partial || count.denominator == 1
+      first = bar(bars, start, meter)
+      count = (to - start) / first.length
+      raise UnsupportedFeatureError, "a time signature changes the meter within bar #{first.number + count.floor}" unless partial || count.denominator == 1
 
-      count.ceil.times { |index| bars << bar(bars, start + index * length_of(meter), meter) }
-      start + count.ceil * length_of(meter)
+      bars.concat(Array.new(count.ceil) { |index| first.later(index) })
+      first.later(count.ceil).start
     end
 
     def bar(bars, start, meter)
-      Bar.new(number: next_number(bars), start: start, length: length_of(meter), meter: meter)
-    end
-
-    def next_number(bars)
-      bars.empty? ? 1 : bars.last.number + 1
-    end
-
-    def length_of(meter)
-      self.class.length(meter)
+      Bar.new(number: bars.empty? ? 1 : bars.last.number + 1, start: start, length: self.class.length(meter), meter: meter)
     end
   end
 end
