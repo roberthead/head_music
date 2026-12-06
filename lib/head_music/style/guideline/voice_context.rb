@@ -70,17 +70,22 @@ class HeadMusic::Style::Guideline
     end
 
     def unsorted_higher_voices
-      other_voices.select do |part|
-        placement = placement_of(part)
-        placement ? placement.positive? : part.highest_pitch && highest_pitch && part.highest_pitch > highest_pitch
-      end
+      other_voices.select { |part| on_side?(part, 1, :highest_pitch) }
     end
 
     def unsorted_lower_voices
-      other_voices.select do |part|
-        placement = placement_of(part)
-        placement ? placement.negative? : part.lowest_pitch && lowest_pitch && part.lowest_pitch < lowest_pitch
-      end
+      other_voices.select { |part| on_side?(part, -1, :lowest_pitch) }
+    end
+
+    # By where the part mostly sits, or by the extremes where the two never
+    # sound apart.
+    def on_side?(part, side, extreme)
+      placement = placement_of(part)
+      return placement == side if placement
+
+      theirs = part.public_send(extreme)
+      mine = public_send(extreme)
+      !theirs.nil? && !mine.nil? && (theirs <=> mine) == side
     end
 
     # Where the other voice mostly sits against this one, 1 above or -1 below,
