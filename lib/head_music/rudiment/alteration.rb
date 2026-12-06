@@ -47,10 +47,9 @@ class HeadMusic::Rudiment::Alteration < HeadMusic::Rudiment::Base
     end
   end
 
+  # Semitones is the only attribute an alteration can be found by.
   def self.by(key, value)
-    all.detect do |alteration|
-      alteration.send(key) == value if %i[semitones].include?(key.to_sym)
-    end
+    all.detect { |alteration| alteration.semitones == value } if key.to_sym == :semitones
   end
 
   def self.get_by_name(name)
