@@ -8,7 +8,11 @@ module HeadMusic::Content; end
 # than stored. A melisma's held notes carry extenders in place of syllables;
 # see NoteEvent#extend_syllable.
 class HeadMusic::Content::Syllable
+  include HeadMusic::ValueEquality
+
   attr_reader :text, :verse, :hyphen_after
+
+  value_equality :text, :verse, :hyphen_after
 
   def initialize(text, verse: 1, hyphen_after: false)
     @text = text.to_s
@@ -30,9 +34,5 @@ class HeadMusic::Content::Syllable
 
   def self.from_h(hash)
     new(hash["text"], verse: hash.fetch("verse", 1), hyphen_after: hash.fetch("hyphen_after", false))
-  end
-
-  def ==(other)
-    other.is_a?(self.class) && to_h == other.to_h
   end
 end
