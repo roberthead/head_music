@@ -70,12 +70,9 @@ module HeadMusic::Notation::LilyPond
     end
 
     def read_header
-      cursor.advance
-      cursor.expect(:open_brace, "\\header expects a block")
-      AssignmentReader.new(cursor, "\\header", HEADER_FIELDS).read do |name, value|
-        @building.title = value if name == "title"
-        @building.composer = value if name == "composer"
-      end
+      fields = AssignmentReader.new(cursor, "\\header", HEADER_FIELDS).read
+      @building.title = fields.fetch("title", @building.title)
+      @building.composer = fields.fetch("composer", @building.composer)
     end
 
     def read_score(context)

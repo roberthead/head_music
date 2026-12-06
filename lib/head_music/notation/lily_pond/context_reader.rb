@@ -121,13 +121,7 @@ module HeadMusic::Notation::LilyPond
     def with_role
       return unless cursor.peek&.is?(:command, "with")
 
-      cursor.advance
-      cursor.expect(:open_brace, "\\with expects a block")
-      role = nil
-      AssignmentReader.new(cursor, "\\with", WITH_FIELDS).read do |name, value|
-        role = value if name == "instrumentName"
-      end
-      role
+      AssignmentReader.new(cursor, "\\with", WITH_FIELDS).read["instrumentName"]
     end
   end
 end

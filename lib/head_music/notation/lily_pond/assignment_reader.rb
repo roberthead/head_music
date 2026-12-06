@@ -1,7 +1,7 @@
 # A namespace for LilyPond-notation parsing helpers
 module HeadMusic::Notation::LilyPond
   # Reads a block of `name = value` assignments — a \header or a \with — up
-  # to its closing brace, yielding the fields the caller named. A field the
+  # to its closing brace, answering the fields the caller named. A field the
   # caller did not name carries no musical meaning and is commonly Scheme
   # (tagline = ##f), so its value is skipped by balance; a field the caller
   # reads must be a quoted string.
@@ -12,16 +12,22 @@ module HeadMusic::Notation::LilyPond
       @fields = fields
     end
 
+    # The named fields' values, by name, from the block that follows the
+    # command at the cursor.
     def read
+      cursor.advance
+      cursor.expect(:open_brace, "#{block_name} expects a block")
+      values = {}
       cursor.read_through(:close_brace) do
         name = cursor.expect(:word, message, unsupported: true)
         cursor.expect(:equals, message, unsupported: true)
         if fields.include?(name.lexeme)
-          yield name.lexeme, string_value(name)
+          values[name.lexeme] = string_value(name)
         else
           skip_value(name)
         end
       end
+      values
     end
 
     private
