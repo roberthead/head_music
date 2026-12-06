@@ -31,11 +31,11 @@ class HeadMusic::Content::Bar
   # read from the flow's timeline rather than stored -- nil where nothing was
   # authored, which is what a writer reads to decide whether to print one.
   def key_signature
-    flow.timeline.key_signature_change_at(number)&.key_signature
+    flow.key_signature_change_at(number)
   end
 
   def meter
-    flow.timeline.meter_change_at(number)
+    flow.meter_change_at(number)
   end
 
   def starts_repeat?
@@ -100,15 +100,15 @@ class HeadMusic::Content::Bar
   # Key and meter changes are not here: they belong to the flow's timeline, and
   # a bar merely reports the ones authored in it.
   def to_h
-    hash = {}
-    hash["starts_repeat"] = true if starts_repeat?
-    hash["ends_repeat_after_num_plays"] = ends_repeat_after_num_plays if ends_repeat?
-    hash["plays_on_passes"] = plays_on_passes.dup if plays_on_passes
-    hash["barline"] = barline.to_s unless barline == :regular
-    hash["rehearsal_mark"] = rehearsal_mark if rehearsal_mark
-    FLAGS.each { |flag| hash[flag.to_s] = true if public_send(:"#{flag}?") }
-    hash["jump"] = jump.to_h if jump
-    hash
+    {
+      "starts_repeat" => (true if starts_repeat?),
+      "ends_repeat_after_num_plays" => ends_repeat_after_num_plays,
+      "plays_on_passes" => plays_on_passes&.dup,
+      "barline" => (barline.to_s unless barline == :regular),
+      "rehearsal_mark" => rehearsal_mark,
+      **FLAGS.to_h { |flag| [flag.to_s, (true if public_send(:"#{flag}?"))] },
+      "jump" => jump&.to_h
+    }.compact
   end
 
   private
