@@ -8,16 +8,15 @@ module HeadMusic::Notation::ABC
   class TimelineFields
     def initialize(flow)
       @flow = flow
-      @meter_bars = []
-      @key_bars = []
+      @meter_bars = Set.new
+      @key_bars = Set.new
     end
 
     # A state of nil stands for a field before any voice has begun.
     def meter(state, token)
       bar = bar_number(state)
-      return if @meter_bars.include?(bar)
+      return unless @meter_bars.add?(bar)
 
-      @meter_bars << bar
       meter = Header.meter(token.lexeme, token.line)
       @flow.change_meter(bar, meter) unless HeadMusic::Notation::TimelineReading.same_meter?(@flow.meter_at(bar), meter)
     end
@@ -30,9 +29,7 @@ module HeadMusic::Notation::ABC
       key_signature = mapper.key_signature
       state&.state_key(key_signature)
       bar = bar_number(state)
-      return if @key_bars.include?(bar)
-
-      @key_bars << bar
+      return unless @key_bars.add?(bar)
       return if HeadMusic::Notation::TimelineReading.same_key?(@flow.timeline.key_signature_event_at(bar), key_signature)
 
       @flow.change_key_signature(bar, key_signature)
@@ -40,15 +37,9 @@ module HeadMusic::Notation::ABC
 
     private
 
+    # The bar after the one the voice's time has reached into.
     def bar_number(state)
-      return HeadMusic::Time::MusicalPosition::DEFAULT_FIRST_BAR unless state
-
-      position = state.cursor
-      downbeat?(position) ? position.bar_number : position.bar_number + 1
-    end
-
-    def downbeat?(position)
-      position.count == 1 && position.tick.zero? && position.subtick.zero?
+      state ? state.cursor.ending_bar_number + 1 : HeadMusic::Time::MusicalPosition::DEFAULT_FIRST_BAR
     end
   end
 end
