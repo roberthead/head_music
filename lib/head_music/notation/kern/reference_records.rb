@@ -14,13 +14,9 @@ module HeadMusic::Notation::Kern
 
     def lines
       [
-        *composer_names.map { |name| "!!!COM: #{name}" },
-        composer_dates && "!!!CDT: #{composer_dates}",
-        title && "!!!OTL: #{title}",
-        movement_designation && "!!!OMD: #{movement_designation}",
-        work&.catalog_number && "!!!SCT: #{work.catalog_number}",
-        work&.year && "!!!ODT: #{work.year}"
-      ].compact
+        *composer_names.map { |name| ["COM", name] },
+        ["CDT", composer_dates], ["OTL", title], ["OMD", movement_designation], ["SCT", work&.catalog_number], ["ODT", work&.year]
+      ].filter_map { |key, value| "!!!#{key}: #{value}" if value }
     end
 
     private
