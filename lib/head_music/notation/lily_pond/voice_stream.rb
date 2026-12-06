@@ -65,7 +65,7 @@ module HeadMusic::Notation::LilyPond
     end
 
     def add_note(pitches, rhythmic_value, line, marks = MarkReader::NONE)
-      rhythmic_duration = HeadMusic::Rudiment::RhythmicDuration.get(under_tuplet(rhythmic_value))
+      rhythmic_duration = under_tuplet(rhythmic_value)
       return extend_tie(pitches, rhythmic_duration, line, marks) if @tie_open
 
       graces = @pending_graces
@@ -86,7 +86,7 @@ module HeadMusic::Notation::LilyPond
     end
 
     def add_rest(rhythmic_value, line, marks = MarkReader::NONE)
-      silent(line, kind: :rest, rhythmic_duration: HeadMusic::Rudiment::RhythmicDuration.get(under_tuplet(rhythmic_value)), marks: marks)
+      silent(line, kind: :rest, rhythmic_duration: under_tuplet(rhythmic_value), marks: marks)
     end
 
     def add_whole_bar_rest(fraction, line, marks = MarkReader::NONE)
@@ -222,7 +222,7 @@ module HeadMusic::Notation::LilyPond
     end
 
     def under_tuplet(rhythmic_value)
-      @tuplet ? rhythmic_value.with_tuplet(@tuplet) : rhythmic_value
+      HeadMusic::Rudiment::RhythmicDuration.get(@tuplet ? rhythmic_value.with_tuplet(@tuplet) : rhythmic_value)
     end
 
     def sounding(fraction)
