@@ -26,8 +26,8 @@ class HeadMusic::Instruments::ScoreOrder
   end
 
   def order(instruments)
-    known, unknown = partition_by_known_position(normalize_inputs(instruments))
-    sort_known(known) + unknown.sort_by(&:to_s)
+    known, unknown = normalize_inputs(instruments).partition { |instrument| find_entry(instrument) }
+    known.sort_by { |instrument| sort_key(instrument) } + unknown.sort_by(&:to_s)
   end
 
   # Where the instrument sits in the score, counting from the top, or nil where
@@ -64,38 +64,22 @@ class HeadMusic::Instruments::ScoreOrder
     self.name = data["name"] || ensemble_type_key.to_s.tr("_", " ").capitalize
   end
 
+  # Nil, blank, and unrecognized names have no instrument, so they drop out.
   def normalize_inputs(instruments)
-    valid_inputs = instruments.compact.reject { |i| i.respond_to?(:empty?) && i.empty? }
-    valid_inputs.map { |i| normalize_to_instrument(i) }.compact
+    instruments.filter_map { |input| normalize_to_instrument(input) }
   end
 
-  def partition_by_known_position(instrument_objects)
-    known = []
-    unknown = []
-    instrument_objects.each do |instrument|
-      position_info = find_position_with_transposition(instrument)
-      if position_info
-        known << [instrument, position_info]
-      else
-        unknown << instrument
-      end
-    end
-    [known, unknown]
-  end
-
-  def sort_known(known)
-    known.sort_by { |_, pos_info| [pos_info[:position], -pos_info[:transposition]] }.map(&:first)
+  # Within one position, the higher-sounding instrument comes first.
+  def sort_key(instrument)
+    [find_entry(instrument)[:position], -(instrument.default_sounding_transposition || 0)]
   end
 
   def entry_for(instrument)
-    return nil if instrument.nil?
-
     normalized = normalize_to_instrument(instrument)
     normalized && find_entry(normalized)
   end
 
   def normalize_to_instrument(input)
-    return input if input.is_a?(HeadMusic::Instruments::Instrument)
     return input if input.respond_to?(:name_key) && input.respond_to?(:family_key)
 
     HeadMusic::Instruments::Instrument.get(input)
@@ -125,37 +109,13 @@ class HeadMusic::Instruments::ScoreOrder
     index
   end
 
-  # An entry is a Hash, so a nil lookup safely means "absent".
+  # By the instrument's own key, then its family's where the key names the
+  # family, then its name. An entry is a Hash, so nil means "absent".
   def find_entry(instrument)
-    entry_by_name_key(instrument) ||
-      entry_by_family(instrument) ||
-      entry_by_normalized_name(instrument)
-  end
-
-  def entry_by_name_key(instrument)
-    return nil unless instrument.name_key
-
-    section_index[instrument.name_key.to_s]
-  end
-
-  def entry_by_family(instrument)
-    return nil unless instrument.family_key
-
-    family_base = instrument.family_key.to_s
-    instrument_key = instrument.name_key.to_s
-    return nil unless instrument_key.include?(family_base)
-
-    section_index[instrument_key] || section_index[family_base]
-  end
-
-  def entry_by_normalized_name(instrument)
-    section_index[HeadMusic::Utilities::Case.to_snake_case(instrument.name)]
-  end
-
-  def find_position_with_transposition(instrument)
-    entry = find_entry(instrument)
-    return nil unless entry
-
-    entry.merge(transposition: instrument.default_sounding_transposition || 0)
+    name_key = instrument.name_key.to_s
+    family_key = instrument.family_key.to_s
+    section_index[name_key] ||
+      (name_key.include?(family_key) && section_index[family_key]) ||
+      section_index[HeadMusic::Utilities::Case.to_snake_case(instrument.name)]
   end
 end
