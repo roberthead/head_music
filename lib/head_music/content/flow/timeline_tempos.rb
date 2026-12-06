@@ -116,18 +116,12 @@ class HeadMusic::Content::Flow
     # ends, then an "a tempo" restores, then a tempo changes, then a ramp
     # starts; an "a tempo" restores the tempo the latest ramp began from.
     def resolution
-      @resolution ||= expressions.each_with_object([changes_copy, []]) { |item, (map, resolved)| resolve(item, map, resolved) }
+      @resolution ||= expressions.each_with_object([@changes.dup, []]) { |item, (map, resolved)| resolve(item, map, resolved) }
     end
 
     # A point sorts before a ramp that starts where it is.
     def expressions
       (tempo_ramps + a_tempos).sort_by { |item| [item.from, item.to] }
-    end
-
-    def changes_copy
-      HeadMusic::Time::EventMap.new(default: opening_tempo).tap do |map|
-        change_events.each { |event| map.add(event.position, event.value) }
-      end
     end
 
     def resolve(item, map, resolved)

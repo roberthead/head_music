@@ -21,6 +21,15 @@ describe HeadMusic::Time::EventMap do
     end
   end
 
+  describe "#dup" do
+    it "adds to the copy without changing the original" do
+      map.add(position(1), "4/4")
+      copy = map.dup
+      copy.add(position(5), "3/4")
+      expect(map.values).to eq ["4/4"]
+    end
+  end
+
   describe "#add" do
     it "keeps events in position order however they arrive" do
       map.add(position(9), "9")

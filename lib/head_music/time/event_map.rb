@@ -51,6 +51,13 @@ module HeadMusic
         @events = []
       end
 
+      # A copy takes its own list of events, so adding to it leaves the
+      # original as it was.
+      def initialize_copy(source)
+        super
+        @events = source.events.dup
+      end
+
       # @return [Array<Event>] the events, earliest first
       attr_reader :events
 
