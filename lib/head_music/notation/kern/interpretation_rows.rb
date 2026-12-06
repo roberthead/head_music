@@ -59,8 +59,7 @@ module HeadMusic::Notation::Kern
     # The opening tempo's words are its !!!OMD record, so only its number,
     # if it was written, is an interpretation.
     def opening_tempo_fields
-      tempo = flow.tempo_at(first_bar)
-      (tempo.metronome_mark? || tempo.text.nil?) ? [TempoReader.tempo_field(tempo)] : []
+      [TempoReader.number_field(flow.tempo_at(first_bar))]
     end
 
     # Kern has no ramps, so a bar is written with the tempo authored for it,

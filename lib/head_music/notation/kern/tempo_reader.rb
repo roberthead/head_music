@@ -34,10 +34,11 @@ module HeadMusic::Notation::Kern
     # when it was not written. Whitespace would split the row, and a bracket
     # end the words.
     def tempo_fields(tempo)
-      [
-        tempo.text && "*MM[#{tempo.text.gsub(/\s+/, " ").tr("[]", "()")}]",
-        (tempo_field(tempo) if tempo.metronome_mark? || tempo.text.nil?)
-      ].compact
+      [tempo.text && "*MM[#{tempo.text.gsub(/\s+/, " ").tr("[]", "()")}]", number_field(tempo)].compact
+    end
+
+    def number_field(tempo)
+      tempo_field(tempo) if tempo.metronome_mark? || tempo.text.nil?
     end
 
     def tempo_field(tempo)
