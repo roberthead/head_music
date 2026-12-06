@@ -27,15 +27,15 @@ module HeadMusic::Notation::LilyPond
     end
 
     def opens_at(position)
-      @opens.fetch(key(position), []).join
+      marks_at(@opens, position)
     end
 
     def grace_opens_at(position)
-      @grace_opens.fetch(key(position), []).join
+      marks_at(@grace_opens, position)
     end
 
     def closes_at(position)
-      @closes.fetch(key(position), []).join
+      marks_at(@closes, position)
     end
 
     # Whether the grace notes before the note event at the position carry a
@@ -45,6 +45,10 @@ module HeadMusic::Notation::LilyPond
     end
 
     private
+
+    def marks_at(marks, position)
+      marks.fetch(key(position), []).join
+    end
 
     def add(span, id)
       return @implied << key(span.from) if implied?(span, id)

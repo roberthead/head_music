@@ -74,12 +74,12 @@ module HeadMusic::Notation::LilyPond
     # staff places the bar it governs. Replaying a whole voice at a time
     # would leave the earlier voices positioned under the old meter.
     def replay(cursors, placer)
-      cursors = cursors.reject(&:done?)
-      until cursors.empty?
-        cursor = cursors.min_by { |candidate| candidate.sort_key(placer) }
+      loop do
+        cursor = cursors.reject(&:done?).min_by { |candidate| candidate.sort_key(placer) }
+        break unless cursor
+
         placer.place(cursor.event, cursor.voice)
         cursor.advance
-        cursors = cursors.reject(&:done?)
       end
     end
   end
