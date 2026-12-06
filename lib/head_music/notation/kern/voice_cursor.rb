@@ -55,7 +55,7 @@ module HeadMusic::Notation::Kern
       queued = @graces
       @graces = []
       graces = (token.type == :note && !@tie) ? lead_ins(queued, token) : []
-      grace_opens, grace_marks = graces.empty? ? [[], queued.flat_map(&:span_marks)] : split_marks(graces)
+      grace_opens, grace_marks = graces.empty? ? [[], queued.flat_map(&:span_marks)] : split_marks(queued)
       token = token.with(span_marks: grace_marks + token.span_marks)
       token = token.with(tie: TIED_IN.fetch(token.tie)) if graces.last&.tied
       return continue_tie(token, time, line) if %i[middle end].include?(token.tie)
@@ -81,11 +81,10 @@ module HeadMusic::Notation::Kern
       end
     end
 
-    def split_marks(graces)
-      first = graces.first.token.span_marks
-      opens = first.reject { |mark| Layer::CLOSES.include?(mark[-1]) }
-      closes = first.select { |mark| Layer::CLOSES.include?(mark[-1]) }
-      [opens, closes + graces.drop(1).flat_map { |grace| grace.token.span_marks }]
+    def split_marks(queued)
+      first, *others = queued
+      closes, opens = first.span_marks.partition { |mark| Layer::CLOSES.include?(mark[-1]) }
+      [opens, closes + others.flat_map(&:span_marks)]
     end
 
     def open_tie(event, line)
