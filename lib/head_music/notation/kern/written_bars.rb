@@ -130,7 +130,7 @@ module HeadMusic::Notation::Kern
     end
 
     def dynamic_offsets(bar_number)
-      mark_positions.select { |position| position.bar_number == bar_number }.map { |position| MarkOffset.in_bar(position) }
+      mark_positions.select { |position| position.bar_number == bar_number }.map { |position| HeadMusic::Notation::BarSplitter.mark_offset(flow, position) }
     end
 
     # A hairpin ending on the final barline is closed on the last row, so it
