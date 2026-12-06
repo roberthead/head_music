@@ -57,13 +57,11 @@ module HeadMusic::Notation::LilyPond
       UNMARKED_REGISTER + mark_shift(token)
     end
 
+    # The step of the token's letter nearest the reference's, within a fourth.
     def relative_register(token)
-      candidate = @reference.register * LETTERS.length + letter_index(token)
-      difference = candidate - step(@reference)
-      candidate -= LETTERS.length if difference > RELATIVE_REACH
-      candidate += LETTERS.length if difference < -RELATIVE_REACH
-      candidate += LETTERS.length * mark_shift(token)
-      candidate.div(LETTERS.length)
+      reference = step(@reference)
+      nearest = reference + (letter_index(token) - reference + RELATIVE_REACH) % LETTERS.length - RELATIVE_REACH
+      nearest.div(LETTERS.length) + mark_shift(token)
     end
 
     def step(pitch)
