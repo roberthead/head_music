@@ -187,10 +187,7 @@ class HeadMusic::Content::Flow
   # The bar the music ends in, past the latest bar when the last note is tied
   # across a barline.
   def last_sounding_bar_number
-    finish = voices.filter_map { |voice| voice.last_voice_event&.next_position }.max
-    return latest_bar_number unless finish
-
-    [latest_bar_number, finish.ending_bar_number].max
+    [latest_bar_number, *voices.filter_map { |voice| voice.last_voice_event&.next_position&.ending_bar_number }].max
   end
 
   # Where the last written bar ends, which a hairpin may end on though no
