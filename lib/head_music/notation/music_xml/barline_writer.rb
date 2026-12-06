@@ -20,7 +20,7 @@ module HeadMusic::Notation::MusicXML
 
     def left_lines(bar_number)
       current = bar(bar_number)
-      ending = starts_ending?(bar_number) && ending_line(current, "start")
+      ending = current.plays_on_passes && ending_break?(bar(bar_number - 1), current) && ending_line(current, "start")
       return [] unless current.starts_repeat? || ending
 
       barline_lines("left", [
@@ -32,9 +32,10 @@ module HeadMusic::Notation::MusicXML
 
     def right_lines(bar_number)
       current = bar(bar_number)
+      style = bar_style(current, bar_number)
       children = [
-        bar_style(bar_number) && bar_style_line(bar_style(bar_number)),
-        ends_ending?(bar_number) && ending_line(current, current.ends_repeat? ? "stop" : "discontinue"),
+        style && bar_style_line(style),
+        current.plays_on_passes && ending_break?(current, bar(bar_number + 1)) && ending_line(current, current.ends_repeat? ? "stop" : "discontinue"),
         current.ends_repeat? && backward_repeat_line(current)
       ]
       return [] unless children.any?
@@ -46,30 +47,16 @@ module HeadMusic::Notation::MusicXML
 
     attr_reader :plan
 
-    def bar_style(bar_number)
-      current = bar(bar_number)
-      return "light-heavy" if current.ends_repeat?
-      return "light-heavy" if current.barline == :regular && bar_number == bar_numbers.last
+    def bar_style(current, bar_number)
+      return "light-heavy" if current.ends_repeat? || (current.barline == :regular && bar_number == bar_numbers.last)
 
       BAR_STYLES.fetch(current.barline)
     end
 
-    def starts_ending?(bar_number)
-      passes = bar(bar_number).plays_on_passes
-      previous = bar(bar_number - 1)
-      return false unless passes
-      return true unless previous
-
-      previous.ends_repeat? || previous.plays_on_passes != passes
-    end
-
-    def ends_ending?(bar_number)
-      current = bar(bar_number)
-      following = bar(bar_number + 1)
-      return false unless current.plays_on_passes
-      return true if current.ends_repeat? || following.nil?
-
-      following.plays_on_passes != current.plays_on_passes
+    # An ending begins or ends at the barline between two bars where either
+    # is missing, a repeat ends, or the passes change.
+    def ending_break?(earlier, later)
+      earlier.nil? || later.nil? || earlier.ends_repeat? || earlier.plays_on_passes != later.plays_on_passes
     end
 
     def barline_lines(location, children)
