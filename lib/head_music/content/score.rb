@@ -32,8 +32,7 @@ class HeadMusic::Content::Score < HeadMusic::Content::Layout
   def ordered_players
     return players if score_order.nil?
 
-    placed, unplaced = players.each_with_index.partition { |player, _index| position_of(player) }
-    placed.sort_by { |player, index| [position_of(player), index] }.map(&:first) + unplaced.map(&:first)
+    players.each_with_index.sort_by { |player, index| [position_of(player) || Float::INFINITY, index] }.map(&:first)
   end
 
   # The sections a score brackets, in score order, each holding its players.
