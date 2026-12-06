@@ -1,10 +1,10 @@
 class HeadMusic::Content::Flow
-  # Timeline items that may begin in the middle of a bar -- tempo ramps,
-  # "a tempo" points, or fermatas -- kept in order of their starts. Each runs
-  # over the half-open span from its start to its end, and none may overlap
-  # another; a point, which ends where it begins, overlaps another at the same
-  # position. Positions compare by their coordinates, as the step changes'
-  # downbeats do.
+  # Items that may begin in the middle of a bar -- tempo ramps, "a tempo"
+  # points, fermatas, or a voice's tuplet groups -- kept in order of their
+  # starts. Each runs over the half-open span from its start to its end, and
+  # none may overlap another; a point, which ends where it begins, overlaps
+  # another at the same position. Adding and finding are binary searches, as
+  # a voice may hold thousands of tuplet groups.
   class TimelineSpans
     include Enumerable
 
@@ -21,7 +21,7 @@ class HeadMusic::Content::Flow
       index = index_after(item.from)
       neighbors = [(@items[index - 1] if index.positive?), @items[index]].compact
       overlapped = neighbors.find { |other| overlap?(other, item) }
-      raise ArgumentError, "the #{describe(item)} overlaps the #{describe(overlapped)}" if overlapped
+      raise ArgumentError, overlap_message(item, overlapped) if overlapped
 
       @items.insert(index, item)
       item
@@ -53,6 +53,10 @@ class HeadMusic::Content::Flow
     end
 
     private
+
+    def overlap_message(item, overlapped)
+      "the #{describe(item)} overlaps the #{describe(overlapped)}"
+    end
 
     def index_after(position)
       @items.bsearch_index { |item| item.from > position } || @items.length
