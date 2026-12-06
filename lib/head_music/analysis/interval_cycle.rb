@@ -13,10 +13,11 @@ class HeadMusic::Analysis::IntervalCycle
   end
 
   def initialize(interval:, starting_pitch: "C4")
-    @interval = interval if interval.is_a?(HeadMusic::Analysis::DiatonicInterval)
-    @interval ||= interval if interval.is_a?(HeadMusic::Rudiment::ChromaticInterval)
-    @interval ||= HeadMusic::Rudiment::ChromaticInterval.get(interval) if interval.to_s.match?(/\d/)
-    @interval ||= HeadMusic::Analysis::DiatonicInterval.get(interval)
+    @interval = case interval
+    when HeadMusic::Analysis::DiatonicInterval, HeadMusic::Rudiment::ChromaticInterval then interval
+    when Numeric, /\d/ then HeadMusic::Rudiment::ChromaticInterval.get(interval)
+    else HeadMusic::Analysis::DiatonicInterval.get(interval)
+    end
     @starting_pitch = HeadMusic::Rudiment::Pitch.get(starting_pitch)
   end
 
