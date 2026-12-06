@@ -89,10 +89,8 @@ module HeadMusic
         end
       end
 
-      # The last of the ascending pieces to start by this point, else the first.
       def in_force(list, subticks)
-        index = list.bsearch_index { |piece| piece.start > subticks }
-        list[index ? [index - 1, 0].max : -1]
+        Time.in_force(list) { |piece| piece.start > subticks }
       end
 
       # Where fermatas overlap, the one given first holds.

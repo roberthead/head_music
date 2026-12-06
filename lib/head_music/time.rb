@@ -22,6 +22,13 @@ module HeadMusic
 
     # Subticks provide finer resolution than ticks for precise timing
     SUBTICKS_PER_TICK = HeadMusic::Rudiment::Rhythm::SUBTICKS_PER_TICK
+
+    # The last item of an ascending list to begin at or before a point, else
+    # the first. The block says whether an item begins after the point.
+    def self.in_force(list, &begins_after)
+      index = list.bsearch_index(&begins_after)
+      list[index ? [index - 1, 0].max : -1]
+    end
   end
 end
 

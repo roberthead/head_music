@@ -33,14 +33,11 @@ module HeadMusic
       end
 
       def segment_for(position)
-        tuple = position.to_a
-        index = @segments.bsearch_index { |segment| (segment.position.to_a <=> tuple).positive? }
-        @segments[index ? [index - 1, 0].max : -1]
+        Time.in_force(@segments) { |segment| segment.position > position }
       end
 
       def segment_for_subticks(subticks)
-        index = @segments.bsearch_index { |segment| segment.offset > subticks }
-        @segments[index ? [index - 1, 0].max : -1]
+        Time.in_force(@segments) { |segment| segment.offset > subticks }
       end
 
       def local_subticks(position, meter)
