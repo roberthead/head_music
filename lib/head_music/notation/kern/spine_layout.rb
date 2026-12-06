@@ -8,7 +8,7 @@ module HeadMusic::Notation::Kern
   # keeps the left half as the original track; a join keeps the leftmost.
   class SpineLayout
     KINDS = {"**kern" => :kern, "**text" => :lyric, "**silbe" => :lyric, "**dynam" => :dynam}.freeze
-    MANIPULATORS = %w[*^ *v *x *- *+].freeze
+    MANIPULATORS = {"*^" => :split, "*v" => :join, "*x" => :exchange, "*-" => :terminate, "*+" => :add}.freeze
 
     # One column through the file. Compared by identity: two tracks of the
     # same kind from the same header spine are still two tracks.
@@ -45,7 +45,7 @@ module HeadMusic::Notation::Kern
     attr_reader :tracks
 
     def self.manipulator_row?(record)
-      record.kind == :interpretation && record.fields.any? { |field| MANIPULATORS.include?(field) }
+      record.kind == :interpretation && record.fields.any? { |field| MANIPULATORS.key?(field) }
     end
 
     def initialize(header_record)
@@ -84,16 +84,15 @@ module HeadMusic::Notation::Kern
     attr_reader :record
 
     def apply_at(index)
-      case record.fields[index]
-      when "*^" then split(index)
-      when "*v" then join(index)
-      when "*x" then exchange(index)
-      when "*-" then terminate(index)
-      when "*+" then raise error(UnsupportedFeatureError, "Adding a spine with *+ is not supported", "*+")
-      else
-        @next_tracks << tracks[index]
-        index + 1
-      end
+      manipulator = MANIPULATORS[record.fields[index]]
+      return send(manipulator, index) if manipulator
+
+      @next_tracks << tracks[index]
+      index + 1
+    end
+
+    def add(_index)
+      raise error(UnsupportedFeatureError, "Adding a spine with *+ is not supported", "*+")
     end
 
     def split(index)
