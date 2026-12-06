@@ -87,12 +87,8 @@ module HeadMusic::Notation::Kern
       tie = read_tie(remaining, text)
       markings = MarkCodes.read!(remaining)
       ensure_consumed(remaining, text)
-      token = build(text, duration, pitches, rest, tie).with(span_marks: span_marks, invisible: invisible, fermata: fermata?(text))
-      rest ? token : token.with(**markings)
-    end
-
-    def fermata?(text)
-      text.include?(";")
+      fields = {span_marks: span_marks, invisible: invisible, fermata: text.include?(";")}
+      build(text, duration, pitches, rest, tie, **(rest ? fields : fields.merge(markings)))
     end
 
     def grace(text, remaining, span_marks)
@@ -178,7 +174,7 @@ module HeadMusic::Notation::Kern
       )
     end
 
-    def build(text, duration, pitches, rest, tie)
+    def build(text, duration, pitches, rest, tie, **fields)
       if pitches.empty? && !rest
         raise parse_error(%(Token "#{text}" has no pitch or rest), text)
       end
@@ -187,7 +183,7 @@ module HeadMusic::Notation::Kern
 
       Token.new(
         type: rest ? :rest : :note, pitches: rest ? [] : pitches,
-        rhythmic_duration: duration.rhythmic_duration, fraction: duration.fraction, tie: tie
+        rhythmic_duration: duration.rhythmic_duration, fraction: duration.fraction, tie: tie, **fields
       )
     end
 
