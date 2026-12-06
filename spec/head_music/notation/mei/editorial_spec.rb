@@ -14,6 +14,11 @@ describe HeadMusic::Notation::MEI::Editorial do
     expect(names(%(<note n="1"/><rest n="2"/>))).to eq %w[1 2]
   end
 
+  it "finds the first effective child of a name" do
+    root = REXML::Document.new(%(<layer><app><rdg><note n="r"/></rdg><lem><note n="l"/></lem></app><note n="2"/></layer>)).root
+    expect(editorial.first_named(root, "note").attributes["n"]).to eq "l"
+  end
+
   it "takes an app's lemma" do
     expect(names(%(<app><rdg><note n="r"/></rdg><lem><note n="l"/></lem></app>))).to eq ["l"]
   end

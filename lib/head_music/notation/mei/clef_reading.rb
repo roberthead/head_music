@@ -11,7 +11,7 @@ module HeadMusic::Notation::MEI
     # The clef a <staffDef> states, by a <clef> child or by attributes, or
     # nil where it states none.
     def staff_def_clef(staff_def, editorial, **where)
-      element = editorial.children_named(staff_def, "clef").first
+      element = editorial.first_named(staff_def, "clef")
       return clef(element, **where, element: element) if element
       return unless XmlReading.attribute(staff_def, "clef.shape", element: staff_def, **where)
 

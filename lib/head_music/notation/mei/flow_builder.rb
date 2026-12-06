@@ -23,8 +23,8 @@ module HeadMusic::Notation::MEI
     private
 
     def build
-      score_def = @source.editorial.children_named(@source.score, "scoreDef").first
-      staff_def = score_def ? nil : @source.editorial.children_named(@source.score, "staffDef").first
+      score_def = @source.editorial.first_named(@source.score, "scoreDef")
+      staff_def = score_def ? nil : @source.editorial.first_named(@source.score, "staffDef")
       groups = StaffGroups.new(score_def, @source.editorial, score: @source.score, staff_def: staff_def)
       opening = OpeningValues.new(score_def, groups, @source.editorial)
       identity = IdentityReader.new(@source, groups)

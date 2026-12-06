@@ -30,7 +30,7 @@ module HeadMusic::Notation::MEI
     module_function
 
     def key(element, editorial, **where)
-      key_sig = editorial.children_named(element, "keySig").first
+      key_sig = editorial.first_named(element, "keySig")
       fifths = signature(element, %w[keysig key.sig], **where)
       return Key.new(fifths, value(element, "key.mode", **where), value(element, "key.pname", **where)) if fifths
       key_sig && key_sig(key_sig, value(element, "key.mode", **where), **where)
@@ -43,7 +43,7 @@ module HeadMusic::Notation::MEI
     end
 
     def meter(element, editorial, **where)
-      meter_sig = editorial.children_named(element, "meterSig").first
+      meter_sig = editorial.first_named(element, "meterSig")
       attribute_meter(element, "meter.", **where) || (meter_sig && attribute_meter(meter_sig, "", **where))
     end
 

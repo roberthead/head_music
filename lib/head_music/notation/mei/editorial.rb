@@ -54,9 +54,14 @@ module HeadMusic::Notation::MEI
       children(element).select { |child| child.name == name }
     end
 
+    # Every child is read, so that each is marked as reached.
+    def first_named(element, name)
+      children_named(element, name).first
+    end
+
     # The text of an element's <label>, else its @label, or nil for none.
     def label(element)
-      label = children_named(element, "label").first
+      label = first_named(element, "label")
       text = label ? text(label) : XmlReading.attribute(element, "label", element: element)
       text unless text.to_s.empty?
     end
@@ -112,11 +117,7 @@ module HeadMusic::Notation::MEI
     end
 
     def element_children(element)
-      return [] unless element
-
-      result = []
-      element.each { |child| result << child if child.is_a?(REXML::Element) }
-      result
+      nodes(element).grep(REXML::Element)
     end
   end
 end

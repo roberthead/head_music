@@ -35,7 +35,7 @@ module HeadMusic::Notation::MEI
       @score = score
       @definitions = []
       @staff_defs = {}
-      group = score_def && editorial.children_named(score_def, "staffGrp").first
+      group = score_def && editorial.first_named(score_def, "staffGrp")
       collect(group, 1) if group
       add_part([staff_def], nil) if staff_def
       @parts = @definitions.each_with_index.map do |(numbers, staff_defs, part_group), index|

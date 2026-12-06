@@ -98,7 +98,7 @@ module HeadMusic::Notation::MEI
       end
       @meter = ScoreDefValues.meter(element, @editorial, **where) || @meter
       read_score_duration_default(element, where)
-      group = @editorial.children_named(element, "staffGrp").first
+      group = @editorial.first_named(element, "staffGrp")
       return unless group
 
       staff_defs = staff_defs_in(group, 1)
@@ -122,7 +122,7 @@ module HeadMusic::Notation::MEI
       read_staff_values(element, number, where)
       clef = ClefReading.staff_def_clef(element, @editorial, **where)
       @clefs[number] = clef if clef
-      instr_def = @editorial.children_named(element, "instrDef").first
+      instr_def = @editorial.first_named(element, "instrDef")
       instrument = instr_def && @identity.instrument_of(instr_def)
       @instruments[part.index] = instrument if instrument
     end

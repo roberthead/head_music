@@ -67,7 +67,7 @@ module HeadMusic::Notation::MEI
 
     def instrument(definition)
       definition.definers.each do |definer|
-        instr_def = @editorial.children_named(definer, "instrDef").first
+        instr_def = @editorial.first_named(definer, "instrDef")
         found = instr_def && instrument_of(instr_def)
         return found if found
       end
@@ -100,7 +100,7 @@ module HeadMusic::Notation::MEI
     end
 
     def work_element
-      work_list && @editorial.children_named(work_list, "work").first
+      work_list && @editorial.first_named(work_list, "work")
     end
 
     def head_title
@@ -143,7 +143,7 @@ module HeadMusic::Notation::MEI
 
       @editorial.children(element).flat_map do |child|
         case child.name
-        when "composer" then [@editorial.children_named(child, "persName").first || child]
+        when "composer" then [@editorial.first_named(child, "persName") || child]
         when "respStmt" then @editorial.children_named(child, "persName").select { |person| composer_role?(person) }
         when "persName" then composer_role?(child) ? [child] : []
         else []
@@ -164,7 +164,7 @@ module HeadMusic::Notation::MEI
 
     def sort_name(element)
       family, given = %w[famName foreName].map do |name|
-        part = @editorial.children_named(element, name).first
+        part = @editorial.first_named(element, name)
         part && present(@editorial.text(part))
       end
       "#{family}, #{given}" if family && given
@@ -181,8 +181,8 @@ module HeadMusic::Notation::MEI
     end
 
     def creation_year(element)
-      creation = @editorial.children_named(element, "creation").first
-      date = creation && @editorial.children_named(creation, "date").first
+      creation = @editorial.first_named(element, "creation")
+      date = creation && @editorial.first_named(creation, "date")
       return unless date
 
       AttributeValues.read(date, "isodate", element: date) || AttributeValues.parse("isodate", @editorial.text(date))
