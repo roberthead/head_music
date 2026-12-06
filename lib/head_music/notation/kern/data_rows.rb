@@ -11,16 +11,13 @@ module HeadMusic::Notation::Kern
 
     def in_bar(bar_number)
       events = kern_events(bar_number)
-      attacks = events.values.flatten.map { |event| Rational(event.offset) }.uniq.sort
-      offsets = RowOffsets.for(attacks, dynamic_offsets(bar_number), bars.length(bar_number))
       final = final_closes?(bar_number)
-      offsets = with_final_close_row(bar_number, attacks, offsets) if final
-      last = offsets.last
+      offsets = row_offsets(bar_number, events, final)
+      closing = offsets.last if final
       offsets.flat_map do |offset|
         at = events.transform_values { |voice_events| voice_events.find { |event| event.offset == offset } }
-        closing = final && offset == last
         main = columns.row do |column|
-          column.dynam ? dynamic_field(column, bar_number, offset, closing) : field(column, at.fetch(column.voice))
+          column.dynam ? dynamic_field(column, bar_number, offset, offset == closing) : field(column, at.fetch(column.voice))
         end
         [*grace_rows(at), main]
       end
@@ -47,12 +44,15 @@ module HeadMusic::Notation::Kern
     # ends on the final barline. A row that opens that same hairpin would
     # read as a hairpin to the next row with the close beside it, so the
     # close goes on one more null row after it.
-    def with_final_close_row(bar_number, attacks, offsets)
-      last = offsets.last
-      return offsets unless opens_final_hairpin?(bar_number, last)
-
+    def row_offsets(bar_number, events, final)
+      attacks = events.values.flatten.map { |event| Rational(event.offset) }.uniq.sort
+      dynamics = dynamic_offsets(bar_number)
       length = bars.length(bar_number)
-      RowOffsets.for(attacks, dynamic_offsets(bar_number) + [(last + length) / 2], length)
+      offsets = RowOffsets.for(attacks, dynamics, length)
+      last = offsets.last
+      return offsets unless final && opens_final_hairpin?(bar_number, last)
+
+      RowOffsets.for(attacks, dynamics + [(last + length) / 2], length)
     end
 
     def opens_final_hairpin?(bar_number, offset)
