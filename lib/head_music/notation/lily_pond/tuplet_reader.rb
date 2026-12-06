@@ -29,7 +29,7 @@ module HeadMusic::Notation::LilyPond
       token = cursor.advance
       if token.duration
         context.stream.tuplet_span = duration_reader.tuplet_span_fraction(token)
-      elsif cursor.peek&.type == :command && cursor.peek.lexeme == "default"
+      elsif cursor.peek&.is?(:command, "default")
         cursor.advance
         context.stream.tuplet_span = nil
       else

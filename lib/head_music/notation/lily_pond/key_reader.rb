@@ -32,8 +32,7 @@ module HeadMusic::Notation::LilyPond
     attr_reader :pitch_token, :mode_token
 
     def ensure_bare_pitch
-      return unless pitch_token.nil? || pitch_token.type != :note ||
-        pitch_token.octave_marks || pitch_token.duration || pitch_token.multiplier
+      return if pitch_token&.bare_note? && !pitch_token.octave_marks
 
       raise error("\\key expects a pitch and a mode", pitch_token || mode_token)
     end

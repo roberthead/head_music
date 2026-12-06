@@ -45,7 +45,7 @@ module HeadMusic::Notation::LilyPond
     end
 
     def member?
-      cursor.peek.type == :command && cursor.peek.lexeme == "new" && MEMBER_TYPES.include?(cursor.peek(1)&.lexeme)
+      cursor.peek.is?(:command, "new") && MEMBER_TYPES.include?(cursor.peek(1)&.lexeme)
     end
   end
 end

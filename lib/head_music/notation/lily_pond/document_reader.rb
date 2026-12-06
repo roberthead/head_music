@@ -88,7 +88,7 @@ module HeadMusic::Notation::LilyPond
     def read_score_item(context)
       token = cursor.peek
       return cursor.skip_block if token.type == :command && SCORE_SKIPPED_COMMANDS.include?(token.lexeme)
-      return read_header if token.type == :command && token.lexeme == "header"
+      return read_header if token.is?(:command, "header")
 
       read_top_level_music(context)
     end

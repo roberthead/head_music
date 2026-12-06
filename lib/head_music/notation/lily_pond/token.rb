@@ -22,5 +22,10 @@ module HeadMusic::Notation::LilyPond
     def is?(type, lexeme_pattern)
       self.type == type && lexeme_pattern === lexeme
     end
+
+    # A note that names a pitch alone, as a \transposition or \relative takes.
+    def bare_note?
+      type == :note && duration.nil? && multiplier.nil?
+    end
   end
 end

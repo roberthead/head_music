@@ -106,7 +106,7 @@ module HeadMusic::Notation::LilyPond
       return HeadMusic::Rudiment::Pitch.get(DEFAULT_RELATIVE_REFERENCE) unless cursor.peek&.type == :note
 
       token = cursor.advance
-      raise cursor.error("\\relative expects a pitch", token) if token.duration || token.multiplier
+      raise cursor.error("\\relative expects a pitch", token) unless token.bare_note?
 
       PitchReader.absolute.pitch(token)
     end

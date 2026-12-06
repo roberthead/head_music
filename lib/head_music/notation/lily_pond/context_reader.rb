@@ -127,7 +127,7 @@ module HeadMusic::Notation::LilyPond
     end
 
     def with_role
-      return unless cursor.peek&.type == :command && cursor.peek.lexeme == "with"
+      return unless cursor.peek&.is?(:command, "with")
 
       cursor.advance
       cursor.expect(:open_brace, "\\with expects a block")

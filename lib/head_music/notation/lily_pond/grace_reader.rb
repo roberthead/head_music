@@ -63,7 +63,7 @@ module HeadMusic::Notation::LilyPond
       when :bar_check then cursor.advance
       when :tuplet then raise cursor.unsupported("Tuplets inside grace music are not supported", token)
       else
-        return @transposition = setting_reader.read_transposition_step if token.type == :command && token.lexeme == "transposition"
+        return @transposition = setting_reader.read_transposition_step if token.is?(:command, "transposition")
 
         raise cursor.unexpected(token, %(Unexpected token "#{token.lexeme}" inside grace music))
       end

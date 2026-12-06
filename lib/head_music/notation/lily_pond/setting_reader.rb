@@ -33,9 +33,7 @@ module HeadMusic::Notation::LilyPond
     # reference alone.
     def read_transposition_step(command = cursor.advance)
       token = cursor.advance
-      unless token&.type == :note && token.duration.nil? && token.multiplier.nil?
-        raise cursor.error("\\transposition expects a pitch", token || command)
-      end
+      raise cursor.error("\\transposition expects a pitch", token || command) unless token&.bare_note?
 
       HeadMusic::Notation::ConcertTransposition::Step.sounding(PitchReader.absolute.pitch(token))
     end
