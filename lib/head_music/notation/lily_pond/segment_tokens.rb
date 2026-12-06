@@ -75,17 +75,16 @@ module HeadMusic::Notation::LilyPond
       voice_event = segment.voice_event
       bar_number = segment.bar_number
       from = segment.offset || HeadMusic::Notation::BarSplitter.onset_in_bar(voice_event)
-      own = starts?(segment) ? MarkWriter.token(voice_event) : ""
-      graces = starts?(segment) ? grace_token(voice_event) : ""
-      forced = starts?(segment)
       first = starts?(segment)
+      own = first ? MarkWriter.token(voice_event) : ""
+      graces = first ? grace_token(voice_event) : ""
       segment.rhythmic_duration!(RenderError).values.map do |link|
         to = from + HeadMusic::Notation::DottedDuration.sounding_fraction(link)
         own += "\\fermata" if fermata_in?(voice_event, bar_number, from, to, first)
-        word = graces + timed_marks.around(bar_number, from, to, "#{body(voice_event, forced)}#{DurationWriter.token(link)}", own, factor: link.tuplet_ratio&.factor || 1)
+        word = graces + timed_marks.around(bar_number, from, to, "#{body(voice_event, first)}#{DurationWriter.token(link)}", own, factor: link.tuplet_ratio&.factor || 1)
         from = to
         own = graces = ""
-        forced = first = false
+        first = false
         word
       end
     end

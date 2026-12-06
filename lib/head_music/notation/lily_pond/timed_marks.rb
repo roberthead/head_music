@@ -124,13 +124,13 @@ module HeadMusic::Notation::LilyPond
 
     # The commands written before the link that starts at the offset.
     def befores(bar_number, offset)
-      marks_in(bar_number).select { |mark| mark.before? && mark.offset == offset }.map { |mark| "#{mark.token} " }.join
+      marks_at(bar_number, offset).select(&:before?).map { |mark| "#{mark.token} " }.join
     end
 
     # What follows the link that starts at the offset: ends and levels, the
     # link's own marks, then starts.
     def attacks(bar_number, offset, own = "")
-      starts, others = marks_in(bar_number).select { |mark| !mark.before? && mark.offset == offset }.partition { |mark| mark.rank == START_RANK }
+      starts, others = marks_at(bar_number, offset).reject(&:before?).partition { |mark| mark.rank == START_RANK }
       "#{others.map(&:token).join}#{own}#{starts.map(&:token).join}"
     end
 
@@ -153,6 +153,10 @@ module HeadMusic::Notation::LilyPond
 
     def marks_in(bar_number)
       @marks_by_bar.fetch(bar_number, [])
+    end
+
+    def marks_at(bar_number, offset)
+      marks_in(bar_number).select { |mark| mark.offset == offset }
     end
   end
 end
