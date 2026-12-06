@@ -7,11 +7,10 @@ module HeadMusic::Notation::Kern
   # One player per part, even where two parts share a name: kern has no
   # way to say two spines are one chair.
   class PartRoster
-    Declaration = Data.define(:code, :name, :staves_by_number)
-
     def initialize(flow)
       @flow = flow
-      @declarations = {}
+      @plans = {}
+      @staves = {}
     end
 
     # Yields each of the plan's kern tracks with its part and staff.
@@ -21,21 +20,18 @@ module HeadMusic::Notation::Kern
         instrument: plan.code && InstrumentCodes.instrument(plan.code),
         staff_system: staff_system_for(plan)
       )
-      staves = part.staff_system.staves
-      @declarations[part] = Declaration.new(
-        code: plan.code, name: plan.name, staves_by_number: plan.staves.map(&:number).zip(staves).to_h
-      )
-      plan.staves.zip(staves).each do |staff_plan, staff|
-        staff_plan.tracks.each { |track| yield track, part, staff }
-      end
+      @plans[part] = plan
+      pairs = plan.staves.zip(part.staff_system.staves)
+      @staves[part] = pairs.to_h { |staff_plan, staff| [staff_plan.number, staff] }
+      pairs.each { |staff_plan, staff| staff_plan.tracks.each { |track| yield track, part, staff } }
     end
 
     def declared(part, kind)
-      @declarations.fetch(part).public_send(kind)
+      @plans.fetch(part).public_send(kind)
     end
 
     def staff(part, number)
-      declared(part, :staves_by_number)[number]
+      @staves.fetch(part)[number]
     end
 
     # A split adds its voice to the part when it happens, after any voice on
@@ -45,10 +41,10 @@ module HeadMusic::Notation::Kern
       first_bar = @flow.earliest_bar_number
       @flow.parts.each do |part|
         staves = part.staff_system_at(first_bar).staves
-        ordered = part.voices.each_with_index.sort_by do |voice, index|
+        ordered = part.voices.sort_by.with_index do |voice, index|
           [staves.index { |staff| staff.equal?(voice.staff_at(first_bar)) }, index]
         end
-        part.voices.replace(ordered.map(&:first))
+        part.voices.replace(ordered)
       end
     end
 
