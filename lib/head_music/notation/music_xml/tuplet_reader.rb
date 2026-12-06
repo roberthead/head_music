@@ -72,7 +72,7 @@ module HeadMusic::Notation::MusicXML
     end
 
     def unit(mark, link)
-      return HeadMusic::Rudiment::RhythmicValue.new(link.rhythmic_value.unit, dots: link.rhythmic_value.dots) unless mark.normal_type
+      return link.rhythmic_value.with_tuplet(nil) unless mark.normal_type
 
       unit_name = NoteReader::UNIT_NAMES_BY_TYPE[mark.normal_type]
       unit_name && HeadMusic::Rudiment::RhythmicValue.new(unit_name, dots: mark.normal_dots)

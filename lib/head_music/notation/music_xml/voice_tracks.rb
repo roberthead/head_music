@@ -94,8 +94,7 @@ module HeadMusic::Notation::MusicXML
     def grace_value(note)
       return HeadMusic::Rudiment::RhythmicValue.get(:eighth) unless note.type
 
-      written = NoteReader.written_value(note, **@where)
-      HeadMusic::Rudiment::RhythmicValue.new(written.unit, dots: written.dots)
+      NoteReader.written_value(note, **@where).with_tuplet(nil)
     end
 
     def add_ties(event, note)
