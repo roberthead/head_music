@@ -30,8 +30,7 @@ module HeadMusic::MIDI
     attr_reader :flow, :spans
 
     def self.bar_length(flow, bar_number)
-      meter = flow.meter_at(bar_number)
-      Rational(meter.top_number, meter.bottom_number)
+      BarLayout.length(flow.meter_at(bar_number))
     end
 
     def initialize(flow, played_bars = flow.performance_order)

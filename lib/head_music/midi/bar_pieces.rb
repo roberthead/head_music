@@ -16,24 +16,12 @@ module HeadMusic::MIDI
     # +from+ and +to+ are offsets into bar +bar_number+, and may run past it.
     def cut(flow, bar_number, from, to)
       pieces = []
-      return pieces unless to > from
-
-      length = PerformanceTimeline.bar_length(flow, bar_number)
-      while from >= length
-        from -= length
+      while to > from
+        length = PerformanceTimeline.bar_length(flow, bar_number)
+        pieces << Piece.new(bar_number, from, [to, length].min, pieces.any?, to > length) if from < length
+        from = [from - length, 0].max
         to -= length
         bar_number += 1
-        length = PerformanceTimeline.bar_length(flow, bar_number)
-      end
-      loop do
-        continues = to > length
-        pieces << Piece.new(bar_number, from, continues ? length : to, pieces.any?, continues)
-        break unless continues
-
-        to -= length
-        from = 0
-        bar_number += 1
-        length = PerformanceTimeline.bar_length(flow, bar_number)
       end
       pieces
     end
