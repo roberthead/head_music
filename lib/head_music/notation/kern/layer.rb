@@ -132,7 +132,7 @@ module HeadMusic::Notation::Kern
 
     def close_span(opening, to, mark)
       from, from_grace = opening
-      return unless from && (from_grace ? from <= to : from < to)
+      return unless from
 
       voice.add_span(SPAN_KINDS.fetch(mark[-1]), from: from, to: to, from_grace: from_grace)
     rescue ArgumentError
