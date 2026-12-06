@@ -57,10 +57,8 @@ module HeadMusic::MIDI
     # Each run of one meter needs as many bars as its ticks fill, or begin.
     def bar_count
       @bar_count ||= begin
-        changes = BarLayout.new(time_signatures, division: sequence.division, end_tick: end_tick).meter_changes
-        bars = changes.each_cons(2).sum { |(from, meter), (to, _following)| bars_between(from, to, meter) }
-        from, meter = changes.last
-        [bars + bars_between(from, Rational(end_tick, sequence.division * 4), meter), 1].max
+        changes = [*meters(end_tick).to_a, [time(end_tick)]]
+        [changes.each_cons(2).sum { |(from, meter), (to, _following)| bars_between(from, to, meter) }, 1].max
       end
     end
 
@@ -86,7 +84,15 @@ module HeadMusic::MIDI
     end
 
     def barline?(tick)
-      BarLayout.new(time_signatures, division: sequence.division, end_tick: tick).barline?(Rational(tick, sequence.division * 4))
+      meters(tick).barline?(time(tick))
+    end
+
+    def meters(end_tick)
+      MeterChanges.new(time_signatures, division: sequence.division, end_tick: end_tick)
+    end
+
+    def time(tick)
+      Rational(tick, sequence.division * 4)
     end
 
     def last_tick(track)
