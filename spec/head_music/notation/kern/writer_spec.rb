@@ -202,6 +202,13 @@ describe HeadMusic::Notation::Kern::Writer do
       expect(data(flow)).to eq ["28c\t.", "28d\t.", "28e\t.", "28f\tp", "28g\t.", "28a\t.", "28b\t.", "4cc\t."]
     end
 
+    it "writes a part's level at another part's rounded septuplet onset on that note's row" do
+      flow = HeadMusic::Content::Flow.new(meter: "2/4")
+      voice = TupletFixtures.fill(flow.add_voice, TupletFixtures.run("7:4", :sixteenth, %w[C4 D4 E4 F4 G4 A4 B4]) + [[:quarter, "C5"]])
+      flow.add_voice.tap { |lower| lower.place("1:1", :half, "C3") }.part.place_dynamic(voice.voice_events[3].position, :p)
+      expect(data(flow).map { |row| row.split("\t")[1] }).to eq %w[. . . p . . . .]
+    end
+
     it "writes a triplet quarter crossing the barline as tied triplet eighths" do
       flow = TupletFixtures.tuplet_crossing_barline
       expect(body(flow).first(8)).to eq ["=1-", "2.c", "6d", "[12e", "=2", "12e]", "6f", "2.g"]
