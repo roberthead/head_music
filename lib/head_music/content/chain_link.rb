@@ -28,13 +28,14 @@ HeadMusic::Content::ChainLink = Data.define(:voice_event, :rhythmic_value, :onse
   end
 
   # A voice event's own start and end are its rounded positions, which is
-  # where a group inside a run of a rounding ratio begins and ends.
+  # where a group inside a run of a rounding ratio begins and ends. A later
+  # link starts, or an earlier one ends, only where it lands on a subtick.
   def starts_at?(position)
-    first ? voice_event.position == position : lands_on?(onset, position)
+    (first || onset.denominator == 1) && start_position == position
   end
 
   def ends_at?(position)
-    last ? voice_event.next_position == position : lands_on?(finish, position)
+    (last || finish.denominator == 1) && end_position == position
   end
 
   def covers?(position)
@@ -56,10 +57,6 @@ HeadMusic::Content::ChainLink = Data.define(:voice_event, :rhythmic_value, :onse
   end
 
   private
-
-  def lands_on?(offset, position)
-    offset.denominator == 1 && offset_position(offset.to_i) == position
-  end
 
   def offset_position(subticks)
     voice_event.position.advance(subticks: subticks)
