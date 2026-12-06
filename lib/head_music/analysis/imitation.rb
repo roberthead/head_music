@@ -4,7 +4,6 @@ module HeadMusic::Analysis; end
 # A passage of the leader and the follower's later restatement of it. When
 # both are the same voice, the voice restates itself, as in a sequence.
 class HeadMusic::Analysis::Imitation
-  DIRECTIONS = {1 => :ascending, 0 => :none, -1 => :descending}.freeze
   INVERTIBLE = (2..7)
   INVERSION_SUM = 9
 
@@ -45,8 +44,7 @@ class HeadMusic::Analysis::Imitation
   end
 
   def transposition_direction
-    leader_note, follower_note = level_pair
-    DIRECTIONS.fetch(follower_note.pitch <=> leader_note.pitch)
+    HeadMusic::Analysis::MelodicInterval.new(*level_pair).direction
   end
 
   # The simple number of the level the follower answers at, counted upward:

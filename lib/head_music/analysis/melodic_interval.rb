@@ -3,10 +3,12 @@ module HeadMusic::Analysis; end
 
 # A melodic interval is the distance between two sequential pitches.
 class HeadMusic::Analysis::MelodicInterval
+  DIRECTIONS = {1 => :ascending, 0 => :none, -1 => :descending}.freeze
+
   attr_reader :first_pitch, :second_pitch
 
   def initialize(first, second)
-    @first_pitch, @second_pitch = extract_pitches(first, second)
+    @first_pitch, @second_pitch = [first, second].map { |note| note.respond_to?(:pitch) ? note.pitch : note }
   end
 
   def diatonic_interval
@@ -46,14 +48,7 @@ class HeadMusic::Analysis::MelodicInterval
   end
 
   def direction
-    @direction ||=
-      if first_pitch < second_pitch
-        :ascending
-      elsif first_pitch > second_pitch
-        :descending
-      else
-        :none
-      end
+    @direction ||= DIRECTIONS.fetch(second_pitch <=> first_pitch)
   end
 
   def spells_consonant_triad_with?(other_interval)
@@ -71,13 +66,5 @@ class HeadMusic::Analysis::MelodicInterval
 
   def respond_to_missing?(method_name, include_private = false)
     diatonic_interval.respond_to?(method_name, include_private) || super
-  end
-
-  private
-
-  def extract_pitches(first, second)
-    first_pitch = first.respond_to?(:pitch) ? first.pitch : first
-    second_pitch = second.respond_to?(:pitch) ? second.pitch : second
-    [first_pitch, second_pitch]
   end
 end
