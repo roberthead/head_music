@@ -13,8 +13,8 @@ module HeadMusic::Notation::LilyPond
     def read
       opener = cursor.advance
       notes = []
-      notes << note until cursor.peek.type == :close_chord
-      [readers.current.chord_pitches(notes), items.rhythmic_value(cursor.advance), opener.line]
+      closer = cursor.read_through(:close_chord) { notes << note }
+      [readers.current.chord_pitches(notes), items.rhythmic_value(closer), opener.line]
     end
 
     private

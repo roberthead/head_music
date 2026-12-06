@@ -84,10 +84,7 @@ module HeadMusic::Notation::LilyPond
     end
 
     def read_sequential(context)
-      nested(cursor.advance) do
-        read_item(context) until cursor.peek.type == :close_brace
-      end
-      cursor.advance
+      nested(cursor.advance) { cursor.read_through(:close_brace) { read_item(context) } }
     end
 
     def read_parallel(context)
@@ -96,10 +93,7 @@ module HeadMusic::Notation::LilyPond
       raise cursor.unsupported("Simultaneous music inside \\relative is not supported", token) if relative?
 
       context.preceding_staff = nil
-      nested(token) do
-        contexts.read_parallel_item(context) until cursor.peek.type == :close_parallel
-      end
-      cursor.advance
+      nested(token) { cursor.read_through(:close_parallel) { contexts.read_parallel_item(context) } }
     end
 
     def relative_reference

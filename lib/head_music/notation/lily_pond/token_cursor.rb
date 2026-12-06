@@ -37,6 +37,13 @@ module HeadMusic::Notation::LilyPond
       raise(unsupported ? unsupported(message, at) : error(message, at))
     end
 
+    # Yields until the closer of the type given, then consumes and answers
+    # it. The delimiters are balanced before any reading, so it is there.
+    def read_through(closer)
+      yield until peek.type == closer
+      advance
+    end
+
     # Consumes a command and the balanced block that follows it.
     def skip_block
       advance

@@ -81,8 +81,7 @@ module HeadMusic::Notation::LilyPond
     def read_score(context)
       cursor.advance
       cursor.expect(:open_brace, "\\score expects a block")
-      read_score_item(context) until cursor.peek.type == :close_brace
-      cursor.advance
+      cursor.read_through(:close_brace) { read_score_item(context) }
     end
 
     def read_score_item(context)

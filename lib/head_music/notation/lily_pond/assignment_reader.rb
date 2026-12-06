@@ -13,7 +13,7 @@ module HeadMusic::Notation::LilyPond
     end
 
     def read
-      until cursor.peek.type == :close_brace
+      cursor.read_through(:close_brace) do
         name = cursor.expect(:word, message, unsupported: true)
         cursor.expect(:equals, message, unsupported: true)
         if fields.include?(name.lexeme)
@@ -22,7 +22,6 @@ module HeadMusic::Notation::LilyPond
           skip_value(name)
         end
       end
-      cursor.advance
     end
 
     private

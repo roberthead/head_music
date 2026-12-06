@@ -34,14 +34,13 @@ module HeadMusic::Notation::LilyPond
       opener = cursor.expect(:open_parallel, %(\\new #{type.lexeme} expects its staves inside << >>), unsupported: true)
       raise cursor.unsupported("Simultaneous music inside \\relative is not supported", opener) if music.relative?
 
-      until cursor.peek.type == :close_parallel
+      cursor.read_through(:close_parallel) do
         unless member?
           raise cursor.unsupported(%(Only \\new Staff and \\new Dynamics contexts are supported inside \\new #{type.lexeme}), cursor.peek)
         end
 
         contexts.read_new(group_context)
       end
-      cursor.advance
     end
 
     def member?

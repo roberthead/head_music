@@ -49,8 +49,7 @@ module HeadMusic::Notation::LilyPond
 
     def read_braces
       cursor.advance
-      read_item until cursor.peek.type == :close_brace
-      cursor.advance
+      cursor.read_through(:close_brace) { read_item }
     end
 
     def read_item
