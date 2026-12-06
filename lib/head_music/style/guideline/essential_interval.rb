@@ -29,7 +29,7 @@ class HeadMusic::Style::Guideline
 
     def initialize(reader)
       @reader = reader
-      @phrases = {}
+      @phrases = HeadMusic::Style::Guideline::Phrases.by_voice
     end
 
     def essential?(notes, position)
@@ -76,7 +76,7 @@ class HeadMusic::Style::Guideline
     # A note struck again is reached as its first sounding was and left as its
     # last is. A missing neighbor is not a step.
     def leapt_to_and_from?(note)
-      phrases = @phrases[note.voice] ||= HeadMusic::Style::Guideline::Phrases.new(note.voice.notes)
+      phrases = @phrases[note.voice]
       [:preceding, :following].none? do |side|
         neighbor = phrases.public_send(side, note)
         neighbor = phrases.public_send(side, neighbor) while neighbor && neighbor.pitch == note.pitch

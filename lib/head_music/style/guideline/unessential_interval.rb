@@ -13,7 +13,7 @@ class HeadMusic::Style::Guideline
   class UnessentialInterval
     def initialize(reader)
       @reader = reader
-      @phrases = {}
+      @phrases = HeadMusic::Style::Guideline::Phrases.by_voice
     end
 
     def unessential?(interval)
@@ -33,7 +33,7 @@ class HeadMusic::Style::Guideline
     def member?(chord, note) = chord.pitch_class_numbers.include?(note.pitch.pitch_class.to_i)
 
     def left_by_step?(note)
-      phrases = @phrases[note.voice] ||= HeadMusic::Style::Guideline::Phrases.new(note.voice.notes)
+      phrases = @phrases[note.voice]
       following = phrases.following(note)
       following && HeadMusic::Analysis::MelodicInterval.new(note, following).step?
     end

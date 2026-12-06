@@ -5,6 +5,11 @@ class HeadMusic::Style::Guideline
   # note's neighbors are those of its phrase, so nothing read through this
   # reaches across a rest.
   class Phrases
+    # The phrases of each voice asked for, read once.
+    def self.by_voice
+      Hash.new { |phrases, voice| phrases[voice] = new(voice.notes) }.compare_by_identity
+    end
+
     def initialize(notes)
       @places = {}.compare_by_identity
       notes.slice_when { |earlier, later| earlier.next_position < later.position }.each do |phrase|

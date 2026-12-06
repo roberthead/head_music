@@ -71,17 +71,12 @@ class HeadMusic::Style::Guidelines::AvoidDoubledLeadingTone < HeadMusic::Style::
   end
 
   def direction_through(note)
-    phrases = phrases_for(note.voice)
+    phrases = phrases_of(note.voice)
     steps = [[phrases.preceding(note), note], [note, phrases.following(note)]].map do |pair|
       HeadMusic::Analysis::MelodicInterval.new(*pair) if pair.all?
     end
     return unless steps.all? { |interval| interval&.step? }
 
     steps.map(&:direction).uniq.then { |ways| ways.first if ways.length == 1 }
-  end
-
-  def phrases_for(line)
-    @phrases ||= {}
-    @phrases[line] ||= HeadMusic::Style::Guideline::Phrases.new(line.notes)
   end
 end

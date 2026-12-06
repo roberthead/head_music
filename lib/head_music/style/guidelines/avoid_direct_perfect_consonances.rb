@@ -87,9 +87,4 @@ class HeadMusic::Style::Guidelines::AvoidDirectPerfectConsonances < HeadMusic::S
   def interval_between(sounding)
     HeadMusic::Analysis::DiatonicInterval.new(*sounding.map(&:pitch).sort)
   end
-
-  def phrases_of(line)
-    @phrases ||= {}
-    @phrases[line] ||= HeadMusic::Style::Guideline::Phrases.new(line.notes)
-  end
 end

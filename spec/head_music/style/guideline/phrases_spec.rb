@@ -6,6 +6,14 @@ describe HeadMusic::Style::Guideline::Phrases do
   let(:flow) { HeadMusic::Notation::ABC.parse("X:1\nM:4/4\nL:1/4\nK:C\nc d z e|f g a2|]\n") }
   let(:notes) { flow.voices.first.notes }
 
+  it "reads each voice's phrases once when asked by voice" do
+    by_voice = described_class.by_voice
+    voice = flow.voices.first
+    read = by_voice[voice]
+    expect(read.following(notes[0])).to be notes[1]
+    expect(by_voice.fetch(voice)).to be read
+  end
+
   it "cuts the line at a rest" do
     expect(phrases.phrase_of(notes[1])).to eq notes[0, 2]
     expect(phrases.phrase_of(notes[2])).to eq notes[2..]

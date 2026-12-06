@@ -136,19 +136,14 @@ class HeadMusic::Style::Guidelines::EighteenthCenturyDissonanceTreatment < HeadM
   end
 
   def phrase_of(note)
-    phrases_for(note).phrase_of(note)
+    phrases_of(note.voice).phrase_of(note)
   end
 
   def preceding(note)
-    phrases_for(note).preceding(note)
+    phrases_of(note.voice).preceding(note)
   end
 
   def following(note)
-    phrases_for(note).following(note)
-  end
-
-  def phrases_for(note)
-    @phrases ||= {}
-    @phrases[note.voice] ||= HeadMusic::Style::Guideline::Phrases.new(note.voice.notes)
+    phrases_of(note.voice).following(note)
   end
 end

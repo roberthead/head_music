@@ -105,6 +105,10 @@ class HeadMusic::Style::Guideline
 
   attr_reader :options
 
+  def phrases_of(line)
+    (@phrases_by_voice ||= HeadMusic::Style::Guideline::Phrases.by_voice)[line]
+  end
+
   # Marks may be one, many, or nil depending on the guideline.
   def flattened_marks
     [marks].flatten.compact
