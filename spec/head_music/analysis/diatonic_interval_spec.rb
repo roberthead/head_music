@@ -29,6 +29,10 @@ I18n.describe HeadMusic::Analysis::DiatonicInterval do
     specify { expect(described_class.new(c_sharp_4, c_5).name).to eq dim8.name }
     specify { expect(described_class.new(c_4, c_5).name).to eq perf8.name }
     specify { expect(described_class.new(c_flat_4, c_5).name).to eq aug8.name }
+
+    it "names an enharmonic unison the same whichever pitch comes first" do
+      expect([described_class.new("C4", "B#3").name, described_class.new("B#3", "C4").name]).to eq ["diminished second"] * 2
+    end
   end
 
   describe "an interval altered more than once" do

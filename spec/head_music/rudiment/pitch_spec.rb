@@ -86,6 +86,18 @@ describe HeadMusic::Rudiment::Pitch do
 
     it { is_expected.not_to be_enharmonic(described_class.get("C7")) }
     it { is_expected.not_to be_enharmonic(described_class.get("G#4")) }
+
+    context "with an enharmonic unison" do
+      it "orders by letter, so the lower letter sorts first" do
+        expect(pitch).to be < described_class.get("Ab3")
+        expect(described_class.get("B#3")).to be < described_class.get("C4")
+        expect(described_class.get("Cb4")).to be > described_class.get("B3")
+      end
+
+      it "still compares a pitch as equal to itself" do
+        expect(pitch <=> described_class.get("G#3")).to eq 0
+      end
+    end
   end
 
   describe "construction from a string" do

@@ -84,6 +84,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A chord whose bass is doubled at the octave is recognized as the triad or seventh chord it is, in its own inversion.
 - Asking a pitch collection for its scale degrees no longer stops it reading as a triad or tertian chord.
 - A rhythmic unit named in British terms, such as a quaver, now reports its flags.
+- An interval between enharmonic pitches, such as B♯3 and C4, is named the same whichever pitch is given first.
 
 ## [24.0.0] - 2026-11-16
 
