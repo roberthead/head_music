@@ -22,6 +22,19 @@ describe HeadMusic::Analysis::PitchCollection do
 
     its(:size) { is_expected.to eq 4 }
     its(:pitch_class_set_size) { is_expected.to eq 3 }
+    its(:reduction) { is_expected.to eq described_class.new(%w[D5 F#5 A5]) }
+
+    it { is_expected.to be_major_triad }
+    it { is_expected.to be_root_position_triad }
+    it { is_expected.not_to be_first_inversion_triad }
+  end
+
+  context "given a first inversion triad with its bass doubled" do
+    subject(:set) { described_class.new(%w[E3 G3 C4 E4]) }
+
+    it { is_expected.to be_major_triad }
+    it { is_expected.to be_first_inversion_triad }
+    its("sonority.inversion") { is_expected.to eq 1 }
   end
 
   context "given duplicate pitches" do

@@ -133,7 +133,10 @@ class HeadMusic::Analysis::PitchCollection
     pitches.map { |pitch| folded_into_reduction(pitch) }.sort
   end
 
+  # A doubling of the bass is the bass, or the reduction would span an octave.
   def folded_into_reduction(pitch)
+    return bass_pitch if pitch.spelling == bass_pitch.spelling
+
     ceiling = bass_pitch + 12
     pitch = HeadMusic::Rudiment::Pitch.fetch_or_create(pitch.spelling, pitch.register - 1) while pitch > ceiling
     pitch
