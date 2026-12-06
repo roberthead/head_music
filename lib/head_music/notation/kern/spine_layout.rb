@@ -32,10 +32,6 @@ module HeadMusic::Notation::Kern
         kind == :lyric
       end
 
-      def dynam?
-        kind == :dynam
-      end
-
       def sprout
         self.class.new(exclusive, origin)
       end
