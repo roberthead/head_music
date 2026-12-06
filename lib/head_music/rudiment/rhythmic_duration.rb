@@ -4,17 +4,11 @@ module HeadMusic::Rudiment; end
 # A rhythmic duration is how long a note or rest lasts, written as one
 # rhythmic value or as several tied together.
 class HeadMusic::Rudiment::RhythmicDuration
-  include HeadMusic::Rudiment::DurationComparison
+  include HeadMusic::Rudiment::WrittenDuration
 
   RhythmicValue = HeadMusic::Rudiment::RhythmicValue
 
   attr_reader :values, :fraction
-
-  # With a tuplet ratio, every value carries it.
-  def self.get(identifier, tuplet: nil)
-    duration = from_identifier(identifier)
-    tuplet ? duration&.with_tuplet(tuplet) : duration
-  end
 
   def self.from_identifier(identifier)
     case identifier
@@ -50,24 +44,6 @@ class HeadMusic::Rudiment::RhythmicDuration
     values.first if values.length == 1
   end
 
-  # Rational, since a ratio such as 7:4 does not land on whole subticks.
-  def exact_subticks
-    fraction * HeadMusic::Rudiment::Rhythm::SUBTICKS_PER_WHOLE
-  end
-
-  # Rounded half up, once over the whole duration rather than once per value.
-  def subticks
-    exact_subticks.round
-  end
-
-  def ticks
-    (fraction * HeadMusic::Rudiment::Rhythm::PPQN * 4).to_f
-  end
-
-  def total_value
-    fraction.to_f
-  end
-
   def tuplet?
     values.any?(&:tuplet_ratio)
   end
@@ -94,21 +70,4 @@ class HeadMusic::Rudiment::RhythmicDuration
   end
 
   alias_method :to_s, :name
-
-  def ==(other)
-    case other
-    when HeadMusic::Rudiment::RhythmicDuration, String, Symbol
-      to_s == other.to_s
-    else
-      false
-    end
-  end
-
-  def eql?(other)
-    other.is_a?(self.class) && self == other
-  end
-
-  def hash
-    to_s.hash
-  end
 end

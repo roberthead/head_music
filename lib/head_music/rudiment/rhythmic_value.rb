@@ -5,7 +5,7 @@ module HeadMusic::Rudiment; end
 # dots, and an optional tuplet ratio. Values tied together make a
 # RhythmicDuration.
 class HeadMusic::Rudiment::RhythmicValue
-  include HeadMusic::Rudiment::DurationComparison
+  include HeadMusic::Rudiment::WrittenDuration
 
   RhythmicUnit = HeadMusic::Rudiment::RhythmicUnit
 
@@ -23,11 +23,6 @@ class HeadMusic::Rudiment::RhythmicValue
 
   delegate :name, to: :unit, prefix: true
   delegate :to_s, to: :name
-
-  def self.get(identifier, tuplet: nil)
-    value = from_identifier(identifier)
-    tuplet ? value&.with_tuplet(tuplet) : value
-  end
 
   def self.from_identifier(identifier)
     case identifier
@@ -72,16 +67,6 @@ class HeadMusic::Rudiment::RhythmicValue
     tuplet_ratio ? written_fraction * tuplet_ratio.factor : written_fraction
   end
 
-  # Rational, since a ratio such as 7:4 does not land on whole subticks.
-  def exact_subticks
-    fraction * HeadMusic::Rudiment::Rhythm::SUBTICKS_PER_WHOLE
-  end
-
-  # Rounded half up.
-  def subticks
-    exact_subticks.round
-  end
-
   def tuplet?
     !tuplet_ratio.nil?
   end
@@ -91,16 +76,8 @@ class HeadMusic::Rudiment::RhythmicValue
     self.class.new(unit, dots: dots, tuplet: tuplet)
   end
 
-  def total_value
-    fraction.to_f
-  end
-
   def multiplier
     (0..dots).reduce(0) { |sum, i| sum + 0.5**i }
-  end
-
-  def ticks
-    (fraction * HeadMusic::Rudiment::Rhythm::PPQN * 4).to_f
   end
 
   def per_whole
@@ -120,23 +97,6 @@ class HeadMusic::Rudiment::RhythmicValue
 
   def name
     [tuplet_ratio&.name, name_modifier_prefix, unit_name].compact.join(" ")
-  end
-
-  def ==(other)
-    case other
-    when HeadMusic::Rudiment::RhythmicValue, String, Symbol
-      to_s == other.to_s
-    else
-      false
-    end
-  end
-
-  def eql?(other)
-    other.is_a?(self.class) && self == other
-  end
-
-  def hash
-    to_s.hash
   end
 
   def to_s
