@@ -54,6 +54,10 @@ class HeadMusic::Style::Guideline
       [first, second].all? && HeadMusic::Analysis::MelodicInterval.new(first, second).step?
     end
 
+    def step_down?(first, second)
+      step_between?(first, second) && second.pitch < first.pitch
+    end
+
     def tonic_pitch
       @tonic_pitch ||= HeadMusic::Rudiment::Pitch.get(tonic_spelling)
     end

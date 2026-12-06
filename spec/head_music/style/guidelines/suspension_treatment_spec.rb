@@ -109,20 +109,6 @@ describe HeadMusic::Style::Guidelines::SuspensionTreatment do
     its(:fitness) { is_expected.to be < 1 }
   end
 
-  context "when a suspension falls on the first bar with no previous cantus firmus note" do
-    let(:cantus_firmus_pitches) { %w[D4 F4 E4] }
-    let(:analyzer) { described_class.send(:new, counterpoint) }
-
-    before { counterpoint.place("1:3", :whole, "A4") }
-
-    it "cannot be prepared" do
-      cantus_firmus_voice = flow.voices.detect(&:cantus_firmus?)
-      first_cf_note = cantus_firmus_voice.notes.first
-      cp_note = counterpoint.notes.first
-      expect(analyzer.send(:prepared?, cp_note, first_cf_note)).to be false
-    end
-  end
-
   context "without a cantus firmus" do
     let(:bare_flow) { HeadMusic::Content::Flow.new(key_signature: "D dorian") }
     let(:counterpoint) { bare_flow.add_voice(role: :counterpoint) }

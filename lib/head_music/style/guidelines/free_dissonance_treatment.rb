@@ -46,8 +46,7 @@ class HeadMusic::Style::Guidelines::FreeDissonanceTreatment < HeadMusic::Style::
   def preparation(note, position)
     return note if note.position < position
 
-    line = note.voice.notes
-    line[line.index(note) - 1]
+    note.voice.note_preceding(position)
   end
 
   # The first note a step below, consonant with the other voice, by the second
@@ -58,8 +57,7 @@ class HeadMusic::Style::Guidelines::FreeDissonanceTreatment < HeadMusic::Style::
   end
 
   def resolves?(suspension, later)
-    melodic = HeadMusic::Analysis::MelodicInterval.new(suspension, later)
-    melodic.step? && melodic.descending? && consonant_note?(later)
+    step_down?(suspension, later) && consonant_note?(later)
   end
 
   # A dissonant half note may only pass, and only a quarter note may be the

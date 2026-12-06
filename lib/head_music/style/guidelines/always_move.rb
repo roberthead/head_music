@@ -30,8 +30,7 @@ class HeadMusic::Style::Guidelines::AlwaysMove < HeadMusic::Style::Guideline
     return false unless suspension
     return false unless suspension.position < downbeat_of(bar_number) || restruck_suspension?(suspension)
 
-    interval = HeadMusic::Analysis::MelodicInterval.new(suspension, anticipation)
-    interval.step? && interval.descending?
+    step_down?(suspension, anticipation)
   end
 
   def restruck_suspension?(note)

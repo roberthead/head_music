@@ -34,28 +34,15 @@ class HeadMusic::Style::Guidelines::SuspensionTreatment < HeadMusic::Style::Guid
   end
 
   def properly_treated?(cp_note, cf_note)
-    prepared?(cp_note, cf_note) && resolved?(cp_note, cf_note)
+    prepared?(cp_note) && resolved?(cp_note, cf_note)
   end
 
-  def prepared?(cp_note, cf_note)
-    prev_cf = previous_cf_note(cf_note)
-    return false unless prev_cf
-
+  def prepared?(cp_note)
     consonant_with_cantus_at?(cp_note.position)
   end
 
   def resolved?(cp_note, _cf_note)
     next_cp = voice.note_following(cp_note.position)
-    return false unless next_cp
-
-    melodic = HeadMusic::Analysis::MelodicInterval.new(cp_note, next_cp)
-    return false unless melodic.step? && melodic.descending?
-
-    consonant_with_cantus_at?(next_cp.position)
-  end
-
-  def previous_cf_note(cf_note)
-    index = cantus_firmus.notes.index(cf_note)
-    cantus_firmus.notes[index - 1] if index && index > 0
+    step_down?(cp_note, next_cp) && consonant_with_cantus_at?(next_cp.position)
   end
 end

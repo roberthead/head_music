@@ -13,11 +13,7 @@ class HeadMusic::Style::Guidelines::EmbellishedSuspensionTreatment < HeadMusic::
     position = resolution_position(cf_note)
     return super unless position
 
-    resolution = voice.note_at(position)
-    return false unless resolution
-
-    melodic = HeadMusic::Analysis::MelodicInterval.new(cp_note, resolution)
-    melodic.step? && melodic.descending? && consonant_with_cantus_at?(position)
+    step_down?(cp_note, voice.note_at(position)) && consonant_with_cantus_at?(position)
   end
 
   # The slot presupposes a suspension over a downbeat that lasts to the bar's

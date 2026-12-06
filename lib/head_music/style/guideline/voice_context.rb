@@ -62,12 +62,8 @@ class HeadMusic::Style::Guideline
     # A suspension's shape without the tie: the pitch struck again on a beat
     # stronger than the one it was first attacked on.
     def restruck_on_stronger_beat?(note)
-      line = note.voice.notes
-      index = line.index(note)
-      return false unless index&.positive?
-
-      previous = line[index - 1]
-      previous.pitch == note.pitch && previous.next_position == note.position &&
+      previous = note.voice.note_preceding(note.position)
+      !previous.nil? && previous.pitch == note.pitch && previous.next_position == note.position &&
         previous.position.strength < note.position.strength
     end
 
