@@ -35,11 +35,10 @@ module HeadMusic::Notation::Kern
     # File.read tags those UTF-8 anyway; the invalid bytes must not escape
     # as an Encoding error from some later string operation.
     def normalized_lines
-      text = @kern_string.to_s
-      text = text.dup.force_encoding(Encoding::UTF_8) unless text.encoding == Encoding::UTF_8
+      text = @kern_string.to_s.dup.force_encoding(Encoding::UTF_8)
       raise ParseError.new("kern input is not valid UTF-8", line_number: invalid_line(text)) unless text.valid_encoding?
 
-      text.delete_prefix("﻿").split("\n").each_with_index.map { |line, index| [line.delete_suffix("\r"), index + 1] }
+      text.delete_prefix("﻿").split("\n").each.with_index(1).map { |line, number| [line.delete_suffix("\r"), number] }
     end
 
     def invalid_line(text)
