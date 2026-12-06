@@ -23,13 +23,14 @@ class HeadMusic::Analysis::SequenceFinder
     # Statement indexes, each moving with the statement after it.
     def longest_run
       moving = windows.each_cons(2).map { |window, later| moves_with?(window, later) }
-      runs = moving.each_index.slice_when { |index, following| !(moving[index] && moving[following]) }
-      runs.select { |run| moving[run.first] }.max_by { |run| [run.length, -run.first] }
+      runs = moving.each_index.select { |index| moving[index] }.slice_when { |index, following| following != index + 1 }
+      runs.max_by { |run| [run.length, -run.first] }
     end
 
     def windows
       @statements.map do |statement|
-        @line.notes.select { |note| note.onset >= statement.onset && note.onset < statement.onset + @period }
+        span = statement.onset...(statement.onset + @period)
+        @line.notes.select { |note| span.cover?(note.onset) }
       end
     end
 
