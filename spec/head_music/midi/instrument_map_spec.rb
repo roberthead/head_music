@@ -68,6 +68,10 @@ describe HeadMusic::MIDI::InstrumentMap do
       it "ignores a hint that names no instrument" do
         expect(described_class.instrument(57, hint: "Track 1").name_key).to eq :trumpet
       end
+
+      it "takes the first of several hints that has the program" do
+        expect(described_class.instrument(53, hint: ["Violin", "Track 1", "Alto", "Soprano"]).name_key).to eq :alto_voice
+      end
     end
   end
 

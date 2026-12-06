@@ -36,9 +36,10 @@ module HeadMusic::MIDI
     }.freeze
 
     # +program+ is 1-based. Nil when no catalog instrument has the program.
+    # The first hinted instrument with the program wins.
     def instrument(program, hint: nil)
-      hinted = HeadMusic::Instruments::Instrument.get(hint) if hint
-      return hinted if hinted && hinted.gm_program == program
+      hinted = hinted(hint).find { |instrument| instrument.gm_program == program }
+      return hinted if hinted
 
       pinned = PINNED_PROGRAMS[program]
       return HeadMusic::Instruments::Instrument.get(pinned) if pinned
@@ -49,8 +50,8 @@ module HeadMusic::MIDI
 
     # The generic unpitched sound when no catalog instrument has the key.
     def sound(key, hint: nil)
-      hinted = HeadMusic::Instruments::Instrument.get(hint) if hint
-      return HeadMusic::Rudiment::UnpitchedSound.new(hinted) if hinted && hinted.gm_percussion_key == key
+      hinted = hinted(hint).find { |instrument| instrument.gm_percussion_key == key }
+      return HeadMusic::Rudiment::UnpitchedSound.new(hinted) if hinted
 
       pinned = PINNED_PERCUSSION_KEYS[key]
       return HeadMusic::Rudiment::UnpitchedSound.get(pinned) if pinned
@@ -59,6 +60,11 @@ module HeadMusic::MIDI
       return HeadMusic::Rudiment::UnpitchedSound.new(candidates.first) if candidates.one?
 
       HeadMusic::Rudiment::UnpitchedSound.generic
+    end
+
+    # +hint+ is a name or a list of names.
+    def hinted(hint)
+      Array(hint).filter_map { |name| HeadMusic::Instruments::Instrument.get(name) }
     end
 
     def instruments_by_program

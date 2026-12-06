@@ -77,10 +77,7 @@ module HeadMusic::MIDI
       end
 
       def instrument_for(program)
-        return unless program
-
-        matching = names.find { |name| HeadMusic::Instruments::Instrument.get(name)&.gm_program == program }
-        InstrumentMap.instrument(program, hint: matching || names.first)
+        InstrumentMap.instrument(program, hint: names) if program
       end
 
       # A part of rests takes its first program; any other, the program in

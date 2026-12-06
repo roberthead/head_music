@@ -64,7 +64,7 @@ describe HeadMusic::MIDI::Parser do
 
       it "asks the instrument map for the program in force, hinted by the track name" do
         flow
-        expect(HeadMusic::MIDI::InstrumentMap).to have_received(:instrument).with(41, hint: "Violin")
+        expect(HeadMusic::MIDI::InstrumentMap).to have_received(:instrument).with(41, hint: ["Violin"])
       end
 
       it "gives the lyric attacher each lyric's track, snapped time, and text, and each part's note events by onset" do
