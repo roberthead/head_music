@@ -28,17 +28,7 @@ class HeadMusic::Instruments::AlternateTuning
     # @param name [String, Symbol] The tuning name (e.g., "drop_d")
     # @return [AlternateTuning, nil]
     def get(instrument, name)
-      instrument_key = normalize_instrument_key(instrument)
-      name_key = name.to_s
-
-      data = TUNINGS.dig(instrument_key, name_key)
-      return nil unless data
-
-      new(
-        instrument_key: instrument_key,
-        name_key: name_key,
-        semitones: data["semitones"] || []
-      )
+      for_instrument(instrument).detect { |tuning| tuning.name_key.to_s == name.to_s }
     end
 
     # Get all alternate tunings for an instrument
@@ -46,14 +36,8 @@ class HeadMusic::Instruments::AlternateTuning
     # @return [Array<AlternateTuning>]
     def for_instrument(instrument)
       instrument_key = normalize_instrument_key(instrument)
-      return [] unless TUNINGS.key?(instrument_key)
-
-      TUNINGS[instrument_key].map do |name_key, data|
-        new(
-          instrument_key: instrument_key,
-          name_key: name_key,
-          semitones: data["semitones"] || []
-        )
+      TUNINGS.fetch(instrument_key, {}).map do |name_key, data|
+        new(instrument_key: instrument_key, name_key: name_key, semitones: data["semitones"])
       end
     end
 

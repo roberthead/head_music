@@ -24,12 +24,8 @@ class HeadMusic::Instruments::Stringing
     # @return [Stringing, nil]
     def for_instrument(instrument)
       instrument_key = normalize_instrument_key(instrument)
-      return nil unless instrument_key
-
-      data = find_stringing_data(instrument_key, instrument)
-      return nil unless data
-
-      new(instrument_key: instrument_key, courses_data: data["courses"])
+      data = STRINGINGS[instrument_key] || parent_stringing_data(instrument)
+      new(instrument_key: instrument_key, courses_data: data["courses"]) if data
     end
 
     private
@@ -43,17 +39,9 @@ class HeadMusic::Instruments::Stringing
       end
     end
 
-    def find_stringing_data(instrument_key, instrument)
-      # Direct match
-      return STRINGINGS[instrument_key] if STRINGINGS.key?(instrument_key)
-
-      # Try parent instrument if this is an Instrument object
-      if instrument.is_a?(HeadMusic::Instruments::Instrument) && instrument.parent
-        parent_key = instrument.parent.name_key.to_s
-        return STRINGINGS[parent_key] if STRINGINGS.key?(parent_key)
-      end
-
-      nil
+    def parent_stringing_data(instrument)
+      parent = instrument.parent if instrument.is_a?(HeadMusic::Instruments::Instrument)
+      STRINGINGS[parent.name_key.to_s] if parent
     end
   end
 
