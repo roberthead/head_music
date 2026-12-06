@@ -47,20 +47,19 @@ class HeadMusic::Content::Layout
     end
 
     def written_voice_event(voice_event_hash, part)
-      sounds = voice_event_hash["sounds"]
-      return voice_event_hash if sounds.empty?
+      return voice_event_hash if voice_event_hash["sounds"].empty?
 
       transposition = HeadMusic::Content::Layout::Transposition.for(part.instrument_at(bar_number_of(voice_event_hash)))
       return voice_event_hash if transposition.identity?
 
-      written = voice_event_hash.merge("sounds" => sounds.map { |sound| transposition.written_sound(sound) })
-      return written unless voice_event_hash["grace_notes"]
-
-      written.merge("grace_notes" => voice_event_hash["grace_notes"].map { |grace_hash| written_grace_note(grace_hash, transposition) })
+      written = written_sounds(voice_event_hash, transposition)
+      grace_notes = voice_event_hash["grace_notes"]
+      grace_notes ? written.merge("grace_notes" => grace_notes.map { |grace_hash| written_sounds(grace_hash, transposition) }) : written
     end
 
-    def written_grace_note(grace_hash, transposition)
-      grace_hash.merge("sounds" => grace_hash["sounds"].map { |sound| transposition.written_sound(sound) })
+    # A voice event's sounds, or a grace note's, as written.
+    def written_sounds(hash, transposition)
+      hash.merge("sounds" => hash["sounds"].map { |sound| transposition.written_sound(sound) })
     end
 
     # A position serializes as "bar:count:tick:subtick".
