@@ -46,7 +46,7 @@ jobs:
     # The action publishes full version tags only, no v2 alias, so it is
     # pinned to a release.
     - name: Configure RubyGems credentials
-      uses: rubygems/configure-rubygems-credentials@v2.1.0
+      uses: rubygems/configure-rubygems-credentials@v2.2.0
 
     - name: Publish to RubyGems
       run: gem push *.gem
