@@ -17,12 +17,10 @@ module HeadMusic::Instruments::CatalogLookup
   end
 
   def key_for_name(name)
-    catalog.each do |key, _data|
-      I18n.config.available_locales.each do |locale|
-        translation = I18n.t("head_music.instruments.#{key}", locale: locale)
-        return key if translation.downcase == name.downcase
+    catalog.each_key.detect do |key|
+      HeadMusic::Named.translations([key], scope: "head_music.instruments").any? do |translation|
+        translation.downcase == name.downcase
       end
     end
-    nil
   end
 end

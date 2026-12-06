@@ -27,6 +27,14 @@ module HeadMusic::Named
     base.extend(ClassMethods)
   end
 
+  # What each key is called in every locale, for recognizing a name given in
+  # any language.
+  def self.translations(keys, scope:)
+    keys.product(I18n.config.available_locales).map do |key, locale_code|
+      I18n.translate(key, scope: scope, locale: locale_code)
+    end.uniq
+  end
+
   attr_reader :name_key, :alias_name_keys
 
   def name=(name)

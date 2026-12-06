@@ -88,11 +88,7 @@ class HeadMusic::Rudiment::Clef < HeadMusic::Rudiment::Base
   end
 
   def name_key_translations(name_keys)
-    name_keys.map do |name_key|
-      I18n.config.available_locales.map do |locale_code|
-        I18n.translate(name_key, scope: "head_music.clefs", locale: locale_code)
-      end.flatten.uniq.compact
-    end.flatten.uniq.compact
+    HeadMusic::Named.translations(name_keys, scope: "head_music.clefs")
   end
 
   def initialize_data_from_record(record)
