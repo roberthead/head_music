@@ -50,6 +50,24 @@ module HeadMusic::Notation::MEI
       @sources[source_class] ||= source_class.new(self)
     end
 
+    def sources(source_classes)
+      source_classes.map { |source_class| source(source_class) }
+    end
+
+    # Every BarElement the sources answer to +hook+, by bar.
+    def bar_elements(source_classes, hook)
+      sources(source_classes).flat_map { |source| source.public_send(hook).to_a }.group_by(&:bar_number)
+    end
+
+    def first_bar
+      bar_numbers.first
+    end
+
+    # A bar of the score after its first, where a change is written.
+    def later_bar?(bar_number)
+      bar_number > first_bar && bar_numbers.cover?(bar_number)
+    end
+
     def event_id(voice, position)
       ids.event(part_number(voice.part), voice_number(voice), position)
     end
@@ -90,7 +108,7 @@ module HeadMusic::Notation::MEI
     # The @key.mode of the sounding key at the opening, or nil where its tonal
     # context is unknown or not one MEI names.
     def first_measure_key_mode
-      key_mode(effective_key_event(bar_numbers.first))
+      key_mode(effective_key_event(first_bar))
     end
 
     # The @key.mode of the sounding key change at a bar, if there is one.

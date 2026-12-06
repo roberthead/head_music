@@ -102,6 +102,12 @@ describe HeadMusic::Notation::MEI::RenderPlan do
     end
   end
 
+  describe "#later_bar?" do
+    it "is true only of the score's bars after its first" do
+      expect([1, 2, 3].map { |bar| plan.later_bar?(bar) }).to eq [false, true, false]
+    end
+  end
+
   describe "#written_key_event" do
     let(:flow) do
       HeadMusic::Content::Flow.new(key_signature: "F major").tap do |flow|

@@ -31,7 +31,7 @@ module HeadMusic::Notation::MEI
     end
 
     def first_bar
-      plan.bar_numbers.first
+      plan.first_bar
     end
 
     # Where the scoreDef's @midi.bpm says all there is: quarters a minute,
@@ -48,7 +48,7 @@ module HeadMusic::Notation::MEI
       case mark.kind
       when :tempo
         bar_number = position.bar_number
-        tempo_element(ids.bar_key(bar_number), position, mark.tempo) if bar_number > first_bar && plan.bar_numbers.cover?(bar_number)
+        tempo_element(ids.bar_key(bar_number), position, mark.tempo) if plan.later_bar?(bar_number)
       when :ramp_end then mark.tempo && tempo_element(ids.position_key(position), position, mark.tempo)
       when :ramp_start then ramp_element(mark)
       when :a_tempo then text_element("atempo-#{ids.position_key(position)}", position, mark.text)

@@ -49,7 +49,7 @@ module HeadMusic::Notation::MEI
 
     def initialize(plan)
       @plan = plan
-      @attribute_sources = self.class.staff_def_attribute_sources.map { |source_class| plan.source(source_class) }
+      @attribute_sources = plan.sources(self.class.staff_def_attribute_sources)
     end
 
     def element
@@ -65,7 +65,7 @@ module HeadMusic::Notation::MEI
     end
 
     def first_bar
-      plan.bar_numbers.first
+      plan.first_bar
     end
 
     def score_def_attributes

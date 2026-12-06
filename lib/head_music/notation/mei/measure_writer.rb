@@ -29,10 +29,8 @@ module HeadMusic::Notation::MEI
       @plan = plan
       @event_writer = EventWriter.new(plan)
       @layer_builder = self.class.layer_builder.new(plan, event_writer)
-      @attribute_sources = self.class.attribute_sources.map { |source_class| plan.source(source_class) }
-      @controls_by_bar = self.class.control_sources
-        .flat_map { |source_class| plan.source(source_class).controls.to_a }
-        .group_by(&:bar_number)
+      @attribute_sources = plan.sources(self.class.attribute_sources)
+      @controls_by_bar = plan.bar_elements(self.class.control_sources, :controls)
     end
 
     def element(bar_number)

@@ -15,12 +15,12 @@ module HeadMusic::Notation::MEI
       key = plan.first_measure_key(entry.part)
       {
         "keysig" => (key == plan.first_measure_key) ? nil : key,
-        **transposition_attributes(entry.part.instrument_at(first_bar))
+        **transposition_attributes(entry.part.instrument_at(plan.first_bar))
       }
     end
 
     def pre_measure_elements
-      later_bars.flat_map do |bar_number|
+      plan.bar_numbers.drop(1).flat_map do |bar_number|
         elements = [score_def_element(bar_number), *plan.staff_entries.map { |entry| staff_def_element(entry, bar_number) }]
         elements.compact.map { |element| BarElement.new(bar_number, element) }
       end
@@ -32,18 +32,6 @@ module HeadMusic::Notation::MEI
 
     def ids
       plan.ids
-    end
-
-    def first_bar
-      plan.bar_numbers.first
-    end
-
-    def later_bars
-      plan.bar_numbers.select { |bar_number| later_bar?(bar_number) }
-    end
-
-    def later_bar?(bar_number)
-      bar_number > first_bar && plan.bar_numbers.cover?(bar_number)
     end
 
     def score_def_element(bar_number)

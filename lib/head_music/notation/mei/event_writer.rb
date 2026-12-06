@@ -35,8 +35,8 @@ module HeadMusic::Notation::MEI
 
     def initialize(plan)
       @plan = plan
-      @attribute_sources = sources(self.class.attribute_sources)
-      @child_sources = sources(self.class.child_sources)
+      @attribute_sources = plan.sources(self.class.attribute_sources)
+      @child_sources = plan.sources(self.class.child_sources)
     end
 
     def element(item)
@@ -62,10 +62,6 @@ module HeadMusic::Notation::MEI
     private
 
     attr_reader :plan, :attribute_sources, :child_sources
-
-    def sources(source_classes)
-      source_classes.map { |source_class| plan.source(source_class) }
-    end
 
     def grace_element(item, grace, index)
       follower = item.graces[index + 1]&.pitches || item.voice_event.pitches

@@ -20,9 +20,7 @@ module HeadMusic::Notation::MEI
     def initialize(plan)
       @plan = plan
       @measure_writer = MeasureWriter.new(plan)
-      @pre_measure_by_bar = self.class.pre_measure_sources
-        .flat_map { |source_class| plan.source(source_class).pre_measure_elements.to_a }
-        .group_by(&:bar_number)
+      @pre_measure_by_bar = plan.bar_elements(self.class.pre_measure_sources, :pre_measure_elements)
     end
 
     def element
