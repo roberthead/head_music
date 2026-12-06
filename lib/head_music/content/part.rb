@@ -58,8 +58,7 @@ class HeadMusic::Content::Part
   end
 
   def spans_at(position)
-    position = HeadMusic::Content::Position.new(flow, position) unless position.is_a?(HeadMusic::Content::Position)
-    @spans.covering(position, &:to)
+    @spans.covering(HeadMusic::Content::Position.get(flow, position), &:to)
   end
 
   # @return [HeadMusic::Instruments::Instrument, nil] nil for a part that was

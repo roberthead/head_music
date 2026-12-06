@@ -15,7 +15,7 @@ class HeadMusic::Content::Voice
     end
 
     def level_at(position)
-      position = HeadMusic::Content::Position.new(flow, position) unless position.is_a?(HeadMusic::Content::Position)
+      position = HeadMusic::Content::Position.get(flow, position)
       event = latest_event_at(position)
       accent_level_at(position, event&.position) || event&.level
     end
