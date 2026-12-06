@@ -46,9 +46,7 @@ class HeadMusic::Notation::RenderPlan
   # The key in force in the part at a bar: its latest change there or
   # before, or else its first.
   def measure_key_at(bar_number, part = nil)
-    changes = measure_key_changes(part)
-    change_bar = changes.keys.select { |number| number <= bar_number }.max
-    change_bar ? changes[change_bar] : first_measure_key(part)
+    in_force(measure_key_changes(part), bar_number) || first_measure_key(part)
   end
 
   def first_measure_meter
@@ -56,8 +54,7 @@ class HeadMusic::Notation::RenderPlan
   end
 
   def effective_meter(bar_number)
-    change_bar = measure_time_changes.keys.select { |number| number <= bar_number }.max
-    change_bar ? measure_time_changes[change_bar] : flow.meter
+    in_force(measure_time_changes, bar_number) || flow.meter
   end
 
   # The flow's tempo marks are written in its first voice.
@@ -146,8 +143,12 @@ class HeadMusic::Notation::RenderPlan
   end
 
   def effective_key_event(bar_number)
-    change_bar = flow.key_signature_changes.keys.select { |number| number <= bar_number }.max
-    change_bar ? flow.key_signature_changes[change_bar] : flow.timeline.opening_key_signature_event
+    in_force(flow.key_signature_changes, bar_number) || flow.timeline.opening_key_signature_event
+  end
+
+  # The latest of the changes by bar at or before the bar, if any.
+  def in_force(changes, bar_number)
+    changes[changes.keys.select { |number| number <= bar_number }.max]
   end
 
   # In a concert-pitch plan the event is mapped exactly as it always was.
