@@ -122,22 +122,25 @@ module HeadMusic::Notation::LilyPond
     # its role instead, where the reader can find it again.
     def grouped_staff_lines(part, part_index, staff, staff_index)
       voices = part.voices.select { |voice| voice.staff.equal?(staff) }
-      voices_blocks = voices.map do |voice|
-        voice_block(voice_writer.lines(voice, part_index: part_index, staff: staff), name: voice.role)
-      end
-      voices_blocks = [voice_block(voice_writer.silent_lines(staff, part: part))] if voices_blocks.empty?
-      staff_block(%(\\new Staff = "#{Writer.staff_id(part_index, staff_index)}" <<), voices_blocks, ">>")
+      blocks = voice_blocks(part, staff, voices, named: true, part_index: part_index)
+      staff_block(%(\\new Staff = "#{Writer.staff_id(part_index, staff_index)}" <<), blocks, ">>")
     end
 
     # A staff of several voices, or of none, is named for its part rather than
     # for any one voice's role, and each of several voices for its role.
     def single_staff_lines(part)
-      staff = part.staff_system.first_staff
-      case part.voices.length
-      when 0 then staff_block(staff_open(part_name(part), "{"), [voice_block(voice_writer.silent_lines(staff, part: part))], "}")
-      when 1 then staff_block(staff_open(part.voices.first.role, "{"), [voice_block(voice_writer.lines(part.voices.first, staff: staff))], "}")
-      else staff_block(staff_open(part_name(part), "<<"), part.voices.map { |voice| voice_block(voice_writer.lines(voice, staff: staff), name: voice.role) }, ">>")
-      end
+      voices = part.voices
+      several = voices.length > 1
+      name = voices.one? ? voices.first.role : part_name(part)
+      blocks = voice_blocks(part, part.staff_system.first_staff, voices, named: several)
+      several ? staff_block(staff_open(name, "<<"), blocks, ">>") : staff_block(staff_open(name, "{"), blocks, "}")
+    end
+
+    # A staff nobody is written on holds one silent voice.
+    def voice_blocks(part, staff, voices, named:, part_index: nil)
+      return [voice_block(voice_writer.silent_lines(staff, part: part))] if voices.empty?
+
+      voices.map { |voice| voice_block(voice_writer.lines(voice, part_index: part_index, staff: staff), name: (voice.role if named)) }
     end
 
     def part_name(part)
