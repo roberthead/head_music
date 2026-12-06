@@ -25,9 +25,9 @@ class HeadMusic::Instruments::InstrumentFamily
   attr_reader :name_key, :classification_keys, :orchestra_section_key
   attr_accessor :name
 
+  # A name no family answers to still gets one, holding just that name.
   def self.get(name)
-    result = get_by_name(name) || get_by_name(key_for_name(name))
-    result || new(name)
+    get_by_name(name)
   end
 
   def self.recognized?(family)
