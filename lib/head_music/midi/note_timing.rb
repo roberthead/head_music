@@ -16,6 +16,8 @@ module HeadMusic::MIDI
 
     attr_reader :voice_event, :velocity_resolver
 
+    delegate :rhythmic_duration, :grace_notes, :sounds, to: :voice_event
+
     def initialize(voice_event, velocity_resolver)
       @voice_event = voice_event
       @velocity_resolver = velocity_resolver
@@ -36,8 +38,8 @@ module HeadMusic::MIDI
     private
 
     def main_piece
-      sounds = voice_event.sounds.reject { |sound| held_keys.include?(key_of(sound)) }
-      Piece.new(sounds, grace_end, release, velocity_resolver.velocity(voice_event), nil) if sounds.any?
+      struck = sounds.reject { |sound| held_keys.include?(key_of(sound)) }
+      Piece.new(struck, grace_end, release, velocity_resolver.velocity(voice_event), nil) if struck.any?
     end
 
     def grace_pieces
@@ -50,10 +52,6 @@ module HeadMusic::MIDI
           Piece.new([sound], from, to, velocity_resolver.grace_velocity(voice_event, grace_note), nil)
         end
       end
-    end
-
-    def grace_notes
-      voice_event.grace_notes
     end
 
     def grace_lengths
@@ -69,7 +67,7 @@ module HeadMusic::MIDI
       return Array.new(grace_notes.length, GRACE_LENGTH) if grace_notes.length > 1
       return [GRACE_LENGTH] if grace_notes.first.slashed?
 
-      [voice_event.rhythmic_duration.values.first.fraction / 2]
+      [rhythmic_duration.values.first.fraction / 2]
     end
 
     def grace_end
@@ -81,7 +79,7 @@ module HeadMusic::MIDI
     def release
       @release ||= begin
         factor = length_factor
-        articulated = fraction - (1 - factor) * voice_event.rhythmic_duration.values.last.fraction
+        articulated = fraction - (1 - factor) * rhythmic_duration.values.last.fraction
         (articulated > grace_end) ? articulated : grace_end + factor * (fraction - grace_end)
       end
     end
@@ -93,7 +91,7 @@ module HeadMusic::MIDI
     # The main note's keys that its tied last grace note holds on through it.
     def held_keys
       @held_keys ||= begin
-        main_keys = voice_event.sounds.map { |sound| key_of(sound) }
+        main_keys = sounds.map { |sound| key_of(sound) }
         tying_grace_note ? tying_grace_note.sounds.map { |sound| key_of(sound) } & main_keys : []
       end
     end
@@ -103,7 +101,7 @@ module HeadMusic::MIDI
     end
 
     def fraction
-      voice_event.rhythmic_duration.fraction
+      rhythmic_duration.fraction
     end
   end
 end
