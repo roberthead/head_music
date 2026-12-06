@@ -12,6 +12,7 @@ module HeadMusic::Content; end
 # binary-searches over them -- and a mutable sort key is a wrong-note bug that
 # raises nothing.
 class HeadMusic::Content::Position
+  include HeadMusic::Content::Inspection
   include Comparable
 
   attr_reader :flow
@@ -62,10 +63,6 @@ class HeadMusic::Content::Position
   def code
     base = format("%d:%d:%03d", bar_number, count, tick)
     subtick.zero? ? base : format("%s:%03d", base, subtick)
-  end
-
-  def inspect
-    "#<#{self.class.name} #{self}>"
   end
 
   def within_voice_event?(voice_event)

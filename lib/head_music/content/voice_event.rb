@@ -6,6 +6,7 @@ module HeadMusic::Content; end
 # abstract: a NoteEvent sounds and a RestEvent is silent, and .build answers
 # whichever the sounds call for.
 class HeadMusic::Content::VoiceEvent
+  include HeadMusic::Content::Inspection
   include Comparable
 
   attr_reader :voice, :position, :rhythmic_duration
@@ -157,10 +158,6 @@ class HeadMusic::Content::VoiceEvent
 
   def to_s
     "#{rhythmic_duration} #{sounds.any? ? sounds.map { |sound| sound_label(sound) }.join(" ") : "rest"} at #{position}"
-  end
-
-  def inspect
-    "#<#{self.class.name} #{self}>"
   end
 
   def to_h

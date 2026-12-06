@@ -4,6 +4,8 @@ module HeadMusic::Content; end
 # A Voice is a stream of music with some indepedence that is conceptually one part or for one performer.
 # The melodic lines in counterpoint are each a voice.
 class HeadMusic::Content::Voice
+  include HeadMusic::Content::Inspection
+
   attr_reader :part, :role
 
   # @api private bumped whenever a change may move where a voice event ends,
@@ -179,10 +181,6 @@ class HeadMusic::Content::Voice
 
   def to_s
     role.to_s.strip.empty? ? pitches_string : "#{role}: #{pitches_string}"
-  end
-
-  def inspect
-    "#<#{self.class.name} #{self}>"
   end
 
   def to_h

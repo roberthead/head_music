@@ -5,6 +5,8 @@ module HeadMusic::Content; end
 # position. It takes no time, so it is kept apart from the voice events that
 # fill a voice, and it may fall anywhere, even under a held note or a rest.
 class HeadMusic::Content::DynamicEvent
+  include HeadMusic::Content::Inspection
+
   attr_reader :flow, :position, :level
 
   delegate :name_key, to: :level
@@ -17,10 +19,6 @@ class HeadMusic::Content::DynamicEvent
 
   def to_s
     "#{name_key} at #{position}"
-  end
-
-  def inspect
-    "#<#{self.class.name} #{self}>"
   end
 
   def to_h

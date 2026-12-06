@@ -155,6 +155,7 @@ require "head_music/instruments/alternate_tuning"
 require "head_music/instruments/score_order"
 
 # content
+require "head_music/content/inspection"
 require "head_music/content/jump"
 require "head_music/content/bar"
 require "head_music/content/person"

@@ -11,6 +11,7 @@ module HeadMusic::Content; end
 # It holds positions rather than voice events, as a span does, because a note
 # placed on a rest replaces the rest's object.
 class HeadMusic::Content::TupletGroup
+  include HeadMusic::Content::Inspection
   include Comparable
 
   attr_reader :voice, :from, :to, :unit, :ratio
@@ -85,10 +86,6 @@ class HeadMusic::Content::TupletGroup
 
   def to_s
     label
-  end
-
-  def inspect
-    "#<#{self.class.name} #{self}>"
   end
 
   def to_h

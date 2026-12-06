@@ -6,6 +6,7 @@ module HeadMusic::Content; end
 # never moves or removes an event, and a note placed on a rest keeps the
 # rest's position and value, so a span checked when it is added stays true.
 class HeadMusic::Content::Span
+  include HeadMusic::Content::Inspection
   include Comparable
 
   attr_reader :flow, :span_kind, :from, :to, :from_grace
@@ -44,10 +45,6 @@ class HeadMusic::Content::Span
 
   def to_s
     "#{name_key} from #{"the grace notes before " if from_grace?}#{from} to #{to}"
-  end
-
-  def inspect
-    "#<#{self.class.name} #{self}>"
   end
 
   def to_h

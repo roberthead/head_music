@@ -6,6 +6,8 @@ module HeadMusic::Content; end
 # stand alone; containment below is not: every voice is in a part, and every
 # part is in a flow.
 class HeadMusic::Content::Flow
+  include HeadMusic::Content::Inspection
+
   SCHEMA_VERSION = 5
   DEFAULT_NAME = "Composition"
 
@@ -222,12 +224,6 @@ class HeadMusic::Content::Flow
 
   def to_s
     "#{name} — #{voices.count} #{"voice".pluralize(voices.count)}"
-  end
-
-  # The default would print the whole composition, since every voice event
-  # reaches its voice and every voice its flow.
-  def inspect
-    "#<#{self.class.name} #{self}>"
   end
 
   def to_abc(**options)
