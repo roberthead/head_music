@@ -30,6 +30,11 @@ class HeadMusic::Style::Guideline
       interval if interval.notes.length == 2
     end
 
+    # The harmony of this voice and its cantus firmus alone.
+    def pair_harmony
+      @pair_harmony ||= HeadMusic::Analysis::HarmonyReader.new(voice.flow, voices: [voice, cantus_firmus])
+    end
+
     def dissonant_with_cantus_at?(position)
       interval_with_cantus(position)&.dissonance?(:two_part_harmony) || false
     end

@@ -102,9 +102,7 @@ class HeadMusic::Style::Guidelines::EighteenthCenturyDissonanceTreatment < HeadM
   end
 
   def essential_intervals
-    @essential_intervals ||= HeadMusic::Style::Guideline::EssentialInterval.new(
-      HeadMusic::Analysis::HarmonyReader.new(flow, voices: [voice, companion])
-    )
+    @essential_intervals ||= HeadMusic::Style::Guideline::EssentialInterval.new(pair_harmony)
   end
 
   # The tritone implies the dominant seventh and resolves like a consonance.

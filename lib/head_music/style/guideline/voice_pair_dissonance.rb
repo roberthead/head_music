@@ -20,7 +20,7 @@ class HeadMusic::Style::Guideline
     end
 
     def dissonant_positions
-      positions.select { |position| dissonant_between?(voice, position) }
+      positions.select { |position| dissonant_at?(position) }
     end
 
     def sounding_notes(position)
@@ -28,14 +28,13 @@ class HeadMusic::Style::Guideline
     end
 
     def consonant_note?(note)
-      !dissonant_between?(note.voice, note.position)
+      !dissonant_at?(note.position)
     end
 
-    # Nil-safe: where either voice is silent, nothing is dissonant.
-    def dissonant_between?(line, position)
-      other = (line == voice) ? companion : voice
-      interval = HeadMusic::Analysis::HarmonicInterval.new(other, line, position)
-      interval.notes.length == 2 && dissonant_interval?(interval)
+    # Where either voice is silent, nothing is dissonant.
+    def dissonant_at?(position)
+      interval = interval_with_cantus(position)
+      !interval.nil? && dissonant_interval?(interval)
     end
 
     def dissonant_interval?(interval)

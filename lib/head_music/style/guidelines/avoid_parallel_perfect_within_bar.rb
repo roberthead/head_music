@@ -46,12 +46,8 @@ class HeadMusic::Style::Guidelines::AvoidParallelPerfectWithinBar < HeadMusic::S
   # therefore be used freely" (p. 47, Example 19). The harmony is that of
   # the two voices judged.
   def unessential?(interval)
-    @unessential ||= HeadMusic::Style::Guideline::UnessentialInterval.new(harmony_reader)
+    @unessential ||= HeadMusic::Style::Guideline::UnessentialInterval.new(pair_harmony)
     @unessential.unessential?(interval)
-  end
-
-  def harmony_reader
-    HeadMusic::Analysis::HarmonyReader.new(flow, voices: [voice, cantus_firmus])
   end
 
   # "Any two parallel perfect 5ths are poor ... as is the succession of

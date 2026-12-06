@@ -35,10 +35,7 @@ class HeadMusic::Style::Guidelines::AlwaysMove < HeadMusic::Style::Guideline
   end
 
   def restruck_suspension?(note)
-    return false unless restruck_suspensions? && cantus_firmus && restruck_on_stronger_beat?(note)
-
-    interval = HeadMusic::Analysis::HarmonicInterval.new(cantus_firmus, voice, note.position)
-    interval.notes.length == 2 && interval.dissonance?(:two_part_harmony)
+    restruck_suspensions? && cantus_firmus && restruck_on_stronger_beat?(note) && dissonant_with_cantus_at?(note.position)
   end
 
   def on_beat?(note, count)
