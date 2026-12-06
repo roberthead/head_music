@@ -28,7 +28,7 @@ module HeadMusic::Notation::MEI
     def measure(record)
       closing = record.bar_number - (@previous&.mid_bar? ? 0 : 1)
       finish(@previous, closing) if @previous
-      read_barline(attribute(record, "left"), closing, last_bar: false)
+      read_barline(attribute_of(record, "left"), closing, last_bar: false)
       @previous = record
     end
 
@@ -36,7 +36,7 @@ module HeadMusic::Notation::MEI
       return unless record.element.name == "dir"
 
       plays = PLAYS.match(anchors.text(record.element))&.[](1)&.to_i
-      @plays[bar_of(record)] ||= plays if plays&.between?(2, AttributeValues::MAX_PASS)
+      @plays[record.placed_bar_number] ||= plays if plays&.between?(2, AttributeValues::MAX_PASS)
     end
 
     def apply(flow)
@@ -54,7 +54,7 @@ module HeadMusic::Notation::MEI
 
     def finish(record, closing)
       (record.bar_number..closing).each { |number| @passes[number] ||= record.ending_passes } if record.ending_passes
-      read_barline(attribute(record, "right"), closing, last_bar: record.last?)
+      read_barline(attribute_of(record, "right"), closing, last_bar: record.last?)
     end
 
     def read_barline(value, closing, last_bar:)
@@ -85,15 +85,6 @@ module HeadMusic::Notation::MEI
         section.each { |end_number| plays[end_number] = @plays[end_number] || highest }
       end
       plays
-    end
-
-    def attribute(record, name)
-      XmlReading.attribute(record.element, name, measure: record.measure, element: record.element)
-    end
-
-    # Ids place a control at its event's bar; beats, at its measure's.
-    def bar_of(record)
-      record.start&.event? ? record.start.bar_number : record.bar_number
     end
   end
 end

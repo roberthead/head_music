@@ -17,7 +17,7 @@ module HeadMusic::Notation::MEI
       return unless record.element.name == "hairpin" && record.span?
 
       kind = KINDS[attribute_of(record, "form")&.strip]
-      owner = record.voice || record.part
+      owner = record.owner
       @hairpins << Hairpin.new(owner, kind, record.start.position, record.finish.position) if kind && owner
     end
 

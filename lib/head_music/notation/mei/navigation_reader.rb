@@ -27,7 +27,7 @@ module HeadMusic::Notation::MEI
       return unless mark
 
       field, value = mark
-      @marks[bar_of(record)][field] ||= value
+      @marks[record.placed_bar_number][field] ||= value
     end
 
     def apply(flow)
@@ -59,11 +59,6 @@ module HeadMusic::Notation::MEI
 
       jump = HeadMusic::Content::Jump.get(text)
       jump && [:jump, jump]
-    end
-
-    # Ids place a control at its event's bar; beats, at its measure's.
-    def bar_of(record)
-      record.start&.event? ? record.start.bar_number : record.bar_number
     end
   end
 end

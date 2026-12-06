@@ -54,7 +54,7 @@ module HeadMusic::Notation::MEI
 
     def control_end(record, anchor, reference)
       return unless anchor
-      return end_of(anchor.record) if XmlReading.attribute(record.element, reference, measure: record.measure, element: record.element)
+      return end_of(anchor.record) if attribute_of(record, reference)
 
       notes = anchors.notes_starting_at(anchor)
       end_of(notes.first) if notes.one?

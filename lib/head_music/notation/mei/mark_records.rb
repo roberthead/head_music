@@ -63,6 +63,16 @@ module HeadMusic::Notation::MEI
     def span?
       !start.nil? && !finish.nil?
     end
+
+    # The voice it names, else its part, as a level or hairpin is placed.
+    def owner
+      voice || part
+    end
+
+    # Ids place a control at its event's bar; beats, at its measure's.
+    def placed_bar_number
+      start&.event? ? start.bar_number : bar_number
+    end
   end
 
   # MeasureRecord, one per <measure>. +last+ says it is in the last bar;

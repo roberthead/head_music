@@ -27,13 +27,12 @@ module HeadMusic::Notation::MEI
       voice_event = record.markable_event
       return unless voice_event
 
-      letters = XmlReading.attribute(record.element, "ornam", element: record.element).to_s.split
+      letters = attribute_of(record, "ornam").to_s.split
       letters.filter_map { |letter| ORNAMENTS_BY_LETTER[letter] }.each { |key| @ornamented << [voice_event, key] }
     end
 
     def control(record)
-      element = record.element
-      key = ORNAMENTS_BY_ELEMENT[[element.name, XmlReading.attribute(element, "form", element: element)]]
+      key = ORNAMENTS_BY_ELEMENT[[record.element.name, attribute_of(record, "form")]]
       voice_event = key && record.start&.record&.markable_event
       @ornamented << [voice_event, key] if voice_event
     end

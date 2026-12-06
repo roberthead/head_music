@@ -18,10 +18,10 @@ module HeadMusic::Notation::MEI
 
       dynamic = HeadMusic::Rudiment::Dynamic.get(anchors.text(record.element).strip)
       if dynamic&.level?
-        owner = record.voice || record.part
+        owner = record.owner
         @levels << Level.new(owner, record.start.position, dynamic) if owner
       elsif dynamic&.accent?
-        note_event = accented(record.start.record)
+        note_event = record.start.record&.markable_event
         @accents << [note_event, dynamic] if note_event
       end
     end
@@ -32,13 +32,6 @@ module HeadMusic::Notation::MEI
     end
 
     private
-
-    def accented(event_record)
-      return unless event_record && !event_record.grace? && !event_record.continuation?
-
-      voice_event = event_record.voice_event
-      voice_event unless voice_event.nil? || voice_event.rest?
-    end
 
     def place(level)
       level.owner.place_dynamic(level.position, level.dynamic)

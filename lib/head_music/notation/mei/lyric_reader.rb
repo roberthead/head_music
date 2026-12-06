@@ -36,7 +36,7 @@ module HeadMusic::Notation::MEI
       end
       bare = anchors.children_named(element, "syl")
       sing(record.part, voice_event, "1", bare) if bare.any?
-      sing_attribute(record.part, voice_event, element)
+      sing_attribute(record, voice_event)
     end
 
     def apply(_flow)
@@ -106,9 +106,9 @@ module HeadMusic::Notation::MEI
       XmlReading.attribute(syl, "con", element: syl) == "u"
     end
 
-    def sing_attribute(part, voice_event, element)
-      text = XmlReading.attribute(element, "syl", element: element).to_s.gsub(/\s+/, " ")
-      @sung << Sung.new(part, voice_event, "1", text, false, false) unless text.empty?
+    def sing_attribute(record, voice_event)
+      text = attribute_of(record, "syl").to_s.gsub(/\s+/, " ")
+      @sung << Sung.new(record.part, voice_event, "1", text, false, false) unless text.empty?
     end
   end
 end
