@@ -18,16 +18,11 @@ class HeadMusic::Style::Guidelines::AvoidAugmentedSeconds < HeadMusic::Style::Gu
   SEMITONES_BETWEEN_CHORD_TONES = 3
 
   def marks
-    phrases.flat_map { |phrase| augmented_seconds(phrase) - outlined_pairs(phrase) }
+    phrases_of(voice).flat_map { |phrase| augmented_seconds(phrase) - outlined_pairs(phrase) }
       .map { |pair| HeadMusic::Style::Mark.for_all(pair) }
   end
 
   private
-
-  def phrases
-    places = HeadMusic::Style::Guideline::Phrases.new(notes)
-    notes.chunk_while { |earlier, later| places.following(earlier).equal?(later) }
-  end
 
   def augmented_seconds(phrase)
     phrase.each_cons(2).select { |pair| augmented_second?(*pair) }

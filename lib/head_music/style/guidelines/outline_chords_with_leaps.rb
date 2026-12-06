@@ -14,20 +14,18 @@ class HeadMusic::Style::Guidelines::OutlineChordsWithLeaps < HeadMusic::Style::G
   # make them all acceptable" (p. 14). In a longer run of leaps each pair is
   # judged on its own.
   def marks
-    notes.filter_map do |note|
-      outline = outline_from(note)
-      HeadMusic::Style::Mark.for_all(outline) if faulty?(outline)
-    end
+    phrases_of(voice).flat_map { |phrase| phrase.each_cons(3).select { |outline| faulty?(outline) } }
+      .map { |outline| HeadMusic::Style::Mark.for_all(outline) }
   end
 
   private
 
   def faulty?(outline)
-    outline.length == 3 && leaps_one_way?(outline) && !chord?(outline) && !resolved?(outline.last)
+    leaps_one_way?(outline) && !chord?(outline) && !resolved?(outline.last)
   end
 
   def leaps_one_way?(outline)
-    intervals = outline.each_cons(2).map { |pair| interval_between(*pair) }
+    intervals = outline.each_cons(2).map { |pair| HeadMusic::Analysis::MelodicInterval.new(*pair) }
     intervals.all?(&:leap?) && intervals.map(&:direction).uniq.one?
   end
 
@@ -36,21 +34,6 @@ class HeadMusic::Style::Guidelines::OutlineChordsWithLeaps < HeadMusic::Style::G
   end
 
   def resolved?(note)
-    following = phrases.following(note)
-    !following.nil? && interval_between(note, following).step?
-  end
-
-  def outline_from(note)
-    second = phrases.following(note)
-    third = second && phrases.following(second)
-    [note, second, third].compact
-  end
-
-  def interval_between(first, second)
-    HeadMusic::Analysis::MelodicInterval.new(first, second)
-  end
-
-  def phrases
-    @phrases ||= HeadMusic::Style::Guideline::Phrases.new(notes)
+    step_between?(note, phrases_of(voice).following(note))
   end
 end

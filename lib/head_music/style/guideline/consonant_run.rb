@@ -41,9 +41,7 @@ class HeadMusic::Style::Guideline
     end
 
     def phrase
-      @phrase ||= @line
-        .slice_when { |earlier, later| earlier.next_position < later.position }
-        .detect { |group| group.include?(@note) }
+      @phrase ||= HeadMusic::Style::Guideline::Phrases.new(@line).phrase_of(@note)
     end
 
     def consonant?(candidate)

@@ -14,6 +14,10 @@ describe HeadMusic::Style::Guideline::Phrases do
     expect(by_voice.fetch(voice)).to be read
   end
 
+  it "lists its phrases in order" do
+    expect(phrases.to_a).to eq [notes[0, 2], notes[2..]]
+  end
+
   it "cuts the line at a rest" do
     expect(phrases.phrase_of(notes[1])).to eq notes[0, 2]
     expect(phrases.phrase_of(notes[2])).to eq notes[2..]

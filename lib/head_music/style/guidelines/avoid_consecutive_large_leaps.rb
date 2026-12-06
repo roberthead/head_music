@@ -11,21 +11,11 @@ class HeadMusic::Style::Guidelines::AvoidConsecutiveLargeLeaps < HeadMusic::Styl
   SMALLEST_LARGE_LEAP = 6
 
   def marks
-    unbroken_triples.select { |triple| large_leaps_one_way?(triple) }
+    phrases_of(voice).flat_map { |phrase| phrase.each_cons(3).select { |triple| large_leaps_one_way?(triple) } }
       .map { |triple| HeadMusic::Style::Mark.for_all(triple) }
   end
 
   private
-
-  def unbroken_triples
-    notes.each_cons(3).select do |first, second, third|
-      phrases.following(first).equal?(second) && phrases.following(second).equal?(third)
-    end
-  end
-
-  def phrases
-    @phrases ||= HeadMusic::Style::Guideline::Phrases.new(notes)
-  end
 
   def large_leaps_one_way?(triple)
     leaps = triple.each_cons(2).map { |pair| HeadMusic::Analysis::MelodicInterval.new(*pair) }
