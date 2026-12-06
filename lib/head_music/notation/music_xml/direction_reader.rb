@@ -39,7 +39,7 @@ module HeadMusic::Notation::MusicXML
       element = record.element
       return unless element.name == "direction"
 
-      onset = onset_of(record)
+      onset = DirectionOnset.of(element, record.cursor, record.divisions, record.part.flow.meter_at(record.bar_number))
       return unless onset
 
       mark = Mark.new(owner_of(record), record.bar_number, onset, nil, nil)
@@ -60,16 +60,6 @@ module HeadMusic::Notation::MusicXML
     end
 
     private
-
-    def onset_of(record)
-      measure = record.measure
-      divisions = record.divisions
-      text = XmlReading.text(record.element, "offset", measure: measure)
-      offset = (text && divisions) ? XmlReading.rational(text, "<offset>", measure: measure) / (4 * divisions) : 0
-      (record.cursor + offset).clamp(0, bar_length(record.part.flow, record.bar_number))
-    rescue ParseError
-      nil
-    end
 
     def owner_of(record)
       label = XmlReading.text(record.element, "voice", measure: record.measure)
@@ -126,17 +116,7 @@ module HeadMusic::Notation::MusicXML
     end
 
     def position_of(flow, mark)
-      bar_number = mark.bar_number
-      if bar_number == flow.last_sounding_bar_number && mark.onset >= bar_length(flow, bar_number)
-        return flow.final_barline_position
-      end
-
-      HeadMusic::Notation::BarSplitter.position_at(flow, bar_number, mark.onset)
-    end
-
-    def bar_length(flow, bar_number)
-      meter = flow.meter_at(bar_number)
-      Rational(meter.top_number, meter.bottom_number)
+      DirectionOnset.position(flow, mark.bar_number, mark.onset)
     end
   end
 end

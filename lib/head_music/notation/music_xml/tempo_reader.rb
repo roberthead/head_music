@@ -73,7 +73,7 @@ module HeadMusic::Notation::MusicXML
     def add_part(reading, flow, moments)
       open_dashes = []
       moments.each do |moment|
-        position = position_of(flow, moment)
+        position = DirectionOnset.position(flow, moment.bar_number, moment.onset)
         moment.dashes_stops.each { |number| reading.add_ramp_end(position) if open_dashes.delete(number) }
         tempo = moment.tempo
         reading.add(position, tempo) if tempo && !(open_dashes.any? && moment.bare_sound?)
@@ -89,39 +89,12 @@ module HeadMusic::Notation::MusicXML
       end
     end
 
-    # A direction whose <offset> cannot be read is skipped, as DirectionReader
-    # skips it.
     def entry(reading, pending)
       index = pending.measure_index
-      where = reading.where(index)
-      offset = offset(pending, where)
-      return unless offset
-
       bar_number = @bar_map.bar_number(index)
-      onset = @bar_map.shift(index) + pending.cursor + offset
-      [bar_number, onset.clamp(0, bar_length(bar_number)), TempoDirection.read(pending.element, **where)]
-    end
-
-    def offset(pending, where)
       element = pending.element
-      text = (element.name == "direction") ? XmlReading.text(element, "offset", **where) : nil
-      (text && pending.divisions) ? XmlReading.rational(text, "<offset>", **where) / (4 * pending.divisions) : 0
-    rescue ParseError
-      nil
-    end
-
-    def position_of(flow, moment)
-      bar_number = moment.bar_number
-      if bar_number == flow.last_sounding_bar_number && moment.onset >= bar_length(bar_number)
-        return flow.final_barline_position
-      end
-
-      HeadMusic::Notation::BarSplitter.position_at(flow, bar_number, moment.onset)
-    end
-
-    def bar_length(bar_number)
-      meter = @bar_map.meter_at(bar_number)
-      Rational(meter.top_number, meter.bottom_number)
+      onset = DirectionOnset.of(element, @bar_map.shift(index) + pending.cursor, pending.divisions, @bar_map.meter_at(bar_number))
+      [bar_number, onset, TempoDirection.read(element, **reading.where(index))] if onset
     end
   end
 end
