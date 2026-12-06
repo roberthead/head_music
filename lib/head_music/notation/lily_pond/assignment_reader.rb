@@ -55,8 +55,7 @@ module HeadMusic::Notation::LilyPond
         token = cursor.peek
         break if depth.zero? && (cursor.assignment? || token.type == :close_brace)
 
-        depth += 1 if token.type == :open_brace
-        depth -= 1 if token.type == :close_brace
+        depth += token.brace_step
         cursor.advance
         consumed += 1
       end

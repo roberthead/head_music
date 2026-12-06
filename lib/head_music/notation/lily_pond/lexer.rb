@@ -108,8 +108,7 @@ module HeadMusic::Notation::LilyPond
       if token.is?(:command, "markup")
         @markup_depth ||= 0
       elsif @markup_depth
-        @markup_depth += 1 if token.type == :open_brace
-        @markup_depth -= 1 if token.type == :close_brace
+        @markup_depth += token.brace_step
         @markup_depth = nil if @markup_depth.zero? && !markup_argument?(token)
       end
     end

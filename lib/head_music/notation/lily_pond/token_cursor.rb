@@ -97,8 +97,7 @@ module HeadMusic::Notation::LilyPond
       words = []
       while depth.positive?
         token = advance
-        depth += 1 if token.type == :open_brace
-        depth -= 1 if token.type == :close_brace
+        depth += token.brace_step
         words << token.lexeme if %i[string word].include?(token.type)
       end
       words

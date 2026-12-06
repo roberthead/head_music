@@ -27,5 +27,14 @@ module HeadMusic::Notation::LilyPond
     def bare_note?
       type == :note && duration.nil? && multiplier.nil?
     end
+
+    # How far the token moves into braces: in for an opener, out for a closer.
+    def brace_step
+      case type
+      when :open_brace then 1
+      when :close_brace then -1
+      else 0
+      end
+    end
   end
 end
