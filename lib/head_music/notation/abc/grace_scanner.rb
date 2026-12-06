@@ -69,10 +69,8 @@ module HeadMusic::Notation::ABC
     end
 
     def scan_notes
-      if scanner.scan(LineScanner::NOTE_PATTERN)
-        note = ChordScanner::ChordNote.new(accidental: scanner[1], letter: scanner[2], octave_marks: scanner[3], length: "")
-        return [[note], scanner[4]]
-      end
+      note = ChordScanner::ChordNote.scan(scanner)
+      return [[note.with(length: "")], note.length] if note
       return unless scanner.check(ChordScanner::START_PATTERN)
 
       chord = ChordScanner.new(scanner, line_number, column).token

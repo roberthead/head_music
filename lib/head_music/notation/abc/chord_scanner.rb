@@ -10,13 +10,16 @@ module HeadMusic::Notation::ABC
     # One note inside a bracket chord. Each note may carry its own length;
     # the parser enforces that they are uniform and multiplies the shared
     # inner length with any outer length on the token (ABC 2.1 sec. 4.17).
-    ChordNote = Data.define(:accidental, :letter, :octave_marks, :length)
+    ChordNote = Data.define(:accidental, :letter, :octave_marks, :length) do
+      # The note at the scanner's position, consumed, or nil.
+      def self.scan(scanner)
+        new(*scanner.captures) if scanner.scan(LineScanner::NOTE_PATTERN)
+      end
+    end
 
     # Matches a bracket whose first content is a note, distinguishing a chord
     # from the other things a "[" can open.
     START_PATTERN = /\[(\^\^|\^|__|_|=)?[A-Ga-g]/
-
-    NOTE_PATTERN = %r{(\^\^|\^|__|_|=)?([A-Ga-g])([',]*)([\d/]*)}
 
     def initialize(scanner, line_number, column)
       @scanner = scanner
@@ -44,12 +47,10 @@ module HeadMusic::Notation::ABC
     def collect_notes
       notes = []
       until scanner.skip(/\]/)
-        return nil unless scanner.scan(NOTE_PATTERN)
+        note = ChordNote.scan(scanner)
+        return nil unless note
 
-        notes << ChordNote.new(
-          accidental: scanner[1], letter: scanner[2],
-          octave_marks: scanner[3], length: scanner[4]
-        )
+        notes << note
       end
       notes
     end

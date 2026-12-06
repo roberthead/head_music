@@ -160,9 +160,8 @@ module HeadMusic::Notation::ABC
     end
 
     def scan_note(column)
-      return false unless @scanner.scan(NOTE_PATTERN)
-
-      add(:note, column: column, accidental: @scanner[1], letter: @scanner[2], octave_marks: @scanner[3], length: @scanner[4])
+      note = ChordScanner::ChordNote.scan(@scanner)
+      note && add(:note, column: column, **note.to_h)
     end
 
     def scan_rest(column)
