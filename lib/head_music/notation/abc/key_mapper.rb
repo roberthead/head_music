@@ -46,10 +46,7 @@ class HeadMusic::Notation::ABC::KeyMapper
 
   def self.tonic_string(key_signature)
     spelling = key_signature.tonic_spelling
-    alteration = spelling.alteration
-    if alteration && (alteration.double_sharp? || alteration.double_flat?)
-      raise_render_error("Cannot render double-altered tonic #{spelling} in an ABC K: field")
-    end
+    raise_render_error("Cannot render double-altered tonic #{spelling} in an ABC K: field") if double?(spelling.alteration)
 
     # ABC convention uses ASCII "#"/"b" rather than the unicode signs that
     # Spelling#to_s produces. The double-altered guard above runs first, since this
@@ -68,6 +65,11 @@ class HeadMusic::Notation::ABC::KeyMapper
       raise_render_error("Cannot render scale type #{key_signature.scale_type} in an ABC K: field")
   end
   private_class_method :mode_suffix
+
+  # A K: field cannot name a double-altered tonic.
+  def self.double?(alteration)
+    alteration && (alteration.double_sharp? || alteration.double_flat?)
+  end
 
   def self.raise_render_error(message)
     raise HeadMusic::Notation::ABC::RenderError, message
@@ -108,12 +110,10 @@ class HeadMusic::Notation::ABC::KeyMapper
   # report "no sharps or flats" — a plausible-looking wrong answer where the narrower
   # pattern used to give a clear parse error.
   def tonic
-    alteration = HeadMusic::Rudiment::Alteration.get(match[2])
-    if alteration && (alteration.double_sharp? || alteration.double_flat?)
-      raise_parse_error("Cannot express double-altered tonic #{match[1]}#{match[2]} in an ABC K: field")
-    end
+    tonic = match[1] + match[2]
+    raise_parse_error("Cannot express double-altered tonic #{tonic} in an ABC K: field") if self.class.double?(HeadMusic::Rudiment::Alteration.get(match[2]))
 
-    match[1] + match[2]
+    tonic
   end
 
   def mode_name
