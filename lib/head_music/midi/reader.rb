@@ -30,11 +30,15 @@ class HeadMusic::MIDI::Reader
 
     # The first text of any of the kinds.
     def text(*kinds)
-      events.find { |event| event.is_a?(HeadMusic::MIDI::Text) && kinds.include?(event.kind) }&.text
+      texts(*kinds).first&.text
     end
 
     def lyrics
-      events.select { |event| event.is_a?(HeadMusic::MIDI::Text) && event.kind == :lyric }
+      texts(:lyric)
+    end
+
+    def texts(*kinds)
+      of(HeadMusic::MIDI::Text).select { |event| kinds.include?(event.kind) }
     end
 
     def program_changes
