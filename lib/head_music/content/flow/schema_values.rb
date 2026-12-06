@@ -58,6 +58,14 @@ class HeadMusic::Content::Flow
       number
     end
 
+    # A list of bar-keyed changes, each yielded with its validated bar number
+    # and its path for error messages.
+    def each_change(list, base)
+      Array(list).each_with_index do |change, index|
+        yield bar_number(change, index, base), change, "#{base}[#{index}]"
+      end
+    end
+
     # Answers the value a bar field's setter takes. The setters validate it,
     # except that starts_repeat= takes anything, so the flags are checked here.
     def bar_field(field, value)

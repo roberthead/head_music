@@ -25,9 +25,8 @@ class HeadMusic::Content::Flow
       raise ArgumentError, "#{path}: staff must be a Hash, got #{value.inspect}" unless value.is_a?(Hash)
 
       HeadMusic::Content::Staff.new(clef: clef(value["clef"], path)).tap do |staff|
-        Array(value["clef_changes"]).each_with_index do |change, index|
-          change_path = "#{path}.clef_changes[#{index}]"
-          staff.change_clef(values.bar_number(change, index, "#{path}.clef_changes"), clef_change(change["clef"], change_path))
+        values.each_change(value["clef_changes"], "#{path}.clef_changes") do |bar_number, change, change_path|
+          staff.change_clef(bar_number, clef_change(change["clef"], change_path))
         end
       end
     end

@@ -39,6 +39,8 @@ class HeadMusic::Content::Flow
 
     attr_reader :hash
 
+    delegate :each_change, to: :values, private: true
+
     def values
       @values ||= SchemaValues.new
     end
@@ -66,14 +68,6 @@ class HeadMusic::Content::Flow
 
     def bar_hashes
       @bar_hashes ||= Array(hash["bars"])
-    end
-
-    # A list of bar-keyed changes, each yielded with its validated bar number
-    # and its path for error messages.
-    def each_change(list, base)
-      Array(list).each_with_index do |change, index|
-        yield values.bar_number(change, index, base), change, "#{base}[#{index}]"
-      end
     end
 
     # Extenders are added once every event is placed, in position order, so
