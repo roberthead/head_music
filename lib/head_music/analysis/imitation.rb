@@ -23,7 +23,8 @@ class HeadMusic::Analysis::Imitation
     @inverted = inverted
     @duration_scale = duration_scale.to_r
     @agreements = leader_passage.moves.zip(follower_passage.moves).map { |pair| agreement(*pair) }.freeze
-    @transposition = HeadMusic::Analysis::DiatonicInterval.new(*level_pair.map(&:pitch))
+    @level = HeadMusic::Analysis::MelodicInterval.new(*level_pair)
+    @transposition = @level.diatonic_interval
     @tonal = tonal_answer?
     freeze
   end
@@ -43,9 +44,7 @@ class HeadMusic::Analysis::Imitation
     delay / (meter.counts_per_bar * meter.count_unit.fraction)
   end
 
-  def transposition_direction
-    HeadMusic::Analysis::MelodicInterval.new(*level_pair).direction
-  end
+  def transposition_direction = @level.direction
 
   # The simple number of the level the follower answers at, counted upward:
   # a fourth below and a fifth above both answer at the fifth.
@@ -115,8 +114,7 @@ class HeadMusic::Analysis::Imitation
   def tonal_answer?
     return false unless unchanged? && duration_match == 1 && !real?
 
-    level = level_pair.map(&:pitch).then { |leader_pitch, follower_pitch| leader_pitch.steps_to(follower_pitch) }
-    TonalAnswer.new(leader_notes, follower_notes, level: level).tonal?
+    TonalAnswer.new(leader_notes, follower_notes, level: @level.first_pitch.steps_to(@level.second_pitch)).tonal?
   end
 
   # The notes at the first move the follower keeps whole, so a tonal answer
