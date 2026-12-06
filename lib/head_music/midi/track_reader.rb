@@ -84,14 +84,14 @@ module HeadMusic::MIDI
       end
     end
 
+    # A data byte where a status belongs is read again as data under the
+    # running status.
     def status_byte(at)
-      raise parse_error("unexpected end of chunk", at) if at >= @limit
+      status = read_byte
+      return status if status >= 0x80
 
-      status = @bytes.getbyte(at)
-      return @running || raise(parse_error("data byte with no running status", at)) if status < 0x80
-
-      @position += 1
-      status
+      @position = at
+      @running || raise(parse_error("data byte with no running status", at))
     end
 
     def read_sysex
