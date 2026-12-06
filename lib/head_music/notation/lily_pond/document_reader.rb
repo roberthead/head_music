@@ -8,7 +8,7 @@ module HeadMusic::Notation::LilyPond
   # music expression the document holds is read by the MusicReader.
   class DocumentReader
     HEADER_FIELDS = %w[title composer].freeze
-    SCORE_SKIPPED_COMMANDS = %w[layout midi].freeze
+    SCORE_SKIPPED_COMMANDS = Set.new(%w[layout midi]).freeze
 
     def initialize(tokens)
       @cursor = TokenCursor.new(tokens)
@@ -35,7 +35,7 @@ module HeadMusic::Notation::LilyPond
     def read_document(context)
       until cursor.eos?
         token = cursor.peek
-        if token.type == :command && ENVELOPE_COMMANDS.include?(token.lexeme)
+        if token.is?(:command, ENVELOPE_COMMANDS)
           read_envelope_command(context)
         elsif cursor.assignment?
           raise cursor.unsupported(%(Variable assignments such as "#{token.lexeme} =" are not supported), token)
@@ -83,7 +83,7 @@ module HeadMusic::Notation::LilyPond
 
     def read_score_item(context)
       token = cursor.peek
-      return cursor.skip_block if token.type == :command && SCORE_SKIPPED_COMMANDS.include?(token.lexeme)
+      return cursor.skip_block if token.is?(:command, SCORE_SKIPPED_COMMANDS)
       return read_header if token.is?(:command, "header")
 
       read_top_level_music(context)

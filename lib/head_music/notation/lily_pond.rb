@@ -2,7 +2,7 @@
 module HeadMusic::Notation::LilyPond
   # The commands that wrap a document rather than appear in its music. The
   # DocumentReader dispatches on them; the MusicReader rejects them.
-  ENVELOPE_COMMANDS = %w[version header score layout midi].freeze
+  ENVELOPE_COMMANDS = Set.new(%w[version header score layout midi]).freeze
 
   # Interprets a LilyPond document, or a bare music expression, as a
   # flow. Raises before building on anything outside the supported

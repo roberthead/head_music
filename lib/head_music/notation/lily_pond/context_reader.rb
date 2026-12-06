@@ -24,14 +24,13 @@ module HeadMusic::Notation::LilyPond
       raise cursor.unsupported("Contexts inside \\new Dynamics are not supported", opener) if context.dynamics?
 
       type = cursor.expect(:word, "\\new expects a context type")
-      unless CONTEXT_TYPES.include?(type.lexeme)
-        raise cursor.unsupported(%(\\new #{type.lexeme} contexts are not supported), type)
-      end
+      kind = type.lexeme
+      raise cursor.unsupported(%(\\new #{kind} contexts are not supported), type) unless CONTEXT_TYPES.include?(kind)
 
       name = context_name
       context.children += 1
-      return groups.read(opener, type, context) if BRACKETS_BY_GROUP_TYPE.key?(type.lexeme)
-      return read_dynamics(opener, type, context) if type.lexeme == "Dynamics"
+      return groups.read(opener, type, context) if BRACKETS_BY_GROUP_TYPE.key?(kind)
+      return read_dynamics(opener, type, context) if kind == "Dynamics"
 
       read_staff_or_voice(opener, type, name, context)
     end
