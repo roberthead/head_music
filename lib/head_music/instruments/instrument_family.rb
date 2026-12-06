@@ -52,20 +52,8 @@ class HeadMusic::Instruments::InstrumentFamily
     end
   end
 
-  def record_for_name(name)
-    record_for_key(HeadMusic::Utilities::HashKey.for(name)) ||
-      record_for_key(key_for_name(name))
-  end
-
   def catalog
     INSTRUMENT_FAMILIES
-  end
-
-  def record_for_key(key)
-    INSTRUMENT_FAMILIES.each do |name_key, data|
-      return data.merge!("name_key" => name_key) if name_key.to_s == key.to_s
-    end
-    nil
   end
 
   def initialize_data_from_record(record)
