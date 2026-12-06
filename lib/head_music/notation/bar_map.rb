@@ -103,7 +103,7 @@ module HeadMusic::Notation
     def add_bar(index, bar)
       meter = measure(index).meter
       @meters[bar] = meter
-      full = bar_length(meter)
+      full = meter.bar_length
       overfull = overfull_reading(index, full)
       raise_unsupported("is longer than its #{meter} bar", index, overfull) if overfull
 
@@ -135,7 +135,7 @@ module HeadMusic::Notation
 
     def start_times
       bar_numbers.each_with_object([0]) do |bar, starts|
-        starts << starts.last + bar_length(@meters.fetch(bar))
+        starts << starts.last + @meters.fetch(bar).bar_length
       end
     end
 
@@ -173,10 +173,6 @@ module HeadMusic::Notation
 
     def tolerance(index)
       measures_at(index).filter_map(&:tolerance).max || 0
-    end
-
-    def bar_length(meter)
-      Rational(meter.top_number, meter.bottom_number)
     end
 
     def raise_unsupported(problem, index, reading = @readings.find { |candidate| candidate.measures[index] })

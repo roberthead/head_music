@@ -172,7 +172,7 @@ module HeadMusic::Notation::MEI
     # An offset at or past its bar's end is the next bar's start.
     def position_in(bar_number, offset)
       meter = @flow.meter_at(bar_number)
-      return @flow.position(bar_number + 1, 1, 0) if offset >= Rational(meter.top_number, meter.bottom_number)
+      return @flow.position(bar_number + 1, 1, 0) if offset >= meter.bar_length
 
       HeadMusic::Notation::BarSplitter.position_at(@flow, bar_number, offset)
     end

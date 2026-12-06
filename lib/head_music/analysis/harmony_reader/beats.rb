@@ -62,7 +62,7 @@ class HeadMusic::Analysis::HarmonyReader
     # the next downbeat.
     def bar_beats(bar_number, start, next_start)
       meter = flow.meter_at(bar_number)
-      bar_length = Rational(meter.top_number, meter.bottom_number)
+      bar_length = meter.bar_length
       length = bar_length / meter.beats_per_bar
       counts = meter.counts_per_bar / meter.beats_per_bar
       downbeat = (bar_number < 1 && next_start) ? next_start - bar_length : start

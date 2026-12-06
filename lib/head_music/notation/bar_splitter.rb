@@ -116,7 +116,7 @@ module HeadMusic
 
       def bar_length(flow, bar_number)
         meter = flow.meter_at(bar_number)
-        Rational(meter.top_number, meter.bottom_number)
+        meter.bar_length
       end
 
       # The bar and exact offset where a voice event begins. A rounded onset

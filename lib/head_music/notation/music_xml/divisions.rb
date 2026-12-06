@@ -20,7 +20,7 @@ module HeadMusic::Notation::MusicXML
     def self.meter_denominators(flow)
       ([flow.meter] + flow.meter_changes.values).flat_map do |meter|
         [
-          Rational(4 * meter.top_number, meter.bottom_number).denominator,
+          (4 * meter.bar_length).denominator,
           beam_group_denominator(meter)
         ]
       end

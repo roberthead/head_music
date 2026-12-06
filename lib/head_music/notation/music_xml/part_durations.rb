@@ -37,7 +37,7 @@ module HeadMusic::Notation::MusicXML
     end
 
     def bar_length
-      Rational(meter.top_number, meter.bottom_number)
+      meter.bar_length
     end
 
     def overfull?(extent)

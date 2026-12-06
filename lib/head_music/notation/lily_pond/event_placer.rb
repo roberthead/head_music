@@ -170,7 +170,7 @@ module HeadMusic::Notation::LilyPond
       end
 
       meter = position.meter
-      bar_fraction = Rational(meter.top_number, meter.bottom_number)
+      bar_fraction = meter.bar_length
       rhythmic_duration = HeadMusic::Notation::DottedDuration.rhythmic_duration_for(event.fraction)
       unless event.fraction == bar_fraction && rhythmic_duration
         raise unsupported("Multi-bar rests are not yet supported (#{whole_notes(event.fraction)} whole notes in #{meter})", event)

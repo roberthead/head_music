@@ -12,24 +12,18 @@ module HeadMusic::Notation::MusicXML
     def of(element, cursor, divisions, meter)
       text = XmlReading.text(element, "offset") if element.name == "direction"
       offset = (text && divisions) ? XmlReading.rational(text, "<offset>") / (4 * divisions) : 0
-      (cursor + offset).clamp(0, bar_length(meter))
+      (cursor + offset).clamp(0, meter.bar_length)
     rescue ParseError
       nil
     end
 
     # An onset at the end of the last bar is the final barline.
     def position(flow, bar_number, onset)
-      if bar_number == flow.last_sounding_bar_number && onset >= bar_length(flow.meter_at(bar_number))
+      if bar_number == flow.last_sounding_bar_number && onset >= flow.meter_at(bar_number).bar_length
         return flow.final_barline_position
       end
 
       HeadMusic::Notation::BarSplitter.position_at(flow, bar_number, onset)
     end
-
-    def bar_length(meter)
-      Rational(meter.top_number, meter.bottom_number)
-    end
-
-    private_class_method :bar_length
   end
 end

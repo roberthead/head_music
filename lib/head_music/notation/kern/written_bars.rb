@@ -137,7 +137,7 @@ module HeadMusic::Notation::Kern
 
     def full_length(bar_number)
       meter = plan.effective_meter(bar_number)
-      Rational(meter.top_number, meter.bottom_number)
+      meter.bar_length
     end
   end
 end

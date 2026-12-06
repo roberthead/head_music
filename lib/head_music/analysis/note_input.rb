@@ -32,7 +32,7 @@ class HeadMusic::Analysis::NoteInput
 
   def self.from_list(input, meter:, bars:, first_bar:)
     meter = HeadMusic::Rudiment::Meter.get(meter) if meter
-    raise ArgumentError, "meter: #{meter} has bars of no length" if meter && !bar_length(meter).positive?
+    raise ArgumentError, "meter: #{meter} has bars of no length" if meter && !meter.bar_length.positive?
     listed_starts = bars && listed_bar_starts(bars, first_bar)
     notes = Array(input).map { |element| note_from(element, meter, listed_starts, first_bar) }
     new(notes, listed_starts || computed_bar_starts(notes, meter, first_bar))
@@ -62,7 +62,7 @@ class HeadMusic::Analysis::NoteInput
     downbeat = if listed_starts
       listed_starts.fetch(bar_number) { raise ArgumentError, "the onset #{onset.inspect} names bar #{bar_number}, which bars: does not list" }
     else
-      (bar_number - first_bar) * bar_length(meter)
+      (bar_number - first_bar) * meter.bar_length
     end
     downbeat + Rational(match[2].to_i - 1, meter.bottom_number)
   end
@@ -87,18 +87,14 @@ class HeadMusic::Analysis::NoteInput
   def self.computed_bar_starts(notes, meter, first_bar)
     return {first_bar => 0r} unless meter
 
-    length = bar_length(meter)
+    length = meter.bar_length
     finish = notes.map { |note| note.onset + note.duration }.max || 0
     count = [(finish / length).ceil, 1].max
     (0...count).to_h { |index| [first_bar + index, index * length] }
   end
 
-  def self.bar_length(meter)
-    Rational(meter.top_number, meter.bottom_number)
-  end
-
   private_class_method :from_list, :note_from, :onset_from, :duration_from,
-    :listed_bar_starts, :computed_bar_starts, :bar_length
+    :listed_bar_starts, :computed_bar_starts
 
   def initialize(notes, bar_starts, flow: nil, addresses: nil)
     @notes = notes.freeze

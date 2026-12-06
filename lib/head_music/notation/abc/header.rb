@@ -145,7 +145,7 @@ class HeadMusic::Notation::ABC::Header
   # ABC 2.1 default: when L: is absent, meters smaller than 3/4
   # imply sixteenth notes; 3/4 and larger imply eighth notes.
   def default_unit_note_length
-    meter_fraction = Rational(meter.top_number, meter.bottom_number)
+    meter_fraction = meter.bar_length
     (meter_fraction < Rational(3, 4)) ? Rational(1, 16) : Rational(1, 8)
   end
 

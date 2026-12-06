@@ -27,7 +27,7 @@ module HeadMusic::MIDI
       return false if to_a.length < 2
 
       at, following = to_a[1]
-      at <= BarLayout.length(to_a.first.last) && at < BarLayout.length(following)
+      at <= to_a.first.last.bar_length && at < following.bar_length
     end
 
     # The changes after any pickup, each to a meter other than the one before.
@@ -37,7 +37,7 @@ module HeadMusic::MIDI
 
     def barline?(time)
       from, meter = sections.reverse.find { |at, _meter| at <= time }
-      !from.nil? && ((time - from) / BarLayout.length(meter)).denominator == 1
+      !from.nil? && ((time - from) / meter.bar_length).denominator == 1
     end
 
     private

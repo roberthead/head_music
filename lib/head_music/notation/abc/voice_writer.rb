@@ -82,7 +82,7 @@ module HeadMusic::Notation::ABC
     # A whole bar, or the final bar as far as the music reaches into it.
     def length(bar_number)
       final = plan.music_end_fraction if bar_number == plan.bar_numbers.last
-      final || plan.effective_meter(bar_number).then { |meter| Rational(meter.top_number, meter.bottom_number) }
+      final || plan.effective_meter(bar_number).then { |meter| meter.bar_length }
     end
 
     # Every voice states each change, so no reader has to carry one voice's

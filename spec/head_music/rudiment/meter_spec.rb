@@ -22,6 +22,7 @@ describe HeadMusic::Rudiment::Meter do
 
       its(:beats_per_bar) { are_expected.to eq 3 }
       its(:counts_per_bar) { are_expected.to eq 3 }
+      its(:bar_length) { is_expected.to eq Rational(3, 4) }
       its(:beat_value) { is_expected.to eq :quarter }
       its(:strong_counts) { are_expected.to eq [1] }
       its(:ticks_per_count) { are_expected.to eq 960 }
@@ -39,6 +40,7 @@ describe HeadMusic::Rudiment::Meter do
 
       its(:beats_per_bar) { are_expected.to eq 2 }
       its(:counts_per_bar) { are_expected.to eq 6 }
+      its(:bar_length) { is_expected.to eq Rational(3, 4) }
       its(:beat_value) { is_expected.to eq "dotted quarter" }
       its(:strong_counts) { are_expected.to eq [1, 4] }
       its(:ticks_per_count) { are_expected.to eq 480 }
@@ -90,6 +92,7 @@ describe HeadMusic::Rudiment::Meter do
 
       its(:beats_per_bar) { are_expected.to eq 2 }
       its(:counts_per_bar) { are_expected.to eq 2 }
+      its(:bar_length) { is_expected.to eq 1 }
       its(:beat_value) { is_expected.to eq :half }
       its(:strong_counts) { are_expected.to eq [1, 2] }
       its(:ticks_per_count) { are_expected.to eq 1920 }

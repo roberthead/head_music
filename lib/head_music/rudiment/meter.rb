@@ -81,6 +81,11 @@ class HeadMusic::Rudiment::Meter < HeadMusic::Rudiment::Base
     top_number
   end
 
+  # As a fraction of a whole note.
+  def bar_length
+    Rational(top_number, bottom_number)
+  end
+
   def counts_per_quarter_note
     0.25 / count_unit.relative_value
   end

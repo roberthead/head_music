@@ -13,14 +13,14 @@ module HeadMusic::Notation::MEI
       open, closed = contents.partition { |content| content.entries.any?(&:open_space?) }
       return if open.empty?
 
-      length = closed.filter_map { |content| length_of(content, meter) }.max || Rational(meter.top_number, meter.bottom_number)
+      length = closed.filter_map { |content| length_of(content, meter) }.max || meter.bar_length
       open.each { |content| fill(content, length) }
     end
 
     def length_of(content, meter)
       return content.extent unless content.entries.any?(&:fills_bar?)
 
-      [content.extent, Rational(meter.top_number, meter.bottom_number)].compact.max
+      [content.extent, meter.bar_length].compact.max
     end
 
     def fill(content, length)

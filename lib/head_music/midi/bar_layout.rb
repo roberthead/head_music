@@ -35,7 +35,7 @@ module HeadMusic::MIDI
       private
 
       def downbeat
-        nominal = BarLayout.length(meter)
+        nominal = meter.bar_length
         (length < nominal) ? end_time - nominal : start
       end
     end
@@ -48,10 +48,6 @@ module HeadMusic::MIDI
       return beat if beat
 
       HeadMusic::Rudiment::RhythmicValue.new(HeadMusic::Rudiment::RhythmicUnit.get("double whole"), dots: 1)
-    end
-
-    def self.length(meter)
-      Rational(meter.top_number, meter.bottom_number)
     end
 
     attr_reader :division
@@ -142,7 +138,7 @@ module HeadMusic::MIDI
     end
 
     def bar(bars, start, meter)
-      Bar.new(number: bars.empty? ? 1 : bars.last.number + 1, start: start, length: self.class.length(meter), meter: meter)
+      Bar.new(number: bars.empty? ? 1 : bars.last.number + 1, start: start, length: meter.bar_length, meter: meter)
     end
   end
 end

@@ -87,7 +87,7 @@ module HeadMusic::Notation::MEI
 
     def bar_length(bar_number)
       meter = effective_meter(bar_number)
-      Rational(meter.top_number, meter.bottom_number)
+      meter.bar_length
     end
 
     # The final bar, where the music ends before the meter does.

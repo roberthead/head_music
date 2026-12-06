@@ -102,7 +102,7 @@ module HeadMusic::MIDI
     def bars_between(from, to, meter)
       return 0 unless to > from
 
-      ((to - from) / BarLayout.length(meter)).ceil
+      ((to - from) / meter.bar_length).ceil
     end
   end
 end

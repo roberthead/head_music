@@ -24,7 +24,7 @@ module HeadMusic::Notation::MEI
     def pickup?(element, meter, extents)
       reach = extents.compact.max
       upbeat = XmlReading.attribute(element, "type", element: element) == "upbeat"
-      upbeat || (!reach.nil? && reach < Rational(meter.top_number, meter.bottom_number))
+      upbeat || (!reach.nil? && reach < meter.bar_length)
     end
   end
 end

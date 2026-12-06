@@ -88,7 +88,7 @@ module HeadMusic::Notation::LilyPond
       return short_final_bar_fraction if bar_number == bar_numbers.last && short_final_bar_fraction
 
       meter = effective_meter(bar_number)
-      Rational(meter.top_number, meter.bottom_number)
+      meter.bar_length
     end
 
     private

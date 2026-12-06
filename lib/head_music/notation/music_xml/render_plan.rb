@@ -48,7 +48,7 @@ module HeadMusic::Notation::MusicXML
     # integer number of divisions, so the Rational's numerator is the value.
     def whole_measure_duration(bar_number)
       meter = effective_meter(bar_number)
-      (Rational(4 * meter.top_number, meter.bottom_number) * divisions).numerator
+      ((4 * meter.bar_length) * divisions).numerator
     end
 
     def tuplet_marks
