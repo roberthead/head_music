@@ -62,11 +62,7 @@ class HeadMusic::Style::Guideline
     # reaches the note. Found forwards, since a position does not subtract
     # across a barline.
     def accented_onset(note)
-      position = note.position
-      (1..position.meter.counts_per_bar)
-        .map { |count| HeadMusic::Content::Position.new(position.flow, position.bar_number, count, 0) }
-        .select(&:strong?)
-        .detect { |beat| beat + note.rhythmic_duration == position }
+      strong_beats_in_bar(note.position.bar_number).detect { |beat| beat + note.rhythmic_duration == note.position }
     end
 
     def quarter_note?(note)

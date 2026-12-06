@@ -50,9 +50,13 @@ class HeadMusic::Style::Guideline
     # The first strong beat after the position: later in its bar, or else the
     # next bar's downbeat.
     def next_strong_beat(position)
-      later_counts = (position.count + 1)..position.meter.counts_per_bar
-      later_counts.map { |count| HeadMusic::Content::Position.new(voice.flow, position.bar_number, count, 0) }
-        .detect(&:strong?) || position.start_of_next_bar
+      strong_beats_in_bar(position.bar_number).detect { |beat| beat > position } || position.start_of_next_bar
+    end
+
+    def strong_beats_in_bar(bar_number)
+      (1..voice.flow.meter_at(bar_number).counts_per_bar)
+        .map { |count| HeadMusic::Content::Position.new(voice.flow, bar_number, count, 0) }
+        .select(&:strong?)
     end
 
     # A suspension's shape without the tie: the pitch struck again on a beat
@@ -69,7 +73,7 @@ class HeadMusic::Style::Guideline
 
     # Each bar measured in its own meter, so a distance may cross a meter change.
     def subticks_to(position)
-      @meter_scale ||= HeadMusic::Time::MeterScale.new(flow.conductor.meter_map)
+      @meter_scale ||= HeadMusic::Time::MeterScale.new(voice.flow.conductor.meter_map)
       @meter_scale.subticks_at(position)
     end
 
@@ -87,6 +91,11 @@ class HeadMusic::Style::Guideline
       return [] if sounding.empty?
 
       (sounding.map(&:earliest_bar_number).min..sounding.map(&:latest_bar_number).max).to_a
+    end
+
+    # From the first note of any voice to the last.
+    def sounding_bars
+      @sounding_bars ||= Range.new(*voices.flat_map(&:notes).map { |note| note.position.bar_number }.minmax)
     end
 
     def bass_voice?

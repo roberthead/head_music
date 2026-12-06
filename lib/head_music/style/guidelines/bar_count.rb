@@ -92,23 +92,11 @@ class HeadMusic::Style::Guidelines::BarCount < HeadMusic::Style::Guideline
   end
 
   def notes_past_limit
-    last_allowed_bar = first_bar + maximum - 1
+    last_allowed_bar = sounding_bars.begin + maximum - 1
     notes.select { |note| note.position.bar_number > last_allowed_bar }
   end
 
   def bar_count
-    @bar_count ||= last_bar - first_bar + 1
-  end
-
-  def sounding_notes
-    @sounding_notes ||= voices.flat_map(&:notes)
-  end
-
-  def first_bar
-    sounding_notes.map { |note| note.position.bar_number }.min
-  end
-
-  def last_bar
-    sounding_notes.map { |note| note.position.bar_number }.max
+    sounding_bars.size
   end
 end
