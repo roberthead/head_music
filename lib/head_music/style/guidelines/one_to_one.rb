@@ -4,8 +4,7 @@ module HeadMusic::Style::Guidelines; end
 # A counterpoint guideline
 class HeadMusic::Style::Guidelines::OneToOne < HeadMusic::Style::Guideline
   def marks
-    return unless cantus_firmus&.notes
-    return if cantus_firmus.notes.empty?
+    return unless companion_sounds?
 
     HeadMusic::Style::Mark.for_each(
       notes_without_match(voice, cantus_firmus) + notes_without_match(cantus_firmus, voice)

@@ -13,10 +13,4 @@ class HeadMusic::Style::Guidelines::SetAgainstAnotherVoice < HeadMusic::Style::G
 
     HeadMusic::Style::Mark.for_all(voice_events, fitness: 0)
   end
-
-  private
-
-  def companion_sounds?
-    !!cantus_firmus&.notes&.any?
-  end
 end

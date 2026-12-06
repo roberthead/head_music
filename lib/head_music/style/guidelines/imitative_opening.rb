@@ -38,7 +38,7 @@ class HeadMusic::Style::Guidelines::ImitativeOpening < HeadMusic::Style::Guideli
   def self.template_values(_config) = {}
 
   def marks
-    return [] unless gradable? && score < 1
+    return [] unless pair_sounds? && score < 1
 
     HeadMusic::Style::Mark.for_all(marked_notes, fitness: score)
   end
@@ -53,19 +53,11 @@ class HeadMusic::Style::Guidelines::ImitativeOpening < HeadMusic::Style::Guideli
   private
 
   def violation
-    return "default" unless gradable? && opening
+    return "default" unless pair_sounds? && opening
     return "silent_leader" if continuation(opening.imitation) < following(opening.imitation)
     return "loose" if opening.closeness < 1
 
     "missed_#{settings.furthest_miss(opening.imitation)}"
-  end
-
-  def companion
-    cantus_firmus
-  end
-
-  def gradable?
-    notes.any? && companion&.notes&.any?
   end
 
   def score

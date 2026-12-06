@@ -8,7 +8,7 @@ module HeadMusic::Style::Guidelines; end
 # 3. Resolution: The counterpoint resolves by step down to a consonance.
 class HeadMusic::Style::Guidelines::SuspensionTreatment < HeadMusic::Style::Guideline
   def marks
-    return [] unless cantus_firmus&.notes&.any?
+    return [] unless companion_sounds?
 
     HeadMusic::Style::Mark.for_each(improperly_treated_suspensions)
   end

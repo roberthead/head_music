@@ -8,8 +8,7 @@ module HeadMusic::Style::Guidelines; end
 # Two notes sounding against one CF note is permitted as a "second species break."
 class HeadMusic::Style::Guidelines::OneToOneWithTies < HeadMusic::Style::Guideline
   def marks
-    return unless cantus_firmus&.notes
-    return if cantus_firmus.notes.empty?
+    return unless companion_sounds?
 
     HeadMusic::Style::Mark.for_each(uncovered_cantus_firmus_notes)
   end

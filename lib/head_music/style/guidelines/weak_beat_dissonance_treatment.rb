@@ -6,7 +6,7 @@ class HeadMusic::Style::Guidelines::WeakBeatDissonanceTreatment < HeadMusic::Sty
   include HeadMusic::Style::Guidelines::DissonanceFigureDetection
 
   def marks
-    return [] unless cantus_firmus&.notes&.any?
+    return [] unless companion_sounds?
 
     HeadMusic::Style::Mark.for_each(dissonant_weak_beat_notes.reject { |note| recognized_figure?(note) })
   end

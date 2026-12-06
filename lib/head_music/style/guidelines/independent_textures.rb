@@ -19,10 +19,6 @@ class HeadMusic::Style::Guidelines::IndependentTextures < HeadMusic::Style::Guid
 
   private
 
-  def companion
-    cantus_firmus
-  end
-
   def maximum_run
     options.fetch(:maximum_run) { self.class::MAXIMUM_RUN }
   end

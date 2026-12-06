@@ -21,7 +21,7 @@ class HeadMusic::Style::Guidelines::AuthenticCadence < HeadMusic::Style::Guideli
   end
 
   def marks
-    return [] if !gradable? || cadence?
+    return [] if !pair_sounds? || cadence?
 
     HeadMusic::Style::Mark.for_all(notes.last(2))
   end
@@ -29,16 +29,12 @@ class HeadMusic::Style::Guidelines::AuthenticCadence < HeadMusic::Style::Guideli
   # Two ways to fail: no authentic cadence at all, or one whose leading tone
   # stands a whole step below the tonic.
   def violation_key
-    return UNRAISED_VIOLATION_KEY if gradable? && !cadence? && cadence?(unraised: true)
+    return UNRAISED_VIOLATION_KEY if pair_sounds? && !cadence? && cadence?(unraised: true)
 
     self.class.violation_key
   end
 
   private
-
-  def gradable?
-    notes.any? && !!cantus_firmus&.notes&.any?
-  end
 
   def bass
     bass_voice? ? voice : cantus_firmus

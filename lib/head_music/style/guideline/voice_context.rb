@@ -18,6 +18,19 @@ class HeadMusic::Style::Guideline
       @cantus_firmus ||= other_voices.detect(&:cantus_firmus?) || other_voices.first
     end
 
+    def companion
+      cantus_firmus
+    end
+
+    def companion_sounds?
+      !!companion&.notes&.any?
+    end
+
+    # Both voices of the pair have notes to judge.
+    def pair_sounds?
+      notes.any? && companion_sounds?
+    end
+
     def higher_voices
       @higher_voices ||= unsorted_higher_voices.sort_by(&:highest_pitch).reverse
     end

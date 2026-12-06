@@ -9,7 +9,7 @@ class HeadMusic::Style::Guidelines::SecondSpeciesBreak < HeadMusic::Style::Guide
   MAX_BREAK_RATIO = 0.25
 
   def marks
-    return [] unless cantus_firmus&.notes&.any?
+    return [] unless companion_sounds?
 
     dissonance_marks + frequency_marks
   end

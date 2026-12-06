@@ -35,7 +35,7 @@ class HeadMusic::Style::Guidelines::ClausulaVera < HeadMusic::Style::Guideline
   end
 
   def marks
-    return [] unless gradable?
+    return [] unless pair_sounds?
     return [] if clausula_vera?
 
     HeadMusic::Style::Mark.for_all(cadence_notes)
@@ -44,20 +44,12 @@ class HeadMusic::Style::Guidelines::ClausulaVera < HeadMusic::Style::Guideline
   # Two ways to fail: no clausula vera at all, or one whose leading tone was
   # left unraised.
   def violation_key
-    return self.class.violation_key unless gradable? && shaped_like_clausula_vera? && leading_tone_unraised?
+    return self.class.violation_key unless pair_sounds? && shaped_like_clausula_vera? && leading_tone_unraised?
 
     UNRAISED_VIOLATION_KEY
   end
 
   private
-
-  def companion
-    cantus_firmus
-  end
-
-  def gradable?
-    notes.any? && companion&.notes&.any?
-  end
 
   def cadence_notes
     [penultimate, last_note].compact

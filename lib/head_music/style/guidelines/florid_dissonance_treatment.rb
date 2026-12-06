@@ -14,7 +14,7 @@ class HeadMusic::Style::Guidelines::FloridDissonanceTreatment < HeadMusic::Style
   include HeadMusic::Style::Guideline::FigurePlacement
 
   def marks
-    return [] unless cantus_firmus&.notes&.any?
+    return [] unless companion_sounds?
 
     HeadMusic::Style::Mark.for_each(improperly_treated_notes)
   end

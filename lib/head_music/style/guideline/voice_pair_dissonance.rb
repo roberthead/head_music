@@ -8,16 +8,12 @@ class HeadMusic::Style::Guideline
   # voice.
   module VoicePairDissonance
     def marks
-      return [] unless companion&.notes&.any?
+      return [] unless companion_sounds?
 
       HeadMusic::Style::Mark.for_each(faulty_notes.select { |note| note.voice == voice }.uniq.sort_by(&:position))
     end
 
     private
-
-    def companion
-      cantus_firmus
-    end
 
     def faulty_notes
       dissonant_positions.flat_map { |position| faults_at(position) }
