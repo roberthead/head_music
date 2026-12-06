@@ -6,9 +6,7 @@ module HeadMusic::Style::Guidelines; end
 # opening unison is outside the rule (p. 40).
 class HeadMusic::Style::Guidelines::StepOutOfUnison < HeadMusic::Style::Guideline
   def marks
-    leaps_following_unisons.map do |note_pair|
-      HeadMusic::Style::Mark.for_all(note_pair.notes)
-    end.flatten
+    leaps_following_unisons.map { |note_pair| HeadMusic::Style::Mark.for_all(note_pair.notes) }
   end
 
   private
@@ -28,15 +26,13 @@ class HeadMusic::Style::Guidelines::StepOutOfUnison < HeadMusic::Style::Guidelin
   end
 
   def melodic_note_pairs_following_unisons
-    @melodic_note_pairs_following_unisons ||=
-      perfect_unisons.map do |unison|
-        note1 = voice.note_at(unison.position)
-        note2 = voice.note_following(unison.position)
-        HeadMusic::Content::Voice::MelodicNotePair.new(note1, note2) if note1 && note2
-      end.compact
+    perfect_unisons.filter_map do |unison|
+      following = voice.note_following(unison.position)
+      HeadMusic::Content::Voice::MelodicNotePair.new(voice.note_at(unison.position), following) if following
+    end
   end
 
   def perfect_unisons
-    @perfect_unisons ||= harmonic_intervals.select(&:perfect_consonance?).select(&:unison?)
+    harmonic_intervals.select(&:perfect_consonance?).select(&:unison?)
   end
 end
