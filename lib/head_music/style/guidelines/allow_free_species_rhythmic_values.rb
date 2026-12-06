@@ -65,16 +65,11 @@ class HeadMusic::Style::Guidelines::AllowFreeSpeciesRhythmicValues < HeadMusic::
 
   def stepping_eighth_follows?(note)
     eighth = following_note(note)
-    eighth && attack_unit_name(eighth) == "eighth" && !paired_eighth?(eighth) && steps_onward?(eighth)
+    eighth && attack_unit_name(eighth) == "eighth" && !paired_eighth?(eighth) && step_between?(eighth, following_note(eighth))
   end
 
   def eighth_after_dotted_quarter?(note)
     previous = preceding_note(note)
     previous && permitted_dot?(previous) && single_dot?(previous.rhythmic_duration.values.first, %w[quarter])
-  end
-
-  def steps_onward?(note)
-    onward = following_note(note)
-    onward && HeadMusic::Analysis::MelodicInterval.new(note, onward).step?
   end
 end

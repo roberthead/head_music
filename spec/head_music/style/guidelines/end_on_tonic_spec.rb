@@ -9,11 +9,6 @@ describe HeadMusic::Style::Guidelines::EndOnTonic do
     subject(:guideline) { assess(described_class, voice) }
 
     it { is_expected.to be_adherent }
-
-    it "returns nil for the last note spelling" do
-      analyzer = described_class.send(:new, voice)
-      expect(analyzer.send(:last_note_spelling)).to be_nil
-    end
   end
 
   context "when the last note is the tonic" do

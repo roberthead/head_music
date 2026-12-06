@@ -4,16 +4,6 @@ module HeadMusic::Style::Guidelines; end
 # A counterpoint guideline
 class HeadMusic::Style::Guidelines::EndOnTonic < HeadMusic::Style::Guideline
   def marks
-    HeadMusic::Style::Mark.for(last_note) if notes.any? && !ends_on_tonic?
-  end
-
-  private
-
-  def ends_on_tonic?
-    tonic_spelling == last_note_spelling
-  end
-
-  def last_note_spelling
-    last_note&.spelling
+    HeadMusic::Style::Mark.for(last_note) if notes.any? && !tonic?(last_note)
   end
 end

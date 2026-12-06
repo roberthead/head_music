@@ -81,14 +81,14 @@ class HeadMusic::Style::Guidelines::ConsonantClimax < HeadMusic::Style::Guidelin
   end
 
   def cadential_neighbor
-    return if notes.length < 2 || last_note.spelling != tonic_spelling
+    return if notes.length < 2 || !tonic?(last_note)
 
-    notes[-2] if HeadMusic::Analysis::MelodicInterval.new(notes[-2], last_note).step?
+    notes[-2] if step_between?(notes[-2], last_note)
   end
 
   def descending_melody?
     # account for the possibility of opening with an octave leap
-    high_point.notes.any? && high_point.notes.first.spelling == tonic_spelling &&
+    high_point.notes.any? && tonic?(high_point.notes.first) &&
       notes.first(2).include?(high_point.notes.first)
   end
 end

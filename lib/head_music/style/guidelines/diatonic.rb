@@ -31,10 +31,7 @@ class HeadMusic::Style::Guidelines::Diatonic < HeadMusic::Style::Guideline
   # "The seventh step is raised" where it functions as a leading tone.
   def raised_seventh_to_tonic?(note)
     following = following_note(note)
-    altered?(note, 7, 1) && following &&
-      following.spelling == tonic_spelling &&
-      HeadMusic::Analysis::MelodicInterval.new(note, following).step? &&
-      following.pitch > note.pitch
+    altered?(note, 7, 1) && step_between?(note, following) && tonic?(following) && following.pitch > note.pitch
   end
 
   # The cadence's leading tone decorated, as fifth species allows: struck, left
@@ -80,11 +77,7 @@ class HeadMusic::Style::Guidelines::Diatonic < HeadMusic::Style::Guideline
   end
 
   def altered?(note, degree, semitones)
-    scale_degree = HeadMusic::Rudiment::ScaleDegree.new(key_signature, note.pitch.spelling)
-    scale_degree.degree == degree && scale_degree.alteration_semitones == semitones
-  end
-
-  def mode
-    key_signature.scale_type.name
+    step = scale_degree(note)
+    step.degree == degree && step.alteration_semitones == semitones
   end
 end

@@ -34,7 +34,24 @@ class HeadMusic::Style::Guideline
     end
 
     def starts_on_tonic?
-      tonic_spelling == first_note.spelling
+      tonic?(first_note)
+    end
+
+    def tonic?(note)
+      note.spelling == tonic_spelling
+    end
+
+    def scale_degree(note)
+      HeadMusic::Rudiment::ScaleDegree.new(key_signature, note.pitch.spelling)
+    end
+
+    def mode
+      key_signature.scale_type.name
+    end
+
+    # False where either note is missing.
+    def step_between?(first, second)
+      [first, second].all? && HeadMusic::Analysis::MelodicInterval.new(first, second).step?
     end
 
     def tonic_pitch

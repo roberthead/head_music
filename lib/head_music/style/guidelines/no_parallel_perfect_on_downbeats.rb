@@ -38,8 +38,7 @@ class HeadMusic::Style::Guidelines::NoParallelPerfectOnDownbeats < HeadMusic::St
     return false unless held && interval.simple_number == 5
 
     previous = held.voice.note_preceding(held.position)
-    !!previous && interval_with_cantus(held.position)&.simple_number == 6 &&
-      HeadMusic::Analysis::MelodicInterval.new(previous, held).step?
+    interval_with_cantus(held.position)&.simple_number == 6 && step_between?(previous, held)
   end
 
   # The notes struck in the second half of the bar, in either voice.

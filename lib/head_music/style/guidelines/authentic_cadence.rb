@@ -85,11 +85,7 @@ class HeadMusic::Style::Guidelines::AuthenticCadence < HeadMusic::Style::Guideli
       .all? { |note| TONIC_TRIAD_DEGREES.include?(degree(note)) }
   end
 
-  def tonic?(note)
-    note.spelling == tonic_spelling
-  end
-
   def degree(note)
-    HeadMusic::Rudiment::ScaleDegree.new(key_signature, note.pitch.spelling).degree
+    scale_degree(note).degree
   end
 end

@@ -68,11 +68,7 @@ class HeadMusic::Style::Guidelines::AllowFifthSpeciesRhythmicValues < HeadMusic:
   end
 
   def stepwise_eighth?(note)
-    prev = preceding_note(note)
-    foll = following_note(note)
-    stepwise_from_prev = prev && HeadMusic::Analysis::MelodicInterval.new(prev, note).step?
-    stepwise_to_foll = foll && HeadMusic::Analysis::MelodicInterval.new(note, foll).step?
-    stepwise_from_prev || stepwise_to_foll
+    step_between?(preceding_note(note), note) || step_between?(note, following_note(note))
   end
 
   # A tied note is judged by its attack.

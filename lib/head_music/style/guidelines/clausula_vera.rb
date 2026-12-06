@@ -66,7 +66,7 @@ class HeadMusic::Style::Guidelines::ClausulaVera < HeadMusic::Style::Guideline
   end
 
   def ends_on_tonic_together?
-    [last_note, companion_final].all? { |note| note.spelling == tonic_spelling } &&
+    [last_note, companion_final].all? { |note| tonic?(note) } &&
       last_note.position == companion_final.position
   end
 
@@ -84,7 +84,7 @@ class HeadMusic::Style::Guidelines::ClausulaVera < HeadMusic::Style::Guideline
 
     rising_pair, falling_pair = rising.first, falling.first
     [rising_pair, falling_pair].all? { |pair| HeadMusic::Analysis::MelodicInterval.new(*pair).step? } &&
-      scale_degree(falling_pair.first) == 2
+      scale_degree(falling_pair.first).degree == 2
   end
 
   def approach_interval_contracts_by_half_step?
@@ -127,13 +127,5 @@ class HeadMusic::Style::Guidelines::ClausulaVera < HeadMusic::Style::Guideline
 
   def companion_penultimate
     companion.notes[-2]
-  end
-
-  def scale_degree(note)
-    HeadMusic::Rudiment::ScaleDegree.new(key_signature, note.pitch.spelling).degree
-  end
-
-  def mode
-    key_signature.scale_type.name
   end
 end

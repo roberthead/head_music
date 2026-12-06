@@ -19,7 +19,7 @@ class HeadMusic::Style::Guidelines::ContinueAfterDoubleNeighbor < HeadMusic::Sty
   def stalled_exits
     recognized_double_neighbors.filter_map do |figure|
       closing = figure.last
-      following = notes[notes.index(closing) + 1]
+      following = following_note(closing)
       [closing, following] if following && !continues?(figure, following)
     end
   end

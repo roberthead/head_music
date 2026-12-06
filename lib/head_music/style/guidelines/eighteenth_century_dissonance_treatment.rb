@@ -112,10 +112,6 @@ class HeadMusic::Style::Guidelines::EighteenthCenturyDissonanceTreatment < HeadM
     )
   end
 
-  def step_between?(first, second)
-    !second.nil? && HeadMusic::Analysis::MelodicInterval.new(first, second).step?
-  end
-
   # The tritone implies the dominant seventh and resolves like a consonance.
   def dissonant_interval?(interval)
     super && !interval.tritone?
