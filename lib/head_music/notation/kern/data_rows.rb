@@ -29,9 +29,8 @@ module HeadMusic::Notation::Kern
     # just before them, each spine's last one on the last row.
     def grace_rows(at)
       graces = at.transform_values { |event| event&.graces || [] }
-      count = graces.values.map(&:length).max || 0
-      padded = graces.transform_values { |tokens| Array.new(count - tokens.length, ".") + tokens }
-      (0...count).map { |row| columns.row { |column| column.kern? ? padded.fetch(column.voice)[row] : "." } }
+      count = graces.values.map(&:length).max.to_i
+      (-count...0).map { |row| columns.row { |column| (column.kern? && graces.fetch(column.voice)[row]) || "." } }
     end
 
     attr_reader :columns, :bars, :dynamic_fields
