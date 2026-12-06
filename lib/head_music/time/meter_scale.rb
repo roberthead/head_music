@@ -23,11 +23,7 @@ module HeadMusic
       def position_at(subticks)
         segment = segment_for_subticks(subticks)
         local = subticks - segment.offset + local_subticks(segment.position, segment.meter)
-        per_count, per_bar = subtick_sizes(segment.meter)
-        bar, remainder = local.divmod(per_bar)
-        count, remainder = remainder.divmod(per_count)
-        tick, subtick = remainder.divmod(HeadMusic::Time::SUBTICKS_PER_TICK)
-        MusicalPosition.new(bar, count + 1, tick, subtick)
+        MusicalPosition.new(0, MusicalPosition::FIRST_COUNT, 0, local).normalize!(segment.meter)
       end
 
       private
@@ -48,16 +44,8 @@ module HeadMusic
       end
 
       def local_subticks(position, meter)
-        per_count, per_bar = subtick_sizes(meter)
-        position.bar * per_bar +
-          (position.count - 1) * per_count +
-          position.tick * HeadMusic::Time::SUBTICKS_PER_TICK +
-          position.subtick
-      end
-
-      def subtick_sizes(meter)
-        per_count = meter.ticks_per_count * HeadMusic::Time::SUBTICKS_PER_TICK
-        [per_count, meter.counts_per_bar * per_count]
+        counts = position.bar * meter.counts_per_bar + position.count - MusicalPosition::FIRST_COUNT
+        (counts * meter.ticks_per_count + position.tick) * HeadMusic::Time::SUBTICKS_PER_TICK + position.subtick
       end
     end
   end
