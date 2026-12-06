@@ -57,7 +57,7 @@ class HeadMusic::Analysis::Sonority
 
   attr_reader :pitch_collection
 
-  delegate :reduction, to: :pitch_collection
+  delegate :reduction, :inversions, to: :pitch_collection
   delegate :empty?, :empty_set?, to: :pitch_collection
   delegate :monochord?, :monad, :dichord?, :dyad?, :trichord?, :tetrachord?, :pentachord?, :hexachord?, to: :pitch_collection
   delegate :heptachord?, :octachord?, :nonachord?, :decachord?, :undecachord?, :dodecachord?, to: :pitch_collection
@@ -78,12 +78,6 @@ class HeadMusic::Analysis::Sonority
 
   def inversion
     @inversion ||= inversion_shorthands.index(SONORITIES[identifier])
-  end
-
-  def inversions
-    @inversions ||= reduction.pitches.each_with_object([]) do |_pitch, list|
-      list << (list.last&.uninvert || reduction)
-    end
   end
 
   def inversion_shorthands

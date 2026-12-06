@@ -56,37 +56,23 @@ class HeadMusic::Analysis::ChordAnalysis
     triad_type?(:augmented)
   end
 
-  def root_position_triad?
-    collection.trichord? && stacked_in_thirds?(collection.reduction)
-  end
+  def root_position_triad? = triad_in_inversion?(0)
 
-  def first_inversion_triad?
-    collection.trichord? && stacked_in_thirds?(collection.reduction.uninvert)
-  end
+  def first_inversion_triad? = triad_in_inversion?(1)
 
-  def second_inversion_triad?
-    collection.trichord? && stacked_in_thirds?(collection.reduction.invert)
-  end
+  def second_inversion_triad? = triad_in_inversion?(2)
 
   def seventh_chord?
     collection.tetrachord? && tertian?
   end
 
-  def root_position_seventh_chord?
-    collection.tetrachord? && stacked_in_thirds?(collection.reduction)
-  end
+  def root_position_seventh_chord? = seventh_chord_in_inversion?(0)
 
-  def first_inversion_seventh_chord?
-    collection.tetrachord? && stacked_in_thirds?(collection.reduction.uninvert)
-  end
+  def first_inversion_seventh_chord? = seventh_chord_in_inversion?(1)
 
-  def second_inversion_seventh_chord?
-    collection.tetrachord? && stacked_in_thirds?(collection.reduction.uninvert.uninvert)
-  end
+  def second_inversion_seventh_chord? = seventh_chord_in_inversion?(2)
 
-  def third_inversion_seventh_chord?
-    collection.tetrachord? && stacked_in_thirds?(collection.reduction.invert)
-  end
+  def third_inversion_seventh_chord? = seventh_chord_in_inversion?(3)
 
   def ninth_chord?
     collection.pentachord? && tertian?
@@ -101,14 +87,8 @@ class HeadMusic::Analysis::ChordAnalysis
   end
 
   def tertian?
-    return false unless collection.diatonic_intervals.any?
-
-    inversion = collection.reduction
-    collection.pitches.length.times do
-      return true if TERTIAN_SONORITIES.value?(inversion.scale_degrees_above_bass_pitch)
-      inversion = inversion.invert
-    end
-    false
+    collection.diatonic_intervals.any? &&
+      collection.inversions.any? { |inversion| TERTIAN_SONORITIES.value?(inversion.scale_degrees_above_bass_pitch) }
   end
 
   private
@@ -117,7 +97,15 @@ class HeadMusic::Analysis::ChordAnalysis
     TRIAD_PATTERNS[type].include?(collection.reduction_diatonic_intervals.map(&:shorthand))
   end
 
-  def stacked_in_thirds?(reduced_collection)
-    reduced_collection.diatonic_intervals.all?(&:third?)
+  def triad_in_inversion?(inversion)
+    collection.trichord? && stacked_in_thirds?(inversion)
+  end
+
+  def seventh_chord_in_inversion?(inversion)
+    collection.tetrachord? && stacked_in_thirds?(inversion)
+  end
+
+  def stacked_in_thirds?(inversion)
+    collection.inversions[inversion].diatonic_intervals.all?(&:third?)
   end
 end

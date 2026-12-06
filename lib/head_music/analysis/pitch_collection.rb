@@ -81,6 +81,15 @@ class HeadMusic::Analysis::PitchCollection
     @bass_pitch ||= pitches.first
   end
 
+  # The reduction as it would stand in root position were the collection in
+  # each inversion in turn: the reduction itself, then with its top pitch
+  # moved below, and so on.
+  def inversions
+    @inversions ||= reduction.pitches.each_with_object([]) do |_pitch, list|
+      list << (list.last&.uninvert || reduction)
+    end
+  end
+
   def inspect
     pitches.join(" ")
   end
