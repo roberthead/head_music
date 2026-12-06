@@ -40,12 +40,13 @@ module HeadMusic::Notation::MusicXML
 
     def read(record)
       groups = XmlReading.children(record.element, "notations").flat_map { |notations| child_elements(notations) }
+      dynamics = names_in(groups, "dynamics")
       Marked.new(
         record.voice, record.voice_event,
         names_in(groups, "articulations").filter_map { |name| MarkingElements.articulation(name) },
         names_in(groups, "ornaments").filter_map { |name| MarkingElements.ornament(name) },
-        names_in(groups, "dynamics").filter_map { |name| MarkingElements.dynamic(name) },
-        names_in(groups, "dynamics").filter_map { |name| LEVELS_BY_ELEMENT[name] }
+        dynamics.filter_map { |name| MarkingElements.dynamic(name) },
+        dynamics.filter_map { |name| LEVELS_BY_ELEMENT[name] }
       )
     end
 

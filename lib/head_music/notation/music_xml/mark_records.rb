@@ -66,12 +66,13 @@ module HeadMusic::Notation::MusicXML
     private
 
     def note_record(pending)
-      event = pending.grace ? pending.grace.event : pending.event
+      grace = pending.grace
+      event = grace ? grace.event : pending.event
       voice_event, onset = event ? placed(event) : [nil, nil]
       NoteRecord.new(
-        part: @part, voice: @voices[pending.grace ? pending.grace.label : event.label], voice_event: voice_event,
-        grace: !pending.grace.nil?, grace_index: grace_index(pending.grace, voice_event), chord: pending.chord,
-        continuation: !event&.continuation.nil? && !pending.grace, bar_number: bar_of(event&.measure_index || pending.measure_index),
+        part: @part, voice: @voices[(grace || event).label], voice_event: voice_event,
+        grace: !grace.nil?, grace_index: grace_index(grace, voice_event), chord: pending.chord,
+        continuation: !event&.continuation.nil? && !grace, bar_number: bar_of(event&.measure_index || pending.measure_index),
         onset: onset, measure: measure_number(pending), element: pending.element
       )
     end
