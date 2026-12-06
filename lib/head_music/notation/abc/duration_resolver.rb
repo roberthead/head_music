@@ -17,7 +17,7 @@ module HeadMusic::Notation::ABC
     # string, used for broken-rhythm pairs (3/2 and 1/2). The length is
     # written, so a tuplet ratio goes on every link without changing it.
     def rhythmic_duration(multiplier_string, scale: Rational(1), tuplet: nil)
-      fraction = unit_note_length * multiplier(multiplier_string) * scale
+      fraction = unit_note_length * length_fraction(multiplier_string) * scale
       validate_fraction!(fraction, multiplier_string)
       duration = HeadMusic::Notation::DottedDuration.rhythmic_duration_for(fraction) ||
         raise_error("no rhythmic unit for a note length of #{fraction}", multiplier_string)
@@ -28,12 +28,6 @@ module HeadMusic::Notation::ABC
     # "" -> 1), without the unit note length applied. Used to compare a
     # chord's per-note lengths for uniformity.
     def length_fraction(multiplier_string)
-      multiplier(multiplier_string)
-    end
-
-    private
-
-    def multiplier(multiplier_string)
       source = multiplier_string.to_s
       match = MULTIPLIER_PATTERN.match(source)
       raise_error("malformed note length multiplier", source) unless match
@@ -46,6 +40,8 @@ module HeadMusic::Notation::ABC
 
       explicit_ratio(numerator, slashes, denominator, source)
     end
+
+    private
 
     def explicit_ratio(numerator, slashes, denominator, source)
       # An explicit denominator pairs with exactly one slash ("3/2", not "3//2").

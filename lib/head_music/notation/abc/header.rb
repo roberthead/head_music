@@ -116,7 +116,7 @@ class HeadMusic::Notation::ABC::Header
     when "C" then @composer = value
     when "O" then @origin = value
     when "N" then @annotations << value
-    when "M" then @meter = resolve_meter(value, line_number)
+    when "M" then @meter = self.class.meter(value, line_number)
     when "L" then @unit_note_length = resolve_unit_note_length(value, line_number)
     when "Q" then @tempo_field = [value, line_number]
     when "V" then @voice_ids.concat([self.class.voice_id(value)].compact)
@@ -131,10 +131,6 @@ class HeadMusic::Notation::ABC::Header
   def capture_body(lines, key_line_index)
     @body = lines[(key_line_index + 1)..].join
     @body_start_line = key_line_index + 1 + @start_line
-  end
-
-  def resolve_meter(value, line_number)
-    self.class.meter(value, line_number)
   end
 
   def resolve_unit_note_length(value, line_number)
