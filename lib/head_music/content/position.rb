@@ -128,12 +128,12 @@ class HeadMusic::Content::Position
   # Normalizing a flow-bound position is not one carry but two jobs, because
   # the bars it crosses need not share a meter.
   #
-  # MusicalPosition#normalize! does the radix carry -- subticks into ticks,
-  # ticks into counts -- under a single meter, which is right, because those
-  # ratios are read from the bar the position starts in. But its counts-into-
-  # bars step is a single divmod, and that silently assumes every bar it
-  # crosses has the same number of counts. So the bar carry is walked here one
-  # bar at a time, asking the flow for each bar's meter as it goes.
+  # The radix carry -- subticks into ticks, ticks into counts -- is made
+  # under a single meter, which is right, because those ratios are read from
+  # the bar the position starts in. But carrying counts into bars with a
+  # single divmod would silently assume every bar it crosses has the same
+  # number of counts. So the bar carry is walked here one bar at a time,
+  # asking the flow for each bar's meter as it goes.
   #
   # And the counts are the *origin* bar's, so the walk stops at the first bar
   # with a different count unit and restates what is left there as ticks,
@@ -143,10 +143,10 @@ class HeadMusic::Content::Position
   def normalize
     loop do
       origin_bar = value.bar
-      counts, tick, subtick = carried_counts
       bar = origin_bar
       meter = flow.meter_at(bar)
       unit = meter.ticks_per_count
+      counts, tick, subtick = carried_counts(unit)
       while counts > meter.counts_per_bar && meter.ticks_per_count == unit
         counts -= meter.counts_per_bar
         bar += 1
@@ -162,11 +162,11 @@ class HeadMusic::Content::Position
   end
 
   # The count the subticks and ticks carry up to, which may be more than a bar
-  # holds. Any bars normalize! carried into are folded back into the count, so
-  # that the walk above -- not the divmod -- decides which bar this lands in.
-  def carried_counts
-    carried = HeadMusic::Time::MusicalPosition.new(1, value.count, value.tick, value.subtick).normalize!(meter)
-    [(carried.bar - 1) * meter.counts_per_bar + carried.count, carried.tick, carried.subtick]
+  # holds, so that the walk above decides which bar this lands in.
+  def carried_counts(ticks_per_count)
+    ticks, subtick = value.subtick.divmod(HeadMusic::Time::SUBTICKS_PER_TICK)
+    counts, tick = (value.tick + ticks).divmod(ticks_per_count)
+    [value.count + counts, tick, subtick]
   end
 end
 
