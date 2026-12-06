@@ -78,11 +78,8 @@ class HeadMusic::Analysis::KeyFinder
     @regions ||= if candidates.empty?
       []
     else
-      bar_starts = input.bar_starts.to_a
       previous = home
-      key_path.each_with_index.chunk_while { |(a, _), (b, _)| a == b }.map do |run|
-        key_index, bar_index = run.first
-        bar_number, onset = bar_starts[bar_index]
+      key_path.zip(input.bar_starts).chunk_while { |(a, _), (b, _)| a == b }.map(&:first).map do |key_index, (bar_number, onset)|
         previous = spelled_after(previous, key_index)
         HeadMusic::Analysis::KeyRegion.new(bar_number: bar_number, onset: onset, key: previous)
       end.freeze
@@ -113,7 +110,7 @@ class HeadMusic::Analysis::KeyFinder
     return unless home
 
     @home_index ||= KEYS.index do |key|
-      key.quality == home.quality && key.tonic_spelling.pitch_class.to_i == home.tonic_spelling.pitch_class.to_i
+      key.quality == home.quality && key.tonic_spelling.pitch_class == home.tonic_spelling.pitch_class
     end
   end
 
