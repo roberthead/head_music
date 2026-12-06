@@ -110,10 +110,9 @@ module HeadMusic::Notation::Kern
       line = row.line
       tokens = row.kern_fields.map { |track, field, column| [track, TokenReader.read(field, line_number: line), column] }
       row_tokens = tokens.map { |_track, token, _column| token }
-      attacked = row_tokens.any?(&:attack?)
-      return read_untimed(row) unless attacked || row_tokens.any? { |token| token.type == :grace }
+      return read_untimed(row) if row_tokens.all?(TokenReader::NULL)
 
-      clock.ensure_music_allowed if attacked
+      clock.ensure_music_allowed if row_tokens.any?(&:attack?)
       time = @voices.current_time
       events = @voices.read(tokens, time, line)
       LyricReader.new(row).sing(events)
