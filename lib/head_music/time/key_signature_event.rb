@@ -72,7 +72,8 @@ module HeadMusic
       #
       # @return [HeadMusic::Rudiment::KeySignature]
       def printed_key_signature
-        @printed_key_signature ||= agreeing_interpretation || same_tonic_key || conventional_reading
+        @printed_key_signature ||=
+          interpretations.find { |candidate| self.class.fifths_of(candidate) == signature } || conventional_reading
       end
 
       # @return [Integer] the fifths a key signature prints. Theoretical keys
@@ -115,21 +116,13 @@ module HeadMusic
 
       private
 
-      def agreeing_interpretation
-        return nil if tonal_context.nil?
+      # The interpretation itself, then each ordinary major or minor key on its
+      # own tonic, which keeps the tonic the music is actually in.
+      def interpretations
+        return [] if tonal_context.nil?
 
-        key_signature if self.class.fifths_of(key_signature) == signature
-      end
-
-      # An ordinary major or minor key on the interpretation's own tonic that
-      # prints this signature, which keeps the tonic the music is actually in.
-      def same_tonic_key
-        return nil if tonal_context.nil?
-
-        HeadMusic::Rudiment::Key::QUALITIES.filter_map { |quality|
-          candidate = HeadMusic::Rudiment::KeySignature.get("#{tonal_context.tonic_spelling} #{quality}")
-          candidate if self.class.fifths_of(candidate) == signature
-        }.first
+        tonic = tonal_context.tonic_spelling
+        [key_signature, *HeadMusic::Rudiment::Key::QUALITIES.map { |quality| HeadMusic::Rudiment::KeySignature.get("#{tonic} #{quality}") }]
       end
 
       def conventional_reading
