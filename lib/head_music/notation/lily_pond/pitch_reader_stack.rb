@@ -12,16 +12,6 @@ module HeadMusic::Notation::LilyPond
       @readers.last
     end
 
-    def relative(reference, &block)
-      scoped(PitchReader.relative(reference), &block)
-    end
-
-    def absolute(&block)
-      scoped(PitchReader.absolute, &block)
-    end
-
-    private
-
     def scoped(reader)
       @readers.push(reader)
       yield

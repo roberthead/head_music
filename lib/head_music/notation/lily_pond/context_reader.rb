@@ -43,8 +43,7 @@ module HeadMusic::Notation::LilyPond
 
       case token.type == :command && token.lexeme
       when "new" then read_new(context)
-      when "relative" then music.read_relative { read_parallel_item(context) }
-      when "absolute" then music.read_absolute { read_parallel_item(context) }
+      when *MusicReader::PITCH_MODES then music.read_pitch_mode { read_parallel_item(context) }
       else raise cursor.unsupported("Simultaneous music without \\new contexts is not supported", token)
       end
     end

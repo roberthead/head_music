@@ -14,6 +14,7 @@ module HeadMusic::Notation::LilyPond
     MAX_NESTING_DEPTH = 1000
     DEFAULT_RELATIVE_REFERENCE = "F3"
     TUPLET_TOKENS = %i[tuplet tuplet_span].freeze
+    PITCH_MODES = %w[relative absolute].freeze
 
     def initialize(cursor, document)
       @cursor = cursor
@@ -43,14 +44,10 @@ module HeadMusic::Notation::LilyPond
     # \relative and \absolute wrap a music expression, so the readers that
     # descend into one — this one and the ContextReader — enter the wrapper
     # through here.
-    def read_relative(&block)
+    def read_pitch_mode(&block)
       token = cursor.advance
-      readers.relative(relative_reference) { nested(token, &block) }
-    end
-
-    def read_absolute(&block)
-      token = cursor.advance
-      readers.absolute { nested(token, &block) }
+      reader = (token.lexeme == "relative") ? PitchReader.relative(relative_reference) : PitchReader.absolute
+      readers.scoped(reader) { nested(token, &block) }
     end
 
     def relative?
@@ -76,8 +73,7 @@ module HeadMusic::Notation::LilyPond
     def read_expression_command(context)
       token = cursor.peek
       case token.lexeme
-      when "relative" then read_relative { read_expression(context) }
-      when "absolute" then read_absolute { read_expression(context) }
+      when *PITCH_MODES then read_pitch_mode { read_expression(context) }
       when "new" then contexts.read_new(context)
       else raise cursor.unsupported_command(token)
       end
