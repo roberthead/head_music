@@ -71,25 +71,21 @@ class HeadMusic::Style::Guidelines::ClausulaVera < HeadMusic::Style::Guideline
   end
 
   def approaches_sound_together?
-    penultimate && companion_penultimate &&
-      penultimate.position < companion_penultimate.next_position &&
-      companion_penultimate.position < penultimate.next_position
+    penultimate && companion_penultimate && penultimate.during?(companion_penultimate)
   end
 
   # One voice rises by step into the final and the other falls by step from
   # the second degree.
   def approaches_by_contrary_step?
-    rising, falling = approaches.partition { |approach, final| final.pitch > approach.pitch }
-    return false unless rising.one? && falling.one?
+    return false unless rising_pair && falling_pair
 
-    rising_pair, falling_pair = rising.first, falling.first
-    [rising_pair, falling_pair].all? { |pair| HeadMusic::Analysis::MelodicInterval.new(*pair).step? } &&
-      scale_degree(falling_pair.first).degree == 2
+    [rising_pair, falling_pair].all? { |pair| step_between?(*pair) } && scale_degree(falling_pair.first).degree == 2
   end
 
   def approach_interval_contracts_by_half_step?
-    interval = HeadMusic::Analysis::DiatonicInterval.new(rising_note.pitch, falling_note.pitch)
-    if rising_note.pitch < falling_note.pitch
+    rising, falling = [rising_pair, falling_pair].map { |approach, _final| approach.pitch }
+    interval = HeadMusic::Analysis::DiatonicInterval.new(rising, falling)
+    if rising < falling
       interval.minor? && interval.simple_number == 3
     else
       interval.major? && interval.simple_number == 6
@@ -105,12 +101,8 @@ class HeadMusic::Style::Guidelines::ClausulaVera < HeadMusic::Style::Guideline
     approaches.detect { |approach, final| final.pitch > approach.pitch }
   end
 
-  def rising_note
-    rising_pair.first
-  end
-
-  def falling_note
-    approaches.detect { |approach, final| final.pitch < approach.pitch }.first
+  def falling_pair
+    approaches.detect { |approach, final| final.pitch < approach.pitch }
   end
 
   def approaches

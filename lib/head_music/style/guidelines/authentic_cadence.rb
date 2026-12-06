@@ -69,9 +69,7 @@ class HeadMusic::Style::Guidelines::AuthenticCadence < HeadMusic::Style::Guideli
   end
 
   def over_the_dominant?(approach)
-    bass.notes.any? do |note|
-      degree(note) == DOMINANT_DEGREE && note.position < approach.next_position && approach.position < note.next_position
-    end
+    bass.notes_during(approach).any? { |note| degree(note) == DOMINANT_DEGREE }
   end
 
   def leads_to_tonic?(approach, goal, unraised)
