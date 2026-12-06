@@ -55,7 +55,7 @@ module HeadMusic::Notation::MusicXML
       owners.flat_map do |owner, voices|
         positions = owner.dynamic_events.map(&:position) +
           owner.spans.select(&:hairpin?).flat_map { |span| [span.from, span.to] }
-        positions.map { |position| (HeadMusic::Notation::BarSplitter.mark_offset(flow, position, voices) * 4).denominator }
+        offset_denominators(flow, positions, voices)
       end
     end
     private_class_method :timed_mark_denominators
@@ -63,9 +63,14 @@ module HeadMusic::Notation::MusicXML
     # So can a tempo ramp's ends and an "a tempo".
     def self.tempo_mark_denominators(flow)
       positions = flow.tempo_ramps.flat_map { |ramp| [ramp.from, ramp.to] } + flow.a_tempos.map(&:position)
-      positions.map { |position| (HeadMusic::Notation::BarSplitter.mark_offset(flow, position, flow.voices) * 4).denominator }
+      offset_denominators(flow, positions, flow.voices)
     end
     private_class_method :tempo_mark_denominators
+
+    def self.offset_denominators(flow, positions, voices)
+      positions.map { |position| (HeadMusic::Notation::BarSplitter.mark_offset(flow, position, voices) * 4).denominator }
+    end
+    private_class_method :offset_denominators
 
     def self.chain_denominators(rhythmic_duration)
       rhythmic_duration.values.map { |link| DurationWriter.sounding_quarter_fraction(link).denominator }
