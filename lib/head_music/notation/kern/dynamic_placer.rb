@@ -56,8 +56,7 @@ module HeadMusic::Notation::Kern
         levels.each { |part, level| @levels << [row_time, part, level] }
         time_row(marks, row_time)
       end
-      @awaiting_row_end.each { |timed_mark| timed_mark.time = time }
-      @awaiting_row_end = []
+      time_row([], time)
       @untimed_rows = []
       @timed_at = time
     end
