@@ -125,9 +125,7 @@ module HeadMusic
       # @return [Event, nil]
       def event_at(position)
         tuple = self.class.tuple_for(position)
-        index = events.bsearch_index { |event| event.after?(tuple) }
-        index = index ? index - 1 : events.length - 1
-        events[index] if index >= 0
+        Time.latest(events) { |event| event.after?(tuple) }
       end
 
       # Yield each [start_position, end_position, value] span between two

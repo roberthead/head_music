@@ -36,8 +36,7 @@ class HeadMusic::Content::VoiceEvents
 
   # The voice event that starts last before a position.
   def preceding(position)
-    index = index_from(position)
-    @events[index - 1] if index.positive?
+    HeadMusic::Time.latest(@events) { |voice_event| voice_event.position >= position }
   end
 
   # The note or rest that holds a position, whether it starts there or is

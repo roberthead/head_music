@@ -28,8 +28,7 @@ class HeadMusic::Content::DynamicEvents
 
   # The latest event at or before the position, or nil.
   def latest_at(position)
-    index = @events.bsearch_index { |existing| existing.position > position } || @events.length
-    @events[index - 1] if index.positive?
+    HeadMusic::Time.latest(@events) { |existing| existing.position > position }
   end
 
   def to_a

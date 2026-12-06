@@ -41,8 +41,7 @@ class HeadMusic::Content::Flow
 
     # @return [Object, nil] the item that began latest at or before a position
     def latest_at_or_before(position)
-      index = index_after(position)
-      @items[index - 1] if index.positive?
+      HeadMusic::Time.latest(@items) { |item| item.from > position }
     end
 
     def to_a
