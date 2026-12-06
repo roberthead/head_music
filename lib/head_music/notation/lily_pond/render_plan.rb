@@ -32,8 +32,7 @@ module HeadMusic::Notation::LilyPond
     # The spacers that fill a short final bar after the voice's music, carrying
     # its marks there. A nil voice is a staff nobody is written on.
     def trailing_spacers(voice)
-      @trailing_spacers ||= {}.compare_by_identity
-      @trailing_spacers[voice] ||= begin
+      memoized(:trailing_spacers, voice) do
         bar_number = bar_numbers.last
         SpacerRun.new(bar_number, music_end_fraction, bar_length(bar_number), timed_marks(voice).trailing(bar_number, music_end_fraction)).to_s
       end
@@ -42,25 +41,20 @@ module HeadMusic::Notation::LilyPond
     # What a part's \new Dynamics says in each bar: spacers that reach each of
     # its levels and hairpin marks at their exact positions.
     def dynamics_bars(part)
-      @dynamics_bars ||= {}.compare_by_identity
-      @dynamics_bars[part] ||= bar_numbers.to_h do |bar_number|
-        text = SpacerRun.new(bar_number, 0r, bar_length(bar_number), part_marks(part).trailing(bar_number, 0r)).to_s
-        [bar_number, [text, (bar_number == bar_numbers.last) ? final_barline_marks(part) : nil].compact.join(" ")]
+      memoized(:dynamics_bars, part) do
+        bar_numbers.to_h do |bar_number|
+          text = SpacerRun.new(bar_number, 0r, bar_length(bar_number), part_marks(part).trailing(bar_number, 0r)).to_s
+          [bar_number, [text, (bar_number == bar_numbers.last) ? final_barline_marks(part) : nil].compact.join(" ")]
+        end
       end
     end
 
     # Where a written c' sounds, restated wherever the part's instrument
     # changes it, back to c' for an instrument in C.
     def transposition_changes(part)
-      return {} unless transposed? && part
-
-      @transposition_changes ||= {}.compare_by_identity
-      @transposition_changes[part] ||= part.instrument_changes.keys
-        .select { |bar_number| bar_numbers.cover?(bar_number) && bar_number > bar_numbers.first }
-        .filter_map { |bar_number|
-          command = transposition_command(part.instrument_at(bar_number))
-          [bar_number, command] unless command == transposition_command(part.instrument_at(bar_number - 1))
-        }.to_h
+      memoized(:transposition_changes, part) do
+        instrument_change_values(part) { |bar_number| transposition_command(part.instrument_at(bar_number)) }
+      end
     end
 
     def transposition_command(instrument)
@@ -76,8 +70,7 @@ module HeadMusic::Notation::LilyPond
     # A part's own dynamics are written in a \new Dynamics, so only the voice's
     # are placed among its links. A nil voice is a staff nobody is written on.
     def timed_marks(voice)
-      @timed_marks ||= {}.compare_by_identity
-      @timed_marks[voice] ||= voice ? TimedMarks.voice(voice, lead: lead?(voice)) : TimedMarks.new([])
+      memoized(:timed_marks, voice) { voice ? TimedMarks.voice(voice, lead: lead?(voice)) : TimedMarks.new([]) }
     end
 
     # What ends a hairpin on the final barline, after the owner's last link or
@@ -107,11 +100,18 @@ module HeadMusic::Notation::LilyPond
       [nil, *flow.voices].each { |voice| trailing_spacers(voice) } if trailing_marks?
     end
 
+    # Parts and voices are keyed by identity, and a nil voice is a staff
+    # nobody is written on.
+    def memoized(name, owner)
+      @memos ||= Hash.new { |memos, key| memos[key] = {}.compare_by_identity }
+      memo = @memos[name]
+      memo.fetch(owner) { memo[owner] = yield }
+    end
+
     # A part's levels and hairpins, which its \new Dynamics holds apart from
     # its voices, so a voice's level does not cut a part's hairpin.
     def part_marks(part)
-      @part_marks ||= {}.compare_by_identity
-      @part_marks[part] ||= TimedMarks.part(part)
+      memoized(:part_marks, part) { TimedMarks.part(part) }
     end
 
     def trailing_marks?
@@ -128,8 +128,7 @@ module HeadMusic::Notation::LilyPond
     end
 
     def segment_tokens(voice)
-      @segment_tokens ||= {}.compare_by_identity
-      @segment_tokens[voice] ||= SegmentTokens.new(voice, segments_by_bar(voice).values.flatten, timed_marks(voice), fermata_carriers)
+      memoized(:segment_tokens, voice) { SegmentTokens.new(voice, segments_by_bar(voice).values.flatten, timed_marks(voice), fermata_carriers) }
     end
 
     def final_tempo_marks

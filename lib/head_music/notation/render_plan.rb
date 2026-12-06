@@ -133,12 +133,18 @@ class HeadMusic::Notation::RenderPlan
   # A part that changes instrument mid-flow changes written key with it, even
   # though the timeline holds no change there.
   def instrument_change_keys(part)
+    instrument_change_values(part) { |bar| written_key_value(part, bar, effective_key_event(bar)) }
+  end
+
+  # By bar, what the block answers for a bar where the part's instrument
+  # changes it, past the first bar of a transposed plan.
+  def instrument_change_values(part)
     return {} unless transposed? && part
 
     bars = part.instrument_changes.keys.select { |bar| bar_numbers.cover?(bar) && bar > bar_numbers.first }
     bars.filter_map { |bar|
-      value = written_key_value(part, bar, effective_key_event(bar))
-      [bar, value] unless value == written_key_value(part, bar - 1, effective_key_event(bar - 1))
+      value = yield(bar)
+      [bar, value] unless value == yield(bar - 1)
     }.to_h
   end
 
