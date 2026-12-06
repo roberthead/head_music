@@ -89,6 +89,23 @@ describe HeadMusic::Analysis::HarmonyReader::Evidence do
     end
   end
 
+  describe "a suspension" do
+    let(:flow) { flow_for("e4 d6 c2 c4|]", "C8 E4 C4|]") }
+
+    it "weighs as itself in the beat it is prepared in" do
+      expect(weights(beats[1])).to eq(0 => 1.0, 2 => 1.0)
+    end
+
+    it "weighs as the note it resolves to in the beat it is suspended in" do
+      expect(weights(beats[2])).to eq(0 => 0.65, 4 => 1.0)
+    end
+
+    it "gives the bass its resolution when the lower voice holds it" do
+      evidence = described_class.new(HeadMusic::Analysis::HarmonyReader::Beats.new(flow_for("e8 d8|e16|]", "C12 B,4|C16|]")))
+      expect([2, 3].map { |index| evidence.bass_number(evidence.beats[index]) }).to eq [11, 11]
+    end
+  end
+
   describe "the bass" do
     let(:flow) { flow_for("c4 C,4 z4 e4|g4 g4 e8|]", "C4 E4 z4 z4|B,2G,2 [G,D]4 C8|]") }
 

@@ -18,6 +18,9 @@ class HeadMusic::Analysis::HarmonyReader
       neighbors.fetch(note).count { |other| STEP.cover?((number(other) - number(note)).abs) }
     end
 
+    # The next note of the note's phrase.
+    def following(note) = successors[note]
+
     # Lowest on average; nil unless two voices sound.
     def lower_voice
       return @lower_voice if defined?(@lower_voice)
@@ -33,6 +36,12 @@ class HeadMusic::Analysis::HarmonyReader
 
     def phrases
       lines.each_value.flat_map { |line| line.slice_when { |note, following| @beats.finish_of(note) < @beats.onset_of(following) }.to_a }
+    end
+
+    def successors
+      @successors ||= phrases.each_with_object({}.compare_by_identity) do |phrase, successors|
+        phrase.each_cons(2) { |note, following| successors[note] = following }
+      end
     end
 
     def neighbors

@@ -7,7 +7,8 @@ require "spec_helper"
 # The counts pin how much the reader names, not whether it is right: no
 # analysis of the inventions is compared here. What is known is read in the
 # score: No. 1 opens on I for a bar and V for a bar, and the last beat of
-# bar 8 is the dominant seventh of G, C5 over D4.
+# bar 8 is the dominant seventh of G, C5 over D4. No. 6 opens on a chain of
+# suspensions in the upper voice over a rising bass.
 describe HeadMusic::Analysis::HarmonyReader do
   fixtures = File.expand_path("../../fixtures/notation", __dir__)
 
@@ -20,12 +21,28 @@ describe HeadMusic::Analysis::HarmonyReader do
   # [beats, named, ambiguous, silent]
   {
     1 => [88, 67, 21, 0], 2 => [108, 60, 48, 0], 3 => [178, 120, 58, 0], 4 => [156, 115, 41, 0], 5 => [128, 82, 46, 0],
-    6 => [186, 157, 29, 0], 7 => [92, 75, 17, 0], 8 => [100, 83, 17, 0], 9 => [102, 70, 32, 0], 10 => [96, 89, 7, 0],
-    11 => [92, 74, 18, 0], 12 => [84, 63, 21, 0], 13 => [100, 70, 30, 0], 14 => [80, 68, 12, 0], 15 => [88, 63, 25, 0]
+    6 => [186, 160, 26, 0], 7 => [92, 75, 17, 0], 8 => [100, 83, 17, 0], 9 => [102, 67, 35, 0], 10 => [96, 89, 7, 0],
+    11 => [92, 71, 21, 0], 12 => [84, 63, 21, 0], 13 => [100, 70, 30, 0], 14 => [80, 68, 12, 0], 15 => [88, 63, 25, 0]
   }.each do |number, (beats, named, ambiguous, silent)|
     it "names #{named} of the #{beats} beats of No. #{number} and leaves #{ambiguous} ambiguous" do
       harmonies = described_class.new(self.class.invention(fixtures, number)).harmonies
       expect([harmonies.length, harmonies.count(&:named?), harmonies.count(&:ambiguous?), harmonies.count(&:silent?)]).to eq [beats, named, ambiguous, silent]
+    end
+  end
+
+  context "with No. 6" do
+    let(:reader) { described_class.new(self.class.invention(fixtures, 6)) }
+
+    it "reads the triads under the suspensions of bar 2, and no seventh chord made of them" do
+      harmonies = reader.harmonies.select { |harmony| harmony.position.bar_number == 2 }
+      expect(harmonies.map(&:to_s)).to eq ["IV in E major", "V in E major", "IV6 in E major"]
+    end
+
+    it "takes each suspended note of bar 2 for no chord tone, and its resolution for one" do
+      tones = reader.harmonies.select { |harmony| harmony.position.bar_number == 2 }.map do |harmony|
+        harmony.notes.select { |note| note.voice.equal?(reader.flow.voices.first) }.map { |note| harmony.chord_tone?(note) }
+      end
+      expect(tones).to eq [[false, true], [false, true], [false, true]]
     end
   end
 

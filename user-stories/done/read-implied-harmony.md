@@ -4,7 +4,7 @@ metadata:
   activated_at: 2026-12-04T15:19:28-08:00
   planned_at:   2026-12-04T16:17:36-08:00
   finished_at:  2026-12-04T19:21:02-08:00
-  updated_at:   2026-12-04T19:21:02-08:00
+  updated_at:   2026-12-05T16:52:59-08:00
 -->
 
 # Story: Read Implied Harmony
@@ -169,6 +169,13 @@ Tuning raised the share named from 69.6% to 81.5% and left the choice of chord w
 **The unessential fifth.** The Scarlatti's second fifth falls on a beat the reader cannot name: V7, which lacks its B, or i64, which lacks its E. The plan released a pair only on a named beat, which would have left Kennan's own example marked. The pair is released when each of the two chords lacks one of the fifth's notes, since the fifth is then unessential whichever chord is right. It is released only off the strong beat and only when the foreign note goes on by step, as Kennan defines an unessential interval (p. 30). Without the strong-beat test, a fix to the reader in minor keys cost a third-species example in the corpus a true mark for parallel fifths into a downbeat.
 
 **What the reader still gets wrong.** Key regions read by the bar are the largest source of error. It reads no suspensions and carries no root, so I6 can read as iii. It takes the first bass note of a beat. It weighs an accented passing tone as a chord tone. It names a dominant with no root sounding vii°. A lone pitch class is named as a chord. A pedal point misleads it: over a dominant pedal it reads iii6 and I64. The guideline cannot see a compound line, which is what the six new marks in No. 8 are. And the strong-beat refusal marks Kennan's own Example 13b (p. 44), whose seventh he prints on a first beat.
+
+**After the story, on 2026-12-05.** Two of those faults were tried.
+
+- Suspensions are now read. A note held into a beat against a dissonance struck there, which then steps down to a consonance, counts as the note it resolves to. In Invention No. 6 the seventh chords the reader made of its suspension chains (ii7, vi42, vi7) became the triads under them (vii°6, V, IV6), and in Kennan's Ch. 3 Ex. 6 the six notes of bar 2 beat 4 are now judged as he circles them (106 of 113). Kennan stays at 205 of 284 beats, DCML at 82.1% named with the same triad at 84.3%, the inventions name 1253 of 1678, and no dissonance mark on the inventions moved.
+- The two references disagree about the figure itself. The rule fires in three DCML beats, and in each the annotators name a seventh chord (V2, iv7/v, V7/VII) where Kennan reads the same shape as a suspension. Two of the three agreed with them before.
+- A held note that steps down to another dissonance is not a suspension (Kennan's Ex. 19, p. 30, bar 2: G under A is the root, and A passes). Upward resolution was tried and left out: it fired once in DCML, wrongly, and never in Kennan, whose Ex. 15 (p. 67) holds a consonant fifth.
+- Carrying a root heard in the beat before was tried and left out. Forgiving the absent root made 52 more DCML beats ambiguous and took the forced triad from 79.2% to 78.2%; five agreeing Kennan beats became ambiguous for five gained. With a credit added it fell further (76.5%, 74.2%). I6 can still read as iii.
 
 ## Implementation Plan
 

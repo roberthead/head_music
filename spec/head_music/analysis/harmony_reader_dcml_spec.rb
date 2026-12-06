@@ -8,7 +8,7 @@ require "spec_helper"
 describe HeadMusic::Analysis::HarmonyReader, oracle: :dcml_corpus do
   # A floor a little under each measured share, part of whole, so that a
   # regression shows: 82.1% of the compared beats named, and of those the
-  # same chord in 74.3%, the same triad in 84.4%, the same numeral in 45.4%.
+  # same chord in 74.2%, the same triad in 84.3%, the same numeral in 45.4%.
   floors = {
     [:named, :compared] => 0.81,
     [:same_chord, :named] => 0.74,

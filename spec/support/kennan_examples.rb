@@ -268,14 +268,7 @@ module KennanExamples
       },
       differences: {
         [2, 2] => ["V65/VII in G minor", "p. 21: another numeral for the same chord: C, E natural, G, and B flat are his IV with the seventh his line adds, which the reader names by the VII it would lead to"],
-        [2, 4] => ["i in G minor", "p. 21: gap in the reader: the bass G tied into the beat, which he circles, is taken for a root, and the V7 above it is lost"]
-      },
-      tone_differences: {
-        [:upper, 2, 4, "C5"] => "p. 21: follows from the chord: the reader reads i where he reads V7",
-        [:upper, 2, 4, "Bb4"] => "p. 21: follows from the chord: the reader reads i where he reads V7",
-        [:upper, 2, 4, "A4"] => "p. 21: follows from the chord: the reader reads i where he reads V7",
-        [:lower, 2, 4, "G3"] => "p. 21: follows from the chord: the reader reads i where he reads V7",
-        [:lower, 2, 4, "F#3"] => "p. 21: follows from the chord: the reader reads i where he reads V7"
+        [2, 4] => ["vii° in G minor", "p. 21: dominant twin: the bass G tied into the beat, which he circles, is read as suspended; F sharp, A, and C with no D are named the leading tone triad inside his V7"]
       }
     ),
     Example.new(
@@ -555,15 +548,15 @@ module KennanExamples
       },
       differences: {
         [1, 2] => ["ambiguous: iv or IV in G♯ minor", "p. 52: one chord held through other notes: he reads vii°7/iv through the bar; A natural, foreign to the key and to iv, stops the reader naming the beat"],
-        [1, 3] => ["i43 in G♯ minor", "p. 52: one chord held through other notes: he reads vii°7/iv through the bar; the reader names G sharp and F sharp over D sharp"],
-        [2, 1] => ["i7 in G♯ minor", "p. 52: gap in the reader: F sharp tied over the bar is a suspension to him; the reader counts it and reads i7 over G sharp, the fifth of his iv"],
+        [1, 3] => ["v in G♯ minor", "p. 52: one chord held through other notes: he reads vii°7/iv through the bar; the reader takes G sharp for a suspension and names F sharp over D sharp"],
+        [2, 1] => ["ambiguous: iv64 or VI6 in G♯ minor", "p. 52: too close to call: F sharp tied over the bar is read as suspended, as he reads it; E over G sharp with no C sharp, and his iv leads as a six-four"],
         [3, 1] => ["iiø7 in G♯ minor", "p. 52: another numeral for the same chord: the key's own iiø7, which he names by the III it leads to"],
         [3, 2] => ["i65 in G♯ minor", "p. 52: one chord held through other notes: he reads viiø7/III through the bar; the reader names G sharp and F sharp over B"],
         [3, 3] => ["iv in G♯ minor", "p. 52: one chord held through other notes: he reads viiø7/III through the bar; the reader names E over C sharp"],
-        [4, 1] => ["ambiguous: VII or III64 in G♯ minor", "p. 52: gap in the reader: E tied over the bar is a suspension to him; over the bass F sharp the reader leans to VII, and his III is the rival"],
+        [4, 1] => ["ambiguous: III64 or v6 in G♯ minor", "p. 52: too close to call: E tied over the bar is read as suspended, as he reads it; D sharp over F sharp with no B, and his III leads as a six-four"],
         [5, 2] => ["ambiguous: VI6 or i in G♯ minor", "p. 52: one chord held through other notes: he reads vii°7 through the bar; E over G sharp is too close to call"],
-        [5, 3] => ["V43 in G♯ minor", "p. 52: dominant twin: he holds vii°7; D sharp and C sharp over A sharp are named the V7 it lies inside"],
-        [6, 1] => ["V7 in G♯ minor", "p. 52: one chord held through other notes: he reads i through the bar; C sharp tied over the bar, A sharp, and the bass D sharp spell V7 to the reader"],
+        [5, 3] => ["ii° in G♯ minor", "p. 52: gap in the reader: he holds vii°7; D sharp is read as suspended, and C sharp over A sharp, both in his chord, are named the ii° inside it"],
+        [6, 1] => ["ambiguous: i64 or III6 in G♯ minor", "p. 52: too close to call: C sharp tied over the bar is read as suspended; B over D sharp with no G sharp, and his i leads as a six-four"],
         [7, 1] => ["ambiguous: iv or IV in G♯ minor", "p. 52: outside the vocabulary: the Neapolitan; A natural, foreign to the key and to iv, stops the reader naming the beat"],
         [7, 2] => ["iv in G♯ minor", "p. 52: outside the vocabulary: the Neapolitan, named iv, with which it shares C sharp; its A natural is slight in the beat"],
         [7, 3] => ["ambiguous: iv or IV in G♯ minor", "p. 52: outside the vocabulary: the Neapolitan; A natural, foreign to the key and to iv, stops the reader naming the beat"],

@@ -2,7 +2,8 @@ class HeadMusic::Analysis::HarmonyReader
   # What each beat offers a chord: the weight of every pitch class sounding
   # in it, and its bass. A note weighs its share of the beat, more when it
   # sounds at the beat's start, more when it lasts the beat or is reached and
-  # left by leap, less when it steps through. The bass is the lower voice's
+  # left by leap, less when it steps through. A suspended note weighs as the
+  # note it resolves to, in the bass too. The bass is the lower voice's
   # alone: "the bottom voice in two-voice counterpoint tends to sound like a
   # real bass" (Kennan, p. 25).
   class Evidence
@@ -13,13 +14,14 @@ class HeadMusic::Analysis::HarmonyReader
     def initialize(beats)
       @beats = beats
       @lines = Lines.new(beats)
+      @suspensions = Suspensions.new(beats, @lines)
       @weights = {}
     end
 
     def weights(beat)
       @weights[beat.index] ||= beats.notes_in(beat).each_with_object(Array.new(12, 0.0)) do |note, weights|
         weight = weight(note, beat)
-        note.pitches.each { |pitch| weights[pitch.to_i % 12] += weight }
+        heard(note, beat).pitches.each { |pitch| weights[pitch.to_i % 12] += weight }
       end.freeze
     end
 
@@ -36,12 +38,12 @@ class HeadMusic::Analysis::HarmonyReader
     # Given a chord, only its members count.
     def bass(beat, within: nil)
       notes = beats.notes_of(lower_voice, beat)
-      within ? notes.find { |note| within.include?(floor(note)) } : notes.first
+      within ? notes.find { |note| within.include?(floor(heard(note, beat))) } : notes.first
     end
 
     def bass_number(beat, within: nil)
       note = bass(beat, within: within)
-      note && floor(note)
+      note && floor(heard(note, beat))
     end
 
     def bass_weight(beat)
@@ -50,6 +52,9 @@ class HeadMusic::Analysis::HarmonyReader
     end
 
     private
+
+    # The note a note counts as in a beat: a suspension's resolution, or itself.
+    def heard(note, beat) = @suspensions.resolution(note, beat) || note
 
     def floor(note) = note.pitches.min.to_i % 12
 

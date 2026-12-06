@@ -56,6 +56,14 @@ describe HeadMusic::Analysis::HarmonyReader::Lines do
     end
   end
 
+  describe "the note following a note" do
+    let(:flow) { flow_for("c d z e|f4|]") }
+
+    it "is the next of its phrase, and none across a rest or at the end" do
+      expect(upper.notes.map { |note| lines.following(note) }).to eq [upper.notes[1], nil, upper.notes[3], nil]
+    end
+  end
+
   describe "the lower voice" do
     it "is the voice whose notes are lowest on average" do
       flow = flow_for("c2 C,2|e4|]", "C2 E2|C4|]")
