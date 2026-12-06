@@ -54,6 +54,17 @@ class HeadMusic::Style::Guideline
         previous.position.strength < note.position.strength
     end
 
+    # Each bar measured in its own meter, so a distance may cross a meter change.
+    def subticks_to(position)
+      @meter_scale ||= HeadMusic::Time::MeterScale.new(flow.conductor.meter_map)
+      @meter_scale.subticks_at(position)
+    end
+
+    def bar_subticks(position)
+      meter = position.meter
+      meter.counts_per_bar * meter.ticks_per_count * HeadMusic::Time::SUBTICKS_PER_TICK
+    end
+
     def bar_downbeats
       @bar_downbeats ||= bar_numbers.map { |bar| HeadMusic::Content::Position.new(voice.flow, bar, 1, 0) }
     end

@@ -80,7 +80,7 @@ class HeadMusic::Style::Guidelines::AvoidParallelPerfectWithinBar < HeadMusic::S
 
   def struck_pairs
     attacks.compact.reject { |interval| held_over?(interval) }.each_cons(2)
-      .select { |first, second| ticks_between(first, second) <= beat_ticks(first) || attacks_between(first, second) == 1 }
+      .select { |first, second| subticks_between(first, second) <= beat_subticks(first) || attacks_between(first, second) == 1 }
   end
 
   def attacks_between(first, second)
@@ -90,7 +90,7 @@ class HeadMusic::Style::Guidelines::AvoidParallelPerfectWithinBar < HeadMusic::S
   # Less than a beat before a beat is off the beat.
   def off_beat_pairs
     attacks.each_cons(3).filter_map do |first, _between, second|
-      [first, second] if first && second && on_beat?(second) && ticks_between(first, second) < beat_ticks(first)
+      [first, second] if first && second && on_beat?(second) && subticks_between(first, second) < beat_subticks(first)
     end
   end
 
@@ -109,24 +109,16 @@ class HeadMusic::Style::Guidelines::AvoidParallelPerfectWithinBar < HeadMusic::S
 
   def on_beat?(interval)
     position = interval.position
-    position.subtick.zero? && (ticks_into_bar(position) % beat_ticks(interval)).zero?
+    downbeat = HeadMusic::Content::Position.new(flow, position.bar_number, 1, 0)
+    ((subticks_to(position) - subticks_to(downbeat)) % beat_subticks(interval)).zero?
   end
 
-  def ticks_between(first, second)
-    bars = second.position.bar_number - first.position.bar_number
-    bars * bar_ticks(first) + ticks_into_bar(second.position) - ticks_into_bar(first.position)
+  def subticks_between(first, second)
+    subticks_to(second.position) - subticks_to(first.position)
   end
 
-  def ticks_into_bar(position)
-    (position.count - 1) * position.meter.ticks_per_count + position.tick
-  end
-
-  def beat_ticks(interval)
-    bar_ticks(interval) / interval.position.meter.beats_per_bar
-  end
-
-  def bar_ticks(interval)
-    meter = interval.position.meter
-    meter.counts_per_bar * meter.ticks_per_count
+  def beat_subticks(interval)
+    position = interval.position
+    bar_subticks(position) / position.meter.beats_per_bar
   end
 end

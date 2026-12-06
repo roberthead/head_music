@@ -49,28 +49,28 @@ class HeadMusic::Style::Guidelines::KeepOneVoiceMoving < HeadMusic::Style::Guide
   end
 
   def final_approach?(index)
-    attacks.last - attacks[index] < bar_ticks_at(index)
+    attacks.last - attacks[index] < bar_subticks_at(index)
   end
 
   # The distance that fills most of the time, so that two passing eighths do
   # not set the motion of a bar of quarters. Of two that fill as much, the
   # shorter.
   def unit(lengths)
-    lengths.tally.max_by { |ticks, count| [ticks * count, -ticks] }.first
+    lengths.tally.max_by { |length, count| [length * count, -length] }.first
   end
 
   # The lengths of the spans that end within a bar's length before this one
   # begins.
   def before(index)
-    earliest = attacks[index] - bar_ticks_at(index)
-    span_lengths[attacks.bsearch_index { |ticks| ticks > earliest }.pred.clamp(0..)...index]
+    earliest = attacks[index] - bar_subticks_at(index)
+    span_lengths[attacks.bsearch_index { |attack| attack > earliest }.pred.clamp(0..)...index]
   end
 
   # The lengths of the spans that begin within a bar's length after this one
   # ends.
   def after(index)
-    latest = attacks[index + 1] + bar_ticks_at(index)
-    span_lengths[index + 1...attacks.bsearch_index { |ticks| ticks >= latest }]
+    latest = attacks[index + 1] + bar_subticks_at(index)
+    span_lengths[index + 1...attacks.bsearch_index { |attack| attack >= latest }]
   end
 
   def spans
@@ -82,32 +82,11 @@ class HeadMusic::Style::Guidelines::KeepOneVoiceMoving < HeadMusic::Style::Guide
   end
 
   def attacks
-    @attacks ||= positions.map { |position| ticks_to(position) }
+    @attacks ||= positions.map { |position| subticks_to(position) }
   end
 
-  def bar_ticks_at(index)
-    bar_ticks(positions[index].bar_number)
-  end
-
-  def ticks_to(position)
-    ticks_before_bar(position.bar_number) + (position.count - 1) * position.meter.ticks_per_count + position.tick
-  end
-
-  # Bars are counted one at a time, since the meter may change between them.
-  def ticks_before_bar(bar_number)
-    @ticks_before_bar ||= Hash.new do |ticks, number|
-      ticks[number] = (number > first_bar_number) ? ticks[number - 1] + bar_ticks(number - 1) : 0
-    end
-    @ticks_before_bar[bar_number]
-  end
-
-  def first_bar_number
-    positions.first.bar_number
-  end
-
-  def bar_ticks(bar_number)
-    meter = flow.meter_at(bar_number)
-    meter.counts_per_bar * meter.ticks_per_count
+  def bar_subticks_at(index)
+    bar_subticks(positions[index])
   end
 
   def notes_sounding_between(earlier, later)
