@@ -11,8 +11,7 @@ class HeadMusic::Style::Guidelines::AvoidConsecutiveLargeLeaps < HeadMusic::Styl
   SMALLEST_LARGE_LEAP = 6
 
   def marks
-    phrases_of(voice).flat_map { |phrase| phrase.each_cons(3).select { |triple| large_leaps_one_way?(triple) } }
-      .map { |triple| HeadMusic::Style::Mark.for_all(triple) }
+    mark_unbroken_triples { |triple| large_leaps_one_way?(triple) }
   end
 
   private

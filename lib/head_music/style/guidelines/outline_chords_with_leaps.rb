@@ -14,8 +14,7 @@ class HeadMusic::Style::Guidelines::OutlineChordsWithLeaps < HeadMusic::Style::G
   # make them all acceptable" (p. 14). In a longer run of leaps each pair is
   # judged on its own.
   def marks
-    phrases_of(voice).flat_map { |phrase| phrase.each_cons(3).select { |outline| faulty?(outline) } }
-      .map { |outline| HeadMusic::Style::Mark.for_all(outline) }
+    mark_unbroken_triples { |outline| faulty?(outline) }
   end
 
   private

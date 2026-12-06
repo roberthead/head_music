@@ -109,6 +109,13 @@ class HeadMusic::Style::Guideline
     (@phrases_by_voice ||= HeadMusic::Style::Guideline::Phrases.by_voice)[line]
   end
 
+  # A mark on each three consecutive notes, no rest between them, that the
+  # block finds at fault.
+  def mark_unbroken_triples(&faulty)
+    phrases_of(voice).flat_map { |phrase| phrase.each_cons(3).select(&faulty) }
+      .map { |triple| HeadMusic::Style::Mark.for_all(triple) }
+  end
+
   # Marks may be one, many, or nil depending on the guideline.
   def flattened_marks
     [marks].flatten.compact
