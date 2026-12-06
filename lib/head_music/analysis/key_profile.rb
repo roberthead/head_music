@@ -51,9 +51,7 @@ class HeadMusic::Analysis::KeyProfile
   # keys with tonics C upward, then the twelve minor keys. A histogram or
   # profile with no variance correlates 0 with everything.
   def correlations(histogram)
-    weights = histogram.map(&:to_r)
-    deviations = deviations_of(weights)
-    variance = sum_of_squares(deviations)
+    deviations, variance = terms_of(histogram.map(&:to_r))
     [terms_of(major), terms_of(minor)].flat_map do |profile_deviations, profile_variance|
       (0..11).map do |tonic|
         next 0.0 if variance.zero? || profile_variance.zero?
