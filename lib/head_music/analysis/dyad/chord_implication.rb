@@ -44,13 +44,12 @@ class HeadMusic::Analysis::Dyad
 
     private
 
-    # Without a key every chord stands; with one, keep the diatonic chords and
-    # order them by how much they agree with the key. Concentrating the key
-    # check here keeps filter and sort free of their own guards.
+    # Without a key every chord stands; with one, the diatonic chords stand,
+    # those with the most pitches of the key first.
     def ranked(chords)
       return chords unless key
 
-      sort_by_diatonic_agreement(filter_by_key(chords))
+      chords.select { |chord| chord.pitches.all? { |pitch| diatonic_spellings.include?(pitch.spelling) } }.sort_by { |chord| -chord.size }
     end
 
     def chords_from(interval_sets)
@@ -80,18 +79,6 @@ class HeadMusic::Analysis::Dyad
 
     def includes_dyad?(pitch_collection)
       dyad_pitch_classes.all? { |pitch_class| pitch_collection.pitch_classes.include?(pitch_class) }
-    end
-
-    def filter_by_key(pitch_collections)
-      pitch_collections.select do |pitch_collection|
-        pitch_collection.pitches.all? { |pitch| diatonic_spellings.include?(pitch.spelling) }
-      end
-    end
-
-    def sort_by_diatonic_agreement(pitch_collections)
-      pitch_collections.sort_by do |pitch_collection|
-        -pitch_collection.pitches.count { |pitch| diatonic_spellings.include?(pitch.spelling) }
-      end
     end
 
     def diatonic_spellings
