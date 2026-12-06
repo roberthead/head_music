@@ -16,32 +16,31 @@ module HeadMusic::Notation::Kern
 
     def initialize(voice)
       @flow = voice.flow
-      @opens = Hash.new { |hash, key| hash[key] = [] }
-      @grace_opens = Hash.new { |hash, key| hash[key] = [] }
-      @closes = Hash.new { |hash, key| hash[key] = [] }
+      @marks = Hash.new { |hash, key| hash[key] = +"" }
       levels(voice.spans.select(&:curve?)).each do |span, level|
+        elision = "&" * level
         opening, closing = BRACKETS.fetch(span.kind)
-        (span.from_grace? ? @grace_opens : @opens)[span.from.to_s] << "#{"&" * level}#{opening}"
-        @closes[span.to.to_s] << "#{"&" * level}#{closing}"
+        @marks[[span.from_grace? ? :grace_opens : :opens, span.from.to_s]] << elision << opening
+        @marks[[:closes, span.to.to_s]] << elision << closing
       end
     end
 
     def opens_at(position)
-      @opens.fetch(key(position), []).join
+      marks_at(:opens, position)
     end
 
     def grace_opens_at(position)
-      @grace_opens.fetch(key(position), []).join
+      marks_at(:grace_opens, position)
     end
 
     def closes_at(position)
-      @closes.fetch(key(position), []).join
+      marks_at(:closes, position)
     end
 
     private
 
-    def key(position)
-      HeadMusic::Content::Position.new(@flow, position.to_s).to_s
+    def marks_at(role, position)
+      @marks.fetch([role, HeadMusic::Content::Position.new(@flow, position.to_s).to_s], "")
     end
 
     # Longer spans open first, so a span starting where another does nests
