@@ -123,6 +123,21 @@ describe HeadMusic::Rudiment::RhythmicUnit do
     its(:british_name) { is_expected.to eq "maxima" }
   end
 
+  context 'for "quaver"' do
+    let(:name) { "quaver" }
+
+    its(:notehead) { is_expected.to eq :closed }
+    its(:flags) { are_expected.to eq 1 }
+    its(:british_name) { is_expected.to eq "quaver" }
+  end
+
+  context 'for "hemidemisemiquaver"' do
+    let(:name) { "hemidemisemiquaver" }
+
+    its(:flags) { are_expected.to eq 4 }
+    it { is_expected.to be_common }
+  end
+
   describe ".for_denominator_value" do
     context "with valid power-of-2 denominators" do
       it "returns whole note for denominator 1" do

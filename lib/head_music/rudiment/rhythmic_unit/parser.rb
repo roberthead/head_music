@@ -15,6 +15,11 @@ class HeadMusic::Rudiment::RhythmicUnit::Parser
 
   TEMPO_SHORTHAND_PATTERN = RHYTHMIC_UNITS_DATA.map { |unit| unit["tempo_shorthand"] }.compact.uniq.sort_by { |s| -s.length }.join("|")
 
+  def self.record_for(name)
+    key = HeadMusic::Utilities::Case.to_snake_case(name)
+    UNITS_BY_AMERICAN_NAME[key] || UNITS_BY_BRITISH_NAME[key]
+  end
+
   def self.parse(identifier)
     return nil if identifier.nil? || identifier.to_s.strip.empty?
     new(identifier).parsed_name

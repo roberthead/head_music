@@ -103,7 +103,7 @@ class HeadMusic::Rudiment::RhythmicUnit < HeadMusic::Rudiment::Base
   end
 
   def flags
-    AMERICAN_DIVISIONS_NAMES.include?(name) ? [AMERICAN_DIVISIONS_NAMES.index(name) - 2, 0].max : 0
+    record["flags"]
   end
 
   def stemmed?
@@ -136,6 +136,10 @@ class HeadMusic::Rudiment::RhythmicUnit < HeadMusic::Rudiment::Base
   end
 
   private
+
+  def record
+    @record ||= Parser.record_for(name)
+  end
 
   # Translate this unit's American name to its British equivalent, matched by
   # position in the parallel American/British name arrays.
