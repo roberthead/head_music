@@ -78,7 +78,7 @@ class HeadMusic::Content::Flow
       @after_jump = false
       @coda_taken = false
       index = 0
-      region = region_at(0)
+      region = nil
       pass = 1
       while index < score_bars.length
         unless region_at(index) == region
@@ -103,8 +103,7 @@ class HeadMusic::Content::Flow
         elsif index == jump_index && !@after_jump
           @after_jump = true
           index = target_index
-          region = region_at(index)
-          pass = region.final_pass
+          region = nil
         else
           index += 1
         end
