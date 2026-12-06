@@ -102,7 +102,7 @@ class HeadMusic::Analysis::PitchCollection
   end
 
   def scale_degrees
-    @scale_degrees ||= pitches.empty? ? [] : scale_degrees_above_bass_pitch.unshift(1)
+    @scale_degrees ||= pitches.empty? ? [] : [1, *scale_degrees_above_bass_pitch]
   end
 
   def scale_degrees_above_bass_pitch

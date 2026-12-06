@@ -160,6 +160,11 @@ describe HeadMusic::Analysis::PitchCollection do
       context "when in root position" do
         subject(:set) { described_class.new(%w[D F A]) }
 
+        it "is still a triad once its reduction's scale degrees are asked for" do
+          set.reduction.scale_degrees
+          expect(set).to be_triad
+        end
+
         it { is_expected.to be_triad }
         it { is_expected.to be_consonant_triad }
         it { is_expected.to be_root_position_triad }
