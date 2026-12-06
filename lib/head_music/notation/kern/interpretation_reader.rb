@@ -34,9 +34,9 @@ module HeadMusic::Notation::Kern
       elsif ClefCodes.clef?(field) then [:clef, ClefCodes.clef(field)]
       elsif InstrumentCodes.name?(field) then [:name, InstrumentCodes.name(field)]
       elsif InstrumentCodes.code?(field) then [:code, InstrumentCodes.code(field)]
-      elsif PART.match?(field) then [:part, PART.match(field)[1].to_i]
-      elsif STAFF.match?(field) then [:staff, STAFF.match(field)[1].to_i]
-      elsif SECTION.match?(field) then [:section, SECTION.match(field)[1].strip]
+      elsif PART.match?(field) then [:part, field[PART, 1].to_i]
+      elsif STAFF.match?(field) then [:staff, field[STAFF, 1].to_i]
+      elsif SECTION.match?(field) then [:section, field[SECTION, 1].strip]
       end
     end
   end
