@@ -118,10 +118,9 @@ module HeadMusic::Notation::MEI
     # A <multiRest> stands for several measures of one element, and has one
     # record.
     def measure_record(measure, index)
-      return [] if index.positive? && @score.measures[index - 1].element.equal?(measure.element)
+      return [] if measure.bar.positive?
 
-      last_index = index
-      last_index += 1 while @score.measures[last_index + 1]&.element.equal?(measure.element)
+      last_index = index + measure.bars - 1
       [MeasureRecord.new(
         bar_number: @bar_map.bar_number(index), measure: measure.number, element: measure.element,
         last: @bar_map.bar_number(last_index) == @bar_map.last_bar,

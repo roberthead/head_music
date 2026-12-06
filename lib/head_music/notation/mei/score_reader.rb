@@ -14,8 +14,9 @@ module HeadMusic::Notation::MEI
     # downbeat, its control events, the children of the <measure> other
     # than its staves, and the passes of the <ending> it is in. A
     # <multiRest> of several bars makes a Measure of each, the controls in
-    # the first.
-    Measure = Struct.new(:index, :element, :number, :meter, :key, :tempo, :controls, :ending_passes)
+    # the first; +bar+ counts from 0 among them, and +bars+ is how many
+    # there are.
+    Measure = Struct.new(:index, :element, :number, :meter, :key, :tempo, :controls, :ending_passes, :bar, :bars)
 
     # A note of what one element became, in document order: for a <note>,
     # its track's event or grace note and the sound it added; for a chord
@@ -168,7 +169,7 @@ module HeadMusic::Notation::MEI
       bars.times do |offset|
         measure = Measure.new(
           index: index + offset, element: element, number: where[:measure], meter: meter, key: @state.key,
-          tempo: tempo, controls: controls, ending_passes: passes
+          tempo: tempo, controls: controls, ending_passes: passes, bar: offset, bars: bars
         )
         add_measure(measure, where)
         tempo, controls = nil, []
