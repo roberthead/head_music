@@ -64,30 +64,19 @@ class HeadMusic::Analysis::Dyad
     @chord_implication ||= ChordImplication.new([lower_pitch.pitch_class, upper_pitch.pitch_class], key)
   end
 
+  # Each pitch's own spelling comes first, so the first pair is this dyad.
   def generate_enharmonic_respellings
-    lower_equivalents = enharmonic_equivalents_for(pitch1)
-    upper_equivalents = enharmonic_equivalents_for(pitch2)
-
-    lower_equivalents.product(upper_equivalents)
-      .reject { |lower, upper| original_spelling?(lower, upper) }
+    enharmonic_equivalents_for(pitch1).product(enharmonic_equivalents_for(pitch2)).drop(1)
       .map { |lower, upper| self.class.new(lower, upper, key: key) }
-  end
-
-  def original_spelling?(lower, upper)
-    lower.spelling == pitch1.spelling && upper.spelling == pitch2.spelling
   end
 
   ALTERATION_SIGNS = {-2 => "bb", -1 => "b", 0 => "", 1 => "#", 2 => "##"}.freeze
 
   def enharmonic_equivalents_for(pitch)
-    equivalent_pitches = enharmonic_spellings_for(pitch.pitch_class).map do |spelling|
+    equivalent_pitches = all_spellings.select { |spelling| spelling.pitch_class == pitch.pitch_class }.map do |spelling|
       HeadMusic::Rudiment::Pitch.fetch_or_create(spelling, pitch.register)
     end
     [pitch, *equivalent_pitches].uniq(&:spelling)
-  end
-
-  def enharmonic_spellings_for(target_pitch_class)
-    all_spellings.select { |spelling| spelling.pitch_class == target_pitch_class }
   end
 
   def all_spellings
