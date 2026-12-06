@@ -29,14 +29,14 @@ class HeadMusic::Content::Flow
 
     # @return [Object, nil] the removed item that began at a position
     def remove(from)
-      index = @items.index { |item| item.from.to_a == from.to_a }
+      index = @items.index { |item| item.from == from }
       @items.delete_at(index) if index
     end
 
     # @return [Object, nil] the item that has begun by a position and not yet ended
     def covering(position)
       item = latest_at_or_before(position)
-      item if item && (position.to_a <=> item.to.to_a).negative?
+      item if item && position < item.to
     end
 
     # @return [Object, nil] the item that began latest at or before a position
@@ -50,19 +50,17 @@ class HeadMusic::Content::Flow
     end
 
     def describe(item)
-      (item.from.to_a == item.to.to_a) ? "#{noun} at #{item.from}" : "#{noun} from #{item.from} to #{item.to}"
+      (item.from == item.to) ? "#{noun} at #{item.from}" : "#{noun} from #{item.from} to #{item.to}"
     end
 
     private
 
     def index_after(position)
-      tuple = position.to_a
-      @items.bsearch_index { |item| (item.from.to_a <=> tuple).positive? } || @items.length
+      @items.bsearch_index { |item| item.from > position } || @items.length
     end
 
     def overlap?(one, other)
-      one.from.to_a == other.from.to_a ||
-        ((one.from.to_a <=> other.to.to_a).negative? && (other.from.to_a <=> one.to.to_a).negative?)
+      one.from == other.from || (one.from < other.to && other.from < one.to)
     end
   end
 end

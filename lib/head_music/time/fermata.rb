@@ -10,7 +10,7 @@ module HeadMusic
       DEFAULT_STRETCH = 2
 
       def initialize(from:, to:, stretch: DEFAULT_STRETCH)
-        raise ArgumentError, "a fermata ends after it begins, got #{from} to #{to}" unless (from.to_a <=> to.to_a).negative?
+        raise ArgumentError, "a fermata ends after it begins, got #{from} to #{to}" unless from < to
         raise ArgumentError, "a fermata's stretch must be a number of at least 1, got #{stretch.inspect}" unless stretch.is_a?(Numeric) && stretch >= 1
 
         super

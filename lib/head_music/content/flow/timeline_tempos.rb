@@ -121,7 +121,7 @@ class HeadMusic::Content::Flow
 
     # A point sorts before a ramp that starts where it is.
     def expressions
-      (tempo_ramps + a_tempos).sort_by { |item| [item.from.to_a, item.to.to_a] }
+      (tempo_ramps + a_tempos).sort_by { |item| [item.from, item.to] }
     end
 
     def changes_copy
@@ -155,13 +155,12 @@ class HeadMusic::Content::Flow
     end
 
     def strictly_inside?(ramp, position)
-      tuple = position.to_a
-      (ramp.from.to_a <=> tuple).negative? && (tuple <=> ramp.to.to_a).negative?
+      ramp.from < position && position < ramp.to
     end
 
     def ensure_outside_ramps!(position, description)
       ramp = @ramps.covering(position)
-      return if ramp.nil? || ramp.from.to_a == position.to_a
+      return if ramp.nil? || ramp.from == position
 
       raise ArgumentError, "#{description} falls inside the tempo ramp from #{ramp.from} to #{ramp.to}"
     end

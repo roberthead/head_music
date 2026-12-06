@@ -11,7 +11,7 @@ module HeadMusic
       ACCELERATING = /\b(accel|stringendo)/i
 
       def initialize(from:, to:, to_tempo: nil, text: nil)
-        raise ArgumentError, "a tempo ramp ends after it begins, got #{from} to #{to}" unless (from.to_a <=> to.to_a).negative?
+        raise ArgumentError, "a tempo ramp ends after it begins, got #{from} to #{to}" unless from < to
         unless to_tempo.nil? || to_tempo.beats_per_minute.positive?
           raise ArgumentError, "a tempo ramp's target tempo must be faster than zero, got #{to_tempo.beats_per_minute}"
         end
