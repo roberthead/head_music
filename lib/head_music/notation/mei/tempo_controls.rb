@@ -42,8 +42,7 @@ module HeadMusic::Notation::MEI
     end
 
     def tempo_element(key, position, tempo)
-      attributes = {**placement(position), "midi.bpm" => plan.midi_bpm(tempo), **metronome_mark(tempo)}
-      BarElement.new(bar_of(position), ids.element("tempo", key, attributes, [], tempo.text))
+      text_element(key, position, tempo.text, {**placement(position), "midi.bpm" => plan.midi_bpm(tempo), **metronome_mark(tempo)})
     end
 
     def metronome_mark(tempo)
@@ -58,12 +57,11 @@ module HeadMusic::Notation::MEI
     def ramp_element(mark)
       ramp = flow.tempo_ramps.find { |candidate| candidate.from.to_a == mark.position.to_a }
       attributes = {"func" => "continuous", **placement(ramp.from), "tstamp2" => Tstamp.tstamp2(flow, ramp.from, ramp.to)}
-      element = ids.element("tempo", "ramp-#{ids.position_key(ramp.from)}", attributes, [], mark.text)
-      BarElement.new(bar_of(ramp.from), element)
+      text_element("ramp-#{ids.position_key(ramp.from)}", ramp.from, mark.text, attributes)
     end
 
-    def text_element(key, position, text)
-      BarElement.new(bar_of(position), ids.element("tempo", key, placement(position), [], text))
+    def text_element(key, position, text, attributes = placement(position))
+      BarElement.new(bar_of(position), ids.element("tempo", key, attributes, [], text))
     end
 
     def placement(position)
