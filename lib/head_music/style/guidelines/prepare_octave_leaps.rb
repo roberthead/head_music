@@ -6,28 +6,10 @@ class HeadMusic::Style::Guidelines::PrepareOctaveLeaps < HeadMusic::Style::Guide
   strength :weak, because: "an unprepared octave is awkward rather than wrong; LimitOctaveLeaps already governs how many there may be"
 
   def marks
-    external_entries_marks + external_exits_marks + octave_ending_marks
+    (external_entries + external_exits + octave_ending).map { |trouble_spot| HeadMusic::Style::Mark.for_all(trouble_spot) }
   end
 
   private
-
-  def external_entries_marks
-    external_entries.map do |trouble_spot|
-      HeadMusic::Style::Mark.for_all(trouble_spot)
-    end
-  end
-
-  def external_exits_marks
-    external_exits.map do |trouble_spot|
-      HeadMusic::Style::Mark.for_all(trouble_spot)
-    end
-  end
-
-  def octave_ending_marks
-    return [] unless octave_ending?
-
-    [HeadMusic::Style::Mark.for_all(octave_ending)]
-  end
 
   def external_entries
     external_leaps { |first, second| second.octave? && !second.spans?(first.pitches.first) }
@@ -47,10 +29,7 @@ class HeadMusic::Style::Guidelines::PrepareOctaveLeaps < HeadMusic::Style::Guide
   end
 
   def octave_ending
-    octave_ending? ? melodic_note_pairs.last.notes : []
-  end
-
-  def octave_ending?
-    melodic_note_pairs.last&.octave?
+    last_pair = melodic_note_pairs.last
+    last_pair&.octave? ? [last_pair.notes] : []
   end
 end
