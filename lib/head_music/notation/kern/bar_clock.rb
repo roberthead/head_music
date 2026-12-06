@@ -115,6 +115,11 @@ module HeadMusic::Notation::Kern
       bars.reverse.find { |bar| bar.start <= time }
     end
 
+    def position_at(flow, time)
+      bar = bar_containing(time)
+      HeadMusic::Notation::BarSplitter.position_at(flow, bar.number, time - bar.start)
+    end
+
     def next_bar_start(time)
       bars.find { |bar| bar.start > time }&.start
     end

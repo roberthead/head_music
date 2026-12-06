@@ -142,8 +142,7 @@ module HeadMusic::Notation::Kern
     def position_at(time, event, voice_event, clock)
       return voice_event.position if time == event.time
 
-      bar = clock.bar_containing(time)
-      HeadMusic::Notation::BarSplitter.position_at(voice.flow, bar.number, time - bar.start)
+      clock.position_at(voice.flow, time)
     end
 
     def rest_until(time, clock)

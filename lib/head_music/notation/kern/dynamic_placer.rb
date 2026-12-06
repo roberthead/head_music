@@ -69,7 +69,7 @@ module HeadMusic::Notation::Kern
     def place(flow, clock)
       placed = Set.new
       @levels.each do |time, part, level|
-        position = position_at(flow, clock, time)
+        position = clock.position_at(flow, time)
         part.place_dynamic(position, level) if placed.add?([part, position])
       end
       @marks.group_by { |timed_mark| timed_mark.mark.spine }.each_value { |marks| pair(flow, clock, marks) }
@@ -107,16 +107,11 @@ module HeadMusic::Notation::Kern
     # another of the part's spines, is dropped; the same hairpin from both
     # spines is kept once.
     def add_hairpin(flow, clock, open, close)
-      from = position_at(flow, clock, open.time)
-      to = (close.time >= @timed_at) ? flow.final_barline_position : position_at(flow, clock, close.time)
+      from = clock.position_at(flow, open.time)
+      to = (close.time >= @timed_at) ? flow.final_barline_position : clock.position_at(flow, close.time)
       open.part.add_span(open.mark.kind, from: from, to: to)
     rescue ArgumentError
       nil
-    end
-
-    def position_at(flow, clock, time)
-      bar = clock.bar_containing(time)
-      HeadMusic::Notation::BarSplitter.position_at(flow, bar.number, time - bar.start)
     end
 
     # A note's own sforzando, written in its token, outranks the spine's.
