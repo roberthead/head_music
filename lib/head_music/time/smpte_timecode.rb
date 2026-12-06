@@ -133,16 +133,7 @@ module HeadMusic
       #
       # @return [Integer] total frames
       def to_total_frames
-        return @total_frames if @total_frames
-
-        frames_per_minute = SECONDS_PER_MINUTE * framerate
-        frames_per_hour = MINUTES_PER_HOUR * frames_per_minute
-
-        @total_frames =
-          hour * frames_per_hour +
-          minute * frames_per_minute +
-          second * framerate +
-          frame
+        @total_frames ||= ((hour * MINUTES_PER_HOUR + minute) * SECONDS_PER_MINUTE + second) * framerate + frame
       end
 
       protected

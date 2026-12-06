@@ -22,7 +22,7 @@ module HeadMusic
       def clock_to_smpte(clock_position)
         elapsed_seconds = clock_position.nanoseconds / NANOSECONDS_PER_SECOND
         total_frames = (elapsed_seconds * framerate).round + starting_smpte_timecode.to_total_frames
-        frames_to_timecode(total_frames)
+        SmpteTimecode.new(0, 0, 0, total_frames, framerate: framerate).normalize!
       end
 
       # @param smpte_timecode [SmpteTimecode] the SMPTE timecode to convert
@@ -31,20 +31,6 @@ module HeadMusic
         elapsed_frames = smpte_timecode.to_total_frames - starting_smpte_timecode.to_total_frames
         elapsed_seconds = elapsed_frames / framerate.to_f
         ClockPosition.new((elapsed_seconds * NANOSECONDS_PER_SECOND).round)
-      end
-
-      private
-
-      # Decompose total frames into a normalized HH:MM:SS:FF timecode.
-      def frames_to_timecode(total_frames)
-        frames_per_minute = framerate * 60
-        frames_per_hour = frames_per_minute * 60
-
-        hours, remaining = total_frames.divmod(frames_per_hour)
-        minutes, remaining = remaining.divmod(frames_per_minute)
-        seconds, frames = remaining.divmod(framerate)
-
-        SmpteTimecode.new(hours, minutes, seconds, frames, framerate: framerate).normalize!
       end
     end
   end
