@@ -28,6 +28,8 @@ class HeadMusic::Instruments::Instrument
 
   INSTRUMENTS = YAML.load_file(File.expand_path("instruments.yml", __dir__)).freeze
 
+  PITCH_KEY_ACCIDENTALS = {"flat" => "b", "sharp" => "#"}.freeze
+
   attr_reader :name_key, :parent_key, :alias_name_keys, :range_categories
 
   class << self
@@ -220,14 +222,7 @@ class HeadMusic::Instruments::Instrument
   def pitch_key_to_designation
     return nil unless pitch_key
 
-    pitch_key_str = pitch_key.to_s
-    first_letter = pitch_key_str[0].upcase
-    if pitch_key_str.end_with?("_flat")
-      "#{first_letter}b"
-    elsif pitch_key_str.end_with?("_sharp")
-      "#{first_letter}#"
-    else
-      pitch_key_str.upcase
-    end
+    letter, accidental = pitch_key.to_s.split("_")
+    "#{letter.upcase}#{PITCH_KEY_ACCIDENTALS[accidental]}"
   end
 end
