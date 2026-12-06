@@ -26,11 +26,8 @@ class HeadMusic::Analysis::KeyFinder
     # Each note's duration is credited to the bars it sounds in.
     def by_bar
       starts = @input.bar_starts.values
-      index_of_bar = @input.bar_starts.keys.each_with_index.to_h
       histograms = Array.new(starts.length) { empty }
-      @input.notes.each do |note|
-        credit(histograms, starts, note, index_of_bar.fetch(@input.bar_at(note.onset)))
-      end
+      @input.notes.each { |note| credit(histograms, starts, note, @input.bar_index_at(note.onset)) }
       histograms
     end
 

@@ -111,11 +111,11 @@ class HeadMusic::Analysis::NoteInput
 
   # The bar sounding at an onset. An onset before the first downbeat is in
   # the first bar.
-  def bar_at(onset)
-    following = @bar_onsets.bsearch_index { |start| start > onset }
-    return @bar_numbers.last if following.nil?
-    return @bar_numbers.first if following.zero?
+  def bar_at(onset) = @bar_numbers[bar_index_at(onset)]
 
-    @bar_numbers[following - 1]
+  # That bar's place in bar order, counted from 0.
+  def bar_index_at(onset)
+    following = @bar_onsets.bsearch_index { |start| start > onset } || @bar_onsets.length
+    [following - 1, 0].max
   end
 end
