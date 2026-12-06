@@ -21,8 +21,8 @@ class HeadMusic::Content::Part
     # default. Seeding an instrument would be a guess, and the two commonest
     # cases in this gem -- a counterpoint part and a standalone flow -- have no
     # instrument at all. A staff system falls back to one staff instead.
-    @instrument_map = HeadMusic::Time::EventMap.new(default: instrument && HeadMusic::Instruments::Instrument.get(instrument))
-    @staff_system_map = HeadMusic::Time::EventMap.new(default: staff_system)
+    @instrument_map = HeadMusic::Time::BarMap.new(default: instrument && HeadMusic::Instruments::Instrument.get(instrument))
+    @staff_system_map = HeadMusic::Time::BarMap.new(default: staff_system)
     @dynamic_events = HeadMusic::Content::DynamicEvents.new(flow)
     @spans = HeadMusic::Content::Spans.new
   end
@@ -64,7 +64,7 @@ class HeadMusic::Content::Part
   # @return [HeadMusic::Instruments::Instrument, nil] nil for a part that was
   #   never given one, which is most of them
   def instrument_at(bar_number)
-    @instrument_map.at(downbeat_of(bar_number))
+    @instrument_map.at(bar_number)
   end
 
   def instrument
@@ -72,11 +72,11 @@ class HeadMusic::Content::Part
   end
 
   def change_instrument(bar_number, instrument)
-    @instrument_map.add(downbeat_of(bar_number), HeadMusic::Instruments::Instrument.get(instrument)).value
+    @instrument_map.add(bar_number, HeadMusic::Instruments::Instrument.get(instrument))
   end
 
   def instrument_changes
-    changes_by_bar(@instrument_map)
+    @instrument_map.changes
   end
 
   # Every instrument this part ever plays, in the order it first plays them.
@@ -87,7 +87,7 @@ class HeadMusic::Content::Part
   # @return [HeadMusic::Content::StaffSystem] never nil: a part with no
   #   authored staves is written on one staff
   def staff_system_at(bar_number)
-    @staff_system_map.at(downbeat_of(bar_number)) || default_staff_system
+    @staff_system_map.at(bar_number) || default_staff_system
   end
 
   def staff_system
@@ -95,11 +95,11 @@ class HeadMusic::Content::Part
   end
 
   def change_staff_system(bar_number, staff_system)
-    @staff_system_map.add(downbeat_of(bar_number), staff_system).value
+    @staff_system_map.add(bar_number, staff_system)
   end
 
   def staff_system_changes
-    changes_by_bar(@staff_system_map)
+    @staff_system_map.changes
   end
 
   def add_voice(role: nil)
@@ -141,20 +141,12 @@ class HeadMusic::Content::Part
   # document back must leave the part with the same absent system it had, not
   # with a one-staff system someone appears to have chosen.
   def authored_staff_system?
-    !@staff_system_map.at(downbeat_of(HeadMusic::Time::MusicalPosition::DEFAULT_FIRST_BAR)).nil?
+    !@staff_system_map.at(HeadMusic::Time::MusicalPosition::DEFAULT_FIRST_BAR).nil?
   end
 
   # Memoized so that a part answers the same staff object every time, which is
   # what lets a voice's staff assignment be compared by identity.
   def default_staff_system
     @default_staff_system ||= HeadMusic::Content::StaffSystem.single_staff
-  end
-
-  def changes_by_bar(map)
-    map.events.to_h { |event| [event.position.bar, event.value] }
-  end
-
-  def downbeat_of(bar_number)
-    HeadMusic::Time::MusicalPosition.new(bar_number, HeadMusic::Time::MusicalPosition::FIRST_COUNT, 0, 0)
   end
 end

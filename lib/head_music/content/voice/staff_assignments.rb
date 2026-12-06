@@ -12,21 +12,21 @@ class HeadMusic::Content::Voice
       # No stored event for the opening staff: a voice sits on its part's first
       # staff until it says otherwise, and a single-staff part needs no
       # assignments at all.
-      @map = HeadMusic::Time::EventMap.new
+      @map = HeadMusic::Time::BarMap.new
     end
 
     # Never nil, because a voice always has its part's first staff.
     def staff_at(bar_number)
-      @map.at(downbeat_of(bar_number)) || @part.staff_system_at(bar_number).first_staff
+      @map.at(bar_number) || @part.staff_system_at(bar_number).first_staff
     end
 
     def assign_staff(bar_number, staff)
       ensure_staff_in_system!(staff, bar_number)
-      @map.add(downbeat_of(bar_number), staff).value
+      @map.add(bar_number, staff)
     end
 
     def to_h
-      @map.events.to_h { |event| [event.position.bar, event.value] }
+      @map.changes
     end
 
     # Serialized by index within the part's system at that bar, because a staff
@@ -47,10 +47,6 @@ class HeadMusic::Content::Voice
       return if @part.staff_system_at(bar_number).include?(staff)
 
       raise ArgumentError, "the staff is not in the part's staff system at bar #{bar_number}"
-    end
-
-    def downbeat_of(bar_number)
-      HeadMusic::Time::MusicalPosition.new(bar_number, HeadMusic::Time::MusicalPosition::FIRST_COUNT, 0, 0)
     end
   end
 end

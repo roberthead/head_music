@@ -21,7 +21,7 @@ class HeadMusic::Content::Staff
   def initialize(clef: nil, line_count: DEFAULT_LINE_COUNT, instruments_staff: nil)
     @line_count = line_count
     @instruments_staff = instruments_staff
-    @clef_map = HeadMusic::Time::EventMap.new(default: clef && known_clef(clef))
+    @clef_map = HeadMusic::Time::BarMap.new(default: clef && known_clef(clef))
   end
 
   # The clef in force at a bar, or nil where none was authored.
@@ -30,7 +30,7 @@ class HeadMusic::Content::Staff
   # voice, and a staff has no back-reference to one. The writers hold that
   # fallback, which is where the voice is in scope.
   def clef_at(bar_number)
-    @clef_map.at(downbeat_of(bar_number))
+    @clef_map.at(bar_number)
   end
 
   def clef
@@ -38,11 +38,11 @@ class HeadMusic::Content::Staff
   end
 
   def change_clef(bar_number, clef)
-    @clef_map.add(downbeat_of(bar_number), known_clef(clef)).value
+    @clef_map.add(bar_number, known_clef(clef))
   end
 
   def clef_changes
-    @clef_map.events.to_h { |event| [event.position.bar, event.value] }
+    @clef_map.changes
   end
 
   # @return [HeadMusic::Rudiment::Pitch, nil] what a percussion position sounds
@@ -67,9 +67,5 @@ class HeadMusic::Content::Staff
 
   def known_clef(clef)
     HeadMusic::Rudiment::Clef.get(clef) || raise(ArgumentError, "Unknown clef #{clef.inspect}")
-  end
-
-  def downbeat_of(bar_number)
-    HeadMusic::Time::MusicalPosition.new(bar_number, HeadMusic::Time::MusicalPosition::FIRST_COUNT, 0, 0)
   end
 end
