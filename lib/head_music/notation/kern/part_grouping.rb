@@ -44,8 +44,7 @@ module HeadMusic::Notation::Kern
         raise error("Spines of *part#{@tags.fetch(group.first).part} must all have *staff tags or none", group, :staff)
       end
 
-      by_number.keys.sort_by(&:to_i).map do |number|
-        tracks = by_number.fetch(number)
+      by_number.sort_by { |number, _tracks| number.to_i }.map do |number, tracks|
         StaffPlan.new(number: number, clef: agreed(tracks, :clef, "*clef"), tracks: tracks)
       end
     end
