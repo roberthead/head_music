@@ -37,18 +37,18 @@ module HeadMusic::Notation::MEI
 
     def ornament_element(ornament, event_key, first)
       name, form = ORNAMENTS.fetch(ornament.name_key)
-      Element.new(name, ids.container(name, [event_key, form].compact.join("-")), {"startid" => reference(first.id), "form" => form})
+      ids.element(name, [event_key, form].compact.join("-"), {"startid" => reference(first.id), "form" => form})
     end
 
     def note_dynamic(dynamic, event_key, first)
-      Element.new("dynam", ids.container("dynam", "#{event_key}-note"), {"startid" => reference(first.id)}, [], dynamic.name_key)
+      ids.element("dynam", "#{event_key}-note", {"startid" => reference(first.id)}, [], dynamic.name_key)
     end
 
     def curve(voice, span, owner_key)
       first = plan.items_of(voice.voice_event_at(span.from)).first
       start_id = span.from_grace? ? plan.grace_id(first, 0) : first.id
       attributes = {"startid" => reference(start_id), "endid" => reference(closing_item(voice.voice_event_at(span.to)).id)}
-      element = Element.new(span.name_key, ids.container(span.name_key, curve_key(span, owner_key)), attributes)
+      element = ids.element(span.name_key, curve_key(span, owner_key), attributes)
       [span.from, BarElement.new(first.segment.bar_number, element)]
     end
 

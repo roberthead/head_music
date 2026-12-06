@@ -63,6 +63,16 @@ module HeadMusic::Notation::MEI
       container(kind, item_id.delete_prefix("#{mdiv}-"))
     end
 
+    # An Element whose id is a container's of its name's kind, as
+    # m1-staffdef-s1 is a <staffDef>'s.
+    def element(name, key = nil, attributes = {}, children = [], text = nil)
+      Element.new(name, container(name.downcase, key), attributes, children, text)
+    end
+
+    def item_element(name, item_id, attributes)
+      Element.new(name, item_container(name.downcase, item_id), attributes)
+    end
+
     def child(parent_id, kind, number = nil)
       "#{parent_id}-#{kind}#{number}"
     end

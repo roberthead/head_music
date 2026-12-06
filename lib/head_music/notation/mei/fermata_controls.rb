@@ -25,7 +25,7 @@ module HeadMusic::Notation::MEI
       item = piece_at(voice_event, from)
       bar_number = item.segment.bar_number
       attributes = {"startid" => "##{item.id}", "staff" => plan.staff_number(voice_event.voice, bar_number)}
-      BarElement.new(bar_number, Element.new("fermata", plan.ids.item_container("fermata", item.id), attributes))
+      BarElement.new(bar_number, plan.ids.item_element("fermata", item.id, attributes))
     end
 
     def piece_at(voice_event, from)

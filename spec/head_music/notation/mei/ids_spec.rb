@@ -51,6 +51,15 @@ describe HeadMusic::Notation::MEI::Ids do
     expect(ids.container("section")).to eq "m2-section"
   end
 
+  it "builds an element whose id kind is its name, lowercased" do
+    element = ids.element("staffDef", "s1", {"n" => 1})
+    expect([element.name, element.id, element.attributes]).to eq ["staffDef", "m2-staffdef-s1", {"n" => 1}]
+  end
+
+  it "builds an element keyed by the item it opens with" do
+    expect(ids.item_element("beamSpan", "m2-p1v1-b1c1", {}).id).to eq "m2-beamspan-p1v1-b1c1"
+  end
+
   it "refuses a kind that would make an invalid id" do
     expect { ids.container("Staff Group") }.to raise_error(ArgumentError, /not a valid id/)
   end

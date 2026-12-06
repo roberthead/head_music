@@ -37,14 +37,14 @@ module HeadMusic::Notation::MEI
 
     # A staff definition's <clef>, keyed as it is, or nil for no clef.
     def self.clef_element(ids, key, clef)
-      clef && Element.new("clef", ids.container("clef", key), clef_attributes(clef))
+      clef && ids.element("clef", key, clef_attributes(clef))
     end
 
     # A staff definition's <instrDef>, keyed as it is, or nil for no
     # instrument.
     def self.instr_def_element(ids, key, instrument)
       attributes = instr_def_attributes(instrument)
-      attributes && Element.new("instrDef", ids.container("instrdef", key), attributes)
+      attributes && ids.element("instrDef", key, attributes)
     end
 
     def initialize(plan)
@@ -53,7 +53,7 @@ module HeadMusic::Notation::MEI
     end
 
     def element
-      Element.new("scoreDef", ids.container("scoredef"), score_def_attributes, [staff_group_element])
+      ids.element("scoreDef", nil, score_def_attributes, [staff_group_element])
     end
 
     private
@@ -81,7 +81,7 @@ module HeadMusic::Notation::MEI
     end
 
     def staff_group_element
-      Element.new("staffGrp", ids.container("staffgrp"), {}, plan.flow.parts.map { |part| part_element(part) })
+      ids.element("staffGrp", nil, {}, plan.flow.parts.map { |part| part_element(part) })
     end
 
     # The label is the player's alone, since a reader turns it back into one.
@@ -92,8 +92,8 @@ module HeadMusic::Notation::MEI
       return staff_def_element(entries.first, label) if entries.one?
 
       symbol = part.staff_system.bracket
-      Element.new(
-        "staffGrp", ids.container("staffgrp", part_key(part)), {"symbol" => (symbol == :none) ? nil : symbol.to_s},
+      ids.element(
+        "staffGrp", part_key(part), {"symbol" => (symbol == :none) ? nil : symbol.to_s},
         [label, *entries.map { |entry| staff_def_element(entry, nil) }].compact
       )
     end
@@ -107,7 +107,7 @@ module HeadMusic::Notation::MEI
         label, self.class.clef_element(ids, key, clef(entry)),
         self.class.instr_def_element(ids, key, entry.part.instrument_at(first_bar)), *layer_def_elements(entry)
       ].compact
-      Element.new("staffDef", ids.container("staffdef", key), attributes, children)
+      ids.element("staffDef", key, attributes, children)
     end
 
     def clef(entry)
@@ -123,12 +123,12 @@ module HeadMusic::Notation::MEI
 
         number = plan.voice_number(voice)
         key = ids.owner_key(entry.part_number, number)
-        Element.new("layerDef", ids.container("layerdef", key), {"n" => number}, [label_element(key, role)])
+        ids.element("layerDef", key, {"n" => number}, [label_element(key, role)])
       end
     end
 
     def label_element(key, text)
-      Element.new("label", ids.container("label", key), {}, [], text)
+      ids.element("label", key, {}, [], text)
     end
 
     def part_key(part)

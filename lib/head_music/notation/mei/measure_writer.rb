@@ -36,8 +36,8 @@ module HeadMusic::Notation::MEI
     end
 
     def element(bar_number)
-      Element.new(
-        "measure", ids.container("measure", ids.bar_key(bar_number)), measure_attributes(bar_number),
+      ids.element(
+        "measure", ids.bar_key(bar_number), measure_attributes(bar_number),
         [
           *plan.staff_entries.map { |entry| staff_element(entry, bar_number) },
           *controls_by_bar.fetch(bar_number, []).map(&:element)
@@ -66,14 +66,14 @@ module HeadMusic::Notation::MEI
     def staff_element(entry, bar_number)
       key = ids.staff_key(bar_number, entry.number)
       layers = plan.layer_voices(entry, bar_number).map { |voice| layer_element(voice, key, bar_number) }
-      Element.new("staff", ids.container("staff", key), {"n" => entry.number}, layers)
+      ids.element("staff", key, {"n" => entry.number}, layers)
     end
 
     def layer_element(voice, staff_key, bar_number)
       number = plan.voice_number(voice)
       items = plan.items(voice, bar_number)
       children = items.empty? ? [event_writer.empty_bar_element(voice, bar_number)] : layer_builder.children(voice, bar_number, items)
-      Element.new("layer", ids.container("layer", "#{staff_key}l#{number}"), {"n" => number}, children)
+      ids.element("layer", "#{staff_key}l#{number}", {"n" => number}, children)
     end
   end
 end

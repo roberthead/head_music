@@ -34,7 +34,7 @@ module HeadMusic::Notation::MEI
       references = members.map { |member| "##{member.id}" }
       attributes = @plan.staff_and_layer(voice, bar_number)
         .merge("startid" => references.first, "endid" => references.last, "plist" => references.join(" "))
-      @spans << BarElement.new(bar_number, Element.new("beamSpan", @plan.ids.item_container("beamspan", members.first.id), attributes))
+      @spans << BarElement.new(bar_number, @plan.ids.item_element("beamSpan", members.first.id, attributes))
     end
 
     # Built as the MusicXML writer builds its events, from the same links.

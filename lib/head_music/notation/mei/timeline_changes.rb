@@ -55,7 +55,7 @@ module HeadMusic::Notation::MEI
         "keysig" => key, "key.mode" => key && plan.key_mode_change(bar_number),
         "meter.count" => meter&.top_number, "meter.unit" => meter&.bottom_number, "meter.sym" => meter&.symbol&.to_s
       }
-      Element.new("scoreDef", ids.container("scoredef", ids.bar_key(bar_number)), attributes)
+      ids.element("scoreDef", ids.bar_key(bar_number), attributes)
     end
 
     def staff_def_element(entry, bar_number)
@@ -71,7 +71,7 @@ module HeadMusic::Notation::MEI
       ].compact
       return if attributes.empty? && children.empty?
 
-      Element.new("staffDef", ids.container("staffdef", key), {"n" => entry.number, **attributes}, children)
+      ids.element("staffDef", key, {"n" => entry.number, **attributes}, children)
     end
 
     # A score-wide key change resets every staff, so a staff restates its key

@@ -41,9 +41,8 @@ module HeadMusic::Notation::MEI
     end
 
     def control(bar_number, name, tstamp, text, key: nil, func: nil)
-      id = plan.ids.container(name.downcase, [plan.ids.bar_key(bar_number), key].compact.join("-"))
       attributes = {"func" => func, "tstamp" => tstamp, "staff" => top_staff}
-      BarElement.new(bar_number, Element.new(name, id, attributes, [], text))
+      BarElement.new(bar_number, plan.ids.element(name, [plan.ids.bar_key(bar_number), key].compact.join("-"), attributes, [], text))
     end
 
     def closing_beat(bar_number)

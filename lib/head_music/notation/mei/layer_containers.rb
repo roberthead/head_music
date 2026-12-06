@@ -84,8 +84,8 @@ module HeadMusic::Notation::MEI
       last_bar, last = portions.last
       start = plan.items(voice, first_bar)[first.first]
       finish = plan.items(voice, last_bar)[last.last]
-      span = Element.new(
-        "tupletSpan", ids.item_container("tupletspan", start.id),
+      span = ids.item_element(
+        "tupletSpan", start.id,
         attributes.merge(plan.staff_and_layer(voice, first_bar), "startid" => "##{start.id}", "endid" => "##{finish.id}")
       )
       spans << BarElement.new(first_bar, span)

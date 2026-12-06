@@ -40,10 +40,7 @@ module HeadMusic::Notation::MEI
       passes = plan.bar(bar_number).plays_on_passes
       return unless passes
 
-      Element.new(
-        "ending", plan.ids.container("ending", plan.ids.bar_key(bar_number)),
-        {"n" => passes.join("-"), "label" => passes.map { |pass| "#{pass}." }.join(", ")}
-      )
+      plan.ids.element("ending", plan.ids.bar_key(bar_number), {"n" => passes.join("-"), "label" => passes.map { |pass| "#{pass}." }.join(", ")})
     end
   end
 

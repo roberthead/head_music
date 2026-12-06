@@ -58,10 +58,7 @@ module HeadMusic::Notation::MEI
 
     def level(event, owner)
       position = event.position
-      element = Element.new(
-        "dynam", ids.container("dynam", "#{owner.key}-#{ids.position_key(position)}"),
-        timed_attributes(position, owner), [], event.name_key
-      )
+      element = ids.element("dynam", "#{owner.key}-#{ids.position_key(position)}", timed_attributes(position, owner), [], event.name_key)
       [position, BarElement.new(position.bar_number, element)]
     end
 
@@ -72,7 +69,7 @@ module HeadMusic::Notation::MEI
         **timed_attributes(from, owner),
         "tstamp2" => Tstamp.tstamp2(flow, from, span.to, owner.voices)
       }
-      element = Element.new("hairpin", ids.container("hairpin", "#{owner.key}-#{ids.position_key(from)}"), attributes)
+      element = ids.element("hairpin", "#{owner.key}-#{ids.position_key(from)}", attributes)
       [from, BarElement.new(from.bar_number, element)]
     end
 

@@ -49,10 +49,7 @@ module HeadMusic::Notation::MEI
     end
 
     def mdiv_element(plan)
-      score = Element.new(
-        "score", plan.ids.container("score"), {},
-        [ScoreDefWriter.new(plan).element, SectionWriter.new(plan).element]
-      )
+      score = plan.ids.element("score", nil, {}, [ScoreDefWriter.new(plan).element, SectionWriter.new(plan).element])
       Element.new("mdiv", plan.ids.mdiv, {"label" => plan.flow.name}, [score])
     end
   end

@@ -26,7 +26,7 @@ module HeadMusic::Notation::MEI
     end
 
     def element
-      Element.new("section", plan.ids.container("section"), {}, groups.flat_map { |group| group_children(group) })
+      plan.ids.element("section", nil, {}, groups.flat_map { |group| group_children(group) })
     end
 
     private
