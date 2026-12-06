@@ -16,6 +16,7 @@ module HeadMusic::Notation
     RAMP_WORD = /\A#{MODIFIER}(?:ritardando|ritard|rit|rallentando|rall|accelerando|accel|stringendo)(?![[:alnum:]])/i
     A_TEMPO_WORD = /\Aa tempo(?![[:alnum:]])/i
     TEMPO_PRIMO_WORD = /\A(?:tempo primo|tempo i)(?![[:alnum:]])/i
+    WORDS = {ramp: RAMP_WORD, a_tempo: A_TEMPO_WORD, tempo_primo: TEMPO_PRIMO_WORD}.freeze
 
     # At one position, a tempo ends a ramp before an "a tempo", a fermata, or
     # a written end does, and a ramp starts last.
@@ -26,13 +27,7 @@ module HeadMusic::Notation
     # :ramp, :a_tempo, :tempo_primo, or nil for text that is none of them.
     def self.word(text)
       text = text.to_s.strip
-      if RAMP_WORD.match?(text)
-        :ramp
-      elsif A_TEMPO_WORD.match?(text)
-        :a_tempo
-      elsif TEMPO_PRIMO_WORD.match?(text)
-        :tempo_primo
-      end
+      WORDS.find { |_, pattern| pattern.match?(text) }&.first
     end
 
     def initialize
@@ -68,7 +63,7 @@ module HeadMusic::Notation
     def steps
       fermatas = flow.fermatas.map { |fermata| Step.new(fermata.from, :fermata, nil) }
       (@steps.map { |step| step.with(position: HeadMusic::Content::Position.for_flow(flow, step.position)) } + fermatas)
-        .each_with_index.sort_by { |step, index| [step.position.to_a, RANKS.fetch(step.kind), index] }.map(&:first)
+        .each_with_index.sort_by { |step, index| [step.position, RANKS.fetch(step.kind), index] }.map(&:first)
     end
 
     def read_tempo(position, tempo)
@@ -97,10 +92,7 @@ module HeadMusic::Notation
     def read_fermata(position, _value)
       close_ramp(position)
     end
-
-    def read_ramp_end(position, _value)
-      close_ramp(position)
-    end
+    alias_method :read_ramp_end, :read_fermata
 
     def read_ramp(position, text)
       close_ramp(position)
