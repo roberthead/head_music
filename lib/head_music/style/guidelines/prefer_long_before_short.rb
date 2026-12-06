@@ -9,6 +9,8 @@ class HeadMusic::Style::Guidelines::PreferLongBeforeShort < HeadMusic::Style::Gu
 
   strength :weak, because: "Fux calls the alternative better rather than calling this shape wrong"
 
+  HALF_VALUE = HeadMusic::Rudiment::RhythmicValue.get(:half).total_value
+
   def marks
     return [] if notes.empty?
 
@@ -25,15 +27,9 @@ class HeadMusic::Style::Guidelines::PreferLongBeforeShort < HeadMusic::Style::Gu
   def static_point?(opening, bar_number)
     return false unless opening.length == 3
 
-    first, second, third = opening
-    first.position == downbeat_of(bar_number) &&
-      undotted?(first, "quarter") && undotted?(second, "quarter") &&
-      second.position == first.next_position && third.position == second.next_position &&
-      third.rhythmic_duration.total_value >= half_value &&
-      third.next_position == downbeat_of(bar_number + 1)
-  end
-
-  def half_value
-    HeadMusic::Rudiment::RhythmicValue.get(:half).total_value
+    *quarters, long = opening
+    quarters.all? { |note| undotted?(note, "quarter") } && long.rhythmic_duration.total_value >= HALF_VALUE &&
+      opening.first.position == downbeat_of(bar_number) && long.next_position == downbeat_of(bar_number + 1) &&
+      opening.each_cons(2).all? { |earlier, later| later.position == earlier.next_position }
   end
 end
