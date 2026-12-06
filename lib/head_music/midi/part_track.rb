@@ -52,11 +52,8 @@ module HeadMusic::MIDI
 
     def lyrics
       timeline.spans.flat_map do |span|
-        onsets_in(span.bar_number).filter_map do |voice_event, offset|
-          next if offset < span.window_from
-
-          text = @lyric_events.text_for(voice_event, span.pass)
-          Text.new(span.time_at(offset), :lyric, text) if text
+        @lyric_events.texts_in(part, span.bar_number, span.pass).filter_map do |offset, text|
+          Text.new(span.time_at(offset), :lyric, text) unless offset < span.window_from
         end
       end
     end
@@ -102,14 +99,6 @@ module HeadMusic::MIDI
           end
         end
       end
-    end
-
-    def onsets_in(bar_number)
-      @onsets_by_bar ||= part.voices.flat_map(&:note_events).each_with_object({}) do |voice_event, by_bar|
-        start_bar, offset = HeadMusic::Notation::BarSplitter.exact_start(voice_event)
-        (by_bar[start_bar] ||= []) << [voice_event, offset]
-      end
-      @onsets_by_bar.fetch(bar_number, [])
     end
   end
 end
