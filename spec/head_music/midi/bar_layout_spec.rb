@@ -161,6 +161,14 @@ describe HeadMusic::MIDI::BarLayout do
     end
   end
 
+  describe "#count_at" do
+    subject(:bars) { layout([meter(0, 3, 4), meter(3 * division, 6, 8), *note(0, 9 * division)]) }
+
+    it "gives the length of a count of the bar sounding at a time" do
+      expect([0r, 1/2r, 3/4r, 1r].map { |time| bars.count_at(time) }).to eq [1/4r, 1/4r, 1/8r, 1/8r]
+    end
+  end
+
   describe HeadMusic::MIDI::BarLayout::Bar do
     def bar(start, length, meter)
       described_class.new(number: 1, start: start, length: length, meter: HeadMusic::Rudiment::Meter.get(meter))

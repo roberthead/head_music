@@ -84,6 +84,11 @@ module HeadMusic::MIDI
       bars[[following - 1, 0].max]
     end
 
+    # The length of a count of the bar sounding at a time, in whole notes.
+    def count_at(time)
+      Rational(1, bar_at(time).meter.bottom_number)
+    end
+
     # Whether a bar starts at a time; the end is no downbeat.
     def downbeat?(time)
       time < end_time && bar_at(time).start == time

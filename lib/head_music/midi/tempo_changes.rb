@@ -107,7 +107,7 @@ module HeadMusic::MIDI
     # Whether +after+ is a count or less after +before+, as steps under a
     # ramp are.
     def in_step?(before, after)
-      after.first - before.first <= Rational(1, @layout.bar_at(before.first).meter.bottom_number)
+      after.first - before.first <= @layout.count_at(before.first)
     end
 
     def linked?(before, after, direction)

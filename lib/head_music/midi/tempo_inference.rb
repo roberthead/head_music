@@ -122,7 +122,7 @@ module HeadMusic::MIDI
       return unless after < changes.length && changes.ramp_end(after)
 
       time, last = changes[finish]
-      count = Rational(1, @layout.bar_at(time).meter.bottom_number)
+      count = @layout.count_at(time)
       before = changes.tempo_before(finish)
       return unless changes[after].first == time + 2 * count && (changes[after].last <=> last) == (before <=> last)
 
