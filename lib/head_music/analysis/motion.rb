@@ -15,8 +15,7 @@ class HeadMusic::Analysis::Motion
   end
 
   def oblique?
-    upper_melodic_interval.repetition? && lower_melodic_interval.moving? ||
-      lower_melodic_interval.repetition? && upper_melodic_interval.moving?
+    upper_melodic_interval.moving? != lower_melodic_interval.moving?
   end
 
   def direct?
