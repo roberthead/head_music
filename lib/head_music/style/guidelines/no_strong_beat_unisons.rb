@@ -22,8 +22,6 @@ class HeadMusic::Style::Guidelines::NoStrongBeatUnisons < HeadMusic::Style::Guid
   end
 
   def interior_downbeat_intervals
-    return [] if downbeat_harmonic_intervals.length < 3
-
-    downbeat_harmonic_intervals[1..-2]
+    Array(downbeat_harmonic_intervals[1..-2])
   end
 end
