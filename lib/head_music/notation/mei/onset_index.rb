@@ -15,10 +15,10 @@ module HeadMusic::Notation::MEI
       @onsets.transform_values! { |onsets| onsets.each_with_index.sort_by { |onset, index| [onset.cursor, index] }.map(&:first) }
     end
 
-    # The onsets nearest an offset, in whole notes, into a measure whose
-    # beat is +unit+, or none within the tolerance.
-    def at(measure_index, offset, unit, staff:, layer: nil)
-      near = near(@onsets.fetch([measure_index, staff], []), offset, BEAT_TOLERANCE / unit)
+    # The onsets nearest a Tstamp::Beat, or none within the tolerance.
+    def at(beat, staff:, layer: nil)
+      offset = beat.offset
+      near = near(@onsets.fetch([beat.index, staff], []), offset, BEAT_TOLERANCE / beat.meter.bottom_number)
       in_layer = layer ? near.select { |onset| onset.layer == layer } : []
       chosen = in_layer.empty? ? near : in_layer
       return [] if chosen.empty?

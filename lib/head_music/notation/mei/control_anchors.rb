@@ -31,7 +31,6 @@ module HeadMusic::Notation::MEI
       @parts = parts
       @voices = voices
       @event_records = EventRecords.new(flow, score, bar_map, parts, voices)
-      @onsets = OnsetIndex.new(score.readings)
     end
 
     # The record of a Pending, made once.
@@ -135,7 +134,7 @@ module HeadMusic::Notation::MEI
     end
 
     def record_for(element)
-      read_record(pending_by_element[element])
+      read_record(@score.pending_by_element[element])
     end
 
     # The record of a Pending that a voice reads, or nil.
@@ -143,25 +142,23 @@ module HeadMusic::Notation::MEI
       pending&.track && event_record(pending)
     end
 
-    # +measure_beat+ is a measure's index and a beat there, as Tstamp answers.
-    def at_beat(measure_beat, staff, layer)
-      return unless measure_beat
+    # +beat+ is a Tstamp::Beat.
+    def at_beat(beat, staff, layer)
+      return unless beat
 
-      index, beat = measure_beat
-      meter = @score.measures[index].meter
-      offset = Tstamp.offset(beat, meter)
+      index = beat.index
+      offset = beat.offset
       return final_barline if @bar_map.time_of(index, offset) >= @bar_map.start(@bar_map.last_bar + 1)
 
-      record = staff && snapped(index, offset, meter, staff, layer)
+      record = staff && snapped(beat, staff, layer)
       return anchor(record) if record
 
       position = position_in(@bar_map.bar_number(index), @bar_map.shift(index) + to_tick(offset))
       Anchor.new(position: position, voice: voice_for(staff, layer), voice_event: nil, grace_index: nil, record: nil)
     end
 
-    def snapped(index, offset, meter, staff, layer)
-      @onsets.at(index, offset, meter.bottom_number, staff: staff, layer: layer)
-        .lazy.filter_map { |onset| read_record(onset.pending.first) }.first
+    def snapped(beat, staff, layer)
+      @score.onsets.at(beat, staff: staff, layer: layer).lazy.filter_map { |onset| read_record(onset.pending.first) }.first
     end
 
     def to_tick(offset)
@@ -185,10 +182,6 @@ module HeadMusic::Notation::MEI
       @readings_by_staff.fetch(staff) do
         @readings_by_staff[staff] = @score.readings.find { |reading| reading.definition.staff_index(staff) }
       end
-    end
-
-    def pending_by_element
-      @pending_by_element ||= @score.pending_by_element
     end
   end
 end

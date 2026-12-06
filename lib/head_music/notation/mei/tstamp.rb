@@ -2,31 +2,26 @@ module HeadMusic::Notation::MEI
   # MEI's @tstamp, the beat in the bar counted from 1 in the meter's unit, and
   # @tstamp2, the bars later and the beat there, as "1m+3".
   module Tstamp
-    module_function
-
-    # How far into its measure a beat is, in whole notes.
-    def offset(beat, meter)
-      (beat - 1) / meter.bottom_number
+    # A beat of the measure at +index+, counted in its meter.
+    Beat = Data.define(:index, :beat, :meter) do
+      # How far into its measure it is, in whole notes.
+      def offset
+        (beat - 1) / meter.bottom_number
+      end
     end
+
+    module_function
 
     # A control's @tstamp in its measure, or nil where it has none or names
     # a beat past the one after the measure's last. A value no beat could be
     # raises. A beat before the first, as 0 is, is the downbeat.
-    def start(control, measure, **where)
-      beat = AttributeValues.read(control, "tstamp", **where, element: control, count: AttributeValues::MAX_COUNT)
-      [beat, 1].max if beat && beat <= measure.meter.top_number + 1
-    end
-
-    # A control's @tstamp as its measure's index and the beat, as #finish
-    # answers.
     def start_at(control, measure, **where)
-      beat = start(control, measure, **where)
-      beat && [measure.index, beat]
+      beat = AttributeValues.read(control, "tstamp", **where, element: control, count: AttributeValues::MAX_COUNT)
+      beat && in_measure(measure, beat)
     end
 
-    # A control's @tstamp2 as the index of the measure it reaches and the
-    # beat there, or nil where it has none, no measure part, or reaches past
-    # the music.
+    # A control's @tstamp2 as the beat in the measure it reaches, or nil
+    # where it has none, no measure part, or reaches past the music.
     def finish(control, measures, index, **where)
       value = XmlReading.attribute(control, "tstamp2", **where, element: control)
       return unless value&.include?("m+")
@@ -34,7 +29,12 @@ module HeadMusic::Notation::MEI
       bounds = {bars_left: AttributeValues::MAX_COUNT, count: AttributeValues::MAX_COUNT}
       bars, beat = AttributeValues.parse("tstamp2", value, **where, element: control, **bounds)
       target = measures[index + bars]
-      [index + bars, [beat, 1].max] if target && beat <= target.meter.top_number + 1
+      target && in_measure(target, beat)
+    end
+
+    def in_measure(measure, beat)
+      meter = measure.meter
+      Beat.new(measure.index, [beat, 1].max, meter) if beat <= meter.top_number + 1
     end
 
     # A mark where a note starts takes that note's exact onset, looked for

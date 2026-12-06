@@ -109,32 +109,22 @@ module HeadMusic::Notation::MEI
       element && notes_of(element)
     end
 
-    # +measure_beat+ is a measure's index and a beat there, as Tstamp answers.
-    def notes_at(control, measure_beat, where)
-      return unless measure_beat
+    # +beat+ is a Tstamp::Beat.
+    def notes_at(control, beat, where)
+      return unless beat
 
       staff = AttributeValues.read(control, "staff", **where)
       return unless staff
 
-      index, beat = measure_beat
-      meter = @score.measures[index].meter
-      onsets = onset_index.at(index, Tstamp.offset(beat, meter), meter.bottom_number, staff: staff, layer: AttributeValues.read(control, "layer", **where))
+      onsets = @score.onsets.at(beat, staff: staff, layer: AttributeValues.read(control, "layer", **where))
       onsets.flat_map(&:pending).select { |pending| pending.kind == :note && pending.sound }
     end
 
     def notes_of(element)
-      pending = pending_by_element[element]
+      pending = @score.pending_by_element[element]
       return [] unless pending
 
       (pending.kind == :chord) ? chord_tones[pending] : [pending].select(&:sound)
-    end
-
-    def onset_index
-      @onset_index ||= OnsetIndex.new(@score.readings)
-    end
-
-    def pending_by_element
-      @pending_by_element ||= @score.pending_by_element
     end
 
     def chord_tones

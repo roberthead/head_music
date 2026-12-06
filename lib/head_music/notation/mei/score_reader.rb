@@ -37,12 +37,9 @@ module HeadMusic::Notation::MEI
       end
     end
 
-    Score = Data.define(:measures, :readings, :pending, :ties) do
-      # Each element's Pending, by identity.
-      def pending_by_element
-        pending.each_with_object({}.compare_by_identity) { |pending, by_element| by_element[pending.element] = pending }
-      end
-    end
+    # +pending_by_element+ is each element's Pending, by identity, and
+    # +onsets+ where each timed event starts, for a control placed by beat.
+    Score = Data.define(:measures, :readings, :pending, :ties, :pending_by_element, :onsets)
 
     attr_reader :readings
 
@@ -69,7 +66,8 @@ module HeadMusic::Notation::MEI
       @readings.each { |reading| VoiceAssignment.new(reading, @editorial).assign }
       groups = @tuplets.groups
       @readings.each { |reading| reading.tuplet_groups = groups }
-      Score.new(@measures, @readings, @pending, @ties)
+      by_element = @pending.each_with_object({}.compare_by_identity) { |pending, found| found[pending.element] = pending }
+      Score.new(@measures, @readings, @pending, @ties, by_element, OnsetIndex.new(@readings))
     end
 
     private
