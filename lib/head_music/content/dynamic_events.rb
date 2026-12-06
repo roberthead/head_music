@@ -1,37 +1,26 @@
 # A module for musical content
 module HeadMusic::Content; end
 
-# The dynamic events of a voice or a part, kept in position order. Unlike the
-# meter and tempo maps, a second event at a position raises rather than
-# replacing the first, because two dynamics at one instant are almost always
-# a mistake.
-class HeadMusic::Content::DynamicEvents
-  include Enumerable
-
-  delegate :each, :empty?, :length, to: :@events
-
+# The dynamic events of a voice or a part, kept in position order as the
+# timeline's points are. Unlike the meter and tempo maps, a second event at a
+# position raises rather than replacing the first, because two dynamics at one
+# instant are almost always a mistake.
+class HeadMusic::Content::DynamicEvents < HeadMusic::Content::Flow::TimelineSpans
   def initialize(flow)
+    super("dynamic")
     @flow = flow
-    @events = []
   end
 
   def place(position, level)
-    dynamic_event = HeadMusic::Content::DynamicEvent.new(@flow, position, level)
-    index = @events.bsearch_index { |existing| existing.position >= dynamic_event.position } || @events.length
-    if @events[index]&.position == dynamic_event.position
-      raise ArgumentError, "a dynamic is already placed at #{dynamic_event.position}"
-    end
-
-    @events.insert(index, dynamic_event)
-    dynamic_event
+    add(HeadMusic::Content::DynamicEvent.new(@flow, position, level))
   end
 
   # The latest event at or before the position, or nil.
-  def latest_at(position)
-    HeadMusic::Time.latest(@events) { |existing| existing.position > position }
-  end
+  alias_method :latest_at, :latest_at_or_before
 
-  def to_a
-    @events.dup
+  private
+
+  def overlap_message(dynamic_event, _placed)
+    "a dynamic is already placed at #{dynamic_event.position}"
   end
 end

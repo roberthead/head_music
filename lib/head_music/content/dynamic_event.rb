@@ -11,6 +11,10 @@ class HeadMusic::Content::DynamicEvent
 
   delegate :name_key, to: :level
 
+  # A point, so it begins and ends at its position.
+  alias_method :from, :position
+  alias_method :to, :position
+
   def initialize(flow, position, level)
     @flow = flow
     @level = level_for(level)

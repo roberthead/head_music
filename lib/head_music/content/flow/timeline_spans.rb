@@ -1,7 +1,7 @@
 class HeadMusic::Content::Flow
   # Items that may begin in the middle of a bar -- tempo ramps, "a tempo"
-  # points, fermatas, or a voice's tuplet groups -- kept in order of their
-  # starts. Each runs over the half-open span from its start to its end, and
+  # points, fermatas, dynamics, or a voice's tuplet groups -- kept in order
+  # of their starts. Each runs over the half-open span from its start to its end, and
   # none may overlap another; a point, which ends where it begins, overlaps
   # another at the same position. Adding and finding are binary searches, as
   # a voice may hold thousands of tuplet groups.
