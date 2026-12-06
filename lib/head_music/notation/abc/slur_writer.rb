@@ -38,7 +38,7 @@ module HeadMusic::Notation::ABC
 
     def initialize(voice)
       @voice = voice
-      curves = voice ? plan(voice.spans.select(&:curve?)) : []
+      curves = plan(voice.spans.select(&:curve?))
       grace_curves, note_curves = curves.partition(&:grace)
       @opens = tally(note_curves.map(&:from))
       @grace_opens = tally(grace_curves.map(&:from))

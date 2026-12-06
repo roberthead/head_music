@@ -11,9 +11,8 @@ module HeadMusic::Notation::ABC
     SHORT_ACTUALS = [2, 3].freeze
 
     def initialize(voice, segments)
-      brackets = voice ? HeadMusic::Notation::TupletBrackets.for(voice, segments, error_class: RenderError) : []
       @brackets = {}.compare_by_identity
-      brackets.each do |bracket|
+      HeadMusic::Notation::TupletBrackets.for(voice, segments, error_class: RenderError).each do |bracket|
         bracket.links.each { |link| (@brackets[link.segment] ||= {})[link.index] = bracket }
       end
       @counts = Hash.new(0).compare_by_identity
