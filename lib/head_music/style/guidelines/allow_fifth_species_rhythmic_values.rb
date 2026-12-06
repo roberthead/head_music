@@ -25,7 +25,7 @@ class HeadMusic::Style::Guidelines::AllowFifthSpeciesRhythmicValues < HeadMusic:
   end
 
   def dotted_rhythm_marks
-    mark_each(notes.select { |note| note.rhythmic_duration.values.any? { |value| value.dots > 0 } })
+    mark_each(notes.select { |note| dotted?(note) })
   end
 
   def whole_note_not_in_final_bar_marks
@@ -57,14 +57,11 @@ class HeadMusic::Style::Guidelines::AllowFifthSpeciesRhythmicValues < HeadMusic:
   end
 
   def eighth_notes
-    @eighth_notes ||= notes.select { |note| attack_unit_name(note) == "eighth" }
+    @eighth_notes ||= notes.select { |note| eighth?(note) }
   end
 
   def paired_eighth?(note)
-    prev = preceding_note(note)
-    foll = following_note(note)
-    (prev && attack_unit_name(prev) == "eighth") ||
-      (foll && attack_unit_name(foll) == "eighth")
+    eighth?(preceding_note(note)) || eighth?(following_note(note))
   end
 
   def stepwise_eighth?(note)
@@ -74,6 +71,14 @@ class HeadMusic::Style::Guidelines::AllowFifthSpeciesRhythmicValues < HeadMusic:
   # A tied note is judged by its attack.
   def attack_unit_name(note)
     note.rhythmic_duration.values.first.unit_name
+  end
+
+  def eighth?(note)
+    !note.nil? && attack_unit_name(note) == "eighth"
+  end
+
+  def dotted?(note)
+    note.rhythmic_duration.values.any? { |value| value.dots > 0 }
   end
 
   def final_bar_number

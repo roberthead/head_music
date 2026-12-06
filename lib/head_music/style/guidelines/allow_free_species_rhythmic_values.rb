@@ -49,10 +49,6 @@ class HeadMusic::Style::Guidelines::AllowFreeSpeciesRhythmicValues < HeadMusic::
     mark_each(eighth_notes.reject { |note| paired_eighth?(note) || eighth_after_dotted_quarter?(note) })
   end
 
-  def dotted?(note)
-    note.rhythmic_duration.values.any? { |value| value.dots > 0 }
-  end
-
   def permitted_dot?(note)
     values = note.rhythmic_duration.values
     values.all? { |value| value.dots.zero? || single_dot?(value, TIE_EQUIVALENT_DOTTED_UNIT_NAMES) } ||
@@ -65,7 +61,7 @@ class HeadMusic::Style::Guidelines::AllowFreeSpeciesRhythmicValues < HeadMusic::
 
   def stepping_eighth_follows?(note)
     eighth = following_note(note)
-    eighth && attack_unit_name(eighth) == "eighth" && !paired_eighth?(eighth) && step_between?(eighth, following_note(eighth))
+    eighth?(eighth) && !paired_eighth?(eighth) && step_between?(eighth, following_note(eighth))
   end
 
   def eighth_after_dotted_quarter?(note)
