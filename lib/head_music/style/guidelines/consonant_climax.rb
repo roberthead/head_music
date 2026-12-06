@@ -81,9 +81,8 @@ class HeadMusic::Style::Guidelines::ConsonantClimax < HeadMusic::Style::Guidelin
   end
 
   def cadential_neighbor
-    return if notes.length < 2 || !tonic?(last_note)
-
-    notes[-2] if step_between?(notes[-2], last_note)
+    penultimate = notes[-2]
+    penultimate if step_between?(penultimate, last_note) && tonic?(last_note)
   end
 
   def descending_melody?
