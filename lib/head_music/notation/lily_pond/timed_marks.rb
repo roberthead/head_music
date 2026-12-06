@@ -91,14 +91,8 @@ module HeadMusic::Notation::LilyPond
 
     def self.mark(position, token, label, rank: LEVEL_RANK, voices: [])
       voice_event = voices.lazy.filter_map { |voice| voice.voice_event_at(position) }.first
-      bar_number, offset = voice_event ? exact_onset(voice_event) : [position.bar_number, HeadMusic::Notation::BarSplitter.offset_in_bar(position)]
+      bar_number, offset = voice_event ? HeadMusic::Notation::BarSplitter.exact_start(voice_event) : [position.bar_number, HeadMusic::Notation::BarSplitter.offset_in_bar(position)]
       Mark.new(bar_number, offset, token, "#{label} at #{position}", rank, !voice_event.nil?)
-    end
-
-    # The bar and offset where the voice event's first piece starts.
-    def self.exact_onset(voice_event)
-      segment = HeadMusic::Notation::BarSplitter.segments_of(voice_event).first
-      [segment.bar_number, segment.offset]
     end
 
     # How far into a link an \after reaches: a duration where one note value

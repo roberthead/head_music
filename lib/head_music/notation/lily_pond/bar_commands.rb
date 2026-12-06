@@ -25,7 +25,7 @@ module HeadMusic::Notation::LilyPond
       return if bar_start?(position)
 
       raise ParseError.new(
-        "Bar check failed at: #{elapsed_fraction(position)} in bar #{position.bar_number}",
+        "Bar check failed at: #{HeadMusic::Notation::BarSplitter.offset_in_bar(position)} in bar #{position.bar_number}",
         line_number: event.line, snippet: "|"
       )
     end
@@ -77,11 +77,6 @@ module HeadMusic::Notation::LilyPond
       return position.bar_number if bar_start?(position)
 
       raise UnsupportedFeatureError.new("#{command} in the middle of a bar is not supported", line_number: event.line)
-    end
-
-    def elapsed_fraction(position)
-      Rational(position.count - 1, position.meter.bottom_number) +
-        Rational((position.tick * HeadMusic::Rudiment::Rhythm::SUBTICKS_PER_TICK) + position.subtick, HeadMusic::Rudiment::Rhythm::SUBTICKS_PER_WHOLE)
     end
   end
 end
