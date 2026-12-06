@@ -27,14 +27,12 @@ module HeadMusic::Notation::LilyPond
 
     def read_span(context)
       token = cursor.advance
-      if token.duration
-        context.stream.tuplet_span = duration_reader.tuplet_span_fraction(token)
-      elsif cursor.peek&.is?(:command, "default")
-        cursor.advance
-        context.stream.tuplet_span = nil
-      else
+      unless token.duration || cursor.peek&.is?(:command, "default")
         raise cursor.error("\\tupletSpan expects a duration or \\default", cursor.peek || token)
       end
+
+      cursor.advance unless token.duration
+      context.stream.tuplet_span = duration_reader.tuplet_span_fraction(token)
     end
 
     private

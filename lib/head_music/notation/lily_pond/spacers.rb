@@ -50,8 +50,7 @@ module HeadMusic::Notation::LilyPond
 
     def past_music_bar?(voice)
       music_stop = voice.next_position
-      bar_start = HeadMusic::Content::Position.new(voice.flow, music_stop.bar_number, 1, 0)
-      barline = (music_stop == bar_start) ? music_stop : music_stop.start_of_next_bar
+      barline = HeadMusic::Notation::BarSplitter.offset_in_bar(music_stop).zero? ? music_stop : music_stop.start_of_next_bar
       position(voice) > barline
     end
   end

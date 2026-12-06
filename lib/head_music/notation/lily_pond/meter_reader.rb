@@ -10,12 +10,8 @@ module HeadMusic::Notation::LilyPond
     MAX_DENOMINATOR = 256
 
     def self.meter(token)
-      match = token&.type == :number && SIGNATURE_PATTERN.match(token.lexeme)
-      top = match && match[1].to_i
-      bottom = match && match[2].to_i
-      unless match && top.positive? && valid_denominator?(bottom)
-        raise ParseError.at(token, %(Invalid \\time signature "#{token&.lexeme}"))
-      end
+      top, bottom = token&.is?(:number, SIGNATURE_PATTERN) ? token.lexeme.split("/").map(&:to_i) : [0, 0]
+      raise ParseError.at(token, %(Invalid \\time signature "#{token&.lexeme}")) unless top.positive? && valid_denominator?(bottom)
 
       HeadMusic::Rudiment::Meter.get("#{top}/#{bottom}")
     end
