@@ -34,19 +34,14 @@ module HeadMusic::Notation::ABC
 
     def validate_fraction!(fraction, rhythmic_duration)
       max_fraction = DurationResolver::MAX_FRACTION
-      if fraction > max_fraction
-        raise_error("note length exceeds #{max_fraction.to_i} whole notes", rhythmic_duration)
-      end
+      raise_error("note length exceeds #{max_fraction.to_i} whole notes", rhythmic_duration) if fraction > max_fraction
       return if HeadMusic::Notation::DottedDuration.power_of_two?(fraction.denominator)
 
       raise_error("note length #{fraction} is not expressible in binary note values", rhythmic_duration)
     end
 
     def format_multiplier(multiplier)
-      return "" if multiplier == 1
-      return multiplier.numerator.to_s if multiplier.denominator == 1
-
-      "#{multiplier.numerator}/#{multiplier.denominator}"
+      (multiplier == 1) ? "" : multiplier.to_s.delete_suffix("/1")
     end
 
     def raise_error(message, rhythmic_duration)
