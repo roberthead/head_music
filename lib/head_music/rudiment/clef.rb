@@ -38,19 +38,11 @@ class HeadMusic::Rudiment::Clef < HeadMusic::Rudiment::Base
   end
 
   def pitch_for_line(line_number)
-    @line_pitches ||= {}
-    @line_pitches[line_number] ||= begin
-      steps = (line_number - line) * 2
-      pitch.natural_steps(steps)
-    end
+    pitch_steps_above_clef((line_number - line) * 2)
   end
 
   def pitch_for_space(space_number)
-    @space_pitches ||= {}
-    @space_pitches[space_number] ||= begin
-      steps = (space_number - line) * 2 + 1
-      pitch.natural_steps(steps)
-    end
+    pitch_steps_above_clef((space_number - line) * 2 + 1)
   end
 
   def modern?
@@ -83,8 +75,13 @@ class HeadMusic::Rudiment::Clef < HeadMusic::Rudiment::Base
     end
   end
 
+  def pitch_steps_above_clef(steps)
+    @step_pitches ||= {}
+    @step_pitches[steps] ||= pitch.natural_steps(steps)
+  end
+
   def name_keys_from_record(record)
-    ([record[:name_key]] + [record[:alias_name_keys]]).flatten.compact.uniq.map(&:to_sym)
+    [record[:name_key], *record[:alias_name_keys]].compact.uniq.map(&:to_sym)
   end
 
   def name_key_translations(name_keys)
@@ -101,7 +98,7 @@ class HeadMusic::Rudiment::Clef < HeadMusic::Rudiment::Base
 
   def initialize_keys_from_record(record)
     @name_key = record[:name_key]
-    @alias_name_keys = [record[:alias_name_keys]].flatten.compact
+    @alias_name_keys = Array(record[:alias_name_keys])
   end
 
   def initialize_musical_symbols(list)

@@ -117,8 +117,7 @@ class HeadMusic::Rudiment::ReferencePitch < HeadMusic::Rudiment::Base
   end
 
   def names_from_record(record)
-    name_keys = ([record[:key]] + [record[:alias_keys]]).flatten.compact.uniq
-    normalized_translations_for_keys(name_keys)
+    normalized_translations_for_keys([record[:key], *record[:alias_keys]])
   end
 
   def normalized_name_string(name)
@@ -127,7 +126,7 @@ class HeadMusic::Rudiment::ReferencePitch < HeadMusic::Rudiment::Base
 
   def initialize_keys_from_record(record)
     @key = record[:key]
-    @alias_keys = [record[:alias_keys]].flatten.compact
+    @alias_keys = Array(record[:alias_keys])
   end
 
   def normalized_translations_for_keys(name_keys)
