@@ -45,7 +45,7 @@ module HeadMusic::Notation::Kern
     end
 
     def bars
-      @bars ||= WrittenBars.new(flow, plan)
+      @bars ||= WrittenBars.new(flow, plan, dynamic_fields)
     end
 
     def dynamic_fields

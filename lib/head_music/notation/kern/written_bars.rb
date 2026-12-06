@@ -9,9 +9,10 @@ module HeadMusic::Notation::Kern
     PICKUP_BAR = 0
     STYLES = {double: "||", final: "|!"}.freeze
 
-    def initialize(flow, plan)
+    def initialize(flow, plan, dynamic_fields)
       @flow = flow
       @plan = plan
+      @dynamic_fields = dynamic_fields
     end
 
     def first
@@ -57,6 +58,11 @@ module HeadMusic::Notation::Kern
 
     def final_barline
       "==#{":|!" if plan.bar(numbers.last).ends_repeat?}"
+    end
+
+    # Where the parts' **dynam spines write a mark in the bar.
+    def dynamic_offsets(bar_number)
+      @dynamic_fields.values.flat_map { |fields| fields.in_bar(bar_number).keys }.map { |offset| Rational(offset) }.uniq
     end
 
     private
@@ -127,20 +133,6 @@ module HeadMusic::Notation::Kern
     def dynamic_after_music?
       last_bar, last_offset = music_end
       dynamic_offsets(last_bar).any? { |offset| offset >= last_offset }
-    end
-
-    def dynamic_offsets(bar_number)
-      mark_positions.select { |position| position.bar_number == bar_number }.map { |position| HeadMusic::Notation::BarSplitter.mark_offset(flow, position) }
-    end
-
-    # A hairpin ending on the final barline is closed on the last row, so it
-    # needs no time of its own after the music.
-    def mark_positions
-      owners = flow.parts + flow.voices
-      hairpins = owners.flat_map(&:spans).select(&:hairpin?)
-      final_barline = flow.final_barline_position
-      ends = hairpins.map(&:to).reject { |position| position == final_barline }
-      [*owners.flat_map(&:dynamic_events).map(&:position), *hairpins.map(&:from), *ends]
     end
 
     def full_length(bar_number)

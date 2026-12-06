@@ -46,7 +46,7 @@ module HeadMusic::Notation::Kern
     # close goes on one more null row after it.
     def row_offsets(bar_number, events, final)
       attacks = events.values.flatten.map { |event| Rational(event.offset) }.uniq.sort
-      dynamics = dynamic_offsets(bar_number)
+      dynamics = bars.dynamic_offsets(bar_number)
       length = bars.length(bar_number)
       offsets = RowOffsets.for(attacks, dynamics, length)
       last = offsets.last
@@ -72,10 +72,6 @@ module HeadMusic::Notation::Kern
 
     def kern_events(bar_number)
       columns.select(&:kern?).to_h { |column| [column.voice, bars.events(column.voice, bar_number)] }
-    end
-
-    def dynamic_offsets(bar_number)
-      dynamic_fields.values.flat_map { |fields| fields.in_bar(bar_number).keys }.map { |offset| Rational(offset) }.uniq
     end
 
     def field(column, event)
