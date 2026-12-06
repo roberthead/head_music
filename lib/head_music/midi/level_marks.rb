@@ -12,14 +12,14 @@ module HeadMusic::MIDI
 
     # The levels the model places.
     def self.of(voice)
-      new(
-        voice.part.dynamic_events.map { |event| Mark.new(event.position, PART_RANK, event.level) } +
-        voice.dynamic_events.map { |event| Mark.new(event.position, VOICE_RANK, event.level) } +
-        voice.voice_events.filter_map do |voice_event|
-          level_after = voice_event.note_dynamic&.level_after
-          Mark.new(voice_event.position, ACCENT_RANK, level_after) if level_after
-        end
-      )
+      placed = [[voice.part, PART_RANK], [voice, VOICE_RANK]].flat_map do |owner, rank|
+        owner.dynamic_events.map { |event| Mark.new(event.position, rank, event.level) }
+      end
+      accents = voice.voice_events.filter_map do |voice_event|
+        level_after = voice_event.note_dynamic&.level_after
+        Mark.new(voice_event.position, ACCENT_RANK, level_after) if level_after
+      end
+      new(placed + accents)
     end
 
     def initialize(marks)
