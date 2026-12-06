@@ -79,23 +79,20 @@ class HeadMusic::Analysis::PitchSpeller
     end
   end
 
+  # A note still pending has no index yet, so the sounding notes with one
+  # are those held fixed.
   def apply_sonority
     return if @pending.empty?
 
     sounding = Sounding.new(notes)
     @pending.keys.group_by { |position| notes[position].onset }.sort_by(&:first).each do |onset, group|
-      fixed = sounding.at(onset).reject { |position| @pending.key?(position) }.map { |position| @indices[position] }
-      settle(group, fixed)
+      settle(group, @key_centers.at(onset).center, sounding.at(onset).filter_map { |position| @indices[position] })
     end
   end
 
-  def settle(group, fixed)
-    centers = group.map { |position| @key_centers.at(notes[position].onset).center }
-    choices = Compactness.new(group.map { |position| @pending.fetch(position) }, centers, fixed).choices
-    group.zip(choices).each do |position, (index, rule)|
-      @pending.delete(position)
-      decide(position, index, rule)
-    end
+  def settle(group, center, fixed)
+    choices = Compactness.new(group.map { |position| @pending.delete(position) }, center, fixed).choices
+    group.zip(choices).each { |position, (index, rule)| decide(position, index, rule) }
   end
 
   def spelled_note(note, position)
