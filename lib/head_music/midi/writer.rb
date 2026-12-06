@@ -29,23 +29,20 @@ module HeadMusic::MIDI
       end
     end
 
-    def conductor_events
-      @conductor_events ||= ConductorTrack.new(flow, @timeline, @preflight.tempo_steps).events
-    end
-
-    def meta_events
-      @meta_events ||= part_tracks.map(&:meta_events)
+    # The conductor's events, then each part's meta events, at exact times.
+    def timed_tracks
+      @timed_tracks ||= [ConductorTrack.new(flow, @timeline, @preflight.tempo_steps).events, *part_tracks.map(&:meta_events)]
     end
 
     def times
       [
-        @timeline.finish, *@timeline.spans.map(&:start), *conductor_events.map(&:tick), *meta_events.flatten.map(&:tick),
+        @timeline.finish, *@timeline.spans.map(&:start), *timed_tracks.flatten.map(&:tick),
         *part_tracks.flat_map(&:notes).flat_map { |note| [note.on, note.off] }
       ]
     end
 
     def tracks
-      tracks = [conductor_events, *meta_events].map { |events| events.map { |event| event.with(tick: @resolution.ticks(event.tick)) } }
+      tracks = timed_tracks.map { |events| events.map { |event| event.with(tick: @resolution.ticks(event.tick)) } }
       KeyOverlaps.new(soundings).events.each { |track, event| tracks[track] << event }
       finish = [@resolution.ticks(@timeline.finish), *tracks.flatten.map(&:tick)].max
       @preflight.check_ticks(finish, @resolution.division)
