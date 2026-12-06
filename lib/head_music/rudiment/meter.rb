@@ -26,10 +26,12 @@ class HeadMusic::Rudiment::Meter < HeadMusic::Rudiment::Base
   end
 
   def self.for_symbol(symbol)
-    name = SYMBOLS[symbol.to_s.to_sym]
-    raise ArgumentError, "unknown meter symbol #{symbol.inspect}, expected one of #{SYMBOLS.keys.inspect}" unless name
+    get(symbol_name(symbol))
+  end
 
-    get(name)
+  def self.symbol_name(symbol)
+    SYMBOLS[symbol.to_s.to_sym] ||
+      raise(ArgumentError, "unknown meter symbol #{symbol.inspect}, expected one of #{SYMBOLS.keys.inspect}")
   end
 
   def self.default
@@ -143,11 +145,8 @@ class HeadMusic::Rudiment::Meter < HeadMusic::Rudiment::Base
   def ensure_symbol_matches!
     return if symbol.nil?
 
-    name = SYMBOLS[symbol]
-    raise ArgumentError, "unknown meter symbol #{symbol.inspect}, expected one of #{SYMBOLS.keys.inspect}" unless name
-    return if NAMED[name] == to_s
-
-    raise ArgumentError, "the #{symbol.inspect} symbol is #{NAMED[name]}, not #{self}"
+    signature = NAMED[self.class.symbol_name(symbol)]
+    raise ArgumentError, "the #{symbol.inspect} symbol is #{signature}, not #{self}" unless signature == to_s
   end
 
   # For simple meters with an eighth-or-shorter denominator (e.g. 2/8, 3/8),
