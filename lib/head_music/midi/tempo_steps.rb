@@ -85,12 +85,16 @@ module HeadMusic::MIDI
     end
 
     def ramp_at(position)
-      flow.tempo_ramps.find { |ramp| ramp.from <= position && position < ramp.to }
+      covering(flow.tempo_ramps, position)
     end
 
     def stretch_at(position)
-      fermata = flow.fermatas.find { |candidate| candidate.from <= position && position < candidate.to }
+      fermata = covering(flow.fermatas, position)
       fermata ? fermata.stretch.to_r : 1
+    end
+
+    def covering(items, position)
+      items.find { |item| item.from <= position && position < item.to }
     end
 
     def position(bar_number, offset)
