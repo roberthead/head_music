@@ -45,10 +45,8 @@ class HeadMusic::Style::Guidelines::FirstBarEntry < HeadMusic::Style::Guideline
   end
 
   def valid_rests?(bar_rests)
-    bar_rests.empty? ||
-      (bar_rests.length == 1 &&
-        bar_rests.first.position.count == 1 &&
-        bar_rests.first.rhythmic_duration == expected_rhythmic_duration)
+    rest, *others = bar_rests
+    rest.nil? || (others.empty? && rest.position.count == 1 && rest.rhythmic_duration == expected_rhythmic_duration)
   end
 
   def rests_in_first_bar
