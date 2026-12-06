@@ -5,17 +5,12 @@ class HeadMusic::Content::Flow
   # its part's system; then voice events; then bar fields, which need their bar
   # allocated.
   class HashDeserializer < Deserializer
-    SCHEMA_VERSION = HeadMusic::Content::Flow::SCHEMA_VERSION
+    UPGRADE_HINTS = {
+      3 => "read it with Flow.from_v3_h in head_music 21.x and save it again",
+      4 => "read it with Flow.from_v4_h and save it again"
+    }.freeze
 
     private
-
-    # An older document is told how to read it rather than merely rejected.
-    def unsupported_version_message(version)
-      message = super
-      message += "; read it with Flow.from_v3_h in head_music 21.x and save it again" if version == 3
-      message += "; read it with Flow.from_v4_h and save it again" if version == V4Upgrade::VERSION
-      message
-    end
 
     def timeline_hash
       @timeline_hash ||= hash["timeline"] || {}

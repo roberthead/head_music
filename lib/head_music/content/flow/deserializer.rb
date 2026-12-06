@@ -15,9 +15,20 @@ class HeadMusic::Content::Flow
       hash.deep_transform_keys(&:to_s)
     end
 
+    # A document of this schema version. An older one is told how to read it,
+    # where a hint names a reader for its version.
+    def self.current_document(hash, upgrade_hints)
+      document(hash).tap do |document|
+        version = document["schema_version"]
+        unless version.eql?(SCHEMA_VERSION)
+          message = "unsupported schema_version: #{version.inspect} (supported: #{SCHEMA_VERSION})"
+          raise ArgumentError, [message, upgrade_hints[version]].compact.join("; ")
+        end
+      end
+    end
+
     def initialize(hash)
-      @hash = Deserializer.document(hash)
-      validate_schema_version
+      @hash = Deserializer.current_document(hash, self.class::UPGRADE_HINTS)
     end
 
     def flow
@@ -30,17 +41,6 @@ class HeadMusic::Content::Flow
 
     def values
       @values ||= SchemaValues.new
-    end
-
-    def validate_schema_version
-      version = hash["schema_version"]
-      return if version.is_a?(Integer) && version == self.class::SCHEMA_VERSION
-
-      raise ArgumentError, unsupported_version_message(version)
-    end
-
-    def unsupported_version_message(version)
-      "unsupported schema_version: #{version.inspect} (supported: #{self.class::SCHEMA_VERSION})"
     end
 
     def build_base_flow

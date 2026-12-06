@@ -24,9 +24,7 @@ class HeadMusic::Content::Flow
     end
 
     def upgraded(hash)
-      raise ArgumentError, "expected a Hash, got #{hash.class}" unless hash.is_a?(Hash)
-
-      document = hash.deep_transform_keys(&:to_s)
+      document = Deserializer.document(hash)
       version = document["schema_version"]
       raise ArgumentError, "expected schema_version 4, got #{version.inspect}" unless version == VERSION
 

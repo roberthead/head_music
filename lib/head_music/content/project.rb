@@ -6,15 +6,13 @@ module HeadMusic::Content; end
 # layouts. Music that needs none of that is a flow standing on its own.
 class HeadMusic::Content::Project
   SCHEMA_VERSION = HeadMusic::Content::Flow::SCHEMA_VERSION
+  UPGRADE_HINTS = {HeadMusic::Content::Flow::V4Upgrade::VERSION => "read it with Project.from_v4_h and save it again"}.freeze
 
   attr_reader :players, :flows, :layouts, :credits
   attr_accessor :name
 
   def self.from_h(hash)
-    hash = HeadMusic::Content::Flow::Deserializer.document(hash)
-    version = hash["schema_version"]
-    raise ArgumentError, unsupported_version_message(version) unless version == SCHEMA_VERSION
-
+    hash = HeadMusic::Content::Flow::Deserializer.current_document(hash, UPGRADE_HINTS)
     new(name: hash["name"], credits: hash["credits"]).tap do |project|
       Array(hash["players"]).each { |player_hash| project.add_player(name: player_hash["name"]) }
       Array(hash["flows"]).each do |flow_hash|
@@ -33,13 +31,6 @@ class HeadMusic::Content::Project
   def self.from_v4_h(hash)
     from_h(HeadMusic::Content::Flow::V4Upgrade.project(hash))
   end
-
-  def self.unsupported_version_message(version)
-    message = "unsupported schema_version: #{version.inspect} (supported: #{SCHEMA_VERSION})"
-    message += "; read it with Project.from_v4_h and save it again" if version == HeadMusic::Content::Flow::V4Upgrade::VERSION
-    message
-  end
-  private_class_method :unsupported_version_message
 
   def initialize(name: nil, credits: [])
     @name = name || "Project"
