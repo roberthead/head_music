@@ -21,10 +21,7 @@ class HeadMusic::Analysis::PitchClassSet
   def ==(other)
     pitch_classes == other.pitch_classes
   end
-
-  def equivalent?(other)
-    pitch_classes == other.pitch_classes
-  end
+  alias_method :equivalent?, :==
 
   def size
     @size ||= pitch_classes.length
@@ -90,90 +87,28 @@ class HeadMusic::Analysis::PitchClassSet
       )
   end
 
-  # Returns the normal form of the pitch class set
-  # The normal form is the most compact rotation of the set
-  # Algorithm:
-  # 1. Generate all rotations of the pitch class set
-  # 2. For each rotation, calculate the span (difference between first and last)
-  # 3. Choose the rotation with the smallest span
-  # 4. If there's a tie, choose the one with the smallest intervals from the left
+  # The most compact rotation, transposed to begin at 0.
   def normal_form
     return self if size <= 1
 
-    @rotations ||= generate_rotations
-    @most_compact_rotation ||= find_most_compact_rotation(@rotations)
-
-    self.class.new(@most_compact_rotation)
+    @normal_form ||= self.class.new(most_compact_rotation)
   end
 
-  # Returns the prime form of the pitch class set
-  # The prime form is the most compact form among the normal form and its inversion
-  # Algorithm:
-  # 1. Find the normal form of the original set
-  # 2. Find the normal form of the inverted set
-  # 3. Compare and choose the most compact one
-  # 4. Transpose to start at 0
+  # The normal form or its inversion's, whichever is packed further left.
   def prime_form
-    @prime_form ||= begin
-      # Handle edge cases
-      return self if size.zero?
-      return self.class.new([0]) if size == 1
+    return self if empty?
 
-      normal = normal_form.pitch_classes
-      inverted_normal = inversion.normal_form.pitch_classes
+    @prime_form ||= self.class.new([most_compact_rotation, inversion.most_compact_rotation].min)
+  end
 
-      # Compare which is more compact
-      chosen = compare_forms(normal, inverted_normal)
+  protected
 
-      # Transpose to start at 0
-      transposed = transpose_to_zero(chosen)
-
-      self.class.new(transposed)
+  # The smallest span first, then the smallest intervals from the left.
+  def most_compact_rotation
+    @most_compact_rotation ||= begin
+      numbers = pitch_classes.map(&:to_i)
+      rotations = numbers.each_index.map { |index| numbers.rotate(index).map { |number| (number - numbers[index]) % 12 } }
+      rotations.min_by { |rotation| [rotation.last, *rotation] }
     end
-  end
-
-  private
-
-  # Generate all rotations of the pitch class set
-  def generate_rotations
-    return [pitch_classes] if size <= 1
-
-    numbers = pitch_classes.map(&:to_i)
-    (0...size).map do |i|
-      rotation = numbers.rotate(i)
-      # Normalize each rotation to start from the first element
-      first = rotation.first
-      rotation.map { |n| (n - first) % 12 }
-    end
-  end
-
-  # Find the most compact rotation
-  # Returns the rotation with the smallest span
-  # In case of tie, prefer the one with smaller intervals from the left
-  def find_most_compact_rotation(rotations)
-    rotations.min_by do |rotation|
-      # Create a comparison key: [span, intervals from left]
-      [rotation.last] + rotation
-    end
-  end
-
-  # Compare two normal forms and return the more compact one
-  # If equal, return the first one
-  def compare_forms(form1, form2)
-    normalized1 = transpose_to_zero(form1).map(&:to_i)
-    normalized2 = transpose_to_zero(form2).map(&:to_i)
-
-    # Compare lexicographically element by element
-    comparison = normalized1 <=> normalized2
-    (comparison && comparison <= 0) ? form1 : form2
-  end
-
-  # Transpose a set of pitch classes to start at 0
-  def transpose_to_zero(pcs)
-    return pcs if pcs.empty?
-
-    numbers = pcs.map(&:to_i)
-    first = numbers.first
-    numbers.map { |n| HeadMusic::Rudiment::PitchClass.get((n - first) % 12) }
   end
 end
