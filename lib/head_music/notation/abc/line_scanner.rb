@@ -14,11 +14,10 @@ module HeadMusic::Notation::ABC
     NORMALIZED_BAR_STYLES = {":||:" => "::", ":|:" => "::"}.freeze
 
     NOTE_PATTERN = %r{(\^\^|\^|__|_|=)?([A-Ga-g])([',]*)([\d/]*)}
-    PART_LABEL_PATTERN = /\[P:([^\]]*)\]/
-    TEMPO_FIELD_PATTERN = /\[Q:([^\]]*)\]/
-    METER_FIELD_PATTERN = /\[M:([^\]]*)\]/
-    KEY_FIELD_PATTERN = /\[K:([^\]]*)\]/
-    # An inline field ("[K:...]"), tried closed before its unterminated fallback.
+    # The inline fields the music reads, by letter.
+    READ_FIELD_PATTERN = /\[([PQMK]):([^\]]*)\]/
+    READ_FIELD_TYPES = {"P" => :part_label, "Q" => :tempo, "M" => :meter, "K" => :key}.freeze
+    # Any inline field ("[K:...]"), tried closed before its unterminated fallback.
     INLINE_FIELD_PATTERNS = [/\[[A-Za-z]:[^\]]*\]/, /\[[A-Za-z]:[^\]]*/].freeze
     ANNOTATION_PATTERN = /"(?:[\^_<>]|@-?[\d.]+,-?[\d.]+)([^"]*)"/
     REST_PATTERN = %r{z([\d/]*)}
@@ -135,10 +134,7 @@ module HeadMusic::Notation::ABC
     def scan_bracket(column)
       return false unless @scanner.check(/\[/)
       return add_volta(@scanner[1], column) if @scanner.scan(/\[(\d[\d,-]*)/)
-      return add(:part_label, column: column, lexeme: @scanner[1].strip) if @scanner.scan(PART_LABEL_PATTERN)
-      return add(:tempo, column: column, lexeme: @scanner[1].strip) if @scanner.scan(TEMPO_FIELD_PATTERN)
-      return add(:meter, column: column, lexeme: @scanner[1].strip) if @scanner.scan(METER_FIELD_PATTERN)
-      return add(:key, column: column, lexeme: @scanner[1].strip) if @scanner.scan(KEY_FIELD_PATTERN)
+      return add(READ_FIELD_TYPES.fetch(@scanner[1]), column: column, lexeme: @scanner[2].strip) if @scanner.scan(READ_FIELD_PATTERN)
 
       inline_field = scan_first(INLINE_FIELD_PATTERNS)
       return add_unsupported(inline_field, column) if inline_field
