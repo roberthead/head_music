@@ -4,7 +4,7 @@ describe HeadMusic::Notation::MEI::EventRecords do
   def parsed(*items)
     made = nil
     allow(described_class).to receive(:new).and_wrap_original do |original, *arguments|
-      made = [original.call(*arguments), arguments[1]]
+      made = [original.call(*arguments), arguments.first]
       made.first
     end
     HeadMusic::Notation::MEI.parse(mei_document(*items))

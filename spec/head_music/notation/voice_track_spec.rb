@@ -106,4 +106,51 @@ describe HeadMusic::Notation::VoiceTrack do
       expect(event.place_on(voice, flow.position(1, 1, 0))).to be_rest
     end
   end
+
+  describe "Event#placement" do
+    let(:reading) do
+      Struct.new(:measures).new([Struct.new(:index, :implicit, :meter, :extent, :tolerance).new(0, false, HeadMusic::Rudiment::Meter.get("4/4"), nil, 0)])
+    end
+    let(:bar_map) { HeadMusic::Notation::BarMap.new([reading]) }
+    let(:flow) { HeadMusic::Content::Flow.new }
+    let(:voice) { flow.add_voice }
+
+    def event_at(cursor, fills_bar: false)
+      track.add(measure_index: 0, cursor: cursor, rhythmic_duration: quarter, sounds: pitches("C4"), fills_bar: fills_bar, tie_starts: [], tie_stops: [])
+    end
+
+    it "is the voice event and its offset into the bar" do
+      event = event_at(Rational(1, 4))
+      event.time = bar_map.time_of(0, Rational(1, 4))
+      event.place_on(voice, flow.position(1, 2, 0))
+      expect(event.placement(voice, bar_map)).to eq [event.voice_event, Rational(1, 4)]
+    end
+
+    it "is nothing for an event never placed" do
+      expect(event_at(0).placement(voice, bar_map)).to eq [nil, nil]
+    end
+
+    it "is the rest that starts the bar for a whole-bar rest" do
+      rest = voice.place(flow.position(1, 1, 0), :whole)
+      expect(event_at(0, fills_bar: true).placement(voice, bar_map)).to eq [rest, 0]
+    end
+  end
+
+  describe "Grace#index_before" do
+    let(:flow) { HeadMusic::Content::Flow.new }
+    let(:voice) { flow.add_voice }
+
+    it "is the grace note's place before the note it leads to" do
+      graces = [grace(%w[D4]), grace(%w[E4])]
+      event = add(%w[F4])
+      event.place_on(voice, flow.position(1, 1, 0))
+      expect(graces.map { |lead| lead.index_before(event.voice_event) }).to eq [0, 1]
+    end
+
+    it "is nil before a rest, where the grace note is dropped" do
+      lead = grace(%w[D4])
+      event = add([])
+      expect(lead.index_before(event.place_on(voice, flow.position(1, 1, 0)))).to be_nil
+    end
+  end
 end

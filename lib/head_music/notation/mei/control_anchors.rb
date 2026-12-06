@@ -30,7 +30,7 @@ module HeadMusic::Notation::MEI
       @editorial = source.editorial
       @parts = parts
       @voices = voices
-      @event_records = EventRecords.new(flow, score, bar_map, parts, voices)
+      @event_records = EventRecords.new(score, bar_map, parts, voices)
     end
 
     # The record of a Pending, made once.

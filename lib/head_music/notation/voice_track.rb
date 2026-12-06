@@ -63,6 +63,17 @@ module HeadMusic::Notation
         voice_event
       end
 
+      # The voice event it sounds as on +voice+, and the exact offset into
+      # its bar where it sounds, nil for both where its chain was not placed.
+      # A whole-bar rest is the rest at the start of its bar.
+      def placement(voice, bar_map)
+        bar = bar_map.bar_number(measure_index)
+        return [voice.voice_event_at(voice.flow.position(bar, 1, 0)), 0] if fills_bar
+        return [nil, nil] unless head.time
+
+        [head.voice_event, head.time + link_start - bar_map.start(bar)]
+      end
+
       # A grace note is tied to each pitch it starts a tie on that what
       # follows it shares, the next grace note or the main note, and a tie
       # into the main note takes the place of the stop it carries, so that
@@ -91,6 +102,15 @@ module HeadMusic::Notation
       # Answers the pitches it ties to.
       def tie_to(follower)
         (tie_starts & follower.map(&:to_s)).tap { |shared| self.tied = shared.any? }
+      end
+
+      # Its index among the grace notes before +voice_event+, where its main
+      # note was placed; nil where it was dropped, as before a rest or a
+      # tie's later link.
+      def index_before(voice_event)
+        return if voice_event.nil? || voice_event.rest? || event.continuation
+
+        event.graces.index { |grace| grace.equal?(self) }
       end
     end
 
