@@ -16,7 +16,9 @@ class HeadMusic::Style::Guideline
     def instruction_key = "guidelines.#{template_key}.instruction"
 
     # Takes the configuration: a guide may name a different template.
-    def violation_key(_config = {}) = "guidelines.#{template_key}.violations.default"
+    def violation_key(_config = {}) = violation_key_for(:default)
+
+    def violation_key_for(violation) = "guidelines.#{template_key}.violations.#{violation}"
 
     # Where a locale has nothing to say, the class name read as a sentence beats
     # nothing.

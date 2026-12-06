@@ -21,7 +21,7 @@ class HeadMusic::Style::Guidelines::SequentialPassage < HeadMusic::Style::Guidel
   end
 
   def self.violation_keys(_config = {})
-    VIOLATIONS.map { |violation| "guidelines.#{template_key}.violations.#{violation}" }
+    VIOLATIONS.map { |violation| violation_key_for(violation) }
   end
 
   def self.template_values(_config) = {}
@@ -36,7 +36,7 @@ class HeadMusic::Style::Guidelines::SequentialPassage < HeadMusic::Style::Guidel
   # that does not move as the settings ask, which names the setting it
   # misses furthest.
   def violation_key
-    "guidelines.#{self.class.template_key}.violations.#{violation}"
+    self.class.violation_key_for(violation)
   end
 
   private

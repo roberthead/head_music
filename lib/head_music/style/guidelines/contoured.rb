@@ -41,16 +41,14 @@ class HeadMusic::Style::Guidelines::Contoured < HeadMusic::Style::Guideline
   end
 
   def self.violation_keys(config = {})
-    super + MISSES.fetch(normalized_contour(config.fetch(:contour))).map { |miss| miss_key(miss) }
+    super + MISSES.fetch(normalized_contour(config.fetch(:contour))).map { |miss| violation_key_for(miss) }
   end
-
-  def self.miss_key(miss) = "guidelines.#{template_key}.violations.#{miss}"
 
   # .assess asks adherent voices too, and static has one way to miss.
   def violation_key
     return super if notes.empty? || degree.zero? || contour == :static
 
-    self.class.miss_key(reading.miss)
+    self.class.violation_key_for(reading.miss)
   end
 
   def marks

@@ -32,7 +32,7 @@ class HeadMusic::Style::Guidelines::ImitativeOpening < HeadMusic::Style::Guideli
   end
 
   def self.violation_keys(_config = {})
-    VIOLATIONS.map { |violation| "guidelines.#{template_key}.violations.#{violation}" }
+    VIOLATIONS.map { |violation| violation_key_for(violation) }
   end
 
   def self.template_values(_config) = {}
@@ -47,7 +47,7 @@ class HeadMusic::Style::Guidelines::ImitativeOpening < HeadMusic::Style::Guideli
   # under which the leader falls silent, and one that follows well but not
   # as the settings ask, which names the setting it misses furthest.
   def violation_key
-    "guidelines.#{self.class.template_key}.violations.#{violation}"
+    self.class.violation_key_for(violation)
   end
 
   private

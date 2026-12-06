@@ -10,7 +10,7 @@ class HeadMusic::Style::Guideline
     end
 
     module ClassMethods
-      def restruck_violation_key = "guidelines.#{template_key}.violations.with_restruck_suspensions"
+      def restruck_violation_key = violation_key_for(:with_restruck_suspensions)
 
       def violation_key(config = {})
         config[:restruck_suspensions] ? restruck_violation_key : super

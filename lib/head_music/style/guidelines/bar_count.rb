@@ -37,7 +37,7 @@ class HeadMusic::Style::Guidelines::BarCount < HeadMusic::Style::Guideline
   end
 
   def self.violation_key(config = {})
-    "guidelines.#{template_key}.violations.#{form(config)}"
+    violation_key_for(form(config))
   end
 
   def self.render_instruction(config)
