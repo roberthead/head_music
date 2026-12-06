@@ -1,18 +1,15 @@
-# Accepts a number and number of semitones and provides the naming methods.
+# Names an interval from its size.
 class HeadMusic::Analysis::DiatonicInterval::Naming
   QUALITY_SEMITONES = HeadMusic::Analysis::DiatonicInterval::QUALITY_SEMITONES
   NUMBER_NAMES = HeadMusic::Analysis::DiatonicInterval::NUMBER_NAMES
   NAME_SUFFIXES = HeadMusic::Analysis::DiatonicInterval::NAME_SUFFIXES
 
-  attr_reader :number, :semitones
+  attr_reader :size
 
-  def initialize(number:, semitones:)
-    @number = number
-    @semitones = semitones
-  end
+  delegate :number, :simple_number, :semitones, to: :size
 
-  def simple_number
-    @simple_number ||= octave_equivalent? ? 8 : (number - 1) % 7 + 1
+  def initialize(size)
+    @size = size
   end
 
   def simple_name
@@ -66,9 +63,5 @@ class HeadMusic::Analysis::DiatonicInterval::Naming
     return [compound_octaves, simple_name] unless simple_number == 8 && !quality_name.include?("diminished")
 
     [compound_octaves + 1, ("#{quality_name} unison" unless quality_name == "perfect")]
-  end
-
-  def octave_equivalent?
-    number > 1 && ((number - 1) % 7).zero?
   end
 end

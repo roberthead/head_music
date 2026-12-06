@@ -159,6 +159,6 @@ class HeadMusic::Analysis::DiatonicInterval
   end
 
   def naming
-    @naming ||= Naming.new(number: number, semitones: semitones)
+    @naming ||= Naming.new(size)
   end
 end
