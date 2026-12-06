@@ -152,7 +152,7 @@ class HeadMusic::Content::VoiceEvent
   end
 
   def during?(other_event)
-    starts_during?(other_event) || ends_during?(other_event) || wraps?(other_event)
+    position < other_event.next_position && next_position > other_event.position
   end
 
   def to_s
@@ -214,17 +214,5 @@ class HeadMusic::Content::VoiceEvent
   # space-delimited sound list unambiguous.
   def sound_label(sound)
     sound.pitched? ? sound.to_s : "[#{sound}]"
-  end
-
-  def starts_during?(other_event)
-    position >= other_event.position && position < other_event.next_position
-  end
-
-  def ends_during?(other_event)
-    next_position > other_event.position && next_position <= other_event.next_position
-  end
-
-  def wraps?(other_event)
-    position <= other_event.position && next_position >= other_event.next_position
   end
 end

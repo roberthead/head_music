@@ -147,20 +147,12 @@ describe HeadMusic::Content::VoiceEvent do
       let(:position) { "2:1:000" }
       let(:rhythmic_value) { :quarter }
 
-      specify { expect(voice_event.send(:starts_during?, other_voice_event)).to be_falsey }
-      specify { expect(voice_event.send(:ends_during?, other_voice_event)).to be_falsey }
-      specify { expect(voice_event.send(:wraps?, other_voice_event)).to be_falsey }
-
       it { is_expected.not_to be_during(other_voice_event) }
     end
 
     context "when it starts at the same time as the other voice event" do
       let(:position) { "2:2:000" }
       let(:rhythmic_value) { :eighth }
-
-      specify { expect(voice_event.send(:starts_during?, other_voice_event)).to be_truthy }
-      specify { expect(voice_event.send(:ends_during?, other_voice_event)).to be_truthy }
-      specify { expect(voice_event.send(:wraps?, other_voice_event)).to be_falsey }
 
       it { is_expected.to be_during(other_voice_event) }
     end
@@ -169,20 +161,12 @@ describe HeadMusic::Content::VoiceEvent do
       let(:position) { "2:2:480" }
       let(:rhythmic_value) { :quarter }
 
-      specify { expect(voice_event.send(:starts_during?, other_voice_event)).to be_truthy }
-      specify { expect(voice_event.send(:ends_during?, other_voice_event)).to be_falsey }
-      specify { expect(voice_event.send(:wraps?, other_voice_event)).to be_falsey }
-
       it { is_expected.to be_during(other_voice_event) }
     end
 
     context "when it starts after and ends before the other voice event" do
       let(:position) { "2:2:240" }
       let(:rhythmic_value) { :sixteenth }
-
-      specify { expect(voice_event.send(:starts_during?, other_voice_event)).to be_truthy }
-      specify { expect(voice_event.send(:ends_during?, other_voice_event)).to be_truthy }
-      specify { expect(voice_event.send(:wraps?, other_voice_event)).to be_falsey }
 
       it { is_expected.to be_during(other_voice_event) }
     end
@@ -191,10 +175,6 @@ describe HeadMusic::Content::VoiceEvent do
       let(:position) { "2:1:000" }
       let(:rhythmic_value) { :whole }
 
-      specify { expect(voice_event.send(:starts_during?, other_voice_event)).to be_falsey }
-      specify { expect(voice_event.send(:ends_during?, other_voice_event)).to be_falsey }
-      specify { expect(voice_event.send(:wraps?, other_voice_event)).to be_truthy }
-
       it { is_expected.to be_during(other_voice_event) }
     end
 
@@ -202,20 +182,12 @@ describe HeadMusic::Content::VoiceEvent do
       let(:position) { "2:1:480" }
       let(:rhythmic_value) { :quarter }
 
-      specify { expect(voice_event.send(:starts_during?, other_voice_event)).to be_falsey }
-      specify { expect(voice_event.send(:ends_during?, other_voice_event)).to be_truthy }
-      specify { expect(voice_event.send(:wraps?, other_voice_event)).to be_falsey }
-
       it { is_expected.to be_during(other_voice_event) }
     end
 
     context "when it starts at the end of the other voice event" do
       let(:position) { "2:3" }
       let(:rhythmic_value) { :quarter }
-
-      specify { expect(voice_event.send(:starts_during?, other_voice_event)).to be_falsey }
-      specify { expect(voice_event.send(:ends_during?, other_voice_event)).to be_falsey }
-      specify { expect(voice_event.send(:wraps?, other_voice_event)).to be_falsey }
 
       it { is_expected.not_to be_during(other_voice_event) }
     end
