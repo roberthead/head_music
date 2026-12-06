@@ -21,6 +21,11 @@ module HeadMusic::Notation::LilyPond
   class ParseError < HeadMusic::Notation::LineParseError
     attr_reader :column
 
+    # Located where the token stands, or nowhere for no token.
+    def self.at(token, message, snippet: token&.lexeme)
+      new(message, line_number: token&.line, column: token&.column, snippet: snippet)
+    end
+
     def initialize(message, column: nil, **location)
       @column = column
       super(message, **location)

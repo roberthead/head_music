@@ -38,10 +38,7 @@ module HeadMusic::Notation::LilyPond
 
     def self.unbalanced_error(token, adjective)
       lexeme = LEXEMES.fetch(token.type)
-      ParseError.new(
-        %(#{adjective} "#{lexeme}"),
-        line_number: token.line, column: token.column, snippet: lexeme
-      )
+      ParseError.at(token, %(#{adjective} "#{lexeme}"), snippet: lexeme)
     end
     private_class_method :unbalanced_error
   end

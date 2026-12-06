@@ -99,7 +99,7 @@ module HeadMusic::Notation::LilyPond
     end
 
     def error(message, token)
-      ParseError.new(message, line_number: token.line, column: token.column, snippet: token.lexeme)
+      ParseError.at(token, message)
     end
   end
 end

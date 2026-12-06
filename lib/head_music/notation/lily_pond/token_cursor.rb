@@ -87,11 +87,11 @@ module HeadMusic::Notation::LilyPond
     end
 
     def error(message, token)
-      ParseError.new(message, line_number: token&.line, column: token&.column, snippet: token&.lexeme)
+      ParseError.at(token, message)
     end
 
     def unsupported(message, token)
-      UnsupportedFeatureError.new(message, line_number: token&.line, column: token&.column, snippet: token&.lexeme)
+      UnsupportedFeatureError.at(token, message)
     end
 
     # The error for a token nothing reads where it stands: an unsupported
@@ -105,10 +105,8 @@ module HeadMusic::Notation::LilyPond
     end
 
     def unsupported_command(token)
-      UnsupportedFeatureError.new(
-        %(Unsupported LilyPond feature "\\#{token.lexeme}"),
-        line_number: token.line, column: token.column, snippet: "\\#{token.lexeme}"
-      )
+      command = "\\#{token.lexeme}"
+      UnsupportedFeatureError.at(token, %(Unsupported LilyPond feature "#{command}"), snippet: command)
     end
 
     # A construct the lexer could name but the model cannot hold. It is

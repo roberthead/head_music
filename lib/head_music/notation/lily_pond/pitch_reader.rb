@@ -80,11 +80,7 @@ module HeadMusic::Notation::LilyPond
     end
 
     def build(token, register)
-      resolve(token, register) ||
-        raise(ParseError.new(
-          %(Pitch "#{token.lexeme}" is out of range),
-          line_number: token.line, column: token.column, snippet: token.lexeme
-        ))
+      resolve(token, register) || raise(ParseError.at(token, %(Pitch "#{token.lexeme}" is out of range)))
     end
 
     # A register outside the numbered range is checked before the name is

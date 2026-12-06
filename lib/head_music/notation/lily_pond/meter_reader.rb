@@ -14,10 +14,7 @@ module HeadMusic::Notation::LilyPond
       top = match && match[1].to_i
       bottom = match && match[2].to_i
       unless match && top.positive? && valid_denominator?(bottom)
-        raise ParseError.new(
-          %(Invalid \\time signature "#{token&.lexeme}"),
-          line_number: token&.line, column: token&.column, snippet: token&.lexeme
-        )
+        raise ParseError.at(token, %(Invalid \\time signature "#{token&.lexeme}"))
       end
 
       HeadMusic::Rudiment::Meter.get("#{top}/#{bottom}")
