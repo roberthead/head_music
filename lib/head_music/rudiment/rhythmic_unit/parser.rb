@@ -35,16 +35,11 @@ class HeadMusic::Rudiment::RhythmicUnit::Parser
     @rhythmic_unit = @unit_data ? HeadMusic::Rudiment::RhythmicUnit.get_by_name(@unit_data["american_name"]) : nil
   end
 
+  # In the terms the identifier used, British or American.
   def parsed_name
-    # Return the name format that was used in input
     return nil unless @unit_data
 
-    # Check which type matched
-    if from_british_name == @unit_data && @unit_data["british_name"]
-      @unit_data["british_name"]
-    else
-      @unit_data["american_name"]
-    end
+    (from_british_name == @unit_data) ? @unit_data["british_name"] : @unit_data["american_name"]
   end
 
   def american_name
@@ -66,26 +61,19 @@ class HeadMusic::Rudiment::RhythmicUnit::Parser
 
   def from_tempo_shorthand
     # Handle shorthand with dots (e.g., "q." should match "q")
-    clean_identifier = identifier.downcase.strip.gsub(/\.*$/, "")
+    clean_identifier = identifier.downcase.gsub(/\.*$/, "")
+    RHYTHMIC_UNITS_DATA.find { |unit| unit["tempo_shorthand"]&.downcase == clean_identifier }
+  end
+
+  # A decimal as the data writes it ("0.25"), or a fraction ("1/4").
+  def from_duration
+    fraction = fraction_duration
     RHYTHMIC_UNITS_DATA.find do |unit|
-      unit["tempo_shorthand"] && unit["tempo_shorthand"].downcase == clean_identifier
+      unit["duration"].to_s == identifier || (fraction && (fraction - unit["duration"]).abs < 0.0001)
     end
   end
 
-  def from_duration
-    RHYTHMIC_UNITS_DATA.find { |unit| duration_matches?(unit) }
-  end
-
   private
-
-  def duration_matches?(unit)
-    # Match decimal duration (e.g., "0.25")
-    return true if unit["duration"].to_s == identifier.strip
-
-    # Match fraction notation (e.g., "1/4" = 0.25)
-    duration = fraction_duration
-    duration && (duration - unit["duration"]).abs < 0.0001
-  end
 
   def fraction_duration
     return nil unless identifier.match?(%r{^\d+/\d+$})
