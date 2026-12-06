@@ -18,44 +18,30 @@ module HeadMusic::Notation::ABC
     def self.reject_content_after_tune(header)
       lines = header.body.lines
       blank_index = lines.find_index { |line| line.strip.empty? }
-      return unless blank_index
-
-      extra_lines = lines[(blank_index + 1)..]
-      extra_index = extra_lines.find_index do |line|
-        stripped = line.strip
-        !stripped.empty? && !stripped.start_with?("%")
-      end
+      extra_index = blank_index && (blank_index + 1...lines.length).find { |index| !lines[index].strip.match?(/\A(%|\z)/) }
       return unless extra_index
 
       raise ParseError.new(
         "Content after the tune body; parse a book of tunes with ABC.parse_book",
-        line_number: header.body_start_line + blank_index + 1 + extra_index,
-        snippet: extra_lines[extra_index].strip[0, BodyLexer::SNIPPET_LENGTH]
+        line_number: header.body_start_line + extra_index,
+        snippet: lines[extra_index].strip[0, BodyLexer::SNIPPET_LENGTH]
       )
     end
 
     def self.reject_unsupported_tokens(tokens)
-      token = tokens.find { |candidate| candidate.type == :unsupported }
-      return unless token
-
-      lexeme = token.lexeme
-      raise UnsupportedFeatureError.new(
-        "Unsupported ABC feature #{lexeme.inspect}",
-        line_number: token.line, snippet: lexeme
-      )
+      reject_token(tokens.find { |token| token.type == :unsupported }, "feature")
     end
 
     def self.reject_unrecognized_decorations(tokens)
-      token = tokens.find do |candidate|
-        candidate.type == :decoration && DecorationMapper.classify(candidate.lexeme).nil?
-      end
+      reject_token(tokens.find { |token| token.type == :decoration && DecorationMapper.classify(token.lexeme).nil? }, "decoration")
+    end
+
+    def self.reject_token(token, kind)
       return unless token
 
       lexeme = token.lexeme
-      raise UnsupportedFeatureError.new(
-        "Unsupported ABC decoration #{lexeme.inspect}",
-        line_number: token.line, snippet: lexeme
-      )
+      raise UnsupportedFeatureError.new("Unsupported ABC #{kind} #{lexeme.inspect}", line_number: token.line, snippet: lexeme)
     end
+    private_class_method :reject_token
   end
 end

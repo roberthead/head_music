@@ -18,18 +18,12 @@ class HeadMusic::Notation::ABC::BookParser
   private
 
   def parse_segments
-    ensure_input_present
+    HeadMusic::Notation::ABC::Preflight.ensure_input_present(@book_string)
     segments = split_into_segments
     ensure_tunes_found(segments)
     segments.map do |segment|
       HeadMusic::Notation::ABC::Parser.new(segment.text, start_line: segment.start_line).flow
     end
-  end
-
-  def ensure_input_present
-    return unless @book_string.strip.empty?
-
-    raise HeadMusic::Notation::ABC::ParseError, "ABC input is blank"
   end
 
   def ensure_tunes_found(segments)
@@ -41,23 +35,9 @@ class HeadMusic::Notation::ABC::BookParser
   # Groups lines into blank-line-separated paragraphs, dropping
   # paragraphs that contain only comments.
   def split_into_segments
-    segments = []
-    current_lines = nil
-    current_start = nil
-    @book_string.lines.each_with_index do |line, index|
-      if line.strip.empty?
-        segments << build_segment(current_lines, current_start) if current_lines
-        current_lines = nil
-        next
-      end
-      if current_lines.nil?
-        current_lines = []
-        current_start = index + 1
-      end
-      current_lines << line
-    end
-    segments << build_segment(current_lines, current_start) if current_lines
-    segments.compact
+    @book_string.lines.each_with_index
+      .chunk { |line, _| line.strip.empty? ? :_separator : true }
+      .filter_map { |_, numbered| build_segment(numbered.map(&:first), numbered.first.last + 1) }
   end
 
   def build_segment(lines, start_line)
