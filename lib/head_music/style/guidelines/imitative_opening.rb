@@ -7,6 +7,8 @@ module HeadMusic::Style::Guidelines; end
 # "The opening" has no fixed end: the imitation that scores best is graded,
 # and each note it begins late costs a penalty factor.
 class HeadMusic::Style::Guidelines::ImitativeOpening < HeadMusic::Style::Guideline
+  include HeadMusic::Style::Guideline::SettingsMatch
+
   DEFAULT_TRANSPOSITIONS = [1, 4, 5, 8].freeze
   KINDS = HeadMusic::Style::Guideline::ImitationSettings::KINDS
   DEFAULT_CHANGES = [].freeze
@@ -31,27 +33,17 @@ class HeadMusic::Style::Guidelines::ImitativeOpening < HeadMusic::Style::Guideli
     HeadMusic::Style::Guideline::ImitationSettings.new(transposition: transposition, changes: changes, **options)
   end
 
-  def self.violation_keys(_config = {})
-    VIOLATIONS.map { |violation| violation_key_for(violation) }
-  end
-
-  def self.template_values(_config) = {}
-
   def marks
     return [] unless pair_sounds? && score < 1
 
     HeadMusic::Style::Mark.for_all(marked_notes, fitness: score)
   end
 
+  private
+
   # Four ways to fail: no imitation, one that follows loosely or late, one
   # under which the leader falls silent, and one that follows well but not
   # as the settings ask, which names the setting it misses furthest.
-  def violation_key
-    self.class.violation_key_for(violation)
-  end
-
-  private
-
   def violation
     return "default" unless pair_sounds? && opening
     return "silent_leader" if continuation(opening.imitation) < following(opening.imitation)
@@ -74,10 +66,6 @@ class HeadMusic::Style::Guidelines::ImitativeOpening < HeadMusic::Style::Guideli
     finder = HeadMusic::Analysis::ImitationFinder.new(flow, minimum_notes: MINIMUM_NOTES)
     imitations = finder.between(voice, companion) + finder.between(companion, voice)
     imitations.map { |imitation| Reading.new(imitation: imitation, closeness: closeness(imitation), fit: settings.fit(imitation)) }
-  end
-
-  def settings
-    @settings ||= self.class.settings(**options.slice(*SETTING_NAMES))
   end
 
   def closeness(imitation)

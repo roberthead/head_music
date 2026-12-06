@@ -5,6 +5,8 @@ module HeadMusic::Style::Guidelines; end
 # species guides have the student avoid sequences (Salzer and Schachter,
 # Counterpoint in Composition, pp. 9, 353).
 class HeadMusic::Style::Guidelines::SequentialPassage < HeadMusic::Style::Guideline
+  include HeadMusic::Style::Guideline::SettingsMatch
+
   SETTING_NAMES = %i[statements offset kind transposition direction].freeze
   VIOLATIONS = %w[default short missed_direction missed_offset missed_kind missed_transposition].freeze
 
@@ -20,27 +22,17 @@ class HeadMusic::Style::Guidelines::SequentialPassage < HeadMusic::Style::Guidel
     HeadMusic::Style::Guideline::SequenceSettings.new(**options)
   end
 
-  def self.violation_keys(_config = {})
-    VIOLATIONS.map { |violation| violation_key_for(violation) }
-  end
-
-  def self.template_values(_config) = {}
-
   def marks
     return [] if score == 1
 
     HeadMusic::Style::Mark.for_all(marked_notes, fitness: score)
   end
 
+  private
+
   # Three ways to fail: no sequence, one with too few statements, and one
   # that does not move as the settings ask, which names the setting it
   # misses furthest.
-  def violation_key
-    self.class.violation_key_for(violation)
-  end
-
-  private
-
   def violation
     return "default" unless sequence
     return "short" if settings.statements_fit(sequence) < 1
@@ -62,10 +54,6 @@ class HeadMusic::Style::Guidelines::SequentialPassage < HeadMusic::Style::Guidel
   def sequences
     finder = HeadMusic::Analysis::SequenceFinder.new(flow)
     (flow.voices & [voice, cantus_firmus]).flat_map { |part| finder.in(part) }
-  end
-
-  def settings
-    @settings ||= self.class.settings(**options.slice(*SETTING_NAMES))
   end
 
   # The sequence in its own voice, and in the other voice the notes under it.
