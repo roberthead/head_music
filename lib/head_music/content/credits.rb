@@ -59,8 +59,9 @@ class HeadMusic::Content::Credits
   end
 
   def validate_level(credit)
-    return if credit.role.level == level
+    role = credit.role
+    return if role.level == level
 
-    raise ArgumentError, "#{credit.role.key} is a #{credit.role.level} role, not a #{level} role"
+    raise ArgumentError, "#{role.key} is a #{role.level} role, not a #{level} role"
   end
 end
