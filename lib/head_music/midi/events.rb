@@ -41,7 +41,13 @@ module HeadMusic::MIDI
   Tempo = Data.define(:tick, :microseconds_per_quarter) do
     # A dotted quarter at 60 is 666,667.
     def self.microseconds_per_quarter(tempo)
-      (Rational(60_000_000) / (tempo.beats_per_minute.to_r * tempo.beat_value.fraction * 4)).round
+      convert(tempo.beats_per_minute, tempo.beat_value).round
+    end
+
+    # Converts exactly between microseconds a quarter and beats a minute of
+    # +beat+, either way.
+    def self.convert(value, beat)
+      Rational(60_000_000) / (value.to_r * beat.fraction * 4)
     end
 
     def payload

@@ -16,7 +16,7 @@ module HeadMusic::MIDI
     # tempo rounds to 0 at too few decimals, which writes back nothing.
     def self.tempo(microseconds, meter)
       beat = BarLayout.beat(meter)
-      exact = Rational(60_000_000) / (microseconds * beat.fraction * 4)
+      exact = Tempo.convert(microseconds, beat)
       tempos = (0..MAX_DECIMALS).lazy.map { |digits| exact.round(digits) }.select(&:positive?).map { |bpm| HeadMusic::Rudiment::Tempo.new(beat, bpm) }
       tempos.find { |tempo| Tempo.microseconds_per_quarter(tempo) == microseconds } || tempos.to_a.last
     end

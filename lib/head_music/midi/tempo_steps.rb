@@ -73,7 +73,7 @@ module HeadMusic::MIDI
       return average_microseconds(start, position(bar_number, finish), finish - offset) if ramp_at(start)
 
       tempo = offset.zero? ? flow.tempo_at(bar_number) : conductor.tempo_at(start)
-      (exact_microseconds(tempo) * stretch_at(start)).round
+      (Tempo.convert(tempo.beats_per_minute, tempo.beat_value) * stretch_at(start)).round
     end
 
     def downbeat_microseconds(bar_number)
@@ -82,10 +82,6 @@ module HeadMusic::MIDI
 
     def average_microseconds(start, finish, length)
       Rational(clock(finish) - clock(start), 1000 * 4 * length).round
-    end
-
-    def exact_microseconds(tempo)
-      Rational(60_000_000) / (tempo.beats_per_minute.to_r * tempo.beat_value.fraction * 4)
     end
 
     def ramp_at(position)
