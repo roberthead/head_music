@@ -5,10 +5,12 @@ module HeadMusic::Style::Guidelines; end
 # Rules: (a) at least one note, (b) each note is the correct beat unit,
 # (c) at most one rest, and only on the first beat.
 class HeadMusic::Style::Guidelines::FirstBarEntry < HeadMusic::Style::Guideline
+  include HeadMusic::Style::Guideline::BarSpan
+
   def marks
     return unless notes.any?
 
-    bar_notes = notes_in_first_bar
+    bar_notes = notes_in_bar(1)
     bar_rests = rests_in_first_bar
     return if valid_first_bar?(bar_notes, bar_rests)
 
@@ -39,9 +41,7 @@ class HeadMusic::Style::Guidelines::FirstBarEntry < HeadMusic::Style::Guideline
   end
 
   def expected_notes_in_first_bar
-    meter = flow.meter_at(1)
-    bar_duration = meter.count_unit.relative_value * meter.counts_per_bar
-    (bar_duration / expected_rhythmic_duration.total_value).round
+    (bar_value(1) / expected_rhythmic_duration.total_value).round
   end
 
   def valid_rests?(bar_rests)
@@ -49,10 +49,6 @@ class HeadMusic::Style::Guidelines::FirstBarEntry < HeadMusic::Style::Guideline
       (bar_rests.length == 1 &&
         bar_rests.first.position.count == 1 &&
         bar_rests.first.rhythmic_duration == expected_rhythmic_duration)
-  end
-
-  def notes_in_first_bar
-    notes.select { |note| note.position.bar_number == 1 }
   end
 
   def rests_in_first_bar

@@ -24,7 +24,7 @@ class HeadMusic::Style::Guidelines::AlwaysMove < HeadMusic::Style::Guideline
     anticipation, resolution = pair.notes
     bar_number = anticipation.position.bar_number
     return false unless on_beat?(anticipation, 2) && on_beat?(resolution, 3)
-    return false unless undotted_quarter?(anticipation) && resolution.position.bar_number == bar_number
+    return false unless undotted?(anticipation, "quarter") && resolution.position.bar_number == bar_number
 
     suspension = voice.note_at(downbeat_of(bar_number))
     return false unless suspension
@@ -43,11 +43,5 @@ class HeadMusic::Style::Guidelines::AlwaysMove < HeadMusic::Style::Guideline
 
   def on_beat?(note, count)
     note.position.count == count && note.position.tick.zero?
-  end
-
-  # A tied note is judged by its attack.
-  def undotted_quarter?(note)
-    attack = note.rhythmic_duration.values.first
-    attack.unit_name == "quarter" && attack.dots.zero?
   end
 end

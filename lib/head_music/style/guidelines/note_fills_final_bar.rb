@@ -3,31 +3,14 @@ module HeadMusic::Style::Guidelines; end
 
 # Checks that the final bar contains a single note that fills the entire measure.
 class HeadMusic::Style::Guidelines::NoteFillsFinalBar < HeadMusic::Style::Guideline
+  include HeadMusic::Style::Guideline::BarSpan
+
   def marks
     return unless notes.any?
 
-    bar_notes = notes_in_final_bar
-    return if bar_notes.length == 1 && fills_bar?(bar_notes.first)
+    bar_notes = notes_in_bar(last_bar_number)
+    return if bar_notes.one? && last_note.rhythmic_duration.total_value == bar_value(last_bar_number)
 
-    HeadMusic::Style::Mark.for_all(bar_notes.any? ? bar_notes : [last_note])
-  end
-
-  private
-
-  def notes_in_final_bar
-    notes.select { |note| note.position.bar_number == final_bar_number }
-  end
-
-  def final_bar_number
-    last_note.position.bar_number
-  end
-
-  def fills_bar?(note)
-    note.rhythmic_duration.total_value == bar_duration
-  end
-
-  def bar_duration
-    meter = flow.meter_at(final_bar_number)
-    meter.count_unit.relative_value * meter.counts_per_bar
+    HeadMusic::Style::Mark.for_all(bar_notes)
   end
 end

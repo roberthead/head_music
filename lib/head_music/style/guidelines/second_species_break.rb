@@ -6,6 +6,8 @@ module HeadMusic::Style::Guidelines; end
 # downbeat instead of sustaining. When this happens, a dissonant off-beat note
 # is permitted only if it is a passing tone. Breaks should be infrequent.
 class HeadMusic::Style::Guidelines::SecondSpeciesBreak < HeadMusic::Style::Guidelines::WeakBeatDissonanceTreatment
+  include HeadMusic::Style::Guideline::BarSpan
+
   MAX_BREAK_RATIO = 0.25
 
   def marks
@@ -45,10 +47,6 @@ class HeadMusic::Style::Guidelines::SecondSpeciesBreak < HeadMusic::Style::Guide
 
   def break_bar_off_beat_notes
     break_bars.flat_map { |bar| notes_in_bar(bar).reject { |note| downbeat_position?(note.position) } }
-  end
-
-  def notes_in_bar(bar)
-    notes.select { |note| note.position.bar_number == bar }
   end
 
   def total_bars

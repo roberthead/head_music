@@ -5,9 +5,13 @@ class HeadMusic::Style::Guideline
   # :ligature (a half tied over the barline, as in fourth species), else
   # :florid for a mixed bar or :empty for a silent one.
   class BarTexture
+    include HeadMusic::Style::Guideline::BarSpan
+
     SINGLE_SPECIES_TEXTURES = %i[whole half quarter ligature].freeze
 
     attr_reader :voice
+
+    delegate :notes, :flow, to: :voice
 
     def initialize(voice)
       @voice = voice
@@ -35,14 +39,6 @@ class HeadMusic::Style::Guideline
       attack_texture(attacks, bar_number)
     end
 
-    def notes_in_bar(bar_number)
-      voice.notes.select { |note| note.position.bar_number == bar_number }
-    end
-
-    def downbeat_of(bar_number)
-      HeadMusic::Content::Position.new(voice.flow, "#{bar_number}:1")
-    end
-
     def tail_into(bar_number)
       downbeat = downbeat_of(bar_number)
       held = voice.note_at(downbeat)
@@ -68,12 +64,6 @@ class HeadMusic::Style::Guideline
 
     def fills_bar?(note, bar_number)
       note.position == downbeat_of(bar_number) && note.next_position >= downbeat_of(bar_number + 1)
-    end
-
-    # A tied note is judged by its attack.
-    def undotted?(note, unit_name)
-      attack = note.rhythmic_duration.values.first
-      attack.unit_name == unit_name && attack.dots.zero?
     end
   end
 end

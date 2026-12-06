@@ -49,9 +49,7 @@ class HeadMusic::Style::Guidelines::AllowFifthSpeciesRhythmicValues < HeadMusic:
   end
 
   def excess_eighth_note_pair_marks
-    bars_with_excess_eighth_pairs.flat_map do |bar_number|
-      mark_each(eighth_notes_in_bar(bar_number)[2..])
-    end
+    eighth_notes.group_by { |note| note.position.bar_number }.values.flat_map { |bar_eighths| mark_each(bar_eighths.drop(2)) }
   end
 
   def mark_each(violating_notes)
@@ -75,17 +73,6 @@ class HeadMusic::Style::Guidelines::AllowFifthSpeciesRhythmicValues < HeadMusic:
     stepwise_from_prev = prev && HeadMusic::Analysis::MelodicInterval.new(prev, note).step?
     stepwise_to_foll = foll && HeadMusic::Analysis::MelodicInterval.new(note, foll).step?
     stepwise_from_prev || stepwise_to_foll
-  end
-
-  def bars_with_excess_eighth_pairs
-    eighth_notes
-      .group_by { |note| note.position.bar_number }
-      .select { |_bar, bar_eighths| bar_eighths.length > 2 }
-      .keys
-  end
-
-  def eighth_notes_in_bar(bar_number)
-    eighth_notes.select { |note| note.position.bar_number == bar_number }
   end
 
   # A tied note is judged by its attack.
