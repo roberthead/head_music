@@ -27,7 +27,7 @@ module HeadMusic::Notation::ABC
       text = %("#{tempo.text}") if tempo.text
       return text if text && !tempo.metronome_mark?
 
-      [text, "#{fraction(tempo.beat_value.written_fraction)}=#{beats_per_minute(tempo)}"].compact.join(" ")
+      [text, "#{tempo.beat_value.written_fraction}=#{tempo.beats_per_minute.round}"].compact.join(" ")
     end
 
     # A text the field cannot quote, or a number it cannot write.
@@ -59,14 +59,6 @@ module HeadMusic::Notation::ABC
 
     def number(digits)
       digits.include?(".") ? digits.to_f : digits.to_i
-    end
-
-    def fraction(value)
-      "#{value.numerator}/#{value.denominator}"
-    end
-
-    def beats_per_minute(tempo)
-      tempo.beats_per_minute.round
     end
   end
 end

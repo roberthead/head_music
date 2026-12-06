@@ -78,7 +78,7 @@ module HeadMusic::Notation::ABC
         optional_field("C", flow.composer),
         optional_field("O", flow.origin),
         "M:#{self.class.meter_value(flow.meter)}",
-        unit_note_length_field,
+        "L:#{UNIT_NOTE_LENGTH}",
         tempo_field,
         *(voice_ids.map { |id| "V:#{id}" } if multi_voice?),
         key_field
@@ -92,10 +92,6 @@ module HeadMusic::Notation::ABC
     def tempo_field
       tempo = flow.timeline.opening_tempo
       "Q:#{TempoField.write(tempo)}" unless tempo == DEFAULT_TEMPO
-    end
-
-    def unit_note_length_field
-      "L:#{UNIT_NOTE_LENGTH.numerator}/#{UNIT_NOTE_LENGTH.denominator}"
     end
 
     # The parser requires K: to terminate the header. No %%transpose directive
