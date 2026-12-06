@@ -5,7 +5,7 @@ module HeadMusic::Notation::MEI
   # earlier note in the bar at that letter and octave already implies it.
   # Chord members that clash (see ChordClashes) each show their accidental,
   # and the bar remembers the highest.
-  class AccidentalPlan
+  class AccidentalPlan < PlanSource
     WRITTEN = {-2 => "ff", -1 => "f", 0 => "n", 1 => "s", 2 => "x"}.freeze
     GESTURAL = {-2 => "ff", -1 => "f", 0 => "n", 1 => "s", 2 => "ss"}.freeze
     SHARP_ORDER = HeadMusic::Rudiment::KeySignature::ORDERED_LETTER_NAMES_OF_SHARPS
@@ -54,7 +54,7 @@ module HeadMusic::Notation::MEI
     end
 
     def initialize(plan)
-      @plan = plan
+      super
       @attributes_by_id = {}
       plan.staff_entries.product(plan.bar_numbers.to_a).each { |entry, bar_number| walk(entry, bar_number) }
     end
@@ -65,7 +65,7 @@ module HeadMusic::Notation::MEI
 
     private
 
-    attr_reader :plan, :attributes_by_id
+    attr_reader :attributes_by_id
 
     def walk(entry, bar_number)
       key = self.class.key_alterations(plan.written_key_event(entry.part, bar_number).signature)

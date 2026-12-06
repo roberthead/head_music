@@ -2,7 +2,7 @@ module HeadMusic::Notation::MEI
   # The @artic list of a note, a chord, or a grace note. A chord carries it
   # rather than its notes, and a tied or bar-split event only on its first
   # written piece.
-  class ArticAttributes
+  class ArticAttributes < PlanSource
     ARTICS = {
       "staccato" => "stacc",
       "staccatissimo" => "stacciss",
@@ -10,10 +10,6 @@ module HeadMusic::Notation::MEI
       "tenuto" => "ten",
       "marcato" => "marc"
     }.freeze
-
-    def initialize(plan)
-      @plan = plan
-    end
 
     def event_attributes(node)
       return {} unless carrier?(node)

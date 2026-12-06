@@ -4,10 +4,10 @@ module HeadMusic::Notation::MEI
   # from its own hyphen and the previous sung syllable's in the same verse.
   # @con is "d" for a hyphen, or "u" for a line over held notes; it holds
   # one, so a hyphenated melisma writes "d", and held notes write nothing.
-  class LyricWriter
+  class LyricWriter < PlanSource
     def initialize(plan)
-      @plan = plan
-      @word_positions = plan.flow.voices.each_with_object({}.compare_by_identity) do |voice, positions|
+      super
+      @word_positions = flow.voices.each_with_object({}.compare_by_identity) do |voice, positions|
         add_word_positions(voice, positions)
       end
     end
@@ -21,7 +21,7 @@ module HeadMusic::Notation::MEI
 
     private
 
-    attr_reader :plan, :word_positions
+    attr_reader :word_positions
 
     def sung_node?(node)
       item = node.item
@@ -31,9 +31,9 @@ module HeadMusic::Notation::MEI
 
     def verse_element(note_id, voice_event, verse)
       syllable = voice_event.syllable(verse)
-      verse_id = plan.ids.child(note_id, "verse", verse)
+      verse_id = ids.child(note_id, "verse", verse)
       syl = Element.new(
-        "syl", plan.ids.child(verse_id, "syl"),
+        "syl", ids.child(verse_id, "syl"),
         {"wordpos" => word_positions[voice_event][verse], "con" => connector(voice_event, syllable)},
         [], syllable.text
       )

@@ -8,7 +8,7 @@ module HeadMusic::Notation::MEI
   # BarElement they place in any bar, bucketed here once. The layer_builder is
   # built with .new(plan, event_writer) and answers
   # #children(voice, bar_number, items), the elements of the layer.
-  class MeasureWriter
+  class MeasureWriter < PlanSource
     class << self
       attr_writer :layer_builder
 
@@ -26,7 +26,7 @@ module HeadMusic::Notation::MEI
     end
 
     def initialize(plan)
-      @plan = plan
+      super
       @event_writer = EventWriter.new(plan)
       @layer_builder = self.class.layer_builder.new(plan, event_writer)
       @attribute_sources = plan.sources(self.class.attribute_sources)
@@ -45,11 +45,7 @@ module HeadMusic::Notation::MEI
 
     private
 
-    attr_reader :plan, :event_writer, :layer_builder, :attribute_sources, :controls_by_bar
-
-    def ids
-      plan.ids
-    end
+    attr_reader :event_writer, :layer_builder, :attribute_sources, :controls_by_bar
 
     def measure_attributes(bar_number)
       own = {

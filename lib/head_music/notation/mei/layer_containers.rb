@@ -4,7 +4,7 @@ module HeadMusic::Notation::MEI
   # cannot hold: a <tupletSpan> for a bracket across a barline, which leaves
   # a hidden <tuplet> in each bar, and a <beamSpan> for a beam that cuts
   # across a tuplet, which BeamContainers decides.
-  class LayerContainers
+  class LayerContainers < PlanSource
     Container = Data.define(:name, :id, :first, :last, :attributes) do
       def covers?(other)
         first <= other.first && other.last <= last
@@ -18,11 +18,11 @@ module HeadMusic::Notation::MEI
     attr_reader :spans
 
     def initialize(plan)
-      @plan = plan
+      super
       @containers = {}
       @spans = []
       @beams = BeamContainers.new(plan, @spans)
-      plan.flow.voices.each { |voice| plan_voice(voice) }
+      flow.voices.each { |voice| plan_voice(voice) }
     end
 
     # Outermost first: by first item, then the longer, then a tuplet before
@@ -32,12 +32,6 @@ module HeadMusic::Notation::MEI
     end
 
     private
-
-    attr_reader :plan
-
-    def ids
-      plan.ids
-    end
 
     def plan_voice(voice)
       tuplets = tuplet_containers(voice)

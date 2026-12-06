@@ -4,11 +4,7 @@ module HeadMusic::Notation::MEI
   # staff's clef, written key, or instrument changes; TempoControls writes the
   # tempos. In a transposed render a staff states its own written key wherever
   # it differs from the score's, and its trans.* from the opening on.
-  class TimelineChanges
-    def initialize(plan)
-      @plan = plan
-    end
-
+  class TimelineChanges < PlanSource
     def staff_def_attributes(entry)
       return {} unless plan.transposed?
 
@@ -27,12 +23,6 @@ module HeadMusic::Notation::MEI
     end
 
     private
-
-    attr_reader :plan
-
-    def ids
-      plan.ids
-    end
 
     def score_def_element(bar_number)
       key = plan.measure_key_changes[bar_number]

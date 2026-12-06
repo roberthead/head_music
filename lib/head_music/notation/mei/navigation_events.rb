@@ -2,18 +2,12 @@ module HeadMusic::Notation::MEI
   # Rehearsal marks and navigation on the score's top staff: the rehearsal
   # mark, segno, and coda sign where a bar opens, and Fine, To Coda, a D.C. or
   # D.S., and the count of a repeat played more than twice where it closes.
-  class NavigationEvents
-    def initialize(plan)
-      @plan = plan
-    end
-
+  class NavigationEvents < PlanSource
     def controls
       plan.bar_numbers.flat_map { |bar_number| opening(bar_number) + closing(bar_number) }
     end
 
     private
-
-    attr_reader :plan
 
     def opening(bar_number)
       bar = plan.bar(bar_number)
@@ -42,7 +36,7 @@ module HeadMusic::Notation::MEI
 
     def control(bar_number, name, tstamp, text, key: nil, func: nil)
       attributes = {"func" => func, "tstamp" => tstamp, "staff" => top_staff}
-      BarElement.new(bar_number, plan.ids.element(name, [plan.ids.bar_key(bar_number), key].compact.join("-"), attributes, [], text))
+      BarElement.new(bar_number, ids.element(name, [ids.bar_key(bar_number), key].compact.join("-"), attributes, [], text))
     end
 
     def closing_beat(bar_number)

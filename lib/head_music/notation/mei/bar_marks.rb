@@ -1,12 +1,8 @@
 module HeadMusic::Notation::MEI
   # Each measure's barlines, and the <ending>s around the bars of each volta.
   # The last bar ends with a final barline unless it is styled otherwise.
-  class BarMarks
+  class BarMarks < PlanSource
     RIGHT = {double: "dbl", final: "end", dashed: "dashed", dotted: "dotted"}.freeze
-
-    def initialize(plan)
-      @plan = plan
-    end
 
     def measure_attributes(bar_number)
       bar = plan.bar(bar_number)
@@ -19,8 +15,6 @@ module HeadMusic::Notation::MEI
     end
 
     private
-
-    attr_reader :plan
 
     def right(bar)
       return "rptend" if bar.ends_repeat?
@@ -40,7 +34,7 @@ module HeadMusic::Notation::MEI
       passes = plan.bar(bar_number).plays_on_passes
       return unless passes
 
-      plan.ids.element("ending", plan.ids.bar_key(bar_number), {"n" => passes.join("-"), "label" => passes.map { |pass| "#{pass}." }.join(", ")})
+      ids.element("ending", ids.bar_key(bar_number), {"n" => passes.join("-"), "label" => passes.map { |pass| "#{pass}." }.join(", ")})
     end
   end
 

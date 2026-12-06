@@ -6,7 +6,7 @@ module HeadMusic::Notation::MEI
   # Extension classes registered in staff_def_attribute_sources are built
   # once per plan with .new(plan) and answer #staff_def_attributes(entry), a
   # Hash merged into the opening staffDef of that StaffNumbering::Entry.
-  class ScoreDefWriter
+  class ScoreDefWriter < PlanSource
     CLEF_REGISTERS = {"G" => 4, "F" => 3, "C" => 4}.freeze
     DISPLACEMENTS = {1 => "8", 2 => "15", 3 => "22"}.freeze
     PLACES = {1 => "above", -1 => "below"}.freeze
@@ -48,7 +48,7 @@ module HeadMusic::Notation::MEI
     end
 
     def initialize(plan)
-      @plan = plan
+      super
       @attribute_sources = plan.sources(self.class.staff_def_attribute_sources)
     end
 
@@ -58,11 +58,7 @@ module HeadMusic::Notation::MEI
 
     private
 
-    attr_reader :plan, :attribute_sources
-
-    def ids
-      plan.ids
-    end
+    attr_reader :attribute_sources
 
     def first_bar
       plan.first_bar
@@ -76,12 +72,12 @@ module HeadMusic::Notation::MEI
         "meter.count" => meter.top_number,
         "meter.unit" => meter.bottom_number,
         "meter.sym" => meter.symbol&.to_s,
-        "midi.bpm" => plan.midi_bpm(plan.flow.tempo_at(first_bar))
+        "midi.bpm" => plan.midi_bpm(flow.tempo_at(first_bar))
       }
     end
 
     def staff_group_element
-      ids.element("staffGrp", nil, {}, plan.flow.parts.map { |part| part_element(part) })
+      ids.element("staffGrp", nil, {}, flow.parts.map { |part| part_element(part) })
     end
 
     # The label is the player's alone, since a reader turns it back into one.

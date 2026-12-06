@@ -6,7 +6,7 @@ module HeadMusic::Notation::MEI
   # built once per plan with .new(plan). Each element is offered to them as a
   # Node: #event_attributes(node) answers a Hash merged into its attributes,
   # and #event_children(node) an Array of Elements appended to its children.
-  class EventWriter
+  class EventWriter < PlanSource
     # Kind is :note, :chord, :rest, or :m_rest. A note in a chord is a :note
     # with chord_member true. A grace note or grace chord carries its
     # GraceNote and its index before the item.
@@ -34,7 +34,7 @@ module HeadMusic::Notation::MEI
     end
 
     def initialize(plan)
-      @plan = plan
+      super
       @attribute_sources = plan.sources(self.class.attribute_sources)
       @child_sources = plan.sources(self.class.child_sources)
     end
@@ -56,12 +56,12 @@ module HeadMusic::Notation::MEI
     # What stands in a layer for a bar the voice places nothing in. It is no
     # item, so no extension decorates it.
     def empty_bar_element(voice, bar_number)
-      Element.new("mRest", plan.event_id(voice, plan.flow.position(bar_number, 1, 0, 0)))
+      Element.new("mRest", plan.event_id(voice, flow.position(bar_number, 1, 0, 0)))
     end
 
     private
 
-    attr_reader :plan, :attribute_sources, :child_sources
+    attr_reader :attribute_sources, :child_sources
 
     def grace_element(item, grace, index)
       follower = item.graces[index + 1]&.pitches || item.voice_event.pitches

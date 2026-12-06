@@ -2,7 +2,7 @@ module HeadMusic::Notation::MEI
   # The control events of a voice that point at notes: ornaments and note
   # dynamics at their note, slurs and phrases at the notes they join. Each
   # comes with the position it is ordered by in its bar.
-  class AttachedMarks
+  class AttachedMarks < PlanSource
     ORNAMENTS = {
       "trill" => ["trill", nil],
       "mordent" => ["mordent", "lower"],
@@ -10,22 +10,12 @@ module HeadMusic::Notation::MEI
       "turn" => ["turn", nil]
     }.freeze
 
-    def initialize(plan)
-      @plan = plan
-    end
-
     def placed(voice, owner_key)
       events = voice.note_events.flat_map { |note_event| note_marks(note_event, owner_key) }
       events + voice.spans.select(&:curve?).map { |span| curve(voice, span, owner_key) }
     end
 
     private
-
-    attr_reader :plan
-
-    def ids
-      plan.ids
-    end
 
     def note_marks(note_event, owner_key)
       first = plan.items_of(note_event).first

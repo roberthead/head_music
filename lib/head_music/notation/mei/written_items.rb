@@ -1,7 +1,7 @@
 module HeadMusic::Notation::MEI
   # The pieces each voice is written as, bar by bar: every link of every tied
   # chain the bar splitter leaves, with its MEI @tie, graces, and id.
-  class WrittenItems
+  class WrittenItems < PlanSource
     # One written piece of a voice event in a bar: a link of the segment's
     # tied chain. Tie is the MEI @tie across the whole written chain, and
     # graces are the voice event's, on its first piece only. A measure rest
@@ -40,11 +40,9 @@ module HeadMusic::Notation::MEI
       segment.fraction || segment.voice_event.rhythmic_duration.fraction
     end
 
-    attr_reader :plan
-
     def initialize(plan)
-      @plan = plan
-      @items_by_voice = plan.flow.voices.to_h { |voice| [voice, voice_items(voice)] }.compare_by_identity
+      super
+      @items_by_voice = flow.voices.to_h { |voice| [voice, voice_items(voice)] }.compare_by_identity
     end
 
     def items(voice, bar_number)
@@ -81,7 +79,7 @@ module HeadMusic::Notation::MEI
       [link.rhythmic_value, *graces.map(&:rhythmic_value)].each { |value| Durations.dur(value) }
       Item.new(
         segment: link.segment, link_index: link.index, link: link, tie: tie, graces: graces,
-        id: plan.ids.link(plan.event_id(voice, segment_position(link.segment)), link.index),
+        id: ids.link(plan.event_id(voice, segment_position(link.segment)), link.index),
         measure_rest: measure_rest
       )
     end
@@ -106,7 +104,7 @@ module HeadMusic::Notation::MEI
     def segment_position(segment)
       return segment.voice_event.position if segment.elapsed.zero?
 
-      plan.flow.position(segment.bar_number, 1, 0, 0)
+      flow.position(segment.bar_number, 1, 0, 0)
     end
   end
 end

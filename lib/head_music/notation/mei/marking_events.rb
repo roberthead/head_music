@@ -3,7 +3,7 @@ module HeadMusic::Notation::MEI
   # Dynamic levels and hairpins sit at a beat, on the staff and layer of
   # their voice, or a part's on its top staff and no layer; AttachedMarks
   # gives those that point at notes.
-  class MarkingEvents
+  class MarkingEvents < PlanSource
     HAIRPIN_FORMS = {crescendo: "cres", diminuendo: "dim"}.freeze
 
     # The part or voice a level or hairpin belongs to.
@@ -16,23 +16,13 @@ module HeadMusic::Notation::MEI
     attr_reader :controls
 
     def initialize(plan)
-      @plan = plan
+      super
       @attached = AttachedMarks.new(plan)
       @controls = placed.each_with_index.sort_by { |(position, element), index| [element.bar_number, position, index] }
         .map { |(_, element), _| element }
     end
 
     private
-
-    attr_reader :plan
-
-    def ids
-      plan.ids
-    end
-
-    def flow
-      plan.flow
-    end
 
     # Each control with the position it is ordered by in its bar.
     def placed

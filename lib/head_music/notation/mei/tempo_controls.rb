@@ -5,30 +5,16 @@ module HeadMusic::Notation::MEI
   # and "a tempo" as text. The opening tempo is the scoreDef's @midi.bpm, and
   # a <tempo> too where it has text. A mark at the final barline is written
   # in the last bar, at the beat after its last.
-  class TempoControls
+  class TempoControls < PlanSource
     # A tempo's beat unit is a note value written as @mm.unit and @mm.dots.
     BEAT_UNIT_KEYS = {"dur" => "mm.unit", "dots" => "mm.dots"}.freeze
     QUARTER = HeadMusic::Rudiment::RhythmicValue.get("quarter")
-
-    def initialize(plan)
-      @plan = plan
-    end
 
     def controls
       [*opening, *HeadMusic::Notation::TempoMarks.new(flow).filter_map { |mark| mark_element(mark) }]
     end
 
     private
-
-    attr_reader :plan
-
-    def flow
-      plan.flow
-    end
-
-    def ids
-      plan.ids
-    end
 
     def first_bar
       plan.first_bar

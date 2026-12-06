@@ -6,7 +6,7 @@ module HeadMusic::Notation::MEI
   # write before its bar's measure, bucketed here once. The bar_group, when
   # set, answers #groups, Groups covering the bars in order; a group's element
   # wraps its bars, and a group without one leaves them unwrapped.
-  class SectionWriter
+  class SectionWriter < PlanSource
     Group = Data.define(:element, :bar_numbers)
 
     class << self
@@ -18,18 +18,18 @@ module HeadMusic::Notation::MEI
     end
 
     def initialize(plan)
-      @plan = plan
+      super
       @measure_writer = MeasureWriter.new(plan)
       @pre_measure_by_bar = plan.bar_elements(self.class.pre_measure_sources, :pre_measure_elements)
     end
 
     def element
-      plan.ids.element("section", nil, {}, groups.flat_map { |group| group_children(group) })
+      ids.element("section", nil, {}, groups.flat_map { |group| group_children(group) })
     end
 
     private
 
-    attr_reader :plan, :measure_writer, :pre_measure_by_bar
+    attr_reader :measure_writer, :pre_measure_by_bar
 
     def groups
       bar_group = self.class.bar_group
