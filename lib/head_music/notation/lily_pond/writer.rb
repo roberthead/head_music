@@ -17,6 +17,16 @@ module HeadMusic::Notation::LilyPond
       "part#{part_index + 1}-staff#{staff_index + 1}"
     end
 
+    # A document of a \header holding the fields that have values, then the
+    # body, whether one score or a book of several.
+    def self.document(body, **header)
+      [%(\\version "#{LILYPOND_VERSION}"), *header_lines(**header), *body].join("\n") + "\n"
+    end
+
+    def self.header_lines(**fields)
+      ["\\header {", *fields.filter_map { |field, value| value && %(#{INDENT}#{field} = "#{StringText.escape(value)}") }, "}"]
+    end
+
     def initialize(flow, transposed: false, arranger: nil)
       @flow = flow
       @transposed = transposed
@@ -26,7 +36,7 @@ module HeadMusic::Notation::LilyPond
     def to_s
       Preflight.check!(flow)
       plan
-      document_lines.join("\n") + "\n"
+      Writer.document(score_lines, title: name, composer: composer, arranger: arranger)
     end
 
     # The \score block alone, checked and planned as a whole document would be:
@@ -49,24 +59,6 @@ module HeadMusic::Notation::LilyPond
       @voice_writer ||= VoiceWriter.new(plan)
     end
 
-    def document_lines
-      [
-        %(\\version "#{LILYPOND_VERSION}"),
-        *header_lines,
-        *score_lines
-      ]
-    end
-
-    def header_lines
-      [
-        "\\header {",
-        %(#{INDENT}title = "#{StringText.escape(name)}"),
-        composer && %(#{INDENT}composer = "#{StringText.escape(composer)}"),
-        arranger && %(#{INDENT}arranger = "#{StringText.escape(arranger)}"),
-        "}"
-      ].compact
-    end
-
     def score_lines(piece: nil)
       [
         "\\score {",
@@ -81,13 +73,7 @@ module HeadMusic::Notation::LilyPond
 
     # Absent from a document holding one score, where the \header title says it.
     def piece_lines(piece)
-      return [] unless piece
-
-      [
-        "#{INDENT}\\header {",
-        %(#{INDENT * 2}piece = "#{StringText.escape(piece)}"),
-        "#{INDENT}}"
-      ]
+      piece ? Writer.header_lines(piece: piece).map { |line| INDENT + line } : []
     end
 
     # A part on one staff holding one voice renders exactly as a voice used to,

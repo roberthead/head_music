@@ -18,34 +18,11 @@ module HeadMusic::Notation::LilyPond
     end
 
     def to_s
-      document_lines.join("\n") + "\n"
+      scores = flows.flat_map { |flow| ["", *Writer.new(flow, transposed: transposed).score_block(piece: flow.name)] }
+      Writer.document(scores, title: title, composer: composer, arranger: arranger)
     end
 
     private
-
-    # Helper classes load in name order, so Writer's constants are read here
-    # rather than at this class's load time.
-    def indent
-      Writer::INDENT
-    end
-
-    def document_lines
-      [
-        %(\\version "#{Writer::LILYPOND_VERSION}"),
-        *header_lines,
-        *flows.flat_map { |flow| ["", *Writer.new(flow, transposed: transposed).score_block(piece: flow.name)] }
-      ]
-    end
-
-    def header_lines
-      [
-        "\\header {",
-        title && %(#{indent}title = "#{StringText.escape(title)}"),
-        composer && %(#{indent}composer = "#{StringText.escape(composer)}"),
-        arranger && %(#{indent}arranger = "#{StringText.escape(arranger)}"),
-        "}"
-      ].compact
-    end
 
     # A book whose movements name different composers stays silent rather than
     # crediting the first of them.
