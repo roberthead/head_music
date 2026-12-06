@@ -20,7 +20,7 @@ module HeadMusic::Notation
         define_method(:xml_error_class) { error_class }
         define_method(:xml_format) { format }
         module_function(*Methods.instance_methods, :xml_error_class, :xml_format)
-        private_class_method :decimal?, :raise_expansion, :xml_error_class, :xml_format
+        private_class_method :decimal?, :raise_expansion, :raise_unreadable, :xml_error_class, :xml_format
       end
     end
 
@@ -45,11 +45,11 @@ module HeadMusic::Notation
       # exponent is no decimal, and a large one makes Rational warn and raise.
       def rational(text, label, **where)
         return if text.nil?
-        raise xml_error_class.new(%(Unreadable #{label} "#{text[0, MAX_NUMBER_LENGTH]}"), **where) unless decimal?(text)
+        raise_unreadable(text[0, MAX_NUMBER_LENGTH], label, where) unless decimal?(text)
 
         Rational(text)
       rescue ArgumentError, ZeroDivisionError
-        raise xml_error_class.new(%(Unreadable #{label} "#{text}"), **where)
+        raise_unreadable(text, label, where)
       end
 
       def decimal?(text)
@@ -61,6 +61,10 @@ module HeadMusic::Notation
 
         Integer(text, 10)
       rescue ArgumentError
+        raise_unreadable(text, label, where)
+      end
+
+      def raise_unreadable(text, label, where)
         raise xml_error_class.new(%(Unreadable #{label} "#{text}"), **where)
       end
 
