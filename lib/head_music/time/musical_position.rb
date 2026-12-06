@@ -74,6 +74,12 @@ module HeadMusic
       # @return [MusicalPosition] the parsed position
       # @example
       #   MusicalPosition.parse("2:3:480:120")
+      # A flow-bound position, or any other with the same coordinates, as a
+      # MusicalPosition.
+      def self.of(position)
+        position.is_a?(self) ? position : new(*position.to_a)
+      end
+
       def self.parse(identifier)
         new(*identifier.scan(/\d+/)[0..3])
       end

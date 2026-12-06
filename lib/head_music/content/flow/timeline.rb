@@ -112,7 +112,7 @@ class HeadMusic::Content::Flow
         meter_map: rebased(@meter_map, start) { |meter| HeadMusic::Time::MeterMap.new(starting_meter: meter, starting_position: start) },
         tempo_map: rebased(@tempos.authored_map, start) { |tempo| HeadMusic::Time::TempoMap.new(starting_tempo: tempo, starting_position: start) },
         tempo_ramps: @tempos.resolved_ramps,
-        fermatas: fermatas.map { |fermata| fermata.with(from: musical(fermata.from), to: musical(fermata.to)) }
+        fermatas: fermatas.map { |fermata| fermata.with(from: HeadMusic::Time::MusicalPosition.of(fermata.from), to: HeadMusic::Time::MusicalPosition.of(fermata.to)) }
       )
     end
 
@@ -220,10 +220,6 @@ class HeadMusic::Content::Flow
 
     def changes_by_bar(events)
       events.to_h { |event| [event.position.bar, event.value] }
-    end
-
-    def musical(position)
-      HeadMusic::Time::MusicalPosition.new(*position.to_a)
     end
 
     # Positions are fixed when an item is added, so a meter change that would

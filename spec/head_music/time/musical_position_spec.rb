@@ -1,6 +1,18 @@
 require "spec_helper"
 
 describe HeadMusic::Time::MusicalPosition do
+  describe ".of" do
+    it "answers a musical position as it is" do
+      position = described_class.new(3, 2, 0, 0)
+      expect(described_class.of(position)).to equal position
+    end
+
+    it "takes a flow-bound position out of its flow" do
+      flow_position = HeadMusic::Content::Position.get(HeadMusic::Content::Flow.new, "3:2")
+      expect(described_class.of(flow_position).to_a).to eq [3, 2, 0, 0]
+    end
+  end
+
   describe ".parse" do
     subject(:position) { described_class.parse(identifier) }
 

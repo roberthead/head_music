@@ -128,24 +128,20 @@ class HeadMusic::Content::Flow
       if item.is_a?(HeadMusic::Time::ATempo)
         add_point(map, item.position, resolved.last && map.at(resolved.last.from))
       else
-        ramp = resolved_ramp(item, map.at(musical(item.from)))
+        ramp = resolved_ramp(item, map.at(HeadMusic::Time::MusicalPosition.of(item.from)))
         add_point(map, ramp.to, ramp.to_tempo)
         resolved << ramp
       end
     end
 
     def add_point(map, position, tempo)
-      position = musical(position)
+      position = HeadMusic::Time::MusicalPosition.of(position)
       map.add(position, tempo) unless tempo.nil? || change_at(position)
     end
 
     def resolved_ramp(ramp, start_tempo)
-      to = musical(ramp.to)
-      ramp.with(from: musical(ramp.from), to: to, to_tempo: ramp.to_tempo || change_at(to) || ramp.default_target(start_tempo))
-    end
-
-    def musical(position)
-      HeadMusic::Time::MusicalPosition.new(*position.to_a)
+      to = HeadMusic::Time::MusicalPosition.of(ramp.to)
+      ramp.with(from: HeadMusic::Time::MusicalPosition.of(ramp.from), to: to, to_tempo: ramp.to_tempo || change_at(to) || ramp.default_target(start_tempo))
     end
 
     def strictly_inside?(ramp, position)
