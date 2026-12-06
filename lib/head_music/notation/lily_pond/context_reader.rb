@@ -112,9 +112,8 @@ module HeadMusic::Notation::LilyPond
     end
 
     def context_name
-      return unless cursor.peek&.type == :equals
+      return unless cursor.accept(:equals)
 
-      cursor.advance
       cursor.expect(:string, "A context name must be a quoted string").lexeme
     end
 

@@ -37,7 +37,7 @@ module HeadMusic::Notation::LilyPond
         token = cursor.peek
         if token.type == :command && ENVELOPE_COMMANDS.include?(token.lexeme)
           read_envelope_command(context)
-        elsif token.type == :word && cursor.peek(1)&.type == :equals
+        elsif cursor.assignment?
           raise cursor.unsupported(%(Variable assignments such as "#{token.lexeme} =" are not supported), token)
         else
           read_top_level_music(context)

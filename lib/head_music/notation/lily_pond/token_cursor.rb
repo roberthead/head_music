@@ -54,6 +54,17 @@ module HeadMusic::Notation::LilyPond
       peek&.is?(:command, "markup")
     end
 
+    # The words of the string or markup at the cursor, or nil where there is
+    # neither.
+    def text
+      markup? ? markup_text : accept(:string)&.lexeme
+    end
+
+    # Whether a name = value assignment starts at the cursor.
+    def assignment?
+      peek&.type == :word && peek(1)&.type == :equals
+    end
+
     # A markup is free text the model cannot hold: its function commands,
     # then a string, a word, or a block.
     def skip_markup

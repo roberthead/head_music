@@ -130,7 +130,7 @@ module HeadMusic::Notation::LilyPond
 
     def read_mark(marks)
       cursor.advance if mark_token_count == 2
-      return marks.merge(Marks.new(texts: [read_text])) if text?(cursor.peek)
+      return marks.merge(Marks.new(texts: [cursor.text])) if text?(cursor.peek)
 
       add(marks, cursor.advance)
     end
@@ -144,10 +144,6 @@ module HeadMusic::Notation::LilyPond
 
     def text?(token)
       token&.type == :string || token&.is?(:command, "markup")
-    end
-
-    def read_text
-      (cursor.peek.type == :string) ? cursor.advance.lexeme : cursor.markup_text
     end
 
     def directable?(token)

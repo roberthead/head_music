@@ -97,9 +97,9 @@ module HeadMusic::Notation::LilyPond
     end
 
     def relative_reference
-      return HeadMusic::Rudiment::Pitch.get(DEFAULT_RELATIVE_REFERENCE) unless cursor.peek&.type == :note
+      token = cursor.accept(:note)
+      return HeadMusic::Rudiment::Pitch.get(DEFAULT_RELATIVE_REFERENCE) unless token
 
-      token = cursor.advance
       raise cursor.error("\\relative expects a pitch", token) unless token.bare_note?
 
       PitchReader.absolute.pitch(token)

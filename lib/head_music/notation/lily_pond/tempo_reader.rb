@@ -11,7 +11,7 @@ module HeadMusic::Notation::LilyPond
 
     # Nil for a \tempo of blank text alone, which says nothing.
     def read(command)
-      text = read_text
+      text = cursor.text
       metronome = cursor.accept(:metronome)
       raise cursor.error("\\tempo expects text or a metronome mark", cursor.peek || command) unless text || metronome
 
@@ -25,12 +25,6 @@ module HeadMusic::Notation::LilyPond
     private
 
     attr_reader :cursor, :duration_reader
-
-    def read_text
-      return cursor.markup_text if cursor.markup?
-
-      cursor.accept(:string)&.lexeme
-    end
 
     def beat_value(metronome)
       duration_reader.beat_value(metronome)

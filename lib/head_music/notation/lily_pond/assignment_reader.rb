@@ -53,7 +53,7 @@ module HeadMusic::Notation::LilyPond
       consumed = 0
       until cursor.eos?
         token = cursor.peek
-        break if depth.zero? && (next_assignment? || token.type == :close_brace)
+        break if depth.zero? && (cursor.assignment? || token.type == :close_brace)
 
         depth += 1 if token.type == :open_brace
         depth -= 1 if token.type == :close_brace
@@ -61,10 +61,6 @@ module HeadMusic::Notation::LilyPond
         consumed += 1
       end
       raise cursor.unsupported(message, name) if consumed.zero?
-    end
-
-    def next_assignment?
-      cursor.peek&.type == :word && cursor.peek(1)&.type == :equals
     end
   end
 end
