@@ -92,7 +92,7 @@ module HeadMusic::Notation::ABC
 
     # A decoration waits for the note, chord, or rest after it.
     def handle_decoration(token)
-      current_state.decorate(Decoration.from_token(token))
+      current_state.decorate(Decoration.read(token.lexeme, token.line))
     end
 
     def handle_note(token)

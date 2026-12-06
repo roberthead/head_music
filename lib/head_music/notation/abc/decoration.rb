@@ -3,9 +3,8 @@ module HeadMusic::Notation::ABC
   # One decoration read from a tune, waiting for the note, chord, or rest it
   # decorates.
   Decoration = Data.define(:kind, :key, :line, :lexeme) do
-    def self.from_token(token)
-      lexeme = token.lexeme
-      new(**DecorationMapper.classify(lexeme), line: token.line, lexeme: lexeme)
+    def self.read(lexeme, line)
+      new(**DecorationMapper.classify(lexeme), line: line, lexeme: lexeme)
     end
 
     def level?

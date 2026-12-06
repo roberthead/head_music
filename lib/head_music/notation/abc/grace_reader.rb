@@ -16,7 +16,7 @@ module HeadMusic::Notation::ABC
       slashed = token.style == :slashed
       positional = []
       graces = token.notes.filter_map do |item|
-        decorations = item.decorations.map { |lexeme| Decoration.from_token(Token.new(type: :decoration, line: token.line, column: token.column, lexeme: lexeme)) }
+        decorations = item.decorations.map { |lexeme| Decoration.read(lexeme, item.line) }
         positional.concat(decorations.select(&:positional?))
         grace_note(item, pitch_builder, slashed, decorations.select { |decoration| decoration.kind == :articulation }.map(&:key))
       end
