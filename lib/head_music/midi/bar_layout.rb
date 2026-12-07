@@ -74,10 +74,7 @@ module HeadMusic::MIDI
     # The bar sounding at a time; one before the first downbeat is in the
     # first bar, and one at or past the end is in the last.
     def bar_at(time)
-      following = bars.bsearch_index { |bar| bar.start > time }
-      return bars.last if following.nil?
-
-      bars[[following - 1, 0].max]
+      HeadMusic::Time.in_force(bars) { |bar| bar.start > time }
     end
 
     # The length of a count of the bar sounding at a time, in whole notes.
