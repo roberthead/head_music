@@ -22,7 +22,7 @@ class HeadMusic::Content::Voice
 
     def leading_gap
       first = voice_events.first
-      return if starts_its_bar?(first)
+      return if first.position.downbeat?
 
       [bar_start_position(first), first]
     end
@@ -33,11 +33,6 @@ class HeadMusic::Content::Voice
         return [expected_position, current] unless current.position == expected_position
       end
       nil
-    end
-
-    def starts_its_bar?(voice_event)
-      position = voice_event.position
-      position.count == 1 && position.tick.zero?
     end
 
     def bar_start_position(voice_event)

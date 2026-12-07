@@ -86,7 +86,7 @@ class HeadMusic::Analysis::SequenceFinder
   end
 
   def on_downbeat?(sequence)
-    sequence.position.count == 1 && sequence.position.tick.zero?
+    sequence.position.downbeat?
   end
 
   def mostly_inside?(sequence, other)

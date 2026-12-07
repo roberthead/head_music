@@ -22,7 +22,7 @@ class HeadMusic::Style::Guidelines::EmbellishedSuspensionTreatment < HeadMusic::
   # meter with no second strong beat, all get the strict rule instead.
   def resolution_position(cf_note)
     position = cf_note.position
-    return unless position.count == 1 && position.tick.zero?
+    return unless position.downbeat?
 
     slot = position.next_strong_beat
     slot if slot.bar_number == position.bar_number && slot.within_voice_event?(cf_note)

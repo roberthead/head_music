@@ -29,4 +29,9 @@ describe HeadMusic::Content::Voice::Continuity do
     voice.place("1:2", :quarter, "D4")
     expect(continuity.first_gap.first.to_s).to eq "1:1:822:206"
   end
+
+  it "finds the gap before a first note a subtick after the downbeat" do
+    voice.place("1:1:0:1", :quarter, "C4")
+    expect(continuity.first_gap.first.to_s).to eq "1:1:000"
+  end
 end

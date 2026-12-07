@@ -14,8 +14,8 @@ module HeadMusic::Notation::LilyPond
 
     def hold(event, voice, position)
       if event.bar_mark.opening?
-        @openings[voice] << [event, position.bar_number] if bar_start?(position)
-      elsif bar_start?(position)
+        @openings[voice] << [event, position.bar_number] if position.downbeat?
+      elsif position.downbeat?
         apply(event, voice.flow, position.bar_number - 1)
       else
         @closings[voice] << [event, position.bar_number]
@@ -73,10 +73,6 @@ module HeadMusic::Notation::LilyPond
 
     def current_value(bar, attribute)
       bar.public_send(HeadMusic::Content::Bar::FLAGS.include?(attribute) ? :"#{attribute}?" : attribute)
-    end
-
-    def bar_start?(position)
-      position.count == 1 && position.tick.zero?
     end
   end
 end
