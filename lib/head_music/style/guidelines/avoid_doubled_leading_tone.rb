@@ -56,6 +56,8 @@ class HeadMusic::Style::Guidelines::AvoidDoubledLeadingTone < HeadMusic::Style::
   def on_strong_beat?(note, other)
     start = [note.position, other.position].max
     finish = [note.next_position, other.next_position].min
+    return false unless start < finish
+
     first = start.strong_beats_in_bar.detect { |beat| beat >= start } || start.start_of_next_bar
     first < finish
   end
