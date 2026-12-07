@@ -84,7 +84,7 @@ class HeadMusic::Content::Voice
 
   # The tuplet group covering a position, or nil.
   def tuplet_at(position)
-    @tuplets.at(HeadMusic::Content::Position.get(flow, position))
+    @tuplets.covering(HeadMusic::Content::Position.get(flow, position))
   end
 
   # In position order, with at most one at a position.
@@ -209,7 +209,7 @@ class HeadMusic::Content::Voice
     position = voice_event.position
     return if @tuplets.empty? || voice_event_at(position)
 
-    group = @tuplets.at(position)
+    group = @tuplets.covering(position)
     return unless group
 
     raise ArgumentError, "cannot place a #{voice_event.rhythmic_duration} at #{position} inside the #{group}"

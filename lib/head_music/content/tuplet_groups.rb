@@ -9,9 +9,6 @@ class HeadMusic::Content::TupletGroups < HeadMusic::Content::Flow::TimelineSpans
     super("tuplet")
   end
 
-  # The group covering a position, from its start up to its end.
-  alias_method :at, :covering
-
   def describe(group)
     group.to_s
   end

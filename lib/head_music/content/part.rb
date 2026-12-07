@@ -39,7 +39,7 @@ class HeadMusic::Content::Part
 
   # @api private the part's dynamic in force at a position, for Voice#dynamic_at
   def dynamic_event_at(position)
-    @dynamic_events.latest_at(position)
+    @dynamic_events.latest_at_or_before(position)
   end
 
   # A hairpin for every voice of the part, as one drawn between a piano's

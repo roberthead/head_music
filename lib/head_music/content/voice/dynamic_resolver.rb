@@ -24,7 +24,7 @@ class HeadMusic::Content::Voice
 
     # The voice's own event outranks the part's at the same position.
     def latest_event_at(position)
-      [part.dynamic_event_at(position), dynamic_events.latest_at(position)]
+      [part.dynamic_event_at(position), dynamic_events.latest_at_or_before(position)]
         .each_with_index
         .select(&:first)
         .max_by { |event, rank| [event.position, rank] }

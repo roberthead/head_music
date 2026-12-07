@@ -15,9 +15,6 @@ class HeadMusic::Content::DynamicEvents < HeadMusic::Content::Flow::TimelineSpan
     add(HeadMusic::Content::DynamicEvent.new(@flow, position, level))
   end
 
-  # The latest event at or before the position, or nil.
-  alias_method :latest_at, :latest_at_or_before
-
   private
 
   def overlap_message(dynamic_event, _placed)

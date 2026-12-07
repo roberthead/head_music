@@ -110,9 +110,4 @@ describe HeadMusic::MIDI::PerformanceTimeline do
       expect(timeline.spans.first).to have_attributes(bar_number: 0, length: 0)
     end
   end
-
-  it "reads a bar's length from its meter" do
-    flow = HeadMusic::Content::Flow.new(meter: "6/8")
-    expect(described_class.bar_length(flow, 1)).to eq Rational(3, 4)
-  end
 end

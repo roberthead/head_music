@@ -30,15 +30,6 @@ class HeadMusic::Rudiment::RhythmicUnit < HeadMusic::Rudiment::Base
     hemidemisemiquaver semihemidemisemiquaver demisemihemidemisemiquaver
   ].freeze
 
-  # Notehead symbols used for different note values
-  NOTEHEADS = {
-    maxima: 8.0,
-    longa: 4.0,
-    breve: 2.0,
-    open: [0.5, 1.0],
-    closed: :default
-  }.freeze
-
   def self.for_denominator_value(denominator)
     return nil unless denominator.is_a?(Numeric) && denominator > 0
     return nil unless (denominator & (denominator - 1)) == 0  # Check if power of 2
