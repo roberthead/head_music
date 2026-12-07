@@ -104,9 +104,8 @@ class HeadMusic::Style::Guidelines::AvoidParallelPerfectWithinBar < HeadMusic::S
   end
 
   def on_beat?(interval)
-    position = interval.position
-    downbeat = HeadMusic::Content::Position.new(flow, position.bar_number, 1, 0)
-    ((subticks_to(position) - subticks_to(downbeat)) % beat_subticks(interval)).zero?
+    meter = interval.position.meter
+    (interval.position.offset_in_bar % (meter.bar_length / meter.beats_per_bar)).zero?
   end
 
   def subticks_between(first, second)

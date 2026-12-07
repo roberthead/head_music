@@ -66,7 +66,7 @@ class HeadMusic::Analysis::ImitationFinder
   end
 
   def meter_scale
-    @meter_scale ||= HeadMusic::Time::MeterScale.new(flow.conductor.meter_map)
+    @meter_scale ||= flow.meter_scale
   end
 
   def preferred(candidates)

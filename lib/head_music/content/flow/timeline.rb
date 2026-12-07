@@ -113,11 +113,17 @@ class HeadMusic::Content::Flow
       start = downbeat_of(starting_bar_number)
       HeadMusic::Time::Conductor.new(
         starting_musical_position: start,
-        meter_map: rebased(@meter_map, start) { |meter| HeadMusic::Time::MeterMap.new(starting_meter: meter, starting_position: start) },
+        meter_map: meter_map_from(start),
         tempo_map: rebased(@tempos.authored_map, start) { |tempo| HeadMusic::Time::TempoMap.new(starting_tempo: tempo, starting_position: start) },
         tempo_ramps: @tempos.resolved_ramps,
         fermatas: fermatas.map { |fermata| fermata.with(from: HeadMusic::Time::MusicalPosition.of(fermata.from), to: HeadMusic::Time::MusicalPosition.of(fermata.to)) }
       )
+    end
+
+    # Measures positions in subticks from the starting bar, each bar in its own
+    # meter, without the tempo work a conductor does.
+    def meter_scale(starting_bar_number = HeadMusic::Time::MusicalPosition::DEFAULT_FIRST_BAR)
+      HeadMusic::Time::MeterScale.new(meter_map_from(downbeat_of(starting_bar_number)))
     end
 
     # @param signature [Integer, HeadMusic::Rudiment::KeySignature, String] fifths,
@@ -253,6 +259,10 @@ class HeadMusic::Content::Flow
 
     # A change map for the Conductor, opening at its start with the value in
     # force there.
+    def meter_map_from(start)
+      rebased(@meter_map, start) { |meter| HeadMusic::Time::MeterMap.new(starting_meter: meter, starting_position: start) }
+    end
+
     def rebased(source, start)
       yield(source.at(start)).tap do |map|
         source.events.each { |event| map.add_change(event.position, event.value) if event.after?(start.to_a) }

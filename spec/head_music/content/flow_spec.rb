@@ -164,6 +164,11 @@ describe HeadMusic::Content::Flow do
     it "measures each bar in its own meter" do
       expect([flow.bar_length(8), flow.bar_length(9)]).to eq [1, Rational(3, 4)]
     end
+
+    it "measures a span across the change on its meter scale" do
+      subticks = [flow.position("8:1"), flow.position("10:1")].map { |position| flow.meter_scale.subticks_at(position) }
+      expect(Rational(subticks.last - subticks.first, HeadMusic::Rudiment::Rhythm::SUBTICKS_PER_WHOLE)).to eq Rational(7, 4)
+    end
   end
 
   context "when the key signature changes at bar zero" do

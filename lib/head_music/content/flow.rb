@@ -182,6 +182,10 @@ class HeadMusic::Content::Flow
     timeline.conductor(earliest_bar_number)
   end
 
+  def meter_scale
+    timeline.meter_scale(earliest_bar_number)
+  end
+
   # Bars can be allocated below the voices' earliest bar (e.g. a key or meter
   # change in a pickup bar), so the earliest bar reflects those allocations too.
   def earliest_bar_number

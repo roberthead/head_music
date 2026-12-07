@@ -49,7 +49,7 @@ class HeadMusic::Style::Guideline
 
     # Each bar measured in its own meter, so a distance may cross a meter change.
     def subticks_to(position)
-      @meter_scale ||= HeadMusic::Time::MeterScale.new(voice.flow.conductor.meter_map)
+      @meter_scale ||= voice.flow.meter_scale
       @meter_scale.subticks_at(position)
     end
 
