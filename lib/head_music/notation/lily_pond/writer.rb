@@ -119,7 +119,8 @@ module HeadMusic::Notation::LilyPond
       several = voices.length > 1
       name = voices.one? ? voices.first.role : part_name(part)
       blocks = voice_blocks(part, part.staff_system.first_staff, voices, named: several)
-      several ? staff_block(staff_open(name, "<<"), blocks, ">>") : staff_block(staff_open(name, "{"), blocks, "}")
+      opener, closer = several ? %w[<< >>] : %w[{ }]
+      staff_block(staff_open(name, opener), blocks, closer)
     end
 
     # A staff nobody is written on holds one silent voice.
