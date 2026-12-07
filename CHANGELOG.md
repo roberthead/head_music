@@ -62,7 +62,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Breaking.** `Content::Flow::TimelineSpans` is `Content::TimelineSpans`, since a voice's tuplet groups and a part's dynamics keep their items in it too.
 - **Breaking.** `Rudiment::RhythmicUnit::NOTEHEADS` is removed. Nothing read it; `RhythmicUnit#notehead` reads each unit's notehead from its record.
 - **Breaking.** `Content::DynamicEvents#latest_at` is named `#latest_at_or_before`, and `Content::TupletGroups#at` is named `#covering`, as they were already aliased.
-- **Breaking.** `Analysis::DiatonicInterval::Parser` answers only `#interval`; the readers it used to reach it are private. `LilyPond::GraceReader::Graces` and `GraceReader::Grace` are `LilyPond::Graces` and `Graces::Grace`. `Style::Template.known_plural_form` is removed.
+- **Breaking.** `Analysis::DiatonicInterval::Parser` answers only `#interval`; the readers it used to reach it are private. `LilyPond::GraceReader::Graces`, `GraceReader::Grace`, `GraceReader::NONE`, and `GraceReader::IMPLIED_SLUR_ID` are `LilyPond::Graces`, `Graces::Grace`, `Graces::NONE`, and `Graces::IMPLIED_SLUR_ID`. `Style::Template.known_plural_form` is removed.
 - **Breaking.** Format readers and writers no longer expose these helpers, whose work moved to a shared collaborator:
   - `MIDI::BarLayout.length` (`Meter#bar_length`) and `MIDI::LyricEvents#text_for`.
   - `ABC::ChordScanner::NOTE_PATTERN`, `ABC::LineScanner`'s `INVISIBLE_REST_PATTERN`, `KEY_FIELD_PATTERN`, `METER_FIELD_PATTERN`, `PART_LABEL_PATTERN`, and `TEMPO_FIELD_PATTERN`, `ABC::Decoration.from_token`, `ABC::PositionMarks.offset`, and `ABC::TempoField.beats_per_minute` and `.fraction`.
