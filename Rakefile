@@ -17,7 +17,7 @@ module ParallelSpecs
   def self.run(coverage:)
     narrowed = ENV.key?("SPEC")
     runtimes = narrowed ? runtimes_logged : {}
-    rm_f Dir[PROCESS_STATUS_FILES]
+    rm_f Dir[PROCESS_STATUS_FILES], verbose: false
     # SimpleCov would merge a serial result from the last ten minutes into the total.
     rm_f %w[coverage/.resultset.json coverage/.resultset.json.lock] if coverage
     # --first-is-1 gives every process a numbered status file to fold back in.

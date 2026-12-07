@@ -67,6 +67,7 @@ RSpec.configure do |config|
     config.filter_run_including :oracle
   else
     config.filter_run_excluding oracle: ->(name) { !Oracles.ready?(name) }
+    config.silence_filter_announcements = true
   end
   config.before(:example, :oracle) do |example|
     name = example.metadata[:oracle]
