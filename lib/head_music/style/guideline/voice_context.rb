@@ -54,8 +54,7 @@ class HeadMusic::Style::Guideline
     end
 
     def bar_subticks(position)
-      meter = position.meter
-      meter.counts_per_bar * meter.ticks_per_count * HeadMusic::Time::SUBTICKS_PER_TICK
+      (position.meter.bar_length * HeadMusic::Rudiment::Rhythm::SUBTICKS_PER_WHOLE).to_i
     end
 
     def bar_downbeats

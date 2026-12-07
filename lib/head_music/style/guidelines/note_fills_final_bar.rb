@@ -9,7 +9,7 @@ class HeadMusic::Style::Guidelines::NoteFillsFinalBar < HeadMusic::Style::Guidel
     return unless notes.any?
 
     bar_notes = notes_in_bar(last_bar_number)
-    return if bar_notes.one? && last_note.rhythmic_duration.total_value == bar_value(last_bar_number)
+    return if bar_notes.one? && last_note.rhythmic_duration.fraction == flow.bar_length(last_bar_number)
 
     HeadMusic::Style::Mark.for_all(bar_notes)
   end

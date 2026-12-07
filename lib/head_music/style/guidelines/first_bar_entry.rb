@@ -41,7 +41,7 @@ class HeadMusic::Style::Guidelines::FirstBarEntry < HeadMusic::Style::Guideline
   end
 
   def expected_notes_in_first_bar
-    (bar_value(1) / expected_rhythmic_duration.total_value).round
+    (flow.bar_length(1) / expected_rhythmic_duration.fraction).round
   end
 
   def valid_rests?(bar_rests)

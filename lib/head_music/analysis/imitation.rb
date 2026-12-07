@@ -40,8 +40,7 @@ class HeadMusic::Analysis::Imitation
   end
 
   def delay_in_bars
-    meter = leader_position.meter
-    delay / (meter.counts_per_bar * meter.count_unit.fraction)
+    delay / leader_position.meter.bar_length
   end
 
   def transposition_direction = @level.direction

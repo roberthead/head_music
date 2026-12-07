@@ -30,12 +30,6 @@ class HeadMusic::Style::Guideline
       notes.select { |note| note.position.bar_number == bar_number }
     end
 
-    # The bar's length as a fraction of a whole note.
-    def bar_value(bar_number)
-      meter = flow.meter_at(bar_number)
-      meter.count_unit.relative_value * meter.counts_per_bar
-    end
-
     # A tied note is judged by its attack.
     def undotted?(note, unit_name)
       attack = note.rhythmic_duration.values.first
