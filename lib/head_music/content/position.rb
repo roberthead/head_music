@@ -119,7 +119,7 @@ class HeadMusic::Content::Position
   end
 
   def strong_beats_in_bar
-    (1..meter.counts_per_bar).map { |beat| self.class.new(flow, bar_number, beat, 0) }.select(&:strong?)
+    meter.strong_counts.map { |beat| self.class.new(flow, bar_number, beat, 0) }
   end
 
   # Later in its bar, or else the next bar's downbeat.
