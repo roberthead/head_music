@@ -141,7 +141,8 @@ class HeadMusic::Rudiment::Pitch < HeadMusic::Rudiment::Base
 
   # An enharmonic unison sorts by letter, so B♯3 is below C4.
   def <=>(other)
-    [midi_note_number, register, letter_name.position] <=> [other.midi_note_number, other.register, other.letter_name.position]
+    (midi_note_number <=> other.midi_note_number).nonzero? ||
+      [register, letter_name.position] <=> [other.register, other.letter_name.position]
   end
 
   def scale(scale_type_name = nil)
