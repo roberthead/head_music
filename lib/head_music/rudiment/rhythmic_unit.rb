@@ -49,8 +49,6 @@ class HeadMusic::Rudiment::RhythmicUnit < HeadMusic::Rudiment::Base
     get(AMERICAN_DIVISIONS_NAMES[index])
   end
 
-  attr_reader :numerator, :denominator
-
   def self.get(name)
     # Use the parser to handle tempo shorthand and other formats
     parsed_name = HeadMusic::Rudiment::RhythmicUnit::Parser.parse(name)
@@ -78,14 +76,14 @@ class HeadMusic::Rudiment::RhythmicUnit < HeadMusic::Rudiment::Base
 
   attr_reader :fraction
 
+  delegate :numerator, :denominator, to: :fraction
+
   def initialize(canonical_name)
     raise ArgumentError, "Name cannot be nil or empty" if canonical_name.to_s.strip.empty?
 
     self.name = canonical_name
     @record = Parser.record_for(canonical_name) || raise(ArgumentError, "unknown rhythmic unit: #{canonical_name.inspect}")
     @fraction = Rational(@record["duration"])
-    @numerator = fraction.numerator
-    @denominator = fraction.denominator
   end
 
   def relative_value

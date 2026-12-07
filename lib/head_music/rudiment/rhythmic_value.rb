@@ -59,7 +59,7 @@ class HeadMusic::Rudiment::RhythmicValue
   # The written length as a fraction of a whole note, leaving out its
   # tuplet ratio. A value with d dots spans (2^(d+1) - 1) / 2^d of its unit.
   def written_fraction
-    Rational(unit.numerator, unit.denominator) * Rational((2**(dots + 1)) - 1, 2**dots)
+    unit.fraction * Rational((2**(dots + 1)) - 1, 2**dots)
   end
 
   # The length as an exact fraction of a whole note, under its ratio.
