@@ -15,8 +15,7 @@ class HeadMusic::Analysis::PitchSpeller
     end
 
     def at(onset)
-      following = @spelling_regions.bsearch_index { |region| region.onset > onset }
-      region = @spelling_regions[[(following || @spelling_regions.length) - 1, 0].max]
+      region = HeadMusic::Time.in_force(@spelling_regions) { |candidate| candidate.onset > onset }
       @key_centers[region.key] ||= KeyCenter.for(region.key)
     end
 

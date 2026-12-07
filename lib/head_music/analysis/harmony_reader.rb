@@ -54,8 +54,7 @@ class HeadMusic::Analysis::HarmonyReader
 
   def key_at(position_or_bar_number)
     bar_number = position_or_bar_number.is_a?(Integer) ? position_or_bar_number : HeadMusic::Content::Position.get(flow, position_or_bar_number).bar_number
-    following = key_regions.bsearch_index { |region| region.bar_number > bar_number } || key_regions.length
-    key_regions[[following - 1, 0].max]&.key
+    HeadMusic::Time.in_force(key_regions) { |region| region.bar_number > bar_number }&.key
   end
 
   def beats

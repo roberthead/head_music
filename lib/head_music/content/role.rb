@@ -51,9 +51,7 @@ class HeadMusic::Content::Role
     return nil if name.empty?
 
     KEYS.detect do |key|
-      I18n.config.available_locales.any? do |locale_code|
-        I18n.translate(key, scope: "head_music.credit_roles", locale: locale_code).casecmp?(name)
-      end
+      HeadMusic::Named.translations([key], scope: "head_music.credit_roles").any? { |translation| translation.casecmp?(name) }
     end
   end
   private_class_method :key_for_translated_name
