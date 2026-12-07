@@ -174,7 +174,7 @@ module HeadMusic::Notation::MEI
       meter = @flow.meter_at(bar_number)
       return @flow.position(bar_number + 1, 1, 0) if offset >= meter.bar_length
 
-      HeadMusic::Notation::BarSplitter.position_at(@flow, bar_number, offset)
+      @flow.position_at(bar_number, offset)
     end
 
     def reading_for(staff)

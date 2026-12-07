@@ -22,7 +22,7 @@ module HeadMusic::Notation::ABC
 
     Mark = Data.define(:position, :decoration, :label, :rank) do
       def offset
-        HeadMusic::Notation::BarSplitter.offset_in_bar(position)
+        position.offset_in_bar
       end
 
       # Rests can reach any offset in binary note values, but none inside a
@@ -66,7 +66,7 @@ module HeadMusic::Notation::ABC
       attacks, others = marks_in(bar_number).partition { |mark| starts.include?(mark.position) }
       overlay, trailing = others.partition { |mark| mark.position < music_end }
       length = @flow.bar_length(bar_number)
-      music_end_offset = (music_end.bar_number > bar_number) ? length : HeadMusic::Notation::BarSplitter.offset_in_bar(music_end)
+      music_end_offset = (music_end.bar_number > bar_number) ? length : music_end.offset_in_bar
       BarMarks.new(attacks.group_by(&:position), overlay, trailing, closing_marks(bar_number), music_end_offset, length)
     end
 

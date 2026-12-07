@@ -80,6 +80,14 @@ class HeadMusic::Content::Flow
     HeadMusic::Content::Position.new(self, code_or_bar, count, tick, subtick)
   end
 
+  # The position +offset+ of a whole note into a bar; see Position#offset_in_bar.
+  def position_at(bar_number, offset)
+    meter = meter_at(bar_number)
+    count, count_part = (offset * meter.bottom_number).divmod(1)
+    tick, tick_part = (count_part * meter.ticks_per_count).divmod(1)
+    position(bar_number, count + 1, tick, (tick_part * HeadMusic::Time::SUBTICKS_PER_TICK).round)
+  end
+
   # The opening signature, meter, and tempo are the timeline's, so a change at
   # bar 1 is a change like any other rather than a rewrite of the flow's own
   # attributes.

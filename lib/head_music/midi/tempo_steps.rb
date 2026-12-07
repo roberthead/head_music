@@ -47,13 +47,13 @@ module HeadMusic::MIDI
     end
 
     def breakpoints(bar_number, length)
-      starts = items.map(&:from).select { |position| position.bar_number == bar_number }.map { |position| BarSplitter.offset_in_bar(position) }
+      starts = items.map(&:from).select { |position| position.bar_number == bar_number }.map(&:offset_in_bar)
       ends = items.map(&:to).filter_map { |position| end_offset(position, bar_number, length) }
       [0, *starts, *ends, *counts_under_ramps(bar_number)]
     end
 
     def end_offset(position, bar_number, length)
-      return BarSplitter.offset_in_bar(position) if position.bar_number == bar_number
+      return position.offset_in_bar if position.bar_number == bar_number
 
       length if position.to_a == [bar_number + 1, 1, 0, 0]
     end
@@ -94,7 +94,7 @@ module HeadMusic::MIDI
     end
 
     def position(bar_number, offset)
-      BarSplitter.position_at(flow, bar_number, offset)
+      flow.position_at(bar_number, offset)
     end
 
     def clock(position)

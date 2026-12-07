@@ -95,7 +95,7 @@ module HeadMusic::Notation::LilyPond
       fermatas.fetch(voice_event, []).any? do |fermata|
         next first if fermata.from == voice_event.position
 
-        offset = HeadMusic::Notation::BarSplitter.offset_in_bar(fermata.from)
+        offset = fermata.from.offset_in_bar
         fermata.from.bar_number == bar_number && offset >= from && offset < to
       end
     end

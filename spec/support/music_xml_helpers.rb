@@ -107,7 +107,7 @@ module MusicXMLHelpers
   # A note starting at a rounded position starts at its exact onset.
   def exact_offset_in_bar(flow, position)
     voice_event = flow.voices.filter_map { |voice| voice.voice_event_at(position) }.first
-    return HeadMusic::Notation::BarSplitter.offset_in_bar(position) unless voice_event
+    return position.offset_in_bar unless voice_event
 
     HeadMusic::Notation::BarSplitter.onset_in_bar(voice_event)
   end

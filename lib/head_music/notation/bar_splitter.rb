@@ -92,7 +92,7 @@ module HeadMusic
       # fraction of a whole note. A rounded position's onset may lie up to half
       # a subtick from it.
       def onset_in_bar(voice_event)
-        offset_in_bar(voice_event.position) +
+        voice_event.position.offset_in_bar +
           voice_event.onset_remainder / HeadMusic::Rudiment::Rhythm::SUBTICKS_PER_WHOLE
       end
 
@@ -101,7 +101,7 @@ module HeadMusic
       # that note's exact onset, looked for first among the given voices.
       def mark_offset(flow, position, voices = [])
         voice_event = (voices + flow.voices).lazy.filter_map { |voice| voice.voice_event_at(position) }.first
-        voice_event ? onset_in_bar(voice_event) : offset_in_bar(position)
+        voice_event ? onset_in_bar(voice_event) : position.offset_in_bar
       end
 
       # Each link of a voice event's chain with its exact start and end, as
@@ -123,21 +123,6 @@ module HeadMusic
 
         previous = bar_number - 1
         [previous, offset + voice_event.flow.bar_length(previous)]
-      end
-
-      def offset_in_bar(position)
-        meter = position.meter
-        ticks = position.tick + Rational(position.subtick, HeadMusic::Time::SUBTICKS_PER_TICK)
-        (position.count - 1 + ticks / meter.ticks_per_count) / meter.bottom_number
-      end
-
-      # The inverse of offset_in_bar: the position +offset+ of a whole note
-      # into bar +bar_number+.
-      def position_at(flow, bar_number, offset)
-        meter = flow.meter_at(bar_number)
-        count, count_part = (offset * meter.bottom_number).divmod(1)
-        tick, tick_part = (count_part * meter.ticks_per_count).divmod(1)
-        flow.position(bar_number, count + 1, tick, (tick_part * HeadMusic::Time::SUBTICKS_PER_TICK).round)
       end
     end
   end

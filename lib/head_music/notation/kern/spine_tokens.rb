@@ -120,7 +120,7 @@ module HeadMusic::Notation::Kern
     # The links sounding where each of the voice event's fermatas begins.
     def fermata_links(voice_event, links)
       fermata_carriers.fetch(voice_event, []).map do |fermata|
-        start = [fermata.from.bar_number, HeadMusic::Notation::BarSplitter.offset_in_bar(fermata.from)]
+        start = [fermata.from.bar_number, fermata.from.offset_in_bar]
         links.rindex { |link| (link.onset <=> start) <= 0 }
       end
     end

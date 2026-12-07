@@ -84,7 +84,7 @@ module HeadMusic
       # positions, so it is found at the exact onsets of the events there.
       def exact_point(voice, position)
         voice_event = voice.voice_event_at(position)
-        voice_event ? BarSplitter.exact_start(voice_event) : [position.bar_number, BarSplitter.offset_in_bar(position)]
+        voice_event ? BarSplitter.exact_start(voice_event) : [position.bar_number, position.offset_in_bar]
       end
     end
   end

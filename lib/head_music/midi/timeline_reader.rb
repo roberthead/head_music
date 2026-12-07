@@ -75,7 +75,7 @@ module HeadMusic::MIDI
 
     def position(flow, time)
       bar = layout.bar_at(time)
-      HeadMusic::Notation::BarSplitter.position_at(flow, bar.number, bar.offset(time))
+      flow.position_at(bar.number, bar.offset(time))
     end
 
     # {bar number => microseconds} at every bar's downbeat.

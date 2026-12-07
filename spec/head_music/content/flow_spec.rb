@@ -595,4 +595,37 @@ describe HeadMusic::Content::Flow do
       expect(restored.to_h).to eq flow.to_h
     end
   end
+
+  describe "#position_at" do
+    def position_at(bar_number, offset)
+      flow.position_at(bar_number, offset).to_s
+    end
+
+    {0 => "3:1:000", Rational(1, 4) => "3:2:000", Rational(5, 8) => "3:3:480", Rational(3, 32) => "3:1:360"}.each do |offset, code|
+      it "places #{offset} of a whole note into a 4/4 bar at #{code}" do
+        expect(position_at(3, offset)).to eq code
+      end
+    end
+
+    context "with a compound meter" do
+      subject(:flow) { described_class.new(meter: "6/8") }
+
+      {Rational(3, 8) => "2:4:000", Rational(5, 8) => "2:6:000", Rational(11, 16) => "2:6:240"}.each do |offset, code|
+        it "places #{offset} of a whole note into a 6/8 bar at #{code}, counting eighths" do
+          expect(position_at(2, offset)).to eq code
+        end
+      end
+    end
+
+    it "carries a fraction of a tick into subticks" do
+      expect(position_at(1, Rational(1, 7680))).to eq "1:1:000:120"
+    end
+
+    ["4:3:240", "4:3:240:007"].each do |code|
+      it "inverts Position#offset_in_bar at #{code}" do
+        position = flow.position(code)
+        expect(flow.position_at(4, position.offset_in_bar)).to eq position
+      end
+    end
+  end
 end

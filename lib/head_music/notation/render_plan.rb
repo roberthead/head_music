@@ -71,7 +71,7 @@ class HeadMusic::Notation::RenderPlan
   def music_end_fraction
     return @music_end_fraction if defined?(@music_end_fraction)
 
-    offset = music_end && HeadMusic::Notation::BarSplitter.offset_in_bar(music_end)
+    offset = music_end&.offset_in_bar
     @music_end_fraction = (offset && !offset.zero?) ? offset : nil
   end
 

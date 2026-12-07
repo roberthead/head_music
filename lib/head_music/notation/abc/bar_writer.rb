@@ -72,7 +72,7 @@ module HeadMusic::Notation::ABC
       length = segment.fraction || voice_event.rhythmic_duration.fraction
       boundaries = HeadMusic::Notation::BarSplitter.link_spans(voice_event).map { |_, from, _| from }
       splits = @fermatas.fetch(voice_event, []).filter_map do |fermata|
-        HeadMusic::Notation::BarSplitter.offset_in_bar(fermata.from) - segment.offset if fermata.from.bar_number == segment.bar_number
+        fermata.from.offset_in_bar - segment.offset if fermata.from.bar_number == segment.bar_number
       end
       splits.find { |split| split.positive? && split < length && boundaries.include?(segment.elapsed + split) }
     end

@@ -90,7 +90,7 @@ module HeadMusic::MIDI
         tempo_steps.in_bar(number).each do |offset, microseconds|
           next if microseconds.between?(1, MAX_MICROSECONDS_PER_QUARTER)
 
-          position = HeadMusic::Notation::BarSplitter.position_at(flow, number, offset)
+          position = flow.position_at(number, offset)
           raise RenderError, "a MIDI tempo cannot hold #{microseconds} microseconds a quarter at #{position}"
         end
       end

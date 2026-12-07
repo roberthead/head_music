@@ -94,7 +94,7 @@ module HeadMusic::MIDI
     end
 
     def exact(position)
-      [position.bar_number, HeadMusic::Notation::BarSplitter.offset_in_bar(position)]
+      [position.bar_number, position.offset_in_bar]
     end
 
     # A rounded onset can fall in the bar before the first ramp's.

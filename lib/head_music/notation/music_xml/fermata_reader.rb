@@ -43,7 +43,7 @@ module HeadMusic::Notation::MusicXML
     end
 
     def link_start(record)
-      HeadMusic::Notation::BarSplitter.position_at(record.part.flow, record.bar_number, record.onset)
+      record.part.flow.position_at(record.bar_number, record.onset)
     end
 
     # A left barline stands at the start of its bar, any other at its end.

@@ -132,6 +132,12 @@ class HeadMusic::Content::Position
     downbeat? ? bar_number - 1 : bar_number
   end
 
+  # As a fraction of a whole note from the downbeat.
+  def offset_in_bar
+    ticks = tick + Rational(subtick, HeadMusic::Time::SUBTICKS_PER_TICK)
+    (count - 1 + ticks / meter.ticks_per_count) / meter.bottom_number
+  end
+
   protected
 
   attr_reader :value

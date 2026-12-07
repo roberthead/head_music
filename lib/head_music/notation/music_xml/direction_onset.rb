@@ -23,7 +23,7 @@ module HeadMusic::Notation::MusicXML
         return flow.final_barline_position
       end
 
-      HeadMusic::Notation::BarSplitter.position_at(flow, bar_number, onset)
+      flow.position_at(bar_number, onset)
     end
   end
 end

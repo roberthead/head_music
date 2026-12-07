@@ -451,4 +451,14 @@ describe HeadMusic::Content::Position do
       end
     end
   end
+
+  describe "#offset_in_bar" do
+    it "counts subticks" do
+      expect(flow.position("1:1:000:120").offset_in_bar).to eq Rational(1, 7680)
+    end
+
+    it "measures a compound bar in its own count unit" do
+      expect(HeadMusic::Content::Flow.new(meter: "6/8").position("2:6:240").offset_in_bar).to eq Rational(11, 16)
+    end
+  end
 end

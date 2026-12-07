@@ -23,7 +23,7 @@ module HeadMusic::Notation::MEI
     end
 
     def piece_at(voice_event, from)
-      target = [from.bar_number, HeadMusic::Notation::BarSplitter.offset_in_bar(from) + TOLERANCE]
+      target = [from.bar_number, from.offset_in_bar + TOLERANCE]
       plan.items_of(voice_event).select { |item| (item.link.onset <=> target) <= 0 }.last ||
         plan.items_of(voice_event).first
     end
