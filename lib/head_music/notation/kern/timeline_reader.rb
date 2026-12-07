@@ -73,11 +73,7 @@ module HeadMusic::Notation::Kern
       number = numbers.first
       return later unless words.one? && number.text.nil?
 
-      with_text(number, words.first.text)
-    end
-
-    def with_text(tempo, text)
-      HeadMusic::Rudiment::Tempo.new(tempo.beat_value, tempo.beats_per_minute, text: text)
+      number.with_text(words.first.text)
     end
 
     # The pending interpretations, with a meter sign joined to the meter
@@ -105,7 +101,7 @@ module HeadMusic::Notation::Kern
       return tempo unless movement_designation
       return HeadMusic::Rudiment::Tempo.for_text(movement_designation) unless tempo&.metronome_mark?
 
-      with_text(tempo, movement_designation)
+      tempo.with_text(movement_designation)
     end
 
     # The timeline opens with one event holding both the signature and its

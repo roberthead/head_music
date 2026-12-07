@@ -88,6 +88,10 @@ class HeadMusic::Rudiment::Tempo
     @metronome_mark = metronome_mark
   end
 
+  def with_text(text)
+    self.class.new(beat_value, beats_per_minute, text: text, metronome_mark: metronome_mark)
+  end
+
   def beat_duration_in_seconds
     @beat_duration_in_seconds ||=
       SECONDS_PER_MINUTE / beats_per_minute

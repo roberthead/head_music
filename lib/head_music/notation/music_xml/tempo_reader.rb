@@ -21,7 +21,7 @@ module HeadMusic::Notation::MusicXML
         sound = plain.filter_map(&:sound).first
         text = plain.filter_map(&:tempo_text).first
         if metronome
-          HeadMusic::Rudiment::Tempo.new(metronome.beat_value, metronome.beats_per_minute, text: text)
+          metronome.with_text(text)
         elsif sound
           HeadMusic::Rudiment::Tempo.new("quarter", sound, text: text, metronome_mark: text.nil?)
         elsif text

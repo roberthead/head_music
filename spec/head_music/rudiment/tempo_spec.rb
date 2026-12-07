@@ -496,4 +496,11 @@ describe HeadMusic::Rudiment::Tempo do
       end
     end
   end
+
+  describe "#with_text" do
+    it "keeps the beat, the speed, and whether a number is written" do
+      words = described_class.for_text("Allegro").with_text("Allegro assai")
+      expect([words.text, words.beats_per_minute, words.metronome_mark?]).to eq ["Allegro assai", described_class.for_text("Allegro").beats_per_minute, false]
+    end
+  end
 end

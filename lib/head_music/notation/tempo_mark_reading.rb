@@ -81,7 +81,7 @@ module HeadMusic::Notation
       return read_a_tempo(position, text) unless position.downbeat?
 
       opening = flow.tempo_at(flow.earliest_bar_number)
-      read_tempo(position, HeadMusic::Rudiment::Tempo.new(opening.beat_value, opening.beats_per_minute, text: text, metronome_mark: opening.metronome_mark?))
+      read_tempo(position, opening.with_text(text))
     end
 
     def read_a_tempo(position, text)
