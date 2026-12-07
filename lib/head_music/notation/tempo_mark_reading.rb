@@ -68,7 +68,7 @@ module HeadMusic::Notation
 
     def read_tempo(position, tempo)
       close_ramp(position, tempo)
-      return unless downbeat?(position)
+      return unless position.downbeat?
 
       bar_number = position.bar_number
       refusable { flow.change_tempo(bar_number, tempo) } unless flow.tempo_at(bar_number) == tempo
@@ -78,7 +78,7 @@ module HeadMusic::Notation
     # downbeat, in the middle of a bar it reads as "a tempo", which agrees
     # whenever the ramp before it left the opening tempo.
     def read_tempo_primo(position, text)
-      return read_a_tempo(position, text) unless downbeat?(position)
+      return read_a_tempo(position, text) unless position.downbeat?
 
       opening = flow.tempo_at(flow.earliest_bar_number)
       read_tempo(position, HeadMusic::Rudiment::Tempo.new(opening.beat_value, opening.beats_per_minute, text: text, metronome_mark: opening.metronome_mark?))
@@ -97,10 +97,6 @@ module HeadMusic::Notation
     def read_ramp(position, text)
       close_ramp(position)
       @ramp = [position, text]
-    end
-
-    def downbeat?(position)
-      position.to_a.drop(1) == [HeadMusic::Content::Flow::Timeline::DOWNBEAT, 0, 0]
     end
 
     def close_ramp(position, to_tempo = nil)

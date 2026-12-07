@@ -57,7 +57,7 @@ module HeadMusic::Notation::LilyPond
       endings = flow.voices.filter_map { |voice| voice.last_voice_event&.next_position }
       return if endings.uniq.length <= 1
 
-      finish = endings.find { |ending| !HeadMusic::Notation::BarSplitter.offset_in_bar(ending).zero? }
+      finish = endings.find { |ending| !ending.downbeat? }
       return unless finish
 
       raise RenderError, "the voice ends mid-bar at #{finish}; " \

@@ -165,7 +165,7 @@ module HeadMusic::Notation::LilyPond
     # representation yet.
     def place_whole_bar_rest(event, voice)
       position = voice.next_position
-      unless bar_commands.bar_start?(position)
+      unless position.downbeat?
         raise unsupported("A whole-bar rest must start a bar", event)
       end
 

@@ -22,16 +22,12 @@ module HeadMusic::Notation::LilyPond
     end
 
     def check_bar(event, position)
-      return if bar_start?(position)
+      return if position.downbeat?
 
       raise ParseError.new(
         "Bar check failed at: #{HeadMusic::Notation::BarSplitter.offset_in_bar(position)} in bar #{position.bar_number}",
         line_number: event.line, snippet: "|"
       )
-    end
-
-    def bar_start?(position)
-      position.count == 1 && position.tick.zero? && position.subtick.zero?
     end
 
     private
@@ -74,7 +70,7 @@ module HeadMusic::Notation::LilyPond
     end
 
     def change_bar_number(event, position, command)
-      return position.bar_number if bar_start?(position)
+      return position.bar_number if position.downbeat?
 
       raise UnsupportedFeatureError.new("#{command} in the middle of a bar is not supported", line_number: event.line)
     end
