@@ -68,18 +68,18 @@ module HeadMusic
       # First subtick in a tick
       FIRST_SUBTICK = 0
 
-      # Parse a position from a string representation
-      #
-      # @param identifier [String] position in "bar:count:tick:subtick" format
-      # @return [MusicalPosition] the parsed position
-      # @example
-      #   MusicalPosition.parse("2:3:480:120")
       # A flow-bound position, or any other with the same coordinates, as a
       # MusicalPosition.
       def self.of(position)
         position.is_a?(self) ? position : new(*position.to_a)
       end
 
+      # Parse a position from a string representation
+      #
+      # @param identifier [String] position in "bar:count:tick:subtick" format
+      # @return [MusicalPosition] the parsed position
+      # @example
+      #   MusicalPosition.parse("2:3:480:120")
       def self.parse(identifier)
         new(*identifier.scan(/\d+/)[0..3])
       end
