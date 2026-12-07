@@ -58,7 +58,7 @@ module HeadMusic::Notation::Kern
     # scale type kern cannot designate, such as harmonic minor.
     def designation_field(tonal_context)
       spelling = tonal_context.tonic_spelling
-      tonic = "#{spelling.letter_name}#{{1 => "#", -1 => "-"}[spelling.alteration&.semitones]}"
+      tonic = "#{spelling.letter_name}#{PitchWriter::ACCIDENTALS.fetch(spelling.alteration&.semitones.to_i)}"
       scale_type = tonal_context.scale_type.name.to_sym
       return "*#{tonic.upcase}:" if scale_type == :major
 
