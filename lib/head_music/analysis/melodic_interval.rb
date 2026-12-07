@@ -47,8 +47,9 @@ class HeadMusic::Analysis::MelodicInterval
     pitches.min
   end
 
+  # By sound, so a respelling such as B♯3 to C4 repeats its pitch.
   def direction
-    @direction ||= DIRECTIONS.fetch(second_pitch <=> first_pitch)
+    @direction ||= DIRECTIONS.fetch(second_pitch.midi_note_number <=> first_pitch.midi_note_number)
   end
 
   def spells_consonant_triad_with?(other_interval)

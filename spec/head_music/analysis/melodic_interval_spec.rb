@@ -23,6 +23,16 @@ describe HeadMusic::Analysis::MelodicInterval do
   it { is_expected.to be_ascending }
   it { is_expected.not_to be_descending }
 
+  context "with an enharmonic respelling" do
+    subject(:melodic_interval) { described_class.new(HeadMusic::Rudiment::Pitch.get("B#3"), HeadMusic::Rudiment::Pitch.get("C4")) }
+
+    it "repeats the sound while naming the written step" do
+      expect([melodic_interval.direction, melodic_interval.diatonic_interval.name]).to eq [:none, "diminished second"]
+    end
+
+    it { is_expected.to be_repetition }
+  end
+
   describe "#spells_consonant_triad_with?" do
     let(:pitch_b4) { HeadMusic::Rudiment::Pitch.get("B4") } # rubocop:disable RSpec/IndexedLet
     let(:pitch_b_flat_4) { HeadMusic::Rudiment::Pitch.get("Bb4") } # rubocop:disable RSpec/IndexedLet
