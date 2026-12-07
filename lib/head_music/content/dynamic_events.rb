@@ -5,7 +5,7 @@ module HeadMusic::Content; end
 # timeline's points are. Unlike the meter and tempo maps, a second event at a
 # position raises rather than replacing the first, because two dynamics at one
 # instant are almost always a mistake.
-class HeadMusic::Content::DynamicEvents < HeadMusic::Content::Flow::TimelineSpans
+class HeadMusic::Content::DynamicEvents < HeadMusic::Content::TimelineSpans
   def initialize(flow)
     super("dynamic")
     @flow = flow

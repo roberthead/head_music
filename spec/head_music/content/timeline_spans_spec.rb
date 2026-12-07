@@ -1,6 +1,6 @@
 require "spec_helper"
 
-describe HeadMusic::Content::Flow::TimelineSpans do
+describe HeadMusic::Content::TimelineSpans do
   subject(:spans) { described_class.new("fermata") }
 
   def position(*args)

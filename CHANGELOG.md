@@ -58,6 +58,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Breaking.** `MIDI::PerformanceTimeline.bar_length(flow, bar_number)` is removed; `Content::Flow#bar_length(bar_number)` answers it.
 - **Breaking.** `Notation::BarSplitter.offset_in_bar(position)` is `Content::Position#offset_in_bar`, and `BarSplitter.position_at(flow, bar_number, offset)` is `Content::Flow#position_at(bar_number, offset)`, so MIDI and analysis no longer reach into notation for them.
+- **Breaking.** `Content::Flow::TimelineSpans` is `Content::TimelineSpans`, since a voice's tuplet groups and a part's dynamics keep their items in it too.
 - **Breaking.** `Rudiment::RhythmicUnit::NOTEHEADS` is removed. Nothing read it; `RhythmicUnit#notehead` reads each unit's notehead from its record.
 - **Breaking.** `Content::DynamicEvents#latest_at` is named `#latest_at_or_before`, and `Content::TupletGroups#at` is named `#covering`, as they were already aliased.
 - **Breaking.** `Analysis::DiatonicInterval::Parser` answers only `#interval`; the readers it used to reach it are private. `LilyPond::GraceReader::Graces` and `GraceReader::Grace` are `LilyPond::Graces` and `Graces::Grace`. `Style::Template.known_plural_form` is removed.

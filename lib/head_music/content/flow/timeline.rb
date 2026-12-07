@@ -39,7 +39,7 @@ class HeadMusic::Content::Flow
       @meter_map = HeadMusic::Time::EventMap.new(default: @opening_meter)
       @key_signature_map = HeadMusic::Time::EventMap.new(default: @opening_key_signature_event)
       @tempos = TimelineTempos.new(tempo)
-      @fermatas = TimelineSpans.new("fermata")
+      @fermatas = HeadMusic::Content::TimelineSpans.new("fermata")
     end
 
     def meter_at(bar_number)

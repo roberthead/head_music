@@ -11,8 +11,8 @@ class HeadMusic::Content::Flow
     def initialize(opening_tempo = nil)
       @opening_tempo = opening_tempo ? self.class.tempo_for(opening_tempo) : HeadMusic::Rudiment::Tempo.new("quarter", 120)
       @changes = HeadMusic::Time::EventMap.new(default: @opening_tempo)
-      @ramps = TimelineSpans.new("tempo ramp")
-      @a_tempos = TimelineSpans.new("a tempo")
+      @ramps = HeadMusic::Content::TimelineSpans.new("tempo ramp")
+      @a_tempos = HeadMusic::Content::TimelineSpans.new("a tempo")
     end
 
     # The tempo as written, never interpolated, so that a reader's check for a
@@ -62,7 +62,7 @@ class HeadMusic::Content::Flow
       @a_tempos.to_a
     end
 
-    # @return [Array<TimelineSpans>] the collections whose items take positions
+    # @return [Array<HeadMusic::Content::TimelineSpans>] the collections whose items take positions
     def spans
       [@ramps, @a_tempos]
     end
