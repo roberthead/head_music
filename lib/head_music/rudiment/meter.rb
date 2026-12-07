@@ -141,6 +141,11 @@ class HeadMusic::Rudiment::Meter < HeadMusic::Rudiment::Base
     @strong_counts ||= (1..counts_per_bar).select { |count| count == 1 || strong_count?(count) }
   end
 
+  # From the downbeat; a count past the bar runs on in this meter.
+  def subticks_at(count, tick = 0, subtick = 0)
+    ((count - 1) * ticks_per_count + tick) * HeadMusic::Rudiment::Rhythm::SUBTICKS_PER_TICK + subtick
+  end
+
   def strong_ticks
     @strong_ticks ||= [2, 3, 4].map { |sixths| ticks_per_count * (sixths / 6.0) }
   end

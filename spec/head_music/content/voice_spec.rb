@@ -592,6 +592,16 @@ describe HeadMusic::Content::Voice do
       it "reports the bar of the last rest" do
         expect(voice.latest_bar_number).to eq 4
       end
+
+      it "sounds through the bar its last rest ends in, not the bar after" do
+        expect(voice.last_sounding_bar_number).to eq 4
+      end
+    end
+
+    context "when the last note is tied across a barline" do
+      before { voice.place("2:3", :whole, "C4") }
+
+      its(:last_sounding_bar_number) { is_expected.to eq 3 }
     end
   end
 

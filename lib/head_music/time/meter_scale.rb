@@ -43,8 +43,7 @@ module HeadMusic
       end
 
       def local_subticks(position, meter)
-        counts = position.bar * meter.counts_per_bar + position.count - MusicalPosition::FIRST_COUNT
-        (counts * meter.ticks_per_count + position.tick) * HeadMusic::Time::SUBTICKS_PER_TICK + position.subtick
+        meter.subticks_at(position.bar * meter.counts_per_bar + position.count, position.tick, position.subtick)
       end
     end
   end

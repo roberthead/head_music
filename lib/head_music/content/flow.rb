@@ -80,12 +80,10 @@ class HeadMusic::Content::Flow
     HeadMusic::Content::Position.new(self, code_or_bar, count, tick, subtick)
   end
 
-  # The position +offset+ of a whole note into a bar; see Position#offset_in_bar.
+  # The position +offset+ of a whole note into a bar, to the nearest subtick;
+  # see Position#offset_in_bar.
   def position_at(bar_number, offset)
-    meter = meter_at(bar_number)
-    count, count_part = (offset * meter.bottom_number).divmod(1)
-    tick, tick_part = (count_part * meter.ticks_per_count).divmod(1)
-    position(bar_number, count + 1, tick, (tick_part * HeadMusic::Time::SUBTICKS_PER_TICK).round)
+    position(bar_number, 1, 0, (offset * HeadMusic::Rudiment::Rhythm::SUBTICKS_PER_WHOLE).round)
   end
 
   # The opening signature, meter, and tempo are the timeline's, so a change at
@@ -199,7 +197,7 @@ class HeadMusic::Content::Flow
   # The bar the music ends in, past the latest bar when the last note is tied
   # across a barline.
   def last_sounding_bar_number
-    [latest_bar_number, *voices.filter_map { |voice| voice.last_voice_event&.next_position&.ending_bar_number }].max
+    [latest_bar_number, *voices.filter_map(&:last_sounding_bar_number)].max
   end
 
   # Where the last written bar ends, which a hairpin may end on though no

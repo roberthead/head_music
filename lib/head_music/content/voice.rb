@@ -169,6 +169,11 @@ class HeadMusic::Content::Voice
     voice_events.last
   end
 
+  # Nil for a voice with nothing in it.
+  def last_sounding_bar_number
+    last_voice_event&.next_position&.ending_bar_number
+  end
+
   def next_position
     last_voice_event ? last_voice_event.next_position : HeadMusic::Content::Position.new(flow, 1, 1, 0)
   end

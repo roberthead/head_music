@@ -134,8 +134,7 @@ class HeadMusic::Content::Position
 
   # As a fraction of a whole note from the downbeat.
   def offset_in_bar
-    ticks = tick + Rational(subtick, HeadMusic::Time::SUBTICKS_PER_TICK)
-    (count - 1 + ticks / meter.ticks_per_count) / meter.bottom_number
+    Rational(meter.subticks_at(count, tick, subtick), HeadMusic::Rudiment::Rhythm::SUBTICKS_PER_WHOLE)
   end
 
   protected

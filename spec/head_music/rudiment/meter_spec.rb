@@ -44,6 +44,10 @@ describe HeadMusic::Rudiment::Meter do
       its(:beat_value) { is_expected.to eq "dotted quarter" }
       its(:strong_counts) { are_expected.to eq [1, 4] }
       its(:ticks_per_count) { are_expected.to eq 480 }
+
+      it "counts subticks from the downbeat in eighths" do
+        expect([meter.subticks_at(1), meter.subticks_at(4, 240, 7), meter.subticks_at(7)]).to eq [0, (3 * 480 + 240) * 240 + 7, 6 * 480 * 240]
+      end
     end
 
     context "given 9/8" do
