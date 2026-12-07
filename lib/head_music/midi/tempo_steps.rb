@@ -22,7 +22,7 @@ module HeadMusic::MIDI
     def in_bar(bar_number, from: 0)
       return [[from, downbeat_microseconds(bar_number)]] unless touched?(bar_number)
 
-      length = bar_length(bar_number)
+      length = flow.bar_length(bar_number)
       offsets = [from, *breakpoints(bar_number, length).select { |offset| offset > from }].uniq.sort
       offsets.each_with_index.map do |offset, index|
         next [offset, in_bar(bar_number + 1).first.last] if offset == length
@@ -44,10 +44,6 @@ module HeadMusic::MIDI
 
     def items
       @items ||= [*flow.tempo_ramps, *flow.fermatas, *flow.a_tempos]
-    end
-
-    def bar_length(bar_number)
-      PerformanceTimeline.bar_length(flow, bar_number)
     end
 
     def breakpoints(bar_number, length)

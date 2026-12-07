@@ -32,7 +32,7 @@ describe "HeadMusic::MIDI", oracle: :musescore do
   # end in performance order.
   def soundings(flow, part)
     time = 0
-    plays = flow.performance_order.map { |bar| [bar.number, time].tap { time += HeadMusic::MIDI::PerformanceTimeline.bar_length(flow, bar.number) } }
+    plays = flow.performance_order.map { |bar| [bar.number, time].tap { time += flow.bar_length(bar.number) } }
     by_bar = part.voices.flat_map(&:note_events).group_by { |voice_event| HeadMusic::Notation::BarSplitter.exact_start(voice_event).first }
     plays.flat_map do |bar_number, start|
       by_bar.fetch(bar_number, []).flat_map do |voice_event|

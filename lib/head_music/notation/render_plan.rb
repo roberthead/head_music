@@ -57,6 +57,10 @@ class HeadMusic::Notation::RenderPlan
     in_force(measure_time_changes, bar_number) || flow.meter
   end
 
+  def bar_length(bar_number)
+    effective_meter(bar_number).bar_length
+  end
+
   # The flow's tempo marks are written in its first voice.
   def lead?(voice)
     voice.equal?(flow.voices.first)

@@ -107,7 +107,7 @@ module HeadMusic::Notation::Kern
         last_bar, last_offset = music_end
         (first..last_bar).to_h do |bar_number|
           short = bar_number == last_bar && !dynamic_after_music?
-          [bar_number, short ? last_offset : full_length(bar_number)]
+          [bar_number, short ? last_offset : plan.bar_length(bar_number)]
         end
       end
     end
@@ -115,7 +115,7 @@ module HeadMusic::Notation::Kern
     # Where the longest voice stops, as [bar number, offset in that bar]. A
     # flow whose voices hold nothing is one bar of rest.
     def music_end
-      @music_end ||= event_sources.values.filter_map(&:finish).max || [first, full_length(first)]
+      @music_end ||= event_sources.values.filter_map(&:finish).max || [first, plan.bar_length(first)]
     end
 
     # Silence holding a tuplet rest is kept, since leaving it out would cut
@@ -133,11 +133,6 @@ module HeadMusic::Notation::Kern
     def dynamic_after_music?
       last_bar, last_offset = music_end
       dynamic_offsets(last_bar).any? { |offset| offset >= last_offset }
-    end
-
-    def full_length(bar_number)
-      meter = plan.effective_meter(bar_number)
-      meter.bar_length
     end
   end
 end

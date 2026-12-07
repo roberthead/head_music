@@ -99,7 +99,7 @@ module HeadMusic::MIDI
 
     # A rounded onset can fall in the bar before the first ramp's.
     def time_at((bar_number, offset))
-      bar_starts.fetch(bar_number) { -PerformanceTimeline.bar_length(flow, bar_number) } + offset
+      bar_starts.fetch(bar_number) { -flow.bar_length(bar_number) } + offset
     end
 
     def bar_starts
@@ -108,7 +108,7 @@ module HeadMusic::MIDI
         time = 0
         (ramps.first.from.bar_number..ramps.map { |ramp| ramp.to.bar_number }.max).each_with_object({}) do |bar_number, starts|
           starts[bar_number] = time
-          time += PerformanceTimeline.bar_length(flow, bar_number)
+          time += flow.bar_length(bar_number)
         end
       end
     end

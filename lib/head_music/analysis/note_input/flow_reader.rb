@@ -61,20 +61,16 @@ class HeadMusic::Analysis::NoteInput
       @bar_starts ||= begin
         start = 0r
         (flow.earliest_bar_number..flow.last_sounding_bar_number).to_h do |bar_number|
-          [bar_number, start].tap { start += bar_length(bar_number) - window_from(bar_number) }
+          [bar_number, start].tap { start += flow.bar_length(bar_number) - window_from(bar_number) }
         end
       end
-    end
-
-    def bar_length(bar_number)
-      HeadMusic::MIDI::PerformanceTimeline.bar_length(flow, bar_number)
     end
 
     def window_from(bar_number)
       return 0 if bar_number >= 1
 
       @windows ||= {}
-      @windows[bar_number] ||= first_note_offset(bar_number) || bar_length(bar_number)
+      @windows[bar_number] ||= first_note_offset(bar_number) || flow.bar_length(bar_number)
     end
 
     def first_note_offset(bar_number)

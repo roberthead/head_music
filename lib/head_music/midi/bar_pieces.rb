@@ -17,7 +17,7 @@ module HeadMusic::MIDI
     def cut(flow, bar_number, from, to)
       pieces = []
       while to > from
-        length = PerformanceTimeline.bar_length(flow, bar_number)
+        length = flow.bar_length(bar_number)
         pieces << Piece.new(bar_number, from, [to, length].min, pieces.any?, to > length) if from < length
         from = [from - length, 0].max
         to -= length

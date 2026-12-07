@@ -160,6 +160,10 @@ describe HeadMusic::Content::Flow do
     it "continues on with the new meter after the change" do
       expect(flow.meter_at(15)).to eq "6/8"
     end
+
+    it "measures each bar in its own meter" do
+      expect([flow.bar_length(8), flow.bar_length(9)]).to eq [1, Rational(3, 4)]
+    end
   end
 
   context "when the key signature changes at bar zero" do

@@ -46,6 +46,10 @@ class HeadMusic::Content::Flow
       @meter_map.at(downbeat_of(bar_number))
     end
 
+    def bar_length(bar_number)
+      meter_at(bar_number).bar_length
+    end
+
     # The tempo as written, never interpolated; see TimelineTempos#at.
     def tempo_at(bar_number)
       @tempos.at(downbeat_of(bar_number))

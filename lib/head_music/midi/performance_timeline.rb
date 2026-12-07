@@ -30,7 +30,7 @@ module HeadMusic::MIDI
     attr_reader :flow, :spans
 
     def self.bar_length(flow, bar_number)
-      flow.meter_at(bar_number).bar_length
+      flow.bar_length(bar_number)
     end
 
     def initialize(flow, played_bars = flow.performance_order)
@@ -56,7 +56,7 @@ module HeadMusic::MIDI
       played_bars.map do |played_bar|
         number = played_bar.number
         window_from = (number < 1) ? pickup_start(number) : 0
-        span = PlayedSpan.new(played_bar, start, window_from, self.class.bar_length(flow, number) - window_from)
+        span = PlayedSpan.new(played_bar, start, window_from, flow.bar_length(number) - window_from)
         start = span.finish
         span
       end
@@ -73,7 +73,7 @@ module HeadMusic::MIDI
         bar, offset = HeadMusic::Notation::BarSplitter.exact_start(voice_event)
         offset if bar == bar_number
       end
-      onsets.min || self.class.bar_length(flow, bar_number)
+      onsets.min || flow.bar_length(bar_number)
     end
   end
 end

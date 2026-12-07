@@ -77,7 +77,7 @@ module HeadMusic
         elapsed = 0
         segments = []
         loop do
-          room = bar_length(voice_event.flow, bar_number) - offset
+          room = voice_event.flow.bar_length(bar_number) - offset
           break if length - elapsed <= room
 
           segments << Segment.new(voice_event, bar_number, room, true, offset, elapsed)
@@ -114,11 +114,6 @@ module HeadMusic
         end
       end
 
-      def bar_length(flow, bar_number)
-        meter = flow.meter_at(bar_number)
-        meter.bar_length
-      end
-
       # The bar and exact offset where a voice event begins. A rounded onset
       # just before a barline belongs to the bar before.
       def exact_start(voice_event)
@@ -127,7 +122,7 @@ module HeadMusic
         return [bar_number, offset] unless offset.negative?
 
         previous = bar_number - 1
-        [previous, offset + bar_length(voice_event.flow, previous)]
+        [previous, offset + voice_event.flow.bar_length(previous)]
       end
 
       def offset_in_bar(position)

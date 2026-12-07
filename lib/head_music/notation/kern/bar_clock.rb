@@ -193,8 +193,7 @@ module HeadMusic::Notation::Kern
     end
 
     def bar_length(number)
-      meter = @meter_at.call(number)
-      meter.bar_length
+      @meter_at.call(number).bar_length
     end
   end
 end

@@ -85,11 +85,6 @@ module HeadMusic::Notation::MEI
       member_ids(grace.pitches, grace_id)
     end
 
-    def bar_length(bar_number)
-      meter = effective_meter(bar_number)
-      meter.bar_length
-    end
-
     # The final bar, where the music ends before the meter does.
     def underfull?(bar_number)
       return false unless bar_number == bar_numbers.last

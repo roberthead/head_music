@@ -118,7 +118,7 @@ module MIDIRoundTrip
   def window(flow, starts, bar_number)
     return 0 if bar_number >= 1
 
-    HeadMusic::MIDI::PerformanceTimeline.bar_length(flow, bar_number) - (starts.fetch(bar_number + 1) - starts.fetch(bar_number))
+    flow.bar_length(bar_number) - (starts.fetch(bar_number + 1) - starts.fetch(bar_number))
   end
 
   def keys(voice_event)

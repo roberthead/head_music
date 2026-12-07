@@ -19,7 +19,7 @@ module HeadMusic::Notation::MusicXML
 
     # An onset at the end of the last bar is the final barline.
     def position(flow, bar_number, onset)
-      if bar_number == flow.last_sounding_bar_number && onset >= flow.meter_at(bar_number).bar_length
+      if bar_number == flow.last_sounding_bar_number && onset >= flow.bar_length(bar_number)
         return flow.final_barline_position
       end
 

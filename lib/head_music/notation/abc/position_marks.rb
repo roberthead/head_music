@@ -65,14 +65,14 @@ module HeadMusic::Notation::ABC
       music_end = bar_segments.last.finish
       attacks, others = marks_in(bar_number).partition { |mark| starts.include?(mark.position) }
       overlay, trailing = others.partition { |mark| mark.position < music_end }
-      length = bar_length(bar_number)
+      length = @flow.bar_length(bar_number)
       music_end_offset = (music_end.bar_number > bar_number) ? length : HeadMusic::Notation::BarSplitter.offset_in_bar(music_end)
       BarMarks.new(attacks.group_by(&:position), overlay, trailing, closing_marks(bar_number), music_end_offset, length)
     end
 
     # A bar the voice is silent in, where every mark follows its music.
     def silent_bar_marks(bar_number)
-      BarMarks.new({}, [], marks_in(bar_number), closing_marks(bar_number), 0r, bar_length(bar_number))
+      BarMarks.new({}, [], marks_in(bar_number), closing_marks(bar_number), 0r, @flow.bar_length(bar_number))
     end
 
     private
@@ -123,10 +123,6 @@ module HeadMusic::Notation::ABC
       return [] unless bar_number == final_barline.bar_number - 1
 
       marks_in(final_barline.bar_number).select { |mark| mark.position == final_barline }
-    end
-
-    def bar_length(bar_number)
-      HeadMusic::Notation::BarSplitter.bar_length(@flow, bar_number)
     end
   end
 end
