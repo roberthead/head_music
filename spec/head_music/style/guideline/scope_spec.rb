@@ -61,6 +61,7 @@ describe HeadMusic::Style::Guideline::Scope do
         guidelines::ClausulaVera,
         guidelines::ConsonantDownbeats,
         guidelines::ImitativeOpening,
+        guidelines::IndependentTextures,
         guidelines::KeepOneVoiceMoving,
         guidelines::NoParallelPerfectOnDownbeats,
         guidelines::NoParallelPerfectWithSyncopation,
