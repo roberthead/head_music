@@ -4,7 +4,7 @@ metadata:
   activated_at: 2026-12-08T09:40:05-08:00
   planned_at:   2026-12-08T10:03:39-08:00
   finished_at:
-  updated_at:   2026-12-08T10:03:39-08:00
+  updated_at:   2026-12-08T10:07:44-08:00
 -->
 
 # Story: Texture-Level Guidelines
@@ -18,12 +18,14 @@ SO THAT a fault between two voices is reported once, not once in each voice's as
 ## Acceptance Criteria
 
 - A texture-level guideline assesses a flow, not a voice. It reports each fault once, in a mark that covers the notes of every voice involved.
+- A texture-level guideline gives the same marks whichever voice of a pair it is asked about. A spec holds every texture-level guideline to this over the fifteen Bach inventions and the published two-voice examples.
 - `EighteenthCenturyHarmony` and `FreeSpeciesHarmony` can be assessed for a flow. The flow in the Notes probe draws each of its faults once.
-- A texture-level guideline still serves a guide that grades one voice against a cantus firmus: the voice sees the marks that touch its own notes. The seven species harmony guides give the same grade and the same marks as before, and the corpus snapshot does not move.
+- A texture-level guideline still serves a guide that grades one voice against a cantus firmus: the voice sees the marks that touch its own notes. The seven species harmony guides give the same grade and the same marks as before, and the corpus snapshot does not move. The one exception that may be named is `NoParallelPerfectAcrossBarline`: if it cannot be made to answer the same from either voice without moving a species grade, Rob decides between leaving it per-voice and accepting the named movement, once the plan's first step has measured it on the species examples.
 - A guideline whose fault has an owner stays per voice. The dissonance-treatment guidelines, which mark only the graded voice's own notes, are the model.
 - Every guideline that reads a companion voice is classified as texture-level or per-voice, and the story records the reason for each one left per voice.
 - One assessment answers for a whole exercise. Its grade is half melody and half harmony, however many voices the student wrote: the geometric mean of the texture's harmony grade and the combined melody grade of the written voices. A cantus firmus voice is not graded.
 - A per-voice item in a harmony guide, such as dissonance treatment, is assessed for each written voice, and its marks pool into the one harmony grade.
+- The length of a flow is a fault of the texture. A flow of the wrong length draws one `BarCount` mark in a flow-level harmony assessment, not one for each written voice.
 - In a flow of three voices, a migrated pairwise guideline measures every pair of voices, not only the pair that includes the cantus firmus.
 - The CHANGELOG marks each change to the public assessment API as **Breaking.**
 
@@ -104,7 +106,7 @@ On 2026-12-08, at `a4831833`, each harmony guide was run over the fifteen Bach i
      - The fitness is the geometric mean, over the categories, of the geometric mean within each category. When any member is unassessable it is computed from the gate factors, as `CompositeAssessment` does.
    - `assess_flow(flow, voices: nil)` on `Guides::Base`, `Guides::Configured`, and `Guides::CompositeGuide`. The written voices default to those whose role is not cantus firmus. A voice named in `voices:` that is not in the flow raises `ArgumentError`.
    - Add `flow_assessment.rb` and `scope.rb` to the load order in `lib/head_music.rb`.
-6. **Move the pair faults that mark one voice's notes.** One commit for each guideline, each with its spec and its named movement in the capture: `AuthenticCadence`, `ClausulaVera`, `IndependentTextures`, and `AvoidOverlappingVoices` mark the notes of both voices and take `scope :texture`. Decide `AvoidDoubledLeadingTone`, `ImitativeOpening`, `SequentialPassage`, and the overlong-sequence item the same way, after measuring them on a fixture that draws their marks.
+6. **Move the pair faults that mark one voice's notes.** One commit for each guideline, each with its spec and its named movement in the capture: `AuthenticCadence`, `ClausulaVera`, `IndependentTextures`, and `AvoidOverlappingVoices` mark the notes of both voices and take `scope :texture`. `BarCount` takes it too where a harmony guide declares it, so a flow-level assessment counts the bars once; a melody guide still judges each voice's length. Decide `AvoidDoubledLeadingTone`, `ImitativeOpening`, `SequentialPassage`, and the overlong-sequence item the same way, after measuring them on a fixture that draws their marks.
 7. **Settle the two that depend on which voice asks.** For `KeepOneVoiceMoving` and `NoParallelPerfectAcrossBarline`, read the differing flows in the score and make the analysis give the same answer from either voice. If that would move a species guide's grade for a counterpoint voice, stop and bring the rows to Rob (see Risks).
 8. **Record the classification.** A table in this story of every guideline that reads a companion voice, with its scope and the reason for each one left per voice.
 9. **Document.** README: a section on assessing a flow, beside the existing `guide.assess(voice)` example. CHANGELOG: an Unreleased entry for each change, written from the captured diff, with **Breaking.** only where a call valid in v24.0.0 answers differently.
@@ -135,8 +137,8 @@ On 2026-12-08, at `a4831833`, each harmony guide was run over the fifteen Bach i
 
 ### Risks and open questions
 
-- **`NoParallelPerfectAcrossBarline` may not be able to become texture-level without moving a species grade.** It is in the second to fifth species guides, and it answers differently by voice in 3 of the 9 invention flows it marks. The acceptance criteria say the species guides do not move. If the two conflict, the choices are to leave it per-voice, so a cantus-less flow can report its fault from each voice, or to accept the named movement.
-- **`BarCount` pools twice.** It is a per-voice item in the two cantus-less harmony guides, so a flow of the wrong length is marked once for each written voice. Step 6 should decide whether it is a fault of the texture.
+- **`NoParallelPerfectAcrossBarline` may not be able to become texture-level without moving a species grade.** It is in the second to fifth species guides, and it answers differently by voice in 3 of the 9 invention flows it marks. Step 1 measures it on the species examples, and the acceptance criteria leave the choice to Rob if the two conflict.
+- **`BarCount` reads one voice.** It counts the bars of the asking voice and scores against that voice's note count. As a texture item in a harmony guide it must count the flow's bars, and the same class stays a per-voice item in the melody guides, so its scope depends on the guide that declares it. Step 6 settles how an item carries that.
 - **Marks widen.** The guidelines moved in step 6 keep their fitness, but a mark that gains the companion's notes can start earlier, and the invention spec pins start positions.
 - **Per-voice assessment of a three-voice flow changes** for texture items, which measure every other voice where they measured one. The corpus has no three-voice flow, so only the new specs cover this.
 - **RubyCritic sits on its floor.** `guideline.rb` and `voice_context.rb` each gain a concern.
