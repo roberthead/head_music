@@ -53,7 +53,7 @@ describe HeadMusic::Style::Guide do
     ["Salzer and Schachter Example 5-21a", "ConsonantClimax", "the peak returns as the upper neighbor of the next suspension",
       ["3:3:000 to 4:2:000", "5:2:000 to 5:2:480"]],
     ["Salzer and Schachter Example 5-21b", "AvoidOverlappingVoices", "both voices rise out of a unison",
-      ["4:1:000 to 4:2:000"]],
+      ["3:1:000 to 4:2:000"]],
     ["Salzer and Schachter Example 5-21c", "ConsonantClimax", "the peak is the seventh step, held as a suspension",
       ["5:3:000 to 6:3:000"]],
     ["Salzer and Schachter Example 5-21c", "LimitOctaveLeaps", "two octave leaps",

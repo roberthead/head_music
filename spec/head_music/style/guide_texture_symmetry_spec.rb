@@ -36,7 +36,7 @@ describe HeadMusic::Style::Guide do
   end
 
   it "covers every texture guideline" do
-    expect(texture_items.map(&:guideline).uniq.length).to eq 19
+    expect(texture_items.map(&:guideline).uniq.length).to eq 20
   end
 
   inventions.each do |number, path|

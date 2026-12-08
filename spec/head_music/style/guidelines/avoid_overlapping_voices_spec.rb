@@ -7,14 +7,42 @@ describe HeadMusic::Style::Guidelines::AvoidOverlappingVoices do
   let(:cantus_firmus) { flow.add_voice(role: :cantus_firmus) }
   let(:counterpoint) { flow.add_voice(role: :counterpoint) }
 
-  def marks_over(cantus_firmus, abc)
+  # The tones of each mark, as "position pitch", in order.
+  def tones(assessment)
+    assessment.marks.map do |mark|
+      mark.voice_events.map { |event| "#{event.position.code} #{event.pitch}" }.sort
+    end
+  end
+
+  def tones_over(cantus_firmus, abc)
     flow = HeadMusic::Notation::ABC.parse(
       species_abc(source: "example", cantus_firmus: cantus_firmus, counterpoint: abc)
     )
-    assess(described_class, flow.counterpoint_voice).marks.map(&:code)
+    tones(assess(described_class, flow.counterpoint_voice))
   end
 
   it { expect(violation_text(described_class)).not_to be_empty }
+
+  it { expect(described_class).to be_texture }
+
+  # Counted rather than timed. Each lookup scans a whole line, so a lookup at
+  # each attack would grow with the square of the length; one walk along each
+  # line asks the same few times however long the lines are.
+  def lookups_over(bars)
+    flow = HeadMusic::Notation::ABC.parse(
+      species_abc(source: "example", cantus_firmus: "D4|" * bars + "]", counterpoint: "a b c' b|" * bars + "]")
+    )
+    count = 0
+    flow.voices.product(%i[notes note_at]).each do |line, lookup|
+      allow(line).to receive(lookup).and_wrap_original { |original, *args| (count += 1) && original.call(*args) }
+    end
+    assess(described_class, flow.counterpoint_voice)
+    count
+  end
+
+  it "walks each line once rather than looking up a tone at each attack" do
+    expect(lookups_over(16)).to eq(lookups_over(8)).and be_positive
+  end
 
   context "with one note against one" do
     before do
@@ -37,8 +65,12 @@ describe HeadMusic::Style::Guidelines::AvoidOverlappingVoices do
       let(:cantus_firmus_pitches) { %w[C D E D A F E D C] }
       let(:counterpoint_pitches) { %w[C5 B G F C5 A G B C5] }
 
-      it "marks the tone the counterpoint has left" do
-        expect(guideline.marks.map(&:code)).to eq ["4:1:000 to 5:1:000"]
+      it "marks the tone the counterpoint has left and the tone the cantus firmus leaps to" do
+        expect(tones(guideline)).to eq [["4:1:000 F4", "5:1:000 A4"]]
+      end
+
+      it "finds the same overlap from the cantus firmus" do
+        expect(tones(assess(described_class, cantus_firmus))).to eq tones(guideline)
       end
     end
 
@@ -46,8 +78,12 @@ describe HeadMusic::Style::Guidelines::AvoidOverlappingVoices do
       let(:cantus_firmus_pitches) { %w[E4 A4 G4] }
       let(:counterpoint_pitches) { %w[C4 F4 E4] }
 
-      it "marks the tone it rises to" do
-        expect(guideline.marks.map(&:code)).to eq ["2:1:000 to 3:1:000"]
+      it "marks the tone it rises to and the tone the cantus firmus has left" do
+        expect(tones(guideline)).to eq [["1:1:000 E4", "2:1:000 F4"]]
+      end
+
+      it "finds the same overlap from the cantus firmus" do
+        expect(tones(assess(described_class, cantus_firmus))).to eq tones(guideline)
       end
     end
 
@@ -58,11 +94,40 @@ describe HeadMusic::Style::Guidelines::AvoidOverlappingVoices do
       it { is_expected.to be_adherent }
     end
 
+    context "when there are no notes in the cantus firmus" do
+      let(:cantus_firmus_pitches) { %w[] }
+      let(:counterpoint_pitches) { %w[C5 B G F C5 A G B C5] }
+
+      it { is_expected.to be_adherent }
+    end
+
     context "when the counterpoint has one note" do
       let(:cantus_firmus_pitches) { %w[C D E] }
       let(:counterpoint_pitches) { %w[G] }
 
       it { is_expected.to be_adherent }
+    end
+
+    # Each motion out of a unison is an overlap, though the two share a tone.
+    context "when the voices leave a unison together and return to it" do
+      let(:cantus_firmus_pitches) { %w[D4 F4 E4 D4] }
+      let(:counterpoint_pitches) { %w[D4 F4 E4 G4] }
+
+      it "marks each motion once, the same from either voice" do
+        expect([tones(guideline), tones(assess(described_class, cantus_firmus))])
+          .to all(eq [["1:1:000 D4", "2:1:000 F4"], ["2:1:000 F4", "3:1:000 E4"]])
+      end
+    end
+
+    # With no side to read, both voices leave the unison past each other's
+    # tone; that is one motion, so one overlap.
+    context "when the voices never sound apart" do
+      let(:cantus_firmus_pitches) { %w[D4 F4 E4] }
+      let(:counterpoint_pitches) { %w[D4 F4] }
+
+      it "marks the motion out of the unison once, with all four tones" do
+        expect(tones(guideline)).to eq [["1:1:000 D4", "1:1:000 D4", "2:1:000 F4", "2:1:000 F4"]]
+      end
     end
   end
 
@@ -83,23 +148,27 @@ describe HeadMusic::Style::Guidelines::AvoidOverlappingVoices do
   # other voice has just left, not its note a bar away.
   context "with several notes against one" do
     it "accepts a line that has left its tone before the cantus firmus passes it" do
-      expect(marks_over("D4|G4|F4|]", "F2 A2|B2 c2|A4|]")).to be_empty
+      expect(tones_over("D4|G4|F4|]", "F2 A2|B2 c2|A4|]")).to be_empty
     end
 
     it "marks the tone the line has just left where the cantus firmus moves past it" do
-      expect(marks_over("D4|G4|F4|]", "A2 F2|B2 c2|A4|]")).to eq ["1:3:000 to 2:1:000"]
+      expect(tones_over("D4|G4|F4|]", "A2 F2|B2 c2|A4|]")).to eq [["1:3:000 F4", "2:1:000 G4"]]
     end
 
     it "marks the tone that descends past the one the cantus firmus has just left" do
-      expect(marks_over("G4|D4|E4|]", "B2 d2|F2 A2|G4|]")).to eq ["2:1:000 to 2:3:000"]
+      expect(tones_over("G4|D4|E4|]", "B2 d2|F2 A2|G4|]")).to eq [["1:1:000 G4", "2:1:000 F4"]]
     end
 
     it "reads across the line's own rest to the tone it last sounded" do
-      expect(marks_over("D4|G4|F4|]", "F2 z2|B2 c2|A4|]")).to eq ["1:1:000 to 1:3:000"]
+      expect(tones_over("D4|G4|F4|]", "F2 z2|B2 c2|A4|]")).to eq [["1:1:000 F4", "2:1:000 G4"]]
     end
 
     it "measures against the tone the line has just left, not the one it held when the other voice last sounded" do
-      expect(marks_over("C4|z4|g4|]", "e4|a4|b4|]")).to be_empty
+      expect(tones_over("C4|z4|g4|]", "e4|a4|b4|]")).to be_empty
+    end
+
+    it "marks a tied tone at its attack" do
+      expect(tones_over("C4|E4|A4|]", "c2 G2-|G4|c4|]")).to eq [["1:3:000 G4", "3:1:000 A4"]]
     end
 
     it "accepts figure 85a, whose line leaves A3 for A4 before the cantus firmus reaches C4" do
@@ -109,7 +178,7 @@ describe HeadMusic::Style::Guidelines::AvoidOverlappingVoices do
 
   context "when the voices cross" do
     it "leaves the crossing to AvoidCrossingVoices" do
-      expect(marks_over("G4|F4|E4|]", "B4|E4|G4|]")).to be_empty
+      expect(tones_over("G4|F4|E4|]", "B4|E4|G4|]")).to be_empty
     end
 
     it "does not count the crossings of figure 82, bar 2, and figure 84a, bar 6, a second time" do
@@ -132,13 +201,13 @@ describe HeadMusic::Style::Guidelines::AvoidOverlappingVoices do
     it "marks bar 2 of Fux's first-species figure 21, which opens on a unison" do
       figure = fux_first_species_examples.detect { |example| example.source == "Fux chapter one figure 21" }
 
-      expect(assess(described_class, figure.counterpoint_voice).marks.map(&:code)).to eq ["2:1:000 to 3:1:000"]
+      expect(assess(described_class, figure.counterpoint_voice).marks.map(&:code)).to eq ["1:1:000 to 3:1:000"]
     end
 
     it "marks bar 4 of Salzer and Schachter's Example 5-21b, after the unison on the fourth quarter of bar 3" do
       voice = salzer_schachter_fifth_species_example("b").counterpoint_voice
 
-      expect(assess(described_class, voice).marks.map(&:code)).to eq ["4:1:000 to 4:2:000"]
+      expect(assess(described_class, voice).marks.map(&:code)).to eq ["3:1:000 to 4:2:000"]
     end
   end
 
@@ -162,7 +231,7 @@ describe HeadMusic::Style::Guidelines::AvoidOverlappingVoices do
       end
 
       it "marks the tone the alto has left, and the tone it then descends to out of the unison" do
-        expect(guideline.marks.map(&:code)).to eq ["1:1:000 to 2:1:000", "3:1:000 to 4:1:000"]
+        expect(tones(guideline)).to eq [["1:1:000 E5", "2:1:000 F5"], ["2:1:000 F5", "3:1:000 E5"]]
       end
     end
 
@@ -173,8 +242,8 @@ describe HeadMusic::Style::Guidelines::AvoidOverlappingVoices do
         place(bass, %w[C4 D4 C4])
       end
 
-      it "marks the tone the alto has left" do
-        expect(guideline.marks.map(&:code)).to eq ["1:1:000 to 2:1:000"]
+      it "marks the tone the alto has left and the tone the soprano descends to" do
+        expect(tones(guideline)).to eq [["1:1:000 E5", "2:1:000 D5"]]
       end
     end
 
@@ -186,7 +255,24 @@ describe HeadMusic::Style::Guidelines::AvoidOverlappingVoices do
       end
 
       it "marks that tone, not the one the alto held when the lower voice last sounded" do
-        expect(guideline.marks.map(&:code)).to eq ["2:1:000 to 3:1:000"]
+        expect(tones(guideline)).to eq [["2:1:000 F5", "3:1:000 G5"]]
+      end
+    end
+
+    context "when the outer voices overlap the alto on both sides" do
+      before do
+        place(soprano, %w[G5 D5 G5])
+        place(alto, %w[E5 B4 D5])
+        place(bass, %w[C4 C4 C5])
+      end
+
+      it "finds each overlap once, in the analysis against the voice that made it" do
+        expect(tones(guideline)).to eq [["1:1:000 E5", "2:1:000 D5"], ["2:1:000 B4", "3:1:000 C5"]]
+      end
+
+      it "finds the same overlaps from the voices that made them" do
+        expect(tones(assess(described_class, soprano)) + tones(assess(described_class, bass)))
+          .to include(*tones(guideline))
       end
     end
 
