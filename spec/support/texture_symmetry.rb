@@ -1,0 +1,47 @@
+# A texture-level guideline is analysed once for each pair of voices, so it
+# must find the same faults whichever voice of the pair asks. The inventions
+# are spread over several spec files so the parallel runner can share them out.
+RSpec.shared_context "with texture symmetry" do
+  # Every texture item a registered guide declares, and each texture
+  # guideline as it stands unconfigured.
+  let(:texture_symmetry_items) do
+    declared = HeadMusic::Style::Guide::ALL.flat_map(&:guide_items).select { |item| item.guideline.texture? }
+    unconfigured = HeadMusic::Style::Guidelines.constants.map { |name| HeadMusic::Style::Guidelines.const_get(name) }
+      .select { |constant| constant.is_a?(Class) && constant < HeadMusic::Style::Guideline && constant.texture? }
+      .map { |guideline| HeadMusic::Style::GuideItem.new(guideline) }
+    (declared + unconfigured).uniq
+  end
+
+  def texture_symmetry_marks(item, voice)
+    item.assess(voice, :primary).marks.map { |mark| [mark.start_position.to_s, mark.end_position.to_s, mark.voice_events.to_set] }
+  end
+
+  def texture_symmetry_invention(number)
+    fixtures = File.expand_path("../fixtures/notation", __dir__)
+    return HeadMusic::Notation::MusicXML.parse(File.read(File.join(fixtures, "music_xml", "bach_invention_01.head_music.musicxml"))) if number == 1
+
+    HeadMusic::Notation::Kern.parse(File.read(File.join(fixtures, "kern", format("bach_invention_%02d.krn", number))))
+  end
+
+  def expect_texture_symmetry(flow)
+    upper, lower = flow.voices
+    aggregate_failures do
+      texture_symmetry_items.each do |item|
+        expect(texture_symmetry_marks(item, lower)).to match_array(texture_symmetry_marks(item, upper)), "#{item.inspect} differs by voice"
+      end
+    end
+  end
+end
+
+RSpec.shared_examples "texture symmetry over the Bach inventions" do |numbers|
+  include_context "with texture symmetry"
+
+  numbers.each do |number|
+    it "gives the same marks from either voice of invention No. #{number}" do
+      flow = texture_symmetry_invention(number)
+
+      expect(flow.voices.length).to eq 2
+      expect_texture_symmetry(flow)
+    end
+  end
+end
