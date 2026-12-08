@@ -4,7 +4,7 @@ metadata:
   activated_at: 2026-12-08T14:25:53-08:00
   planned_at:
   finished_at:
-  updated_at:   2026-12-08T14:50:36-08:00
+  updated_at:   2026-12-08T15:02:00-08:00
 -->
 
 # Story: Three-Part First Species Guide
@@ -35,6 +35,8 @@ SO THAT my exercises are judged as three-voice chords, not as two duets that eac
   - A tied repeat, which the book allows twice in an exercise (p. 19), is one note held, not a rhythm fault.
 - **The book's exercises are a fixture,** following the precedent of `SALZER_SCHACHTER_FIFTH_SPECIES_EXAMPLES` in `spec/spec_helper.rb`.
   - Examples 1-83 and 1-84a–d draw no mark for any rule the text states. Each mark that remains is named in the spec, along with the reason it stays.
+  - Example 1-84d appears twice: with the Mozart bass the book prints, whose similar motion into the fifth of bar 10 is marked and named, and with Fux's bass from the small notes, which draws no such mark.
+- **The order of the voices does not matter.** The same three lines get the same grade and marks in whatever order the flow lists them.
   - Example 1-82 draws the faults the text names: the static opening of tied pairs, the repeated A in the bass, and the incomplete chord in bar 4.
   - Example 1-63a draws its tripled tone in a middle bar, and 1-63b draws none.
 
@@ -84,13 +86,25 @@ The first probe ran on 2026-12-07 against `main` at `f84c3627`, using the ABC tr
 
 - **Who carries a chord's fault: the texture.** A chord rule is a `scope :flow` guideline whose mark covers every note of the chord. A per-voice view sees the marks that touch the voice. This replaces the earlier recommendation to mark both added voices.
 
-### Decisions to settle before planning
+### Decisions
 
-1. **Which pairs each two-part rule measures.** The book says "the rules of two-part counterpoint continue in force" (p. 32), but names exceptions: consonance is judged against the bass, the balance of perfect and imperfect consonances and similar motion into a perfect consonance are rules of the outer voices, and an inner voice may approach a perfect consonance in similar motion under two conditions. The texture scope now measures every pair alike. Each rule must say whether it measures every pair, the outer pair, or each voice against the bass, and the story must say what the outer voices are where voices cross: the highest and lowest sounding in each bar, or the top and bottom voices as written.
-2. **Name and registry.** The existing guide is called `SalzerSchachterCantusFirmus`. *Recommendation:* name these `SalzerSchachterThreePartFirstSpeciesMelody` and `…Harmony`, with a composite registered as `salzer_schachter_three_part_first_species`, because every new rule cites this book.
-3. **Fixing `Sonority`.** Rob prefers fixing in place, so repair `consonant?` in this story rather than working around it: no raise on incomplete or unidentified chords. The open question is whether it should answer the ⁶₃ as consonant. A `scope :flow` chord guideline can judge the chord by its intervals above the bass without `Sonority`, so the guide does not depend on the answer.
-4. **Which voice a per-voice melody item reads.** `StartOnPerfectConsonance`, `ConsonantClimax`, and `StepOutOfUnison` read the cantus or else the first other voice. In three voices that is the wrong measure for some voices and depends on the order of the voices.
-5. **Example 1-84d breaks the Motion criterion.** The fixture criterion says 1-84a–d draw no mark for a rule the text states, but the Mozart bass breaks the first condition on p. 32 (see above). The guide can mark it and the spec name it, or the fixture can use Fux's bass.
+Settled with Rob on 2026-12-08.
+
+1. **Each rule names the pairs it measures, as the book does.** The book says "the rules of two-part counterpoint continue in force" (p. 32), and names its exceptions.
+   - Parallel and antiparallel perfect consonances and unisons: every pair.
+   - Similar motion into a perfect consonance, and the balance of perfect and imperfect consonances: the outer pair. An inner voice against an outer one may approach a perfect consonance in similar motion under the two conditions on p. 32.
+   - Consonance: a chord rule judged against the bass, in place of `ConsonantDownbeats` in this guide.
+2. **The outer voices are the highest and lowest sounding in each bar.** Where voices cross, the voice sounding lowest is the bass for that bar, for consonance, spacing, balance, and motion alike.
+3. **Generic names.** `ThreePartFirstSpeciesMelody` and `ThreePartFirstSpeciesHarmony`, with a composite registered as `three_part_first_species`. Rules that depart from the two-part guides still cite Salzer and Schachter.
+4. **`Sonority#consonant?` judges the chord from its bass.** A fourth is a dissonance only above the bass (Rob). It no longer raises on an incomplete or unidentified chord. A sonority is consonant when every interval above the bass is consonant and every interval between the upper voices is consonant, counting a perfect fourth as consonant there. The book's own qualification (pp. 27–28) is what limits the second clause: a dissonance between the upper voices is allowed "only in a triad or ⁶₃ chord", so the seconds and sevenths of Example 1-59 stay dissonant over a supporting bass. That gives:
+   - consonant: the major and minor ⁵₃ and ⁶₃, and incomplete chords;
+   - dissonant: the ⁶₄, the root-position diminished and augmented triads, the augmented ⁶₃ (its upper voices form a diminished fourth), Example 1-59, and the diminished ⁶₃. The book calls the diminished ⁶₃ dissonant "strictly speaking", and uses it "as if it were a consonance", so `Sonority` answers the theory and the guide admits the chord.
+   - The fix changes `consonant?` for its existing callers, which the plan must check.
+5. **A melody item that reads another voice reads the one its rule is about.** Today `StartOnPerfectConsonance`, `ConsonantClimax`, and `StepOutOfUnison` read the cantus or else the first other voice, which in three voices depends on the order of the voices.
+   - `ConsonantClimax` reads the bass sounding in the bar of the climax.
+   - `StepOutOfUnison` reads the voice it shares the unison with.
+   - `StartOnPerfectConsonance` leaves this guide. The Beginning criterion covers the first chord as a chord rule.
+6. **Example 1-84d is in the fixture twice.** The Mozart bass, as the book prints it, draws the similar-motion mark of bars 9–10, named in the spec with the reason it stays. Fux's bass, from the small notes in bars 8 and 9, makes a second row that draws no such mark. The Motion rule stays as the text states it.
 
 ### Sources
 
