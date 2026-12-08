@@ -66,7 +66,8 @@ describe HeadMusic::Style::Guideline::Scope do
         guidelines::NoUnisonsInMiddle,
         guidelines::OneToOne,
         guidelines::PreferContraryMotion,
-        guidelines::PreferImperfect
+        guidelines::PreferImperfect,
+        guidelines::SequentialPassage
       ]
     end
 

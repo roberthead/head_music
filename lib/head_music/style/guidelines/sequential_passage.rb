@@ -7,6 +7,8 @@ module HeadMusic::Style::Guidelines; end
 class HeadMusic::Style::Guidelines::SequentialPassage < HeadMusic::Style::Guideline
   include HeadMusic::Style::Guideline::SettingsMatch
 
+  scope :texture
+
   SETTING_NAMES = %i[statements offset kind transposition direction].freeze
   VIOLATIONS = %w[default short missed_direction missed_offset missed_kind missed_transposition].freeze
 
@@ -50,17 +52,21 @@ class HeadMusic::Style::Guidelines::SequentialPassage < HeadMusic::Style::Guidel
     @sequence = sequences.max_by { |candidate| settings.fit(candidate) }
   end
 
-  # Read in the order of the flow's voices, so both voices grade the same one.
   def sequences
     finder = HeadMusic::Analysis::SequenceFinder.new(flow)
-    (flow.voices & [voice, companion]).flat_map { |part| finder.in(part) }
+    pair.flat_map { |part| finder.in(part) }
   end
 
-  # The sequence in its own voice, and in the other voice the notes under it.
+  # The notes of both voices from where the sequence begins to where it ends.
   def marked_notes
-    return notes unless sequence
+    sounding = pair.flat_map(&:notes)
+    return sounding unless sequence
 
-    under = notes.select { |note| note.position >= sequence.position && note.position < sequence.end_position }
-    under.empty? ? notes : under
+    sounding.select { |note| note.position >= sequence.position && note.position < sequence.end_position }
+  end
+
+  # Read in the order of the flow's voices, so both voices grade the same one.
+  def pair
+    @pair ||= flow.voices & [voice, companion]
   end
 end

@@ -65,8 +65,10 @@ describe HeadMusic::Style::Guidelines::SequentialPassage do
       expect(found.map(&:message)).to all start_with("Carry the sequence further")
     end
 
-    it "marks the sequence in its voice and the notes under it in the other" do
-      expect(found.map { |assessment| assessment.marks.first.to_s }).to eq ["1:1:000 to 3:1:000", "1:1:000 to 3:1:000"]
+    it "marks the sequence and the notes under it in the other voice, the same from either voice" do
+      marked = found.map { |assessment| assessment.marks.map { |mark| [mark.to_s, mark.voice_events.map { |event| event.position.to_s }.sort] } }
+
+      expect(marked).to eq [[["1:1:000 to 3:1:000", %w[1:1:000 1:1:000 1:2:000 1:3:000 1:3:000 1:4:000 2:1:000 2:1:000 2:2:000 2:3:000 2:3:000 2:4:000]]]] * 2
     end
 
     it "marks nothing when two are asked" do
@@ -190,16 +192,24 @@ describe HeadMusic::Style::Guidelines::SequentialPassage do
   context "with an empty voice" do
     let(:flow) { flow_for(upper: "e g f e|d f e d|c2 e2|B4|c4|]", lower: "z4|z4|z4|z4|z4|]") }
 
-    it "leaves it to the gates" do
-      expect(assessments(flow).map(&:adherent?)).to eq [false, true]
+    it "marks the sounding voice's sequence from either voice, leaving the silence to the gates" do
+      expect(assessments(flow).map { |assessment| assessment.marks.map(&:to_s) }).to eq [["1:1:000 to 3:1:000"]] * 2
     end
   end
 
   context "with a sequence the other voice plays through a rest" do
     let(:flow) { flow_for(upper: "z4|z4|z4|c4|c4|]", lower: "E G F E|D F E D|C2 E2|G,4|C4|]") }
 
-    it "marks the whole of the voice that has no notes under it" do
-      expect(assessments(flow).map { |assessment| assessment.marks.first.to_s }).to eq ["4:1:000 to 6:1:000", "1:1:000 to 3:1:000"]
+    it "marks the sequence alone, the same from either voice" do
+      expect(assessments(flow).map { |assessment| assessment.marks.map(&:to_s) }).to eq [["1:1:000 to 3:1:000"]] * 2
+    end
+  end
+
+  context "with voices of unequal length and no sequence" do
+    let(:flow) { flow_for(upper: "c4|d4|e4|c4|d4|c4|]", lower: "C4|B,4|G,4|C4|]") }
+
+    it "marks the whole of both voices, from either voice" do
+      expect(assessments(flow).map { |assessment| assessment.marks.map(&:to_s) }).to eq [["1:1:000 to 7:1:000"]] * 2
     end
   end
 
