@@ -6,7 +6,7 @@ class HeadMusic::Style::Guidelines::OneToOne < HeadMusic::Style::Guideline
   scope :texture
 
   def marks
-    return unless companion_sounds?
+    return unless pair_sounds?
 
     HeadMusic::Style::Mark.for_each(
       notes_without_match(voice, companion) + notes_without_match(companion, voice)

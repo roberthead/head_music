@@ -11,14 +11,17 @@ describe HeadMusic::Style::Guidelines::OneToOne do
   end
 
   context "with another voice that has no notes" do
+    let!(:silent) { flow.add_voice(role: "cantus firmus") }
+
     before do
-      flow.add_voice(role: "cantus firmus")
+      %w[D5 C5 B4].each.with_index(1) { |pitch, bar| counterpoint.place("#{bar}:1", :whole, pitch) }
     end
 
     it { is_expected.to be_adherent }
 
-    it "returns no marks" do
+    it "has nothing to compare, whichever voice asks" do
       expect(guideline.marks).to be_empty
+      expect(assess(described_class, silent).marks).to be_empty
     end
   end
 
@@ -32,7 +35,11 @@ describe HeadMusic::Style::Guidelines::OneToOne do
     end
 
     context "with no notes" do
-      its(:fitness) { is_expected.to be_within(0.01).of(HeadMusic::PENALTY_FACTOR**11) }
+      it "has nothing to compare, as the other voice has nothing when it asks" do
+        expect(guideline).to be_adherent
+        expect(guideline.marks).to be_empty
+        expect(assess(described_class, flow.voices.last).marks).to be_empty
+      end
     end
 
     context "with only one note" do
