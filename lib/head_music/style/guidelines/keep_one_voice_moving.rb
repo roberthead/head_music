@@ -22,12 +22,12 @@ module HeadMusic::Style::Guidelines; end
 # (p. 28, Example 16c).
 class HeadMusic::Style::Guidelines::KeepOneVoiceMoving < HeadMusic::Style::Guideline
   strength :weak, because: "an occasional brief slackening of the motion is quite acceptable; only a halt in both voices at once is worth a word"
-  scope :texture
+  scope :flow
 
   SLACKENING = 2
 
   def marks
-    return [] unless pair_sounds?
+    return [] unless voices.count { |part| part.notes.any? } > 1
 
     halts.map do |earlier, later|
       HeadMusic::Style::Mark.new(earlier, later, voice_events: notes_sounding_between(earlier, later))
@@ -91,6 +91,6 @@ class HeadMusic::Style::Guidelines::KeepOneVoiceMoving < HeadMusic::Style::Guide
   end
 
   def notes_sounding_between(earlier, later)
-    [voice, companion].flat_map(&:notes).select { |note| note.position < later && note.next_position > earlier }
+    voices.flat_map(&:notes).select { |note| note.position < later && note.next_position > earlier }
   end
 end

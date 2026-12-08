@@ -63,7 +63,6 @@ describe HeadMusic::Style::Guideline::Scope do
         guidelines::ConsonantDownbeats,
         guidelines::ImitativeOpening,
         guidelines::IndependentTextures,
-        guidelines::KeepOneVoiceMoving,
         guidelines::NoParallelPerfectAcrossBarline,
         guidelines::NoParallelPerfectOnDownbeats,
         guidelines::NoParallelPerfectWithSyncopation,
@@ -81,8 +80,9 @@ describe HeadMusic::Style::Guideline::Scope do
     end
   end
 
-  it "holds the length of a flow to the flow" do
-    expect(all_guidelines.select { |guideline| guideline.scope == :flow }).to eq [guidelines::BarCount]
+  it "holds the length of a flow and a halt of all its voices to the flow" do
+    expect(all_guidelines.select { |guideline| guideline.scope == :flow })
+      .to contain_exactly(guidelines::BarCount, guidelines::KeepOneVoiceMoving)
   end
 
   describe "a flow guideline" do

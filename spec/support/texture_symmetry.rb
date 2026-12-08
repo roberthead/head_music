@@ -1,11 +1,12 @@
-# A texture-level guideline is analysed once for each pair of voices, so it
-# must find the same faults whichever voice of the pair asks. The inventions
+# A texture-level guideline is analysed once for each pair of voices and a
+# flow-level one once for the flow, so each must find the same faults
+# whichever voice asks. The inventions
 # are spread over several spec files so the parallel runner can share them out.
 RSpec.shared_context "with texture symmetry" do
-  # Every texture item a registered guide declares, and each texture
+  # Every texture or flow item a registered guide declares, and each texture
   # guideline as it stands unconfigured.
   let(:texture_symmetry_items) do
-    declared = HeadMusic::Style::Guide::ALL.flat_map(&:guide_items).select { |item| item.guideline.texture? }
+    declared = HeadMusic::Style::Guide::ALL.flat_map(&:guide_items).reject { |item| item.guideline.scope == :voice }
     unconfigured = HeadMusic::Style::Guidelines.constants.map { |name| HeadMusic::Style::Guidelines.const_get(name) }
       .select { |constant| constant.is_a?(Class) && constant < HeadMusic::Style::Guideline && constant.texture? }
       .map { |guideline| HeadMusic::Style::GuideItem.new(guideline) }

@@ -39,8 +39,8 @@ describe HeadMusic::Style::Guidelines::KeepOneVoiceMoving do
     expect(described_class.strength).to eq :weak
   end
 
-  it "is judged for the pair of voices" do
-    expect(described_class.scope).to eq :texture
+  it "is judged for the flow" do
+    expect(described_class.scope).to eq :flow
   end
 
   context "with a voice alone" do
@@ -73,7 +73,6 @@ describe HeadMusic::Style::Guidelines::KeepOneVoiceMoving do
         C B, A, B,|C3 B,|A, G, A, B,|C4|]
       ABC
     end
-    let(:middle_voice) { flow.voices[1] }
 
     context "with a third voice moving while two halt" do
       let(:middle) { "G F E F|G F E F|E D E F|E4|]" }
@@ -86,8 +85,14 @@ describe HeadMusic::Style::Guidelines::KeepOneVoiceMoving do
     context "with all three halting" do
       let(:middle) { "G F E F|G3 F|E D E F|E4|]" }
 
-      it "marks the span against each other voice, on the notes of that pair" do
-        expect(pitches_marked_in(middle_voice)).to eq [%w[E5 G4], %w[C4 G4]]
+      it "marks the halt once, on the notes of all three, whichever voice asks" do
+        expect(flow.voices.map { |voice| pitches_marked_in(voice) }.uniq).to eq [[%w[C4 E5 G4]]]
+      end
+
+      it "marks it once for the flow" do
+        item = HeadMusic::Style::GuideItem.new(described_class)
+
+        expect(item.assess_flow(flow, :secondary, voices: flow.voices).marks.length).to eq 1
       end
     end
   end
