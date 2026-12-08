@@ -140,6 +140,22 @@ assessment.guide_item_assessments.first.strength  # => :strong
 assessment.guide_item_assessments.first.fitness   # => 0.0 to 1.0
 ```
 
+When the student wrote more than one voice, assess the flow. A fault between two voices is then
+reported once, where grading each voice would report it in both:
+
+```ruby
+guide = HeadMusic::Style::Guide.get('eighteenth_century_counterpoint')
+
+assessment = guide.assess_flow(flow)
+assessment.voices               # => the voices that are not a cantus firmus
+assessment.fitness              # => half melody, half harmony, however many voices
+assessment.fitness_by_category  # => {melody: 0.98, harmony: 0.91}
+
+guide.assess_flow(flow, voices: [alto])  # name the written voices yourself
+```
+
+The harmony guide is assessed once for the flow, and each written voice's melody on its own.
+
 Guides whose tiers vary by configuration are built with `.with`. The six contour melodies are
 registered under their own keys, and each key is exactly one such configuration:
 
