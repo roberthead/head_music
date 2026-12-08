@@ -1,10 +1,10 @@
 <!--
 metadata:
   created_at:   2026-12-08T09:39:19-08:00
-  activated_at:
+  activated_at: 2026-12-08T09:40:05-08:00
   planned_at:
   finished_at:
-  updated_at:   2026-12-08T09:39:19-08:00
+  updated_at:   2026-12-08T09:40:05-08:00
 -->
 
 # Story: Texture-Level Guidelines
