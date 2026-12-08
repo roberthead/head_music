@@ -4,7 +4,7 @@ metadata:
   activated_at: 2026-12-08T09:40:05-08:00
   planned_at:   2026-12-08T10:03:39-08:00
   finished_at:
-  updated_at:   2026-12-08T13:15:13-08:00
+  updated_at:   2026-12-08T13:44:17-08:00
 -->
 
 # Story: Texture-Level Guidelines
@@ -145,7 +145,7 @@ On 2026-12-08, at `a4831833`, each harmony guide was run over the fifteen Bach i
 
 ## Classification
 
-Every guideline that reads a companion voice, with the scope it has at the end of this story. 86 guidelines in all: 64 per-voice, 20 texture-level, 2 flow-level.
+Every guideline that reads a companion voice, with the scope it has at the end of this story. 86 guidelines in all: 64 per-voice, 20 texture-level, 2 flow-level. Of the 64, 17 read another voice; `scope_spec.rb` finds them from the source and holds them to the list below, so a new one must be classified.
 
 ### Texture-level
 
@@ -169,12 +169,14 @@ Each gives the same marks from either voice of a pair, held by `guide_texture_sy
 
 | Guideline | Reason |
 |---|---|
-| `EighteenthCenturyDissonanceTreatment`, `FreeDissonanceTreatment`, `FloridDissonanceTreatment`, `EmbellishedSuspensionTreatment`, `SuspensionTreatment`, `WeakBeatDissonanceTreatment`, `SecondSpeciesBreak`, `DissonanceFigureDetection` | The dissonant voice owns the fault: it must prepare, pass, or resolve, and only its own notes are marked. |
-| `AvoidOverlongSequences` | One voice restates its own pattern too often. It gave different fitness by voice in 7 of the 11 inventions it marks. |
+| `EighteenthCenturyDissonanceTreatment`, `FreeDissonanceTreatment`, `FloridDissonanceTreatment`, `EmbellishedSuspensionTreatment`, `SuspensionTreatment`, `WeakBeatDissonanceTreatment`, `ThirdSpeciesDissonanceTreatment`, `TripleMeterDissonanceTreatment`, `SecondSpeciesBreak` | The dissonant voice owns the fault: it must prepare, pass, or resolve, and only its own notes are marked. |
+| `BeginCambiataOnDownbeat`, `ContinueAfterDoubleNeighbor` | The figure is the asking voice's own; the companion only says which of its notes are dissonant. They read it through the `DissonanceFigureDetection` mixin. |
+| `StartOnPerfectConsonance` | A melody-guide item on the voice's first note; the other voices only say whether it is the bass. |
+| `AvoidOverlongSequences` | One voice restates its own pattern too often, and it reads no other voice. It gave different fitness by voice in 7 of the 11 inventions it marks. |
 | `AlwaysMove`, `StepOutOfUnison`, `ConsonantClimax` | Melody-guide items about the asking voice's own line; the companion only supplies context. |
 | `OneToOneWithTies` | A melody-guide item that asks the counterpoint to cover each note of the cantus firmus. It is one-directional by design. |
 | `SetAgainstAnotherVoice` | A gate on the asking voice: it has company or it does not. |
-| `NoParallelPerfect` | The abstract parent of the parallel guidelines; each subclass declares its own scope. |
+| `NoParallelPerfect` | The abstract parent of the parallel guidelines, which reads no voice itself; each subclass declares its own scope. |
 
 ## Implementation Notes
 
@@ -193,6 +195,8 @@ A texture guideline is analysed once for each pair. Where the fault is not reall
 
 - `AuthenticCadence` and `ClausulaVera` would judge a cadence for each pair, such as a voice against a drone.
 - `ImitativeOpening` and `SequentialPassage` ask whether something exists in the texture, so a pair without it is marked even when another pair has it.
+
+A per-voice harmony item reads one companion, the cantus firmus or else the first other voice, so in three voices without a cantus firmus a pooled item such as dissonance treatment never measures some pairs, and the grade depends on the order of the voices. The review graded the same three lines 0.617 and 0.490 in two orders under `FreeSpeciesHarmony`. The three-part guide must say which voices a dissonance is measured against, most likely the bass.
 
 The corpus has no three-voice flow, so nothing measured moves. `KeepOneVoiceMoving` had the same trouble and was moved to `scope :flow` in this story; that scope is the likely home for the imitation and sequence items too, once a three-voice guide asks for them.
 
@@ -234,3 +238,17 @@ Nothing blocks `finish` for two-voice flows. Findings 2 to 4 are small and belon
 7. **An empty or all-rest voice without a cantus role zeroes the flow** on `MinimumNotes`, unless the caller names `voices:`. Decision 5 implies it; it is worth a line in the README or a deliberate choice.
 8. **Two clauses are unpinned.** The reviewer's mutations survived the style suite for the `companion.lowest_pitch <=> lowest_pitch` fallback at `authentic_cadence.rb:56` and for `wrong_sides` in `avoid_overlapping_voices.rb:32`, where an always-both-sides version passes. (Not rerun here.)
 9. **Small.** Comments at `harmonic_context.rb:4,26,33,46` and `dissonance_figure_detection.rb:4` still say "cantus firmus" where the code reads the companion. `guide_texture_symmetry_spec.rb:9` asserts a bare `eq 21`. The three-voice specs use whole notes only, which is why finding 1 does not surface.
+
+### Resolved after the review
+
+Rob accepted the recommendations on 2026-12-08. Each new spec was checked by reverting its clause.
+
+- **Finding 1, fixed.** `harmonic_intervals` reads `pair_positions`, so a pair is measured where its own voices attack. Pinned in `guideline_spec.rb` with a third voice in quarters.
+- **Finding 2, fixed.** The CHANGELOG names the `BarCount.limits` change, says what changed in `BarCount`, limits its "no change" claims to the published examples and to two voices, and lists the additions.
+- **Finding 3, fixed.** `scope_spec.rb` finds from the source every per-voice guideline that calls a reader of another voice and holds them to a list of seventeen.
+- **Finding 4, fixed.** The table names the four guidelines, and `StartOnPerfectConsonance`, which the new spec found.
+- **Finding 5, deferred** to "Left for the three-part story": which voices a per-voice dissonance is measured against is that guide's decision.
+- **Finding 6, fixed.** `Guideline.assess_flow` raises `ArgumentError` for no written voices.
+- **Finding 7, documented** in the CHANGELOG entry for `assess_flow`.
+- **Finding 8.** The `AuthenticCadence` fallback was dead, since no cadence is possible where the voices never sound apart, and is removed. `AvoidOverlappingVoices#wrong_sides` is live and now pinned: two crossed sonorities draw no overlap.
+- **Finding 9, fixed.** The comments say "companion", and the symmetry spec names the guidelines it covers.
