@@ -4,7 +4,7 @@ metadata:
   activated_at: 2026-12-08T09:40:05-08:00
   planned_at:   2026-12-08T10:03:39-08:00
   finished_at:
-  updated_at:   2026-12-08T13:05:00-08:00
+  updated_at:   2026-12-08T13:15:13-08:00
 -->
 
 # Story: Texture-Level Guidelines
@@ -195,3 +195,42 @@ A texture guideline is analysed once for each pair. Where the fault is not reall
 - `ImitativeOpening` and `SequentialPassage` ask whether something exists in the texture, so a pair without it is marked even when another pair has it.
 
 The corpus has no three-voice flow, so nothing measured moves. `KeepOneVoiceMoving` had the same trouble and was moved to `scope :flow` in this story; that scope is the likely home for the imitation and sequence items too, once a three-voice guide asks for them.
+
+## Review
+
+2026-12-08, at `238703f3`. An independent reader reviewed the diff against `main`; each finding below was then checked in the source, and those marked *reproduced* were run again. `bundle exec rspec spec/head_music/style` passes (3,809 examples), and RuboCop is clean on the changed files. `rake validate` was not run for this review.
+
+### Acceptance criteria
+
+| # | Criterion | Verdict | Evidence |
+|---|---|---|---|
+| 1 | A texture guideline assesses a flow and reports each fault once | ✅ | `Guideline.assess_flow` (`lib/head_music/style/guideline.rb:59`), `Scope#analysis_pairs` (`guideline/scope.rb:38`); `flow_assessment_spec.rb:126,143` |
+| 2 | The same marks from either voice, held by a spec | ✅ | `spec/support/texture_symmetry.rb` covers the 20 texture guidelines and `KeepOneVoiceMoving` over the fifteen inventions and eleven two-voice sources. It compares marks, not fitness, and does not reach `BarCount`. |
+| 3 | The two cantus-less guides assess a flow; the probe draws each fault once | ✅ | The probe flow grades 0.915 and 0.642 with 3 and 7 faulted items, none repeated. |
+| 4 | Still serves a per-voice guide; movement named and defended | ✅ | 77 snapshot rows moved, as the notes say: 61 for the rewritten triple-meter example and 16 for `schenker_fifth_species_examples-0-v0`. |
+| 5 | An owned fault stays per voice | ✅ | The dissonance-treatment guidelines keep the default scope. |
+| 6 | Every companion-reading guideline classified, reasons recorded | ⚠️ | The counts match the code (86: 64, 20, 2). See findings 3 and 4. |
+| 7 | Half melody, half harmony; a cantus firmus is not graded | ✅ | `flow_assessment.rb:53`; `flow_assessment_spec.rb:180,197,240` |
+| 8 | Per-voice items pool into the one harmony grade | ✅ | `flow_assessment_spec.rb:160,214` |
+| 9 | One `BarCount` mark for a flow | ✅ | `bar_count_spec.rb:142`, pinned for the item and not through a harmony guide. |
+| 10 | Three voices measure every pair | ✅ | `guideline_spec.rb:55`. Finding 1 is a defect in what each pair then counts. |
+| 11 | CHANGELOG marks each public change **Breaking.** | ⚠️ | The tags present are right. See finding 2. |
+
+### Findings
+
+Nothing blocks `finish` for two-voice flows. Findings 2 to 4 are small and belong to this story's own criteria.
+
+1. **A faster third voice multiplies a pair's marks.** *Reproduced.* `HarmonicContext#positions` (`guideline/harmonic_context.rb:54`) reads the attacks of every voice, so `harmonic_intervals` measures the pair once for each attack of a third voice. Two whole-note voices with one crossing and one unison draw 1 mark each at 0.618 from `AvoidCrossingVoices` and `NoUnisonsInMiddle`, alone or over a whole-note third voice, and 4 marks each at 0.146 over a third voice in quarters. `pair_positions`, beside it, is the reader a pairwise guideline wants. The behavior predates the branch, but the story makes three-voice pairs a criterion and does not list this under "Left for the three-part story".
+2. **CHANGELOG.**
+   - *Reproduced.* `BarCount.limits` took a Range in v24.0.0 and now takes the config hash; `BarCount.limits(8..12)` raises `NoMethodError`. No entry.
+   - The `BarCount` entry says it now "measures the flow and not the asking voice". v24.0.0 already counted bars across the voices; what changed is the marks, the over-length score, and the tied final note.
+   - The `NoParallelPerfectAcrossBarline` entry says no counterpoint voice's grade or marks change. That holds for the corpus. The reviewer's fuzz against a whole-note cantus that repeats a pitch lost a counterpoint mark in 16 of 300 flows, through the restruck-pitch clause the same entry describes. (Not rerun here.)
+   - "Grades do not change" in the `AvoidOverlappingVoices` entry holds for two voices only.
+   - Unlisted additions: `CompositeAssessment#voices`, `assess_flow_items`, and `Guideline.companions_of` and `.analysis_pairs`, which are public through `extend Scope`.
+3. **The scope spec does not catch an unclassified guideline.** `scope_spec.rb:78,83` pins the texture and flow lists exactly, but a new guideline that reads the companion and keeps the default `:voice` passes. The plan's Tests section promised a list "so a new one cannot go unclassified".
+4. **The classification table names a module, not its guidelines.** `DissonanceFigureDetection` is a mixin. `BeginCambiataOnDownbeat` and `ContinueAfterDoubleNeighbor` include it, and `ThirdSpeciesDissonanceTreatment` and `TripleMeterDissonanceTreatment` inherit from `WeakBeatDissonanceTreatment`; none of the four is named.
+5. **Pooled per-voice items depend on voice order in three voices.** A per-voice item's companion is the cantus firmus or else the first other voice (`guideline/voice_context.rb:17`). The reviewer graded the same three lines 0.617 in one order and 0.490 in another under `FreeSpeciesHarmony.assess_flow`. The mechanism is confirmed in the source; the figures were not rerun. It predates the branch and is likewise missing from "Left for the three-part story".
+6. **`voices: []` below `FlowAssessment` raises `NoMethodError`.** *Reproduced* for `Guideline.assess_flow`; `GuideItem#assess_flow` and `GuideAssessment.for_flow` share the path. Only `FlowAssessment` raises the `ArgumentError`.
+7. **An empty or all-rest voice without a cantus role zeroes the flow** on `MinimumNotes`, unless the caller names `voices:`. Decision 5 implies it; it is worth a line in the README or a deliberate choice.
+8. **Two clauses are unpinned.** The reviewer's mutations survived the style suite for the `companion.lowest_pitch <=> lowest_pitch` fallback at `authentic_cadence.rb:56` and for `wrong_sides` in `avoid_overlapping_voices.rb:32`, where an always-both-sides version passes. (Not rerun here.)
+9. **Small.** Comments at `harmonic_context.rb:4,26,33,46` and `dissonance_figure_detection.rb:4` still say "cantus firmus" where the code reads the companion. `guide_texture_symmetry_spec.rb:9` asserts a bare `eq 21`. The three-voice specs use whole notes only, which is why finding 1 does not surface.
