@@ -17,6 +17,8 @@ class HeadMusic::Style::Guidelines::ClausulaVera < HeadMusic::Style::Guideline
   FORMS = %i[clausula_vera].freeze
   UNRAISED_VIOLATION_KEY = "guidelines.clausula_vera.violations.unraised"
 
+  scope :texture
+
   def self.with(forms: FORMS, **options)
     unsupported = Array(forms) - FORMS
     if unsupported.any?
@@ -52,7 +54,7 @@ class HeadMusic::Style::Guidelines::ClausulaVera < HeadMusic::Style::Guideline
   private
 
   def cadence_notes
-    [penultimate, last_note].compact
+    [penultimate, last_note, companion_penultimate, companion_final].compact
   end
 
   def clausula_vera?

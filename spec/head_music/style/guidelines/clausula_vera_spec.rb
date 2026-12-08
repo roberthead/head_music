@@ -122,6 +122,84 @@ describe HeadMusic::Style::Guidelines::ClausulaVera do
     end
   end
 
+  it "is judged for the pair of voices" do
+    expect(described_class.scope).to eq :texture
+  end
+
+  describe "the mark" do
+    def marked(voice)
+      assess(described_class, voice).marks.map { |mark| [mark.code, mark.voice_events.to_set] }
+    end
+
+    def closing_notes(flow)
+      flow.voices.flat_map { |voice| voice.notes.last(2) }.to_set
+    end
+
+    context "with both voices stepping the same way into the final" do
+      let(:flow) { flow_for(upper: "f4|e4|d4|]", lower: "D4|E4|D4|]") }
+
+      it "covers the last two notes of both voices" do
+        expect(marked(flow.voices.first)).to eq [["2:1:000 to 4:1:000", closing_notes(flow)]]
+      end
+
+      it "is the same from the lower voice" do
+        expect(marked(flow.voices.last)).to eq marked(flow.voices.first)
+      end
+
+      it "names the same fault from either voice" do
+        expect(assessments(flow).map(&:message).uniq.length).to eq 1
+      end
+    end
+
+    context "with an unraised seventh" do
+      let(:flow) { flow_for(upper: "a4|c4|d4|]", lower: "F4|E4|D4|]") }
+
+      it "asks for the raise from either voice" do
+        expect(assessments(flow).map(&:violation_key)).to eq [described_class::UNRAISED_VIOLATION_KEY] * 2
+      end
+    end
+
+    context "with a rest after the lower voice's final" do
+      let(:flow) { flow_for(upper: "a4|^c4|d4|]", lower: "F4|E4|D4|z4|]") }
+
+      it "keeps the cadence" do
+        expect(assessments(flow)).to all(be_adherent)
+      end
+    end
+
+    context "with the upper voice ending after the lower" do
+      let(:flow) { flow_for(upper: "a4|^c4|d4|d4|]", lower: "F4|E4|D4|]") }
+
+      it "spans from the earlier voice's approach to the later voice's end" do
+        expect(marked(flow.voices.last)).to eq [["2:1:000 to 5:1:000", closing_notes(flow)]]
+      end
+    end
+
+    context "with a rest before the final" do
+      let(:flow) { flow_for(upper: "a4|^c2 z2|d4|]", lower: "F4|E4|D4|]") }
+
+      it "keeps the cadence, the approaches still sounding together" do
+        expect(assessments(flow)).to all(be_adherent)
+      end
+    end
+
+    context "with the final tied over" do
+      let(:flow) { flow_for(upper: "a4|^c4|d4-|d4|]", lower: "F4|E4|D4-|D4|]") }
+
+      it "reads the tied final as one note" do
+        expect(assessments(flow)).to all(be_adherent)
+      end
+    end
+  end
+
+  context "with a silent companion" do
+    let(:flow) { flow_for(upper: "f4|e4|d4|]", lower: "z4|z4|z4|]") }
+
+    it "marks neither voice" do
+      expect(assessments(flow).map(&:marks)).to eq [[], []]
+    end
+  end
+
   context "with no other voice" do
     let(:flow) { HeadMusic::Notation::ABC.parse("X:1\nM:4/4\nL:1/4\nK:Ddor\nf4|e4|d4|]\n") }
 
