@@ -36,6 +36,86 @@ describe HeadMusic::Style::Guidelines::AuthenticCadence do
     it "asks for the cadence" do
       expect(assess(described_class, upper_voice).violation_key).to eq "guidelines.authentic_cadence.violations.default"
     end
+
+    it "asks for it from the lower voice too" do
+      expect(assess(described_class, lower_voice).violation_key).to eq "guidelines.authentic_cadence.violations.default"
+    end
+  end
+
+  it "is judged for the pair of voices" do
+    expect(described_class.scope).to eq :texture
+  end
+
+  describe "the mark" do
+    let(:upper) { "e d c B|c4|]" }
+    let(:lower) { "C F E D|C4|]" }
+    let(:closing_notes) { (upper_voice.notes.last(2) + lower_voice.notes.last(2)).to_set }
+
+    def marked(voice)
+      assess(described_class, voice).marks.map { |mark| [mark.code, mark.voice_events.to_set] }
+    end
+
+    it "covers the last two notes of both voices" do
+      expect(marked(upper_voice)).to eq [["1:4:000 to 3:1:000", closing_notes]]
+    end
+
+    it "is the same from the lower voice" do
+      expect(marked(lower_voice)).to eq marked(upper_voice)
+    end
+
+    context "with a rest closing the lower voice" do
+      let(:lower) { "C F E D|C2 z2|]" }
+
+      it "marks the notes, not the rest" do
+        expect(marked(lower_voice).first.last).to eq closing_notes
+      end
+    end
+
+    context "with voices of unequal length" do
+      let(:upper) { "e d c B|c4|c4|]" }
+
+      it "spans from the earliest of the four notes to the latest end" do
+        expect(marked(lower_voice)).to eq [["1:4:000 to 4:1:000", closing_notes]]
+      end
+
+      it "is the same from the longer voice" do
+        expect(marked(upper_voice)).to eq marked(lower_voice)
+      end
+    end
+  end
+
+  context "with a silent companion" do
+    let(:upper) { "e d c B|c4|]" }
+    let(:lower) { "z4|z4|]" }
+
+    it "marks neither voice" do
+      expect(marks).to eq [[], []]
+    end
+  end
+
+  # Only the pair decides which voice is the bass: the middle voice is the
+  # bass under the upper voice, though a third voice lies below it.
+  context "with a third voice below the cadencing pair" do
+    let(:flow) do
+      HeadMusic::Notation::ABC.parse(<<~ABC)
+        X:1
+        M:4/4
+        L:1/4
+        K:C
+        V:upper
+        e d c B|c4|]
+        V:middle
+        C F G G,|C4|]
+        V:drone
+        C,4|C,4|]
+      ABC
+    end
+    let(:middle_voice) { flow.voices[1] }
+
+    it "marks only the pair with the drone, which has no fifth degree" do
+      marked = assess(described_class, middle_voice).marks.map { |mark| mark.voice_events.map(&:voice).uniq }
+      expect(marked).to eq [[middle_voice, flow.voices.last]]
+    end
   end
 
   context "with the leading tone rising to the tonic over a bass moving from the fifth degree" do

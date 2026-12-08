@@ -53,6 +53,7 @@ describe HeadMusic::Style::Guideline::Scope do
     let(:measured) do
       [
         guidelines::ApproachPerfectionContrarily,
+        guidelines::AuthenticCadence,
         guidelines::AvoidCrossingVoices,
         guidelines::AvoidDirectPerfectConsonances,
         guidelines::AvoidDoubledLeadingTone,

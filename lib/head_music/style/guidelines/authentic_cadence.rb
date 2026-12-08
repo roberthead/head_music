@@ -16,6 +16,8 @@ class HeadMusic::Style::Guidelines::AuthenticCadence < HeadMusic::Style::Guideli
   DOMINANT_DEGREE = 5
   TONIC_TRIAD_DEGREES = [1, 3, 5].freeze
 
+  scope :texture
+
   def self.violation_keys(config = {})
     super + [UNRAISED_VIOLATION_KEY]
   end
@@ -23,7 +25,7 @@ class HeadMusic::Style::Guidelines::AuthenticCadence < HeadMusic::Style::Guideli
   def marks
     return [] if !pair_sounds? || cadence?
 
-    HeadMusic::Style::Mark.for_all(notes.last(2))
+    HeadMusic::Style::Mark.for_all(notes.last(2) + companion.notes.last(2))
   end
 
   # Two ways to fail: no authentic cadence at all, or one whose leading tone
@@ -37,11 +39,21 @@ class HeadMusic::Style::Guidelines::AuthenticCadence < HeadMusic::Style::Guideli
   private
 
   def bass
-    bass_voice? ? voice : companion
+    companion_below? ? companion : voice
   end
 
   def treble
-    bass_voice? ? companion : voice
+    companion_below? ? voice : companion
+  end
+
+  # By the pair alone, so a third voice cannot decide it. Where the two never
+  # sound apart and share a lowest pitch, each asker takes itself for the
+  # bass; no cadence is possible there, since the approach must sound against
+  # the fifth degree.
+  def companion_below?
+    return @companion_below if defined?(@companion_below)
+
+    @companion_below = (placement_of(companion) || (companion.lowest_pitch <=> lowest_pitch)) == -1
   end
 
   def cadence?(unraised: false)
