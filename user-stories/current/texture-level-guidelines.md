@@ -4,7 +4,7 @@ metadata:
   activated_at: 2026-12-08T09:40:05-08:00
   planned_at:   2026-12-08T10:03:39-08:00
   finished_at:
-  updated_at:   2026-12-08T12:18:12-08:00
+  updated_at:   2026-12-08T12:35:00-08:00
 -->
 
 # Story: Texture-Level Guidelines
@@ -20,7 +20,7 @@ SO THAT a fault between two voices is reported once, not once in each voice's as
 - A texture-level guideline assesses a flow, not a voice. It reports each fault once, in a mark that covers the notes of every voice involved.
 - A texture-level guideline gives the same marks whichever voice of a pair it is asked about. A spec holds every texture-level guideline to this over the fifteen Bach inventions and the published two-voice examples.
 - `EighteenthCenturyHarmony` and `FreeSpeciesHarmony` can be assessed for a flow. The flow in the Notes probe draws each of its faults once.
-- A texture-level guideline still serves a guide that grades one voice against a cantus firmus: the voice sees the marks that touch its own notes. The seven species harmony guides give the same grade and the same marks as before, and the corpus snapshot does not move. The one exception that may be named is `NoParallelPerfectAcrossBarline`: if it cannot be made to answer the same from either voice without moving a species grade, Rob decides between leaving it per-voice and accepting the named movement, once the plan's first step has measured it on the species examples.
+- A texture-level guideline still serves a guide that grades one voice against a cantus firmus: the voice sees the marks that touch its own notes. Where a grade or a mark of an existing guide moves, the movement is named in the story and defended as music; sameness is not required (Rob, 2026-12-08). The corpus snapshot is regenerated only for rows whose movement is so defended.
 - A guideline whose fault has an owner stays per voice. The dissonance-treatment guidelines, which mark only the graded voice's own notes, are the model.
 - Every guideline that reads a companion voice is classified as texture-level or per-voice, and the story records the reason for each one left per voice.
 - One assessment answers for a whole exercise. Its grade is half melody and half harmony, however many voices the student wrote: the geometric mean of the texture's harmony grade and the combined melody grade of the written voices. A cantus firmus voice is not graded.
@@ -145,7 +145,7 @@ On 2026-12-08, at `a4831833`, each harmony guide was run over the fifteen Bach i
 
 ## Classification
 
-Every guideline that reads a companion voice, with the scope it has at the end of this story. 86 guidelines in all: 64 per-voice, 21 texture-level, 1 flow-level.
+Every guideline that reads a companion voice, with the scope it has at the end of this story. 86 guidelines in all: 64 per-voice, 20 texture-level, 2 flow-level.
 
 ### Texture-level
 
@@ -155,7 +155,7 @@ Each gives the same marks from either voice of a pair, held by `guide_texture_sy
 |---|---|
 | `ApproachPerfectionContrarily`, `AvoidCrossingVoices`, `AvoidDirectPerfectConsonances`, `AvoidParallelPerfectWithinBar`, `ConsonantDownbeats`, `NoParallelPerfectOnDownbeats`, `NoParallelPerfectWithSyncopation`, `NoStrongBeatUnisons`, `NoUnisonsInMiddle`, `PreferContraryMotion`, `PreferImperfect` | Measured symmetric as it stood; declared only. |
 | `OneToOne` | Symmetric except when one voice is silent; now marks nothing then. |
-| `AuthenticCadence`, `ClausulaVera`, `IndependentTextures`, `AvoidOverlappingVoices`, `AvoidDoubledLeadingTone`, `ImitativeOpening`, `SequentialPassage`, `KeepOneVoiceMoving` | A fault of the pair that was marked on the asking voice's notes; the mark now covers both voices. |
+| `AuthenticCadence`, `ClausulaVera`, `IndependentTextures`, `AvoidOverlappingVoices`, `AvoidDoubledLeadingTone`, `ImitativeOpening`, `SequentialPassage` | A fault of the pair that was marked on the asking voice's notes; the mark now covers both voices. |
 | `NoParallelPerfectAcrossBarline` | Answered differently by voice; the analysis now reads the pair. Rob chose this over leaving it per-voice. |
 
 ### Flow-level
@@ -163,6 +163,7 @@ Each gives the same marks from either voice of a pair, held by `guide_texture_sy
 | Guideline | Reason |
 |---|---|
 | `BarCount` | The length belongs to the whole flow, so it is analysed once however many voices or pairs there are. |
+| `KeepOneVoiceMoving` | A halt is found from the attacks of every voice. It marked only the asking voice's notes; the mark now covers every voice sounding in the span. |
 
 ### Left per-voice
 
@@ -189,8 +190,7 @@ Each gives the same marks from either voice of a pair, held by `guide_texture_sy
 
 A texture guideline is analysed once for each pair. Where the fault is not really pairwise, three voices count it more than once:
 
-- `KeepOneVoiceMoving` finds halts from the attacks of every voice, so a halt of all three voices is marked once for each pair.
 - `AuthenticCadence` and `ClausulaVera` would judge a cadence for each pair, such as a voice against a drone.
 - `ImitativeOpening` and `SequentialPassage` ask whether something exists in the texture, so a pair without it is marked even when another pair has it.
 
-The corpus has no three-voice flow, so nothing measured moves. `scope :flow`, added here for `BarCount`, is the likely home for the first and third.
+The corpus has no three-voice flow, so nothing measured moves. `KeepOneVoiceMoving` had the same trouble and was moved to `scope :flow` in this story; that scope is the likely home for the imitation and sequence items too, once a three-voice guide asks for them.
