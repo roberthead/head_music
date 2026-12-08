@@ -4,7 +4,7 @@ metadata:
   activated_at: 2026-12-08T09:40:05-08:00
   planned_at:   2026-12-08T10:03:39-08:00
   finished_at:
-  updated_at:   2026-12-08T10:07:44-08:00
+  updated_at:   2026-12-08T12:18:12-08:00
 -->
 
 # Story: Texture-Level Guidelines
@@ -142,3 +142,55 @@ On 2026-12-08, at `a4831833`, each harmony guide was run over the fifteen Bach i
 - **Marks widen.** The guidelines moved in step 6 keep their fitness, but a mark that gains the companion's notes can start earlier, and the invention spec pins start positions.
 - **Per-voice assessment of a three-voice flow changes** for texture items, which measure every other voice where they measured one. The corpus has no three-voice flow, so only the new specs cover this.
 - **RubyCritic sits on its floor.** `guideline.rb` and `voice_context.rb` each gain a concern.
+
+## Classification
+
+Every guideline that reads a companion voice, with the scope it has at the end of this story. 86 guidelines in all: 64 per-voice, 21 texture-level, 1 flow-level.
+
+### Texture-level
+
+Each gives the same marks from either voice of a pair, held by `guide_texture_symmetry_spec.rb` and the three invention files beside it.
+
+| Guideline | How it got there |
+|---|---|
+| `ApproachPerfectionContrarily`, `AvoidCrossingVoices`, `AvoidDirectPerfectConsonances`, `AvoidParallelPerfectWithinBar`, `ConsonantDownbeats`, `NoParallelPerfectOnDownbeats`, `NoParallelPerfectWithSyncopation`, `NoStrongBeatUnisons`, `NoUnisonsInMiddle`, `PreferContraryMotion`, `PreferImperfect` | Measured symmetric as it stood; declared only. |
+| `OneToOne` | Symmetric except when one voice is silent; now marks nothing then. |
+| `AuthenticCadence`, `ClausulaVera`, `IndependentTextures`, `AvoidOverlappingVoices`, `AvoidDoubledLeadingTone`, `ImitativeOpening`, `SequentialPassage`, `KeepOneVoiceMoving` | A fault of the pair that was marked on the asking voice's notes; the mark now covers both voices. |
+| `NoParallelPerfectAcrossBarline` | Answered differently by voice; the analysis now reads the pair. Rob chose this over leaving it per-voice. |
+
+### Flow-level
+
+| Guideline | Reason |
+|---|---|
+| `BarCount` | The length belongs to the whole flow, so it is analysed once however many voices or pairs there are. |
+
+### Left per-voice
+
+| Guideline | Reason |
+|---|---|
+| `EighteenthCenturyDissonanceTreatment`, `FreeDissonanceTreatment`, `FloridDissonanceTreatment`, `EmbellishedSuspensionTreatment`, `SuspensionTreatment`, `WeakBeatDissonanceTreatment`, `SecondSpeciesBreak`, `DissonanceFigureDetection` | The dissonant voice owns the fault: it must prepare, pass, or resolve, and only its own notes are marked. |
+| `AvoidOverlongSequences` | One voice restates its own pattern too often. It gave different fitness by voice in 7 of the 11 inventions it marks. |
+| `AlwaysMove`, `StepOutOfUnison`, `ConsonantClimax` | Melody-guide items about the asking voice's own line; the companion only supplies context. |
+| `OneToOneWithTies` | A melody-guide item that asks the counterpoint to cover each note of the cantus firmus. It is one-directional by design. |
+| `SetAgainstAnotherVoice` | A gate on the asking voice: it has company or it does not. |
+| `NoParallelPerfect` | The abstract parent of the parallel guidelines; each subclass declares its own scope. |
+
+## Implementation Notes
+
+- **Movement against the baseline.** The capture taken before the first edit was byte-identical after the companion refactor and the flow-level core (8,720 rows). After the guideline changes:
+  - No counterpoint voice of a cantus firmus flow moved, in grade or in mark count.
+  - Two cantus firmus voices moved in the corpus snapshot, in each of the sixteen guides that declare `NoParallelPerfectAcrossBarline`: `third_species_triple_meter_examples-0-v0` (five new marks) and `schenker_fifth_species_examples-0-v0` (one). Those 32 rows were regenerated and nothing else in the snapshot changed.
+  - In the inventions, No. 10 rose from 0.236 to 0.382 for that guideline, and No. 6 kept its grade with the same two marks from both voices.
+  - The mark on Salzer and Schachter's Example 5-21b widened from `4:1` to `3:1`, to take in the unison the voices leave.
+- **The probe flow.** Flow-level, `EighteenthCenturyHarmony` grades it 0.915 and `FreeSpeciesHarmony` 0.642, each the grade either voice had alone, with each fault once.
+- **A hang during the work.** A rewrite of `AvoidOverlappingVoices` called `placement_of` inside its walk and became roughly cubic. Because the guideline is in the species core, every agent's spec run stalled behind it for half an hour. The walk is now pinned by a call count.
+
+### Left for the three-part story
+
+A texture guideline is analysed once for each pair. Where the fault is not really pairwise, three voices count it more than once:
+
+- `KeepOneVoiceMoving` finds halts from the attacks of every voice, so a halt of all three voices is marked once for each pair.
+- `AuthenticCadence` and `ClausulaVera` would judge a cadence for each pair, such as a voice against a drone.
+- `ImitativeOpening` and `SequentialPassage` ask whether something exists in the texture, so a pair without it is marked even when another pair has it.
+
+The corpus has no three-voice flow, so nothing measured moves. `scope :flow`, added here for `BarCount`, is the likely home for the first and third.
