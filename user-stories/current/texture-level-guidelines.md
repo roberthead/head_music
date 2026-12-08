@@ -2,9 +2,9 @@
 metadata:
   created_at:   2026-12-08T09:39:19-08:00
   activated_at: 2026-12-08T09:40:05-08:00
-  planned_at:
+  planned_at:   2026-12-08T10:03:39-08:00
   finished_at:
-  updated_at:   2026-12-08T09:57:35-08:00
+  updated_at:   2026-12-08T10:03:39-08:00
 -->
 
 # Story: Texture-Level Guidelines
@@ -62,4 +62,81 @@ Settled with Rob on 2026-12-08.
 
 ## Implementation Plan
 
-[to be filled in by /stories plan]
+### Approach
+
+A guideline declares whether it judges a voice or the texture. A texture-level guideline analyses one pair of voices and must give the same marks whichever of the two it is asked about, so a flow-level assessment runs it once for each pair, and a per-voice assessment runs it as it does today. A flow-level assessment of a harmony guide pools the per-voice items of every written voice with the texture items into one rubric, and a flow-level assessment of a composite takes the geometric mean of the melody grade and the harmony grade.
+
+The closest existing feature is the composite: `CompositeGuide` and `CompositeAssessment` stand beside the leaf classes and answer the same protocol, held together by the shared examples in `spec/support/shared_examples_for_assessments.rb`. The flow-level assessment follows that pattern.
+
+### What the measurement found
+
+On 2026-12-08, at `a4831833`, each harmony guide was run over the fifteen Bach inventions in `spec/fixtures/notation/kern/`, once for each voice, and the marks of the two runs were compared.
+
+- **The same marks from either voice:** `ApproachPerfectionContrarily`, `AvoidCrossingVoices`, `AvoidDirectPerfectConsonances`, `AvoidParallelPerfectWithinBar`, `ConsonantDownbeats`, `NoParallelPerfectOnDownbeats`, `NoParallelPerfectWithSyncopation`, `NoStrongBeatUnisons`, `NoUnisonsInMiddle`, `OneToOne`, `PreferContraryMotion`. `PreferImperfect` drew no mark there and gave the same mark from either voice in the Notes probe.
+- **Different marks on notes of both voices:** `KeepOneVoiceMoving` (1 flow) and `NoParallelPerfectAcrossBarline` (3 flows of 9 with marks). These depend on which voice asks.
+- **Marks on the asking voice's own notes only:**
+  - A fault of the pair: `AuthenticCadence`, `ClausulaVera`, `IndependentTextures`, `AvoidOverlappingVoices`.
+  - A fault of the voice: `EighteenthCenturyDissonanceTreatment`, `FreeDissonanceTreatment`, `FloridDissonanceTreatment`, `EmbellishedSuspensionTreatment`, `SuspensionTreatment`, `WeakBeatDissonanceTreatment`, `SecondSpeciesBreak`.
+- **No marks in the inventions:** `AvoidDoubledLeadingTone`, `BeginCambiataOnDownbeat`, `ContinueAfterDoubleNeighbor`, and the gates. `ImitativeOpening`, `SequentialPassage`, and the overlong-sequence item were not run, since they need configuration.
+
+### Steps
+
+1. **Capture the grades before the first edit.** Save, outside the repository, the marks and fitness of every registered guide for every voice of the corpus (`GuideGrading.rows`), the seven invention passages, and the fifteen whole inventions. Every later step diffs against this capture. Extend the measurement above to the published two-voice species examples, grading the cantus firmus voice as well, since `NoParallelPerfectAcrossBarline` is in four species guides.
+2. **Let a guideline be given its companion.**
+   - `lib/head_music/style/guideline.rb`: `initialize(voice, companion: nil, **options)`.
+   - `lib/head_music/style/guideline/voice_context.rb`: `companion` answers the given voice, or else what `cantus_firmus` answers today.
+   - Rename the readers that name the cantus firmus but mean the companion, across `harmonic_context.rb`, `voice_pair_dissonance.rb`, and the guidelines: `interval_with_cantus` to `interval_with_companion`, and the `*_with_cantus_at?` pair likewise. This is one commit with no behavior change.
+3. **Declare the scope.** New `lib/head_music/style/guideline/scope.rb`, extended into `Guideline` the way `Strength` is: `scope :texture`, with `:voice` the default, and `texture?`. Declare `scope :texture` on the twelve guidelines the measurement found symmetric.
+4. **Assess an item for a flow.**
+   - `Guideline.assess_flow(flow, guide_item, tier, voices:)` in `lib/head_music/style/guideline.rb`.
+     - A texture item is analysed once for each pair of voices that includes a written voice, with the written voice asking.
+     - A voice item is analysed once for each written voice, with the companion it has today.
+     - The marks are joined, and the fitness is the product of the analyses' fitnesses.
+   - `Guideline.assess(voice, guide_item, tier)` analyses a texture item against every other voice, not only the first. In a flow of two voices this is today's analysis.
+   - `GuideItem#assess_flow` in `lib/head_music/style/guide_item.rb`.
+   - `GuideItemAssessment` gains `voices`. `voice` stays, and is nil for a flow-level assessment.
+5. **Assess a guide for a flow.**
+   - `HeadMusic::Style::Guides::Assessment.assess_flow_items` in `lib/head_music/style/guides/assessment.rb`: the gates for every written voice, then the rubric.
+   - `GuideAssessment.for_flow(guide, flow, voices:)` in `lib/head_music/style/guide_assessment.rb`, reusing the rubric arithmetic unchanged.
+   - New `lib/head_music/style/flow_assessment.rb`, answering the protocol `CompositeAssessment` answers.
+     - A harmony guide contributes its one flow-level assessment.
+     - A melody guide contributes one `GuideAssessment` for each written voice.
+     - The fitness is the geometric mean, over the categories, of the geometric mean within each category. When any member is unassessable it is computed from the gate factors, as `CompositeAssessment` does.
+   - `assess_flow(flow, voices: nil)` on `Guides::Base`, `Guides::Configured`, and `Guides::CompositeGuide`. The written voices default to those whose role is not cantus firmus. A voice named in `voices:` that is not in the flow raises `ArgumentError`.
+   - Add `flow_assessment.rb` and `scope.rb` to the load order in `lib/head_music.rb`.
+6. **Move the pair faults that mark one voice's notes.** One commit for each guideline, each with its spec and its named movement in the capture: `AuthenticCadence`, `ClausulaVera`, `IndependentTextures`, and `AvoidOverlappingVoices` mark the notes of both voices and take `scope :texture`. Decide `AvoidDoubledLeadingTone`, `ImitativeOpening`, `SequentialPassage`, and the overlong-sequence item the same way, after measuring them on a fixture that draws their marks.
+7. **Settle the two that depend on which voice asks.** For `KeepOneVoiceMoving` and `NoParallelPerfectAcrossBarline`, read the differing flows in the score and make the analysis give the same answer from either voice. If that would move a species guide's grade for a counterpoint voice, stop and bring the rows to Rob (see Risks).
+8. **Record the classification.** A table in this story of every guideline that reads a companion voice, with its scope and the reason for each one left per voice.
+9. **Document.** README: a section on assessing a flow, beside the existing `guide.assess(voice)` example. CHANGELOG: an Unreleased entry for each change, written from the captured diff, with **Breaking.** only where a call valid in v24.0.0 answers differently.
+10. **Check quality.** `bundle exec rake validate` by its exit status, `bundle exec rake` for coverage, and the RubyCritic grade of every touched file, `guideline.rb` and `voice_context.rb` first.
+
+### Data model changes
+
+- `GuideItemAssessment#voices`, and `voice` nil for a flow-level assessment.
+- `HeadMusic::Style::FlowAssessment`, new.
+- `Guideline.scope`, new class-level declaration.
+- No change to `Mark`, to the registry, or to any locale file.
+
+### Tests
+
+- `spec/head_music/style/guideline/scope_spec.rb`: the default, the declaration, and a list of every guideline that reads a companion voice with its scope, so a new one cannot go unclassified.
+- `spec/head_music/style/guide_texture_symmetry_spec.rb`: every texture-level guideline gives the same marks from either voice, over the fifteen inventions and the published two-voice examples.
+- `spec/head_music/style/flow_assessment_spec.rb`, including the shared examples "a style assessment".
+  - The Notes probe flow draws each fault once under `EighteenthCenturyHarmony` and `FreeSpeciesHarmony`.
+  - A flow with a dissonance fault in each voice pools both into the harmony grade.
+  - The grade is half melody and half harmony for two written voices and for three.
+  - A gate failed by one written voice makes the flow unassessable.
+  - `voices:` overrides the default, and a foreign voice raises.
+- Three voices: a texture item measures all three pairs in a flow-level assessment and two in a per-voice one. Probe with a rest in each voice and with a silent companion.
+- `guide_item_assessment_spec.rb` and `guide_assessment_spec.rb`: `voices`, and `for_flow`.
+- Each guideline moved in steps 6 and 7: its marks cover both voices, pinned in its own spec.
+- For each new clause, revert it and confirm an example fails.
+- The corpus snapshot in `spec/fixtures/style/corpus_fitness.json` is not regenerated. A moved row is a finding.
+
+### Risks and open questions
+
+- **`NoParallelPerfectAcrossBarline` may not be able to become texture-level without moving a species grade.** It is in the second to fifth species guides, and it answers differently by voice in 3 of the 9 invention flows it marks. The acceptance criteria say the species guides do not move. If the two conflict, the choices are to leave it per-voice, so a cantus-less flow can report its fault from each voice, or to accept the named movement.
+- **`BarCount` pools twice.** It is a per-voice item in the two cantus-less harmony guides, so a flow of the wrong length is marked once for each written voice. Step 6 should decide whether it is a fault of the texture.
+- **Marks widen.** The guidelines moved in step 6 keep their fitness, but a mark that gains the companion's notes can start earlier, and the invention spec pins start positions.
+- **Per-voice assessment of a three-voice flow changes** for texture items, which measure every other voice where they measured one. The corpus has no three-voice flow, so only the new specs cover this.
+- **RubyCritic sits on its floor.** `guideline.rb` and `voice_context.rb` each gain a concern.
