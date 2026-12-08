@@ -187,7 +187,63 @@ describe HeadMusic::Style::Guidelines::NoParallelPerfectAcrossBarline do
     end
 
     it "counts only the tones of the two voices between their fifths" do
-      expect(assess(described_class, flow.counterpoint_voice).marks.map(&:code)).to eq ["1:1:000 to 3:1:000"]
+      expect(assess(described_class, flow.counterpoint_voice).marks.map(&:code)).to include "1:1:000 to 3:1:000"
+    end
+
+    it "measures the octaves against the descant, from its last eighth to the downbeat" do
+      expect(assess(described_class, flow.counterpoint_voice).marks.map(&:code)).to include "1:3:000 to 3:1:000"
+    end
+  end
+
+  context "when asked from either voice" do
+    def flow_over(cantus_firmus, counterpoint)
+      HeadMusic::Notation::ABC.parse(species_abc(source: "example", cantus_firmus: cantus_firmus, counterpoint: counterpoint))
+    end
+
+    def marked(voice)
+      assess(described_class, voice).marks.map { |mark| [mark.code, mark.voice_events.map { |event| [event.voice.role.to_s, event.position.to_s] }.sort] }
+    end
+
+    def marks_from_each_voice(cantus_firmus, counterpoint)
+      flow = flow_over(cantus_firmus, counterpoint)
+      [marked(flow.counterpoint_voice), marked(flow.cantus_firmus_voice)]
+    end
+
+    it "marks the notes of both voices, the same from the cantus firmus" do
+      from_counterpoint, from_cantus_firmus = marks_from_each_voice("D4|E4|D4|]", "F G F A|B2 A2|F4|]")
+
+      expect(from_counterpoint).to eq [["1:1:000 to 3:1:000", [["cantus firmus", "1:1:000"], ["cantus firmus", "2:1:000"], ["counterpoint", "1:4:000"], ["counterpoint", "2:1:000"]]]]
+      expect(from_cantus_firmus).to eq from_counterpoint
+    end
+
+    it "takes the weak-beat fifth the other voice strikes against a held note" do
+      from_counterpoint, from_cantus_firmus = marks_from_each_voice("D2 D,2|F4|D4|]", "A4|c4|d4|]")
+
+      expect(from_counterpoint.map(&:first)).to eq ["1:1:000 to 3:1:000"]
+      expect(from_cantus_firmus).to eq from_counterpoint
+    end
+
+    it "counts the leap of a voice that strikes a tone between" do
+      from_counterpoint, from_cantus_firmus = marks_from_each_voice("D2 B,2|G4|F4|]", "B A B c|d2 c2|A4|]")
+
+      expect(from_counterpoint.map(&:first)).to eq ["1:1:000 to 3:1:000"]
+      expect(from_cantus_firmus).to eq from_counterpoint
+    end
+
+    it "ignores the leap of a voice that holds its tone through the tones between" do
+      expect(marks_from_each_voice("D4|G4|F4|]", "B A B c|d2 c2|A4|]")).to eq [[], []]
+    end
+
+    it "accepts a fifth whose upper tone is struck again as the lower leaps an octave" do
+      expect(marks_from_each_voice("D4|D,4|D4|]", "A2 A2|A4|F4|]")).to eq [[], []]
+    end
+
+    it "takes a rest between as no tone" do
+      expect(marks_from_each_voice("D4|E4|D4|]", "F G A z|B2 A2|F4|]").map(&:length)).to eq [1, 1]
+    end
+
+    it "finds nothing against a silent cantus firmus" do
+      expect(marks_from_each_voice("z4|z4|z4|]", "F G F A|B2 A2|F4|]")).to eq [[], []]
     end
   end
 end

@@ -64,6 +64,7 @@ describe HeadMusic::Style::Guideline::Scope do
         guidelines::ImitativeOpening,
         guidelines::IndependentTextures,
         guidelines::KeepOneVoiceMoving,
+        guidelines::NoParallelPerfectAcrossBarline,
         guidelines::NoParallelPerfectOnDownbeats,
         guidelines::NoParallelPerfectWithSyncopation,
         guidelines::NoStrongBeatUnisons,
@@ -97,9 +98,5 @@ describe HeadMusic::Style::Guideline::Scope do
     it "is analysed once for a flow, whatever the written voices" do
       expect(guideline.analysis_pairs(flow, flow.voices)).to eq [[flow.voices.first, nil]]
     end
-  end
-
-  it "keeps the guideline that depends on which voice asks per voice" do
-    expect(guidelines::NoParallelPerfectAcrossBarline.scope).to eq :voice
   end
 end
