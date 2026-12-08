@@ -28,7 +28,7 @@ describe HeadMusic::Style::Guideline::Scope do
 
     it "rejects an unrecognized value, naming the guideline and what it allows" do
       expect { declare { scope :chord } }
-        .to raise_error(ArgumentError, /SomeGuideline scope must be one of: voice, texture \(got :chord\)/)
+        .to raise_error(ArgumentError, /SomeGuideline scope must be one of: voice, texture, flow \(got :chord\)/)
     end
   end
 
@@ -73,6 +73,25 @@ describe HeadMusic::Style::Guideline::Scope do
 
     it "are exactly the measured guidelines" do
       expect(all_guidelines.select(&:texture?)).to match_array(measured)
+    end
+  end
+
+  it "holds the length of a flow to the flow" do
+    expect(all_guidelines.select { |guideline| guideline.scope == :flow }).to eq [guidelines::BarCount]
+  end
+
+  describe "a flow guideline" do
+    let(:flow) do
+      HeadMusic::Notation::ABC.parse("X:1\nM:4/4\nL:1/1\nK:C\nV:1\nc | d |]\nV:2\ne | f |]\nV:3\nC | G |]\n")
+    end
+    let(:guideline) { declare { scope :flow } }
+
+    it "is analysed once for a voice, whatever the other voices" do
+      expect(guideline.companions_of(flow.voices.first)).to eq [nil]
+    end
+
+    it "is analysed once for a flow, whatever the written voices" do
+      expect(guideline.analysis_pairs(flow, flow.voices)).to eq [[flow.voices.first, nil]]
     end
   end
 

@@ -1,11 +1,13 @@
 module HeadMusic::Style; end
 
 class HeadMusic::Style::Guideline
-  # Whether a guideline judges one voice or the texture. A texture guideline
-  # analyses a pair of voices and finds the same faults whichever of the two
-  # asks, so a flow is analysed once for each pair.
+  # Whether a guideline judges one voice, the texture, or the flow. A texture
+  # guideline analyses a pair of voices and finds the same faults whichever of
+  # the two asks, so a flow is analysed once for each pair. A flow guideline
+  # reads every voice and finds the same faults whichever asks, so a flow is
+  # analysed once.
   module Scope
-    VALUES = %i[voice texture].freeze
+    VALUES = %i[voice texture flow].freeze
 
     DEFAULT = :voice
 
@@ -34,6 +36,8 @@ class HeadMusic::Style::Guideline
     # pair that holds a written voice, asked by the written voice, or by the
     # earlier one when both are written.
     def analysis_pairs(flow, written)
+      return [[written.first, nil]] if scope == :flow
+
       pairs = texture? ? flow.voices.combination(2).select { |pair| pair.intersect?(written) } : []
       return written.map { |voice| [voice, nil] } if pairs.empty?
 
