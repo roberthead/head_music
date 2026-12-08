@@ -178,7 +178,7 @@ Each gives the same marks from either voice of a pair, held by `guide_texture_sy
 
 ## Implementation Notes
 
-- **Movement against the baseline.** The capture taken before the first edit was byte-identical after the companion refactor and the flow-level core (8,720 rows). After the guideline changes:
+- **Movement against the baseline.** The capture taken before the first edit was byte-identical after the companion refactor and the flow-level core (8,720 rows). A third capture at the end confirmed the following across all 8,720 rows; the only item whose fitness moved anywhere is `NoParallelPerfectAcrossBarline`, and no other item changed its number of marks:
   - No counterpoint voice of a cantus firmus flow moved, in grade or in mark count.
   - Two cantus firmus voices moved in the corpus snapshot, in each of the sixteen guides that declare `NoParallelPerfectAcrossBarline`: `third_species_triple_meter_examples-0-v0` (five new marks) and `schenker_fifth_species_examples-0-v0` (one). Those 32 rows were regenerated and nothing else in the snapshot changed.
   - In the inventions, No. 10 rose from 0.236 to 0.382 for that guideline, and No. 6 kept its grade with the same two marks from both voices.
