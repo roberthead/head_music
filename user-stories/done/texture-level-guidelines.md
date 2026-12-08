@@ -3,8 +3,8 @@ metadata:
   created_at:   2026-12-08T09:39:19-08:00
   activated_at: 2026-12-08T09:40:05-08:00
   planned_at:   2026-12-08T10:03:39-08:00
-  finished_at:
-  updated_at:   2026-12-08T13:44:17-08:00
+  finished_at:  2026-12-08T14:19:43-08:00
+  updated_at:   2026-12-08T14:19:43-08:00
 -->
 
 # Story: Texture-Level Guidelines
@@ -252,3 +252,21 @@ Rob accepted the recommendations on 2026-12-08. Each new spec was checked by rev
 - **Finding 7, documented** in the CHANGELOG entry for `assess_flow`.
 - **Finding 8.** The `AuthenticCadence` fallback was dead, since no cadence is possible where the voices never sound apart, and is removed. `AvoidOverlappingVoices#wrong_sides` is live and now pinned: two crossed sonorities draw no overlap.
 - **Finding 9, fixed.** The comments say "companion", and the symmetry spec names the guidelines it covers.
+
+## Learnings
+
+### What went well
+
+- Running every harmony guide from both voices over the inventions sorted the guidelines into symmetric, asymmetric, and one-sided before any design depended on the sorting.
+- Rob's rule that a moved grade must be defended, not prevented, paid off: the five new marks on the constructed triple-meter example were real parallel fifths, and the example was the thing to fix.
+
+### What was surprising
+
+- "Texture-level" turned out to be two scopes. A pair rule can run once per pair, but the length of a flow and a halt of all the voices are judged once for the flow.
+- A pairwise reader that walked the attacks of every voice multiplied a pair's marks when a faster third voice was added. The corpus has no three-voice flow, and the three-voice specs used only whole notes.
+- A slow guideline in the species core stalls every agent's spec run, not only its author's.
+
+### What to do differently
+
+- In a three-voice spec, give the third voice a different rhythm and compare the pair's marks with and without it.
+- A spec that must catch an unclassified guideline has to find guidelines from the source; pinning the declared lists does not.
