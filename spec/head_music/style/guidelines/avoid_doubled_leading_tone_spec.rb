@@ -47,6 +47,12 @@ describe HeadMusic::Style::Guidelines::AvoidDoubledLeadingTone do
       it "costs each voice the penalty" do
         expect(assess(described_class, flow.voices.first).fitness).to eq HeadMusic::PENALTY_FACTOR
       end
+
+      it "marks the two notes together, the same from either voice" do
+        marked = flow.voices.map { |voice| assess(described_class, voice).marks.map { |mark| mark.voice_events.to_set } }
+
+        expect(marked).to eq [[flow.voices.map { |voice| voice.note_at(HeadMusic::Content::Position.new(flow, "1:3")) }.to_set]] * 2
+      end
     end
 
     context "when the two meet on it in unison" do
@@ -75,6 +81,20 @@ describe HeadMusic::Style::Guidelines::AvoidDoubledLeadingTone do
     context "when the other voice rests under the leading tone" do
       let(:upper) { "g2 b2|c'4|]" }
       let(:lower) { "E2 z2|C4|]" }
+
+      it_behaves_like "no marks in either voice"
+    end
+
+    context "when the other voice has ended before the leading tone" do
+      let(:upper) { "g2 a2|b2 c'2|]" }
+      let(:lower) { "E2 F2|]" }
+
+      it_behaves_like "no marks in either voice"
+    end
+
+    context "when the other voice is silent throughout" do
+      let(:upper) { "g2 b2|c'4|]" }
+      let(:lower) { "z4|z4|]" }
 
       it_behaves_like "no marks in either voice"
     end
@@ -274,8 +294,19 @@ describe HeadMusic::Style::Guidelines::AvoidDoubledLeadingTone do
       let(:upper) { "g b3|c'4|]" }
       let(:lower) { "E2 B,2|C4|]" }
 
-      it "marks each note where it begins" do
-        expect(marked_positions).to eq [["1:2:000"], ["1:3:000"]]
+      it "marks the two notes from where the earlier begins, the same from either voice" do
+        expect(marked_positions).to eq [["1:2:000"], ["1:2:000"]]
+      end
+    end
+
+    context "when one voice holds the leading tone over two strong beats the other strikes it on" do
+      let(:upper) { "g4|b4|c'4|]" }
+      let(:lower) { "E4|B,2 B,2|C4|]" }
+
+      it "marks each doubling, the held note in both" do
+        marks = flow.voices.map { |voice| assess(described_class, voice).marks.map { |mark| mark.voice_events.map { |event| event.position.to_s } } }
+
+        expect(marks).to eq [[%w[2:1:000 2:1:000], %w[2:1:000 2:3:000]]] * 2
       end
     end
 

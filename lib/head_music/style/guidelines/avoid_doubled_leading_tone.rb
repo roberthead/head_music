@@ -21,18 +21,21 @@ module HeadMusic::Style::Guidelines; end
 # reads in the dominant. A mode, or a signature that names no key, counts as
 # the major or minor key on its tonic, by its third.
 class HeadMusic::Style::Guidelines::AvoidDoubledLeadingTone < HeadMusic::Style::Guideline
+  scope :texture
+
   def marks
     return [] unless companion
 
-    HeadMusic::Style::Mark.for_each(doubled_notes)
+    doublings.map { |doubling| HeadMusic::Style::Mark.for_all(doubling) }
   end
 
   private
 
-  def doubled_notes
-    leading_tones(voice).select do |note|
-      leading_tones(companion).any? { |other| faulty_doubling?(note, other) }
-    end
+  # Each doubling is a note of each voice, listed in the flow's order of
+  # voices so that either voice finds them alike.
+  def doublings
+    first, second = flow.voices & [voice, companion]
+    leading_tones(first).product(leading_tones(second)).select { |note, other| faulty_doubling?(note, other) }
   end
 
   def faulty_doubling?(note, other)

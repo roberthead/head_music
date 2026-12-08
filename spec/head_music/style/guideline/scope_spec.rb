@@ -55,6 +55,7 @@ describe HeadMusic::Style::Guideline::Scope do
         guidelines::ApproachPerfectionContrarily,
         guidelines::AvoidCrossingVoices,
         guidelines::AvoidDirectPerfectConsonances,
+        guidelines::AvoidDoubledLeadingTone,
         guidelines::AvoidParallelPerfectWithinBar,
         guidelines::ConsonantDownbeats,
         guidelines::KeepOneVoiceMoving,
