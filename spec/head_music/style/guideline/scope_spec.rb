@@ -85,6 +85,49 @@ describe HeadMusic::Style::Guideline::Scope do
       .to contain_exactly(guidelines::BarCount, guidelines::KeepOneVoiceMoving)
   end
 
+  # Read from the source, so a new guideline that reads another voice must be
+  # given a scope or be named here with the others whose fault has an owner.
+  describe "the guidelines that read another voice and stay per voice" do
+    let(:company_readers) do
+      contexts = [HeadMusic::Style::Guideline::VoiceContext, HeadMusic::Style::Guideline::HarmonicContext]
+      contexts.flat_map { |context| context.protected_instance_methods(false) } -
+        %i[restruck_on_stronger_beat? subticks_to bar_subticks]
+    end
+    let(:reader_pattern) { /(?<![\w.:@])(?:#{company_readers.map { |reader| Regexp.escape(reader.to_s) }.join("|")})(?![\w?])/ }
+    let(:owned) do
+      [
+        guidelines::AlwaysMove,
+        guidelines::BeginCambiataOnDownbeat,
+        guidelines::ConsonantClimax,
+        guidelines::ContinueAfterDoubleNeighbor,
+        guidelines::EighteenthCenturyDissonanceTreatment,
+        guidelines::EmbellishedSuspensionTreatment,
+        guidelines::FloridDissonanceTreatment,
+        guidelines::FreeDissonanceTreatment,
+        guidelines::OneToOneWithTies,
+        guidelines::SecondSpeciesBreak,
+        guidelines::SetAgainstAnotherVoice,
+        guidelines::StartOnPerfectConsonance,
+        guidelines::StepOutOfUnison,
+        guidelines::SuspensionTreatment,
+        guidelines::ThirdSpeciesDissonanceTreatment,
+        guidelines::TripleMeterDissonanceTreatment,
+        guidelines::WeakBeatDissonanceTreatment
+      ]
+    end
+
+    def source_of(guideline)
+      guideline.ancestors.take_while { |ancestor| ancestor != HeadMusic::Style::Guideline }.select(&:name)
+        .map { |ancestor| File.read(Object.const_source_location(ancestor.name).first).gsub(/^\s*#.*$/, "") }.join
+    end
+
+    it "are exactly those whose fault belongs to the asking voice" do
+      readers = all_guidelines.select { |guideline| guideline.scope == :voice && source_of(guideline).match?(reader_pattern) }
+
+      expect(readers).to match_array(owned)
+    end
+  end
+
   describe "a flow guideline" do
     let(:flow) do
       HeadMusic::Notation::ABC.parse("X:1\nM:4/4\nL:1/1\nK:C\nV:1\nc | d |]\nV:2\ne | f |]\nV:3\nC | G |]\n")

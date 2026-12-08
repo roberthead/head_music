@@ -38,6 +38,25 @@ describe HeadMusic::Style::Guideline do
     specify { expect(analyzer.end_position).to eq "5:1:0" }
   end
 
+  # The upper voices cross in bar 2 and meet in a unison in bar 3.
+  describe "assessing a pair beside a third voice" do
+    let(:pair) { "V:1\ne | c | g | f | e |]\nV:2\nc | e | g | d | c |]\n" }
+    let(:slow) { "V:3\nC, | C, | C, | G,, | C, |]\n" }
+    let(:fast) { "V:3\nC,/4 D,/4 E,/4 F,/4 | C,/4 D,/4 E,/4 F,/4 | C,/4 D,/4 E,/4 F,/4 | G,,/4 A,,/4 B,,/4 G,,/4 | C, |]\n" }
+
+    def pair_marks(guideline, third)
+      flow = HeadMusic::Notation::ABC.parse("X:1\nM:4/4\nL:1/1\nK:C\n#{pair}#{third}")
+      upper, lower = flow.voices
+      guideline.send(:new, upper, companion: lower).marks.map { |mark| mark.start_position.to_s }
+    end
+
+    [HeadMusic::Style::Guidelines::AvoidCrossingVoices, HeadMusic::Style::Guidelines::NoUnisonsInMiddle].each do |guideline|
+      it "counts a fault of #{guideline.name.split("::").last} once, however fast the third voice moves" do
+        expect([pair_marks(guideline, slow), pair_marks(guideline, fast)]).to all(have_attributes(length: 1))
+      end
+    end
+  end
+
   describe "assessing a texture item in a flow of three voices" do
     # Each pair moves in parallel perfect consonances on every downbeat.
     let(:flow) { HeadMusic::Notation::ABC.parse("X:1\nM:4/4\nL:1/1\nK:C\nV:1\nc | d | c |]\nV:2\nF | G | F |]\nV:3\nF, | G, | F, |]\n") }
@@ -67,6 +86,10 @@ describe HeadMusic::Style::Guideline do
       flow_level = item.assess_flow(flow, :primary, voices: flow.voices)
 
       expect(flow_level.fitness).to be_within(1e-12).of(flow_level.marks.map(&:fitness).reduce(:*))
+    end
+
+    it "refuses an empty set of written voices" do
+      expect { item.assess_flow(flow, :primary, voices: []) }.to raise_error(ArgumentError, /at least one written voice/)
     end
 
     it "measures the voice against each other voice in a per-voice assessment" do

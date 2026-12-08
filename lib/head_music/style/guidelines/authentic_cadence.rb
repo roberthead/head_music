@@ -47,13 +47,12 @@ class HeadMusic::Style::Guidelines::AuthenticCadence < HeadMusic::Style::Guideli
   end
 
   # By the pair alone, so a third voice cannot decide it. Where the two never
-  # sound apart and share a lowest pitch, each asker takes itself for the
-  # bass; no cadence is possible there, since the approach must sound against
-  # the fifth degree.
+  # sound apart, each asker takes itself for the bass; no cadence is possible
+  # there, since the approach must sound against the fifth degree.
   def companion_below?
     return @companion_below if defined?(@companion_below)
 
-    @companion_below = (placement_of(companion) || (companion.lowest_pitch <=> lowest_pitch)) == -1
+    @companion_below = placement_of(companion) == -1
   end
 
   def cadence?(unraised: false)

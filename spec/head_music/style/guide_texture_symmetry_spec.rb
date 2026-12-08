@@ -5,8 +5,13 @@ require "spec_helper"
 describe HeadMusic::Style::Guide do
   include_context "with texture symmetry"
 
-  it "covers every texture guideline" do
-    expect(texture_symmetry_items.map(&:guideline).uniq.length).to eq 21
+  # BarCount joins a guide only when the guide is given a length.
+  it "covers every texture and flow guideline but BarCount" do
+    guidelines = HeadMusic::Style::Guidelines
+    scoped = guidelines.constants.map { |name| guidelines.const_get(name) }
+      .select { |constant| constant.is_a?(Class) && constant < HeadMusic::Style::Guideline && constant.scope != :voice }
+
+    expect(texture_symmetry_items.map(&:guideline).uniq).to match_array(scoped - [guidelines::BarCount])
   end
 
   # A cantus firmus example's second voice is empty, so it is no pair.

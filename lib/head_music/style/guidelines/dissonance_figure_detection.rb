@@ -1,8 +1,8 @@
 # Module for style guidelines.
 module HeadMusic::Style::Guidelines; end
 
-# Ornamental dissonance figures in the graded voice, read against the cantus
-# firmus. Expects the including class to provide #notes, #melodic_intervals,
+# Ornamental dissonance figures in the graded voice, read against its
+# companion. Expects the including class to provide #notes, #melodic_intervals,
 # and #dissonant_with_companion_at?, as every Guideline does.
 module HeadMusic::Style::Guidelines::DissonanceFigureDetection
   private

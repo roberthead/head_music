@@ -57,6 +57,8 @@ class HeadMusic::Style::Guideline
   end
 
   def self.assess_flow(flow, guide_item, tier, voices:)
+    raise ArgumentError, "a flow assessment grades at least one written voice" if voices.empty?
+
     analyses = analysis_pairs(flow, voices).map { |asker, companion| new(asker, companion: companion, **guide_item.config) }
     combined(analyses, guide_item, tier, voice: nil, voices: voices)
   end

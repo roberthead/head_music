@@ -181,6 +181,16 @@ describe HeadMusic::Style::Guidelines::AvoidOverlappingVoices do
       expect(tones_over("G4|F4|E4|]", "B4|E4|G4|]")).to be_empty
     end
 
+    # Bars 3 and 4 are crossed, and there the counterpoint rises past the
+    # tone the cantus firmus has just left.
+    it "finds no overlap between two crossed sonorities, from either voice" do
+      flow = HeadMusic::Notation::ABC.parse(
+        species_abc(source: "example", cantus_firmus: "C,4|D,4|G,4|C4|E,4|F,4|C,4|]", counterpoint: "c4|B4|E,4|A,4|G4|A4|c4|]")
+      )
+
+      expect(flow.voices.map { |voice| tones(assess(described_class, voice)) }).to all(be_empty)
+    end
+
     it "does not count the crossings of figure 82, bar 2, and figure 84a, bar 6, a second time" do
       marks = %w[82 84a].map { |figure| assess(described_class, fux_fifth_species_example(figure).counterpoint_voice).marks }
 
