@@ -57,6 +57,7 @@ describe HeadMusic::Style::Guideline::Scope do
         guidelines::AvoidDirectPerfectConsonances,
         guidelines::AvoidParallelPerfectWithinBar,
         guidelines::ConsonantDownbeats,
+        guidelines::KeepOneVoiceMoving,
         guidelines::NoParallelPerfectOnDownbeats,
         guidelines::NoParallelPerfectWithSyncopation,
         guidelines::NoStrongBeatUnisons,
@@ -72,7 +73,7 @@ describe HeadMusic::Style::Guideline::Scope do
     end
   end
 
-  it "keeps the two guidelines that depend on which voice asks per voice" do
-    expect([guidelines::KeepOneVoiceMoving, guidelines::NoParallelPerfectAcrossBarline].map(&:scope)).to eq %i[voice voice]
+  it "keeps the guideline that depends on which voice asks per voice" do
+    expect(guidelines::NoParallelPerfectAcrossBarline.scope).to eq :voice
   end
 end

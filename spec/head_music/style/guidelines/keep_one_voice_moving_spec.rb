@@ -26,7 +26,7 @@ describe HeadMusic::Style::Guidelines::KeepOneVoiceMoving do
   end
 
   def pitches_marked_in(voice)
-    assess(described_class, voice).marks.map { |mark| mark.voice_events.map { |note| note.pitch.to_s } }
+    assess(described_class, voice).marks.map { |mark| mark.voice_events.map { |note| note.pitch.to_s }.sort }
   end
 
   shared_examples "no marks in either voice" do
@@ -37,6 +37,10 @@ describe HeadMusic::Style::Guidelines::KeepOneVoiceMoving do
 
   it "is a weak preference" do
     expect(described_class.strength).to eq :weak
+  end
+
+  it "is judged for the pair of voices" do
+    expect(described_class.scope).to eq :texture
   end
 
   context "with a voice alone" do
@@ -54,7 +58,7 @@ describe HeadMusic::Style::Guidelines::KeepOneVoiceMoving do
     it_behaves_like "no marks in either voice"
   end
 
-  context "with a third voice moving while two halt" do
+  describe "three voices" do
     let(:flow) do
       HeadMusic::Notation::ABC.parse(<<~ABC)
         X:1
@@ -62,15 +66,30 @@ describe HeadMusic::Style::Guidelines::KeepOneVoiceMoving do
         L:1/4
         K:C
         V:upper
-        e d c2|d c B c|c4|]
+        e d c d|e3 d|c B c d|c4|]
         V:middle
-        G F E F|G F D E|E4|]
+        #{middle}
         V:lower
-        C B, A,2|B, A, G,2|C4|]
+        C B, A, B,|C3 B,|A, G, A, B,|C4|]
       ABC
     end
+    let(:middle_voice) { flow.voices[1] }
 
-    it_behaves_like "no marks in either voice"
+    context "with a third voice moving while two halt" do
+      let(:middle) { "G F E F|G F E F|E D E F|E4|]" }
+
+      it "marks no voice, since one keeps the rhythm going (p. 28)" do
+        expect(flow.voices.map { |voice| spans_marked_in(voice) }).to eq [[], [], []]
+      end
+    end
+
+    context "with all three halting" do
+      let(:middle) { "G F E F|G3 F|E D E F|E4|]" }
+
+      it "marks the span against each other voice, on the notes of that pair" do
+        expect(pitches_marked_in(middle_voice)).to eq [%w[E5 G4], %w[C4 G4]]
+      end
+    end
   end
 
   describe "the length of a halt" do
@@ -96,8 +115,8 @@ describe HeadMusic::Style::Guidelines::KeepOneVoiceMoving do
         expect(marked_spans).to eq [["2:1:000 to 2:4:000"], ["2:1:000 to 2:4:000"]]
       end
 
-      it "marks the note each voice holds" do
-        expect([upper_voice, lower_voice].map { |voice| pitches_marked_in(voice) }).to eq [[["E5"]], [["C4"]]]
+      it "marks the notes both voices hold, from either voice" do
+        expect([upper_voice, lower_voice].map { |voice| pitches_marked_in(voice) }).to eq [[%w[C4 E5]], [%w[C4 E5]]]
       end
     end
 
@@ -105,8 +124,8 @@ describe HeadMusic::Style::Guidelines::KeepOneVoiceMoving do
       let(:upper) { "e d c d|e3 d|e4|]" }
       let(:lower) { "C B, A, B,|C z2 B,|C4|]" }
 
-      it "marks the note that sounds in the span and not the ones around it" do
-        expect(pitches_marked_in(lower_voice)).to eq [["C4"]]
+      it "marks the notes that sound in the span and not the ones around it" do
+        expect([upper_voice, lower_voice].map { |voice| pitches_marked_in(voice) }).to eq [[%w[C4 E5]], [%w[C4 E5]]]
       end
     end
   end
@@ -280,9 +299,16 @@ describe HeadMusic::Style::Guidelines::KeepOneVoiceMoving do
         expect(marked_spans).to eq [["1:2:000 to 2:1:000"], ["1:2:000 to 2:1:000"]]
       end
 
-      it "marks no note in the voice that is silent" do
-        expect(pitches_marked_in(lower_voice)).to eq [[]]
+      it "marks the held note from either voice, the silent one having none" do
+        expect([upper_voice, lower_voice].map { |voice| pitches_marked_in(voice) }).to eq [[["C5"]], [["C5"]]]
       end
+    end
+
+    context "with a companion that never sounds" do
+      let(:upper) { "e d c d|e3 d|c B c d|c4|]" }
+      let(:lower) { "z4|z4|z4|z4|]" }
+
+      it_behaves_like "no marks in either voice"
     end
 
     context "with one voice resting while the other moves" do
@@ -290,6 +316,19 @@ describe HeadMusic::Style::Guidelines::KeepOneVoiceMoving do
       let(:lower) { "C B, z2|C4|]" }
 
       it_behaves_like "no marks in either voice"
+    end
+
+    context "with one voice ending before the other halts" do
+      let(:upper) { "e d c d|e d c d|e3 d|c B c d|c4|]" }
+      let(:lower) { "C B, A, B,|C4|]" }
+
+      it "marks the halt in both voices" do
+        expect(marked_spans).to eq [["3:1:000 to 3:4:000"], ["3:1:000 to 3:4:000"]]
+      end
+
+      it "marks the note that sounds, from either voice" do
+        expect([upper_voice, lower_voice].map { |voice| pitches_marked_in(voice) }).to eq [[["E5"]], [["E5"]]]
+      end
     end
 
     context "with rests before the first attack" do
@@ -307,6 +346,10 @@ describe HeadMusic::Style::Guidelines::KeepOneVoiceMoving do
 
       it "does not count the tied note as an attack" do
         expect(marked_spans).to eq [["2:1:000 to 2:4:000"], ["2:1:000 to 2:4:000"]]
+      end
+
+      it "marks the tied note once, beside the other voice's" do
+        expect([upper_voice, lower_voice].map { |voice| pitches_marked_in(voice) }).to eq [[%w[C4 E5]], [%w[C4 E5]]]
       end
     end
 
