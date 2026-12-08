@@ -58,6 +58,7 @@ describe HeadMusic::Style::Guideline::Scope do
         guidelines::AvoidDoubledLeadingTone,
         guidelines::AvoidParallelPerfectWithinBar,
         guidelines::ConsonantDownbeats,
+        guidelines::ImitativeOpening,
         guidelines::KeepOneVoiceMoving,
         guidelines::NoParallelPerfectOnDownbeats,
         guidelines::NoParallelPerfectWithSyncopation,

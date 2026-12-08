@@ -9,6 +9,8 @@ module HeadMusic::Style::Guidelines; end
 class HeadMusic::Style::Guidelines::ImitativeOpening < HeadMusic::Style::Guideline
   include HeadMusic::Style::Guideline::SettingsMatch
 
+  scope :texture
+
   DEFAULT_TRANSPOSITIONS = [1, 4, 5, 8].freeze
   KINDS = HeadMusic::Style::Guideline::ImitationSettings::KINDS
   DEFAULT_CHANGES = [].freeze
@@ -64,7 +66,7 @@ class HeadMusic::Style::Guidelines::ImitativeOpening < HeadMusic::Style::Guideli
 
   def readings
     finder = HeadMusic::Analysis::ImitationFinder.new(flow, minimum_notes: MINIMUM_NOTES)
-    imitations = finder.between(voice, companion) + finder.between(companion, voice)
+    imitations = pair.permutation(2).flat_map { |leader, follower| finder.between(leader, follower) }
     imitations.map { |imitation| Reading.new(imitation: imitation, closeness: closeness(imitation), fit: settings.fit(imitation)) }
   end
 
@@ -99,9 +101,14 @@ class HeadMusic::Style::Guidelines::ImitativeOpening < HeadMusic::Style::Guideli
   end
 
   def marked_notes
-    return notes.first(FULL_LENGTH) unless opening
+    return pair.flat_map { |part| part.notes.first(FULL_LENGTH) } unless opening
 
-    imitation = opening.imitation
-    imitation.leader.equal?(voice) ? imitation.leader_notes : imitation.follower_notes
+    opening.imitation.leader_notes + opening.imitation.follower_notes
+  end
+
+  # In the flow's order of voices, so that where two imitations score alike
+  # both voices grade the same one.
+  def pair
+    @pair ||= flow.voices & [voice, companion]
   end
 end

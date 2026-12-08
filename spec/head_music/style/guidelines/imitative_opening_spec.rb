@@ -44,8 +44,10 @@ describe HeadMusic::Style::Guidelines::ImitativeOpening do
       expect(found.map(&:fitness)).to eq [0, 0]
     end
 
-    it "marks the opening of each voice" do
-      expect(found.map { |assessment| assessment.marks.first.to_s }).to eq ["1:1:000 to 5:1:000", "1:1:000 to 5:1:000"]
+    it "marks the opening of both voices, the same from either voice" do
+      marked = found.map { |assessment| assessment.marks.map { |mark| [mark.to_s, mark.voice_events.length] } }
+
+      expect(marked).to eq [[["1:1:000 to 5:1:000", 8]]] * 2
     end
 
     it "asks for an opening in imitation" do
@@ -66,8 +68,12 @@ describe HeadMusic::Style::Guidelines::ImitativeOpening do
       expect(found.map(&:fitness)).to eq [penalty**2, penalty**2]
     end
 
-    it "marks each voice's own passage" do
-      expect(found.map { |assessment| assessment.marks.first.to_s }).to eq ["4:1:000 to 7:1:000", "2:1:000 to 4:3:000"]
+    it "marks the leader's passage and the follower's together, the same from either voice" do
+      expect(found.map { |assessment| assessment.marks.map(&:to_s) }).to eq [["2:1:000 to 7:1:000"]] * 2
+    end
+
+    it "marks notes of both voices" do
+      expect(found.map { |assessment| assessment.marks.first.voice_events.map(&:voice).uniq.length }).to eq [2, 2]
     end
 
     it "asks the follower to keep closer" do
@@ -121,6 +127,22 @@ describe HeadMusic::Style::Guidelines::ImitativeOpening do
 
     it "discounts by one penalty factor" do
       expect(fitnesses(flow)).to eq [penalty, penalty]
+    end
+  end
+
+  # Each voice states its own subject and then the other's, so the upper
+  # voice's subject imitated below and the lower voice's imitated above
+  # score alike.
+  context "with two subjects exchanged between the voices" do
+    let(:flow) { flow_for(upper: "c d e f|g2 e2|c2 e2|f e d c|c4|]", lower: "C2 E2|F E D C|C D E F|G2 E2|C4|]") }
+
+    it "grades both voices on the same imitation, the first voice's" do
+      lower = flow.voices.last
+      answers = assessments(flow).map do |assessment|
+        assessment.marks.flat_map(&:voice_events).select { |event| event.voice.equal?(lower) }.map { |event| event.position.to_s }.min
+      end
+
+      expect(answers).to eq %w[3:1:000 3:1:000]
     end
   end
 
