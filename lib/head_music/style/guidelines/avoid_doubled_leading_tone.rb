@@ -22,7 +22,7 @@ module HeadMusic::Style::Guidelines; end
 # the major or minor key on its tonic, by its third.
 class HeadMusic::Style::Guidelines::AvoidDoubledLeadingTone < HeadMusic::Style::Guideline
   def marks
-    return [] unless cantus_firmus
+    return [] unless companion
 
     HeadMusic::Style::Mark.for_each(doubled_notes)
   end
@@ -31,7 +31,7 @@ class HeadMusic::Style::Guidelines::AvoidDoubledLeadingTone < HeadMusic::Style::
 
   def doubled_notes
     leading_tones(voice).select do |note|
-      leading_tones(cantus_firmus).any? { |other| faulty_doubling?(note, other) }
+      leading_tones(companion).any? { |other| faulty_doubling?(note, other) }
     end
   end
 

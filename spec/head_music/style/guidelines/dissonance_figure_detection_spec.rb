@@ -17,7 +17,7 @@ describe HeadMusic::Style::Guidelines::DissonanceFigureDetection do
         notes.each_cons(2).map { |pair| HeadMusic::Analysis::MelodicInterval.new(*pair) }
       end
 
-      def dissonant_with_cantus?(_note)
+      def dissonant_with_companion?(_note)
         false
       end
     end

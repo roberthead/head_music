@@ -22,7 +22,7 @@ class HeadMusic::Style::Guidelines::FloridDissonanceTreatment < HeadMusic::Style
   private
 
   def improperly_treated_notes
-    notes.select { |note| dissonant_with_cantus?(note) && !properly_treated?(note) }
+    notes.select { |note| dissonant_with_companion?(note) && !properly_treated?(note) }
   end
 
   def properly_treated?(note)

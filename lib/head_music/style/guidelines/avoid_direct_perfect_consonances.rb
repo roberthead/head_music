@@ -21,7 +21,7 @@ class HeadMusic::Style::Guidelines::AvoidDirectPerfectConsonances < HeadMusic::S
   SIMILAR = [[1, 1], [-1, -1]].freeze
 
   def marks
-    return [] unless cantus_firmus
+    return [] unless companion
 
     direct_approaches.map { |approach| HeadMusic::Style::Mark.for_all(approach.flatten) }
   end
@@ -39,7 +39,7 @@ class HeadMusic::Style::Guidelines::AvoidDirectPerfectConsonances < HeadMusic::S
   # The lower voice's move and the upper's, each a departure and an arrival,
   # or nil where either voice strikes nothing there or enters after a rest.
   def approach_to(position)
-    moves = [voice, cantus_firmus].map { |line| move_into(line, position) }
+    moves = [voice, companion].map { |line| move_into(line, position) }
     moves.sort_by { |move| move.reverse.map(&:pitch) } if moves.all?
   end
 

@@ -3,7 +3,7 @@ module HeadMusic::Style::Guidelines; end
 
 # Ornamental dissonance figures in the graded voice, read against the cantus
 # firmus. Expects the including class to provide #notes, #melodic_intervals,
-# and #dissonant_with_cantus_at?, as every Guideline does.
+# and #dissonant_with_companion_at?, as every Guideline does.
 module HeadMusic::Style::Guidelines::DissonanceFigureDetection
   private
 
@@ -14,11 +14,11 @@ module HeadMusic::Style::Guidelines::DissonanceFigureDetection
     @dissonance_figures ||= HeadMusic::Style::Guideline::DissonanceFigures.new(
       notes: notes,
       melodic_intervals: melodic_intervals,
-      dissonant: ->(note) { dissonant_with_cantus?(note) }
+      dissonant: ->(note) { dissonant_with_companion?(note) }
     )
   end
 
-  def dissonant_with_cantus?(note)
-    dissonant_with_cantus_at?(note.position)
+  def dissonant_with_companion?(note)
+    dissonant_with_companion_at?(note.position)
   end
 end

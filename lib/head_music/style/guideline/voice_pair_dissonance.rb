@@ -33,7 +33,7 @@ class HeadMusic::Style::Guideline
 
     # Where either voice is silent, nothing is dissonant.
     def dissonant_at?(position)
-      interval = interval_with_cantus(position)
+      interval = interval_with_companion(position)
       !interval.nil? && dissonant_interval?(interval)
     end
 

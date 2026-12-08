@@ -20,9 +20,9 @@ class HeadMusic::Style::Guidelines::SuspensionTreatment < HeadMusic::Style::Guid
   end
 
   def dissonant_suspensions
-    cantus_firmus.notes[1..].filter_map do |cf_note|
+    companion.notes[1..].filter_map do |cf_note|
       cp_note = suspended_cp_note(cf_note)
-      [cp_note, cf_note] if cp_note && dissonant_with_cantus_at?(cf_note.position)
+      [cp_note, cf_note] if cp_note && dissonant_with_companion_at?(cf_note.position)
     end
   end
 
@@ -38,11 +38,11 @@ class HeadMusic::Style::Guidelines::SuspensionTreatment < HeadMusic::Style::Guid
   end
 
   def prepared?(cp_note)
-    consonant_with_cantus_at?(cp_note.position)
+    consonant_with_companion_at?(cp_note.position)
   end
 
   def resolved?(cp_note, _cf_note)
     next_cp = voice.note_following(cp_note.position)
-    step_down?(cp_note, next_cp) && consonant_with_cantus_at?(next_cp.position)
+    step_down?(cp_note, next_cp) && consonant_with_companion_at?(next_cp.position)
   end
 end

@@ -53,7 +53,7 @@ class HeadMusic::Style::Guidelines::SequentialPassage < HeadMusic::Style::Guidel
   # Read in the order of the flow's voices, so both voices grade the same one.
   def sequences
     finder = HeadMusic::Analysis::SequenceFinder.new(flow)
-    (flow.voices & [voice, cantus_firmus]).flat_map { |part| finder.in(part) }
+    (flow.voices & [voice, companion]).flat_map { |part| finder.in(part) }
   end
 
   # The sequence in its own voice, and in the other voice the notes under it.

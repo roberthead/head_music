@@ -26,7 +26,7 @@ class HeadMusic::Style::Guidelines::KeepOneVoiceMoving < HeadMusic::Style::Guide
   SLACKENING = 2
 
   def marks
-    return [] unless cantus_firmus
+    return [] unless companion
 
     halts.map do |earlier, later|
       HeadMusic::Style::Mark.new(earlier, later, voice_events: notes_sounding_between(earlier, later))

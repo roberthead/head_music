@@ -18,7 +18,7 @@ class HeadMusic::Style::Guidelines::WeakBeatDissonanceTreatment < HeadMusic::Sty
   end
 
   def dissonant_weak_beat_notes
-    weak_beat_notes.select { |note| dissonant_with_cantus?(note) }
+    weak_beat_notes.select { |note| dissonant_with_companion?(note) }
   end
 
   def weak_beat_notes

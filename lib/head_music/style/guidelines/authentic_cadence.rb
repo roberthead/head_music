@@ -37,11 +37,11 @@ class HeadMusic::Style::Guidelines::AuthenticCadence < HeadMusic::Style::Guideli
   private
 
   def bass
-    bass_voice? ? voice : cantus_firmus
+    bass_voice? ? voice : companion
   end
 
   def treble
-    bass_voice? ? cantus_firmus : voice
+    bass_voice? ? companion : voice
   end
 
   def cadence?(unraised: false)

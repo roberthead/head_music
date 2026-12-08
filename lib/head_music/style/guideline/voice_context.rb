@@ -19,7 +19,7 @@ class HeadMusic::Style::Guideline
     end
 
     def companion
-      cantus_firmus
+      @companion ||= cantus_firmus
     end
 
     def companion_sounds?

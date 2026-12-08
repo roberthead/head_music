@@ -20,7 +20,7 @@ class HeadMusic::Style::Guidelines::SecondSpeciesBreak < HeadMusic::Style::Guide
 
   def dissonance_marks
     HeadMusic::Style::Mark.for_each(
-      break_bar_off_beat_notes.select { |note| dissonant_with_cantus?(note) && !passing_tone?(note) }
+      break_bar_off_beat_notes.select { |note| dissonant_with_companion?(note) && !passing_tone?(note) }
     )
   end
 
@@ -54,10 +54,10 @@ class HeadMusic::Style::Guidelines::SecondSpeciesBreak < HeadMusic::Style::Guide
   end
 
   def first_bar
-    cantus_firmus.notes.first.position.bar_number
+    companion.notes.first.position.bar_number
   end
 
   def last_bar
-    cantus_firmus.notes.last.position.bar_number
+    companion.notes.last.position.bar_number
   end
 end

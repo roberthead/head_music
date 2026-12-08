@@ -60,8 +60,8 @@ class HeadMusic::Style::Guidelines::EighteenthCenturyDissonanceTreatment < HeadM
     onward = next_moment[position.to_s]
     return false unless onward && sounding_notes(onward).all? { |note| note.position == onward }
 
-    interval = interval_with_cantus(position)
-    PARALLEL_FAULTS.include?(interval.simple_number) && interval.number == interval_with_cantus(onward)&.number
+    interval = interval_with_companion(position)
+    PARALLEL_FAULTS.include?(interval.simple_number) && interval.number == interval_with_companion(onward)&.number
   end
 
   def next_moment
@@ -111,7 +111,7 @@ class HeadMusic::Style::Guidelines::EighteenthCenturyDissonanceTreatment < HeadM
   end
 
   def stopped_tritone?(note)
-    following(note).nil? && interval_with_cantus(note.position)&.tritone?
+    following(note).nil? && interval_with_companion(note.position)&.tritone?
   end
 
   def figures_for(note)

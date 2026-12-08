@@ -16,37 +16,37 @@ class HeadMusic::Style::Guideline
     end
 
     def downbeat_harmonic_intervals
-      @downbeat_harmonic_intervals ||= bar_downbeats.filter_map { |position| interval_with_cantus(position) }
+      @downbeat_harmonic_intervals ||= bar_downbeats.filter_map { |position| interval_with_companion(position) }
     end
 
     def harmonic_intervals
-      @harmonic_intervals ||= positions.filter_map { |position| interval_with_cantus(position) }
+      @harmonic_intervals ||= positions.filter_map { |position| interval_with_companion(position) }
     end
 
     # Nil where the voice or the cantus firmus is silent, so nothing sounds
     # together.
-    def interval_with_cantus(position)
-      interval = HeadMusic::Analysis::HarmonicInterval.new(cantus_firmus, voice, position)
+    def interval_with_companion(position)
+      interval = HeadMusic::Analysis::HarmonicInterval.new(companion, voice, position)
       interval if interval.notes.length == 2
     end
 
     # The harmony of this voice and its cantus firmus alone.
     def pair_harmony
-      @pair_harmony ||= HeadMusic::Analysis::HarmonyReader.new(voice.flow, voices: [voice, cantus_firmus])
+      @pair_harmony ||= HeadMusic::Analysis::HarmonyReader.new(voice.flow, voices: [voice, companion])
     end
 
-    def dissonant_with_cantus_at?(position)
-      interval_with_cantus(position)&.dissonance?(:two_part_harmony) || false
+    def dissonant_with_companion_at?(position)
+      interval_with_companion(position)&.dissonance?(:two_part_harmony) || false
     end
 
-    def consonant_with_cantus_at?(position)
-      interval_with_cantus(position)&.consonance?(:two_part_harmony) || false
+    def consonant_with_companion_at?(position)
+      interval_with_companion(position)&.consonance?(:two_part_harmony) || false
     end
 
     # Every moment this voice or its cantus firmus attacks: the tones that lie
     # between two of their intervals, whatever a third voice does meanwhile.
     def pair_positions
-      @pair_positions ||= [voice, cantus_firmus].compact.flat_map(&:notes).map(&:position).sort.uniq(&:to_s)
+      @pair_positions ||= [voice, companion].compact.flat_map(&:notes).map(&:position).sort.uniq(&:to_s)
     end
 
     # Every moment any voice attacks, so an interval is measured wherever one

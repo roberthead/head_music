@@ -42,7 +42,7 @@ class HeadMusic::Style::Guidelines::NoParallelPerfectAcrossBarline < HeadMusic::
   end
 
   def weak_beat_harmonic_intervals
-    weak_beat_positions.filter_map { |position| interval_with_cantus(position) }
+    weak_beat_positions.filter_map { |position| interval_with_companion(position) }
   end
 
   def weak_beat_positions
@@ -51,6 +51,6 @@ class HeadMusic::Style::Guidelines::NoParallelPerfectAcrossBarline < HeadMusic::
 
   def next_downbeat_interval(weak_interval)
     next_downbeat = bar_downbeats.detect { |position| position > weak_interval.position }
-    interval_with_cantus(next_downbeat) if next_downbeat
+    interval_with_companion(next_downbeat) if next_downbeat
   end
 end

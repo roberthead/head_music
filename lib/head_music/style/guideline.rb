@@ -35,8 +35,9 @@ class HeadMusic::Style::Guideline
   delegate :key_signature, to: :flow
   delegate :tonic_spelling, to: :key_signature
 
-  def initialize(voice, **options)
+  def initialize(voice, companion: nil, **options)
     @voice = voice
+    @companion = companion
     @options = options
   end
 

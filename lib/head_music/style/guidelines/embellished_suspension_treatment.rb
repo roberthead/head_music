@@ -13,7 +13,7 @@ class HeadMusic::Style::Guidelines::EmbellishedSuspensionTreatment < HeadMusic::
     position = resolution_position(cf_note)
     return super unless position
 
-    step_down?(cp_note, voice.note_at(position)) && consonant_with_cantus_at?(position)
+    step_down?(cp_note, voice.note_at(position)) && consonant_with_companion_at?(position)
   end
 
   # The slot presupposes a suspension over a downbeat that lasts to the bar's

@@ -16,7 +16,7 @@ class HeadMusic::Style::Guidelines::OneToOneWithTies < HeadMusic::Style::Guideli
   private
 
   def uncovered_cantus_firmus_notes
-    cantus_firmus.notes.select do |cf_note|
+    companion.notes.select do |cf_note|
       notes_sounding = voice.notes_during(cf_note)
       notes_sounding.empty? || notes_sounding.length > 2
     end

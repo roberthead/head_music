@@ -92,7 +92,7 @@ class HeadMusic::Style::Guidelines::AvoidParallelPerfectWithinBar < HeadMusic::S
 
   # The interval at each attack of either voice, nil where one is silent.
   def attacks
-    @attacks ||= pair_positions.map { |position| interval_with_cantus(position) }
+    @attacks ||= pair_positions.map { |position| interval_with_companion(position) }
   end
 
   # A fifth answered by a twelfth in contrary motion, as two arpeggios make

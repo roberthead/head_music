@@ -34,7 +34,7 @@ class HeadMusic::Style::Guidelines::AlwaysMove < HeadMusic::Style::Guideline
   end
 
   def restruck_suspension?(note)
-    restruck_suspensions? && cantus_firmus && restruck_on_stronger_beat?(note) && dissonant_with_cantus_at?(note.position)
+    restruck_suspensions? && companion && restruck_on_stronger_beat?(note) && dissonant_with_companion_at?(note.position)
   end
 
   def on_beat?(note, count)

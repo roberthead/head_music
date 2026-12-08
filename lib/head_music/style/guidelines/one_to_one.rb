@@ -7,7 +7,7 @@ class HeadMusic::Style::Guidelines::OneToOne < HeadMusic::Style::Guideline
     return unless companion_sounds?
 
     HeadMusic::Style::Mark.for_each(
-      notes_without_match(voice, cantus_firmus) + notes_without_match(cantus_firmus, voice)
+      notes_without_match(voice, companion) + notes_without_match(companion, voice)
     )
   end
 
