@@ -278,6 +278,42 @@ describe HeadMusic::Style::GuideAssessment do
     end
   end
 
+  describe ".for_flow" do
+    subject(:analysis) { described_class.for_flow(guide, flow, voices: flow.voices) }
+
+    let(:guide) { HeadMusic::Style::Guides::EighteenthCenturyHarmony }
+    let(:flow) { HeadMusic::Notation::ABC.parse("X:1\nM:4/4\nL:1/1\nK:C\nV:1\nc | d | e | d | c |]\nV:2\nC | G | A | G | C |]\n") }
+
+    its(:voice) { is_expected.to be_nil }
+    its(:flow) { is_expected.to be flow }
+    its(:voices) { are_expected.to eq flow.voices }
+
+    it "assesses each item for the flow's written voices" do
+      expect(analysis.guide_item_assessments.map(&:voices)).to all(eq flow.voices)
+    end
+
+    it "grades by the same rubric as a per-voice assessment" do
+      graded = GradedStubGuide.new(analysis.guide_item_assessments)
+
+      expect(analysis.fitness).to eq described_class.new(graded, nil).fitness
+    end
+
+    it "still refuses a composite guide" do
+      expect { described_class.for_flow(HeadMusic::Style::Guide.get!("first_species"), flow, voices: flow.voices) }
+        .to raise_error(ArgumentError, /grades its members separately/)
+    end
+  end
+
+  describe "a per-voice assessment's flow and voices" do
+    let(:voice) { fux_first_species_examples[0].counterpoint_voice }
+
+    it "answers the voice's flow and the voice alone" do
+      assessment = described_class.new(HeadMusic::Style::Guides::FirstSpeciesHarmony, voice)
+
+      expect([assessment.flow, assessment.voices]).to eq [voice.flow, [voice]]
+    end
+  end
+
   describe "the composite protocol" do
     let(:voice) { HeadMusic::Content::Voice.new }
 

@@ -17,13 +17,16 @@ module HeadMusic::Style; end
 # GuideItem, and an unvalidated value would surface as a bare KeyError from
 # Strength.units, far from the construction that caused it.
 class HeadMusic::Style::GuideItemAssessment
-  attr_reader :voice, :guide_item, :tier, :strength, :marks, :fitness, :violation_key, :violation_values
+  attr_reader :voice, :voices, :guide_item, :tier, :strength, :marks, :fitness, :violation_key, :violation_values
 
   delegate :guideline, :config, :name, to: :guide_item
 
-  def initialize(voice:, guide_item:, tier:, marks:, fitness:,
+  # A flow-level assessment has no one voice: voice is nil, and voices are the
+  # written voices it was assessed for.
+  def initialize(voice:, guide_item:, tier:, marks:, fitness:, voices: [voice].compact,
     strength: guide_item.strength, violation_key: nil, violation_values: {})
     @voice = voice
+    @voices = voices.dup.freeze
     @guide_item = guide_item
     @tier = tier
     @strength = HeadMusic::Style::Guideline::Strength.normalized(strength, guide_item.name)

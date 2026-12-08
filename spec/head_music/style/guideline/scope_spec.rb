@@ -1,0 +1,78 @@
+require "spec_helper"
+
+describe HeadMusic::Style::Guideline::Scope do
+  let(:guidelines) { HeadMusic::Style::Guidelines }
+
+  def declare(&body)
+    stub_const("SomeGuideline", Class.new(HeadMusic::Style::Guideline)).tap { |klass| klass.class_eval(&body) }
+  end
+
+  def all_guidelines
+    guidelines.constants.map { |name| guidelines.const_get(name) }
+      .select { |constant| constant.is_a?(Class) && constant < HeadMusic::Style::Guideline }
+  end
+
+  describe "the declaration" do
+    it "defaults to voice" do
+      expect(declare {}.scope).to eq :voice
+    end
+
+    it "reads back a texture declaration" do
+      expect(declare { scope :texture }.scope).to eq :texture
+    end
+
+    it "answers texture? from the scope" do
+      expect(declare { scope :texture }).to be_texture
+      expect(declare {}).not_to be_texture
+    end
+
+    it "rejects an unrecognized value, naming the guideline and what it allows" do
+      expect { declare { scope :chord } }
+        .to raise_error(ArgumentError, /SomeGuideline scope must be one of: voice, texture \(got :chord\)/)
+    end
+  end
+
+  describe "inheritance" do
+    it "passes a declaration down to a subclass" do
+      expect(Class.new(declare { scope :texture }).scope).to eq :texture
+    end
+
+    it "lets a subclass declare its own" do
+      expect(Class.new(declare { scope :texture }) { scope :voice }.scope).to eq :voice
+    end
+
+    it "leaves the shared parallel-perfect base per voice, so its subclasses each decide" do
+      expect(guidelines::NoParallelPerfect.scope).to eq :voice
+    end
+  end
+
+  # Each was measured to give the same marks whichever voice of a pair asks.
+  # A guideline joins this list only with the same evidence, held by
+  # guide_texture_symmetry_spec.rb.
+  describe "the texture-level guidelines" do
+    let(:measured) do
+      [
+        guidelines::ApproachPerfectionContrarily,
+        guidelines::AvoidCrossingVoices,
+        guidelines::AvoidDirectPerfectConsonances,
+        guidelines::AvoidParallelPerfectWithinBar,
+        guidelines::ConsonantDownbeats,
+        guidelines::NoParallelPerfectOnDownbeats,
+        guidelines::NoParallelPerfectWithSyncopation,
+        guidelines::NoStrongBeatUnisons,
+        guidelines::NoUnisonsInMiddle,
+        guidelines::OneToOne,
+        guidelines::PreferContraryMotion,
+        guidelines::PreferImperfect
+      ]
+    end
+
+    it "are exactly the measured guidelines" do
+      expect(all_guidelines.select(&:texture?)).to match_array(measured)
+    end
+  end
+
+  it "keeps the two guidelines that depend on which voice asks per voice" do
+    expect([guidelines::KeepOneVoiceMoving, guidelines::NoParallelPerfectAcrossBarline].map(&:scope)).to eq %i[voice voice]
+  end
+end

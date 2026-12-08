@@ -87,6 +87,25 @@ describe HeadMusic::Style::Guides::Configured do
     end
   end
 
+  describe "#assess_flow" do
+    it "assesses the configured guide for the flow's written voices" do
+      assessment = guide.assess_flow(flow)
+
+      expect(assessment).to be_a(HeadMusic::Style::FlowAssessment)
+      expect([assessment.guide, assessment.voices]).to eq [guide, flow.voices]
+    end
+
+    it "grades the configured guide's items" do
+      expect(guide.assess_flow(flow).guide_item_assessments.map(&:guide_item)).to eq guide.assess_items(voice).map(&:guide_item)
+    end
+  end
+
+  describe "#assess_flow_items" do
+    it "assesses each item for the written voices" do
+      expect(guide.assess_flow_items(flow, voices: flow.voices).map(&:voices)).to all(eq flow.voices)
+    end
+  end
+
   describe "#guide_items" do
     it "memoizes rather than rebuilding per analysis" do
       first_resolution = guide.guide_items

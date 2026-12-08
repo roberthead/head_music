@@ -297,6 +297,28 @@ describe HeadMusic::Style::Guides::Base do
     end
   end
 
+  describe ".assess_flow" do
+    let(:flow) { HeadMusic::Notation::ABC.parse("X:1\nM:4/4\nL:1/1\nK:C\nV:1\nc | d | e | d | c |]\nV:2\nC | G | A | G | C |]\n") }
+
+    it "assesses the guide for the flow's written voices" do
+      assessment = guides::EighteenthCenturyHarmony.assess_flow(flow)
+
+      expect(assessment).to be_a(HeadMusic::Style::FlowAssessment)
+      expect([assessment.guide, assessment.flow, assessment.voices]).to eq [guides::EighteenthCenturyHarmony, flow, flow.voices]
+    end
+
+    it "passes the named voices through" do
+      expect(guides::EighteenthCenturyHarmony.assess_flow(flow, voices: [flow.voices.last]).voices).to eq [flow.voices.last]
+    end
+
+    it "assesses every item for the flow" do
+      items = guides::EighteenthCenturyHarmony.assess_flow_items(flow, voices: flow.voices)
+
+      expect(items.map(&:guide_item)).to eq guides::EighteenthCenturyHarmony.guide_items
+      expect(items.map(&:voices)).to all(eq flow.voices)
+    end
+  end
+
   describe ".with" do
     it "pairs a guide class with configuration" do
       expect(guides::FuxCantusFirmus.with).to be_a(guides::Configured)

@@ -9,6 +9,8 @@ module HeadMusic::Style::Guidelines; end
 class HeadMusic::Style::Guidelines::ConsonantDownbeats < HeadMusic::Style::Guideline
   include HeadMusic::Style::Guideline::RestruckSuspensions
 
+  scope :texture
+
   def marks
     dissonant_pairs.map do |dissonant_pair|
       HeadMusic::Style::Mark.for_all(dissonant_pair)

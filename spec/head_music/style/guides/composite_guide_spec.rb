@@ -50,6 +50,15 @@ describe HeadMusic::Style::Guides::CompositeGuide do
       expect(guide.assess(HeadMusic::Content::Voice.new)).to be_a HeadMusic::Style::CompositeAssessment
     end
 
+    it "assesses a flow through FlowAssessment, a melody for the written voice and the harmony once" do
+      example = fux_first_species_examples[7]
+      assessment = guide.assess_flow(example.flow)
+
+      expect(assessment).to be_a HeadMusic::Style::FlowAssessment
+      expect(assessment.assessments.map(&:guide)).to eq [melody, harmony]
+      expect(assessment.voices).to eq [example.counterpoint_voice]
+    end
+
     it "reports its members' findings from assess_items, in member order" do
       voice = fux_first_species_examples[7].counterpoint_voice
       # By value: a GuideItemAssessment is a fresh object per call and has no

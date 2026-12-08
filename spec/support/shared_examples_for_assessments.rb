@@ -1,4 +1,4 @@
-# The protocol GuideAssessment and CompositeAssessment both answer.
+# The protocol GuideAssessment, CompositeAssessment, and FlowAssessment answer.
 #
 # Grading through two classes buys the right arithmetic at each level -- rules
 # inside a rubric trade off by weight, while a melody grade and a harmony grade
@@ -9,17 +9,25 @@
 # they are supplying. Declaring it rather than branching on it keeps every
 # example unconditional: the group checks the classification too, so a voice
 # that stops being unassessable fails here instead of quietly skipping the rule
-# that only unassessable voices exercise.
+# that only unassessable voices exercise. A flow-level spec defines `flow` and
+# `voices`, the written voices, in place of `voice`.
 #
 # The assertions that earn their place are relations BETWEEN methods. A method
 # answering the wrong type fails loudly on its own; two methods quietly
 # disagreeing about the same voice is the failure that ships.
-RSpec.shared_examples "a style assessment" do |assessable: true, adherent: false|
-  subject(:assessment) { guide.assess(voice) }
+RSpec.shared_examples "a style assessment" do |assessable: true, adherent: false, flow_level: false|
+  subject(:assessment) { flow_level ? guide.assess_flow(flow, voices: voices) : guide.assess(voice) }
 
-  it "is about the guide and voice it was asked for" do
+  if flow_level
+    let(:voice) { nil }
+  else
+    let(:voices) { [voice] }
+  end
+
+  it "is about the guide and voices it was asked for" do
     expect(assessment.guide).to be guide
     expect(assessment.voice).to be voice
+    expect(assessment.voices).to eq voices
   end
 
   # The composite pattern itself: whatever the assessment reports, its members
@@ -30,9 +38,9 @@ RSpec.shared_examples "a style assessment" do |assessable: true, adherent: false
     expect(assessment.assessments.flat_map(&:messages)).to eq assessment.messages
   end
 
-  it "grades every member against the voice it was given" do
+  it "grades every member against the voices it was given" do
     expect(assessment.assessments).not_to be_empty
-    expect(assessment.assessments.map(&:voice).uniq).to eq [voice]
+    expect(assessment.assessments.flat_map(&:voices).uniq).to match_array voices
   end
 
   it "is assessable exactly when every gate it reports is adherent" do

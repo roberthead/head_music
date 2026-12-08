@@ -19,6 +19,14 @@ class HeadMusic::Style::CompositeAssessment
     @voice = voice
   end
 
+  def flow
+    voice&.flow
+  end
+
+  def voices
+    [voice].compact
+  end
+
   # Memoized because everything else here is derived from it: without this, each
   # of fitness, messages, and guide_item_assessments re-runs the whole member
   # analysis, and `assessments.first` is a different object every time.

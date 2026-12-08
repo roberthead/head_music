@@ -33,6 +33,8 @@ module HeadMusic::Style::Guidelines; end
 # its two chords must lack one of the notes; where either chord holds both,
 # the mark stays.
 class HeadMusic::Style::Guidelines::AvoidParallelPerfectWithinBar < HeadMusic::Style::Guidelines::NoParallelPerfect
+  scope :texture
+
   private
 
   def parallel_perfect_pairs

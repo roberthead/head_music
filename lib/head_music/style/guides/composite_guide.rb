@@ -57,6 +57,10 @@ class HeadMusic::Style::Guides::CompositeGuide
     HeadMusic::Style::CompositeAssessment.new(self, voice)
   end
 
+  def assess_flow(flow, voices: nil)
+    HeadMusic::Style::FlowAssessment.new(self, flow, voices: voices)
+  end
+
   # Every finding, flattened. Deliberately not what the grade is computed from --
   # GuideAssessment refuses a composite, so this cannot silently become the
   # grading path.

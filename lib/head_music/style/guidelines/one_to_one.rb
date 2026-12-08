@@ -3,6 +3,8 @@ module HeadMusic::Style::Guidelines; end
 
 # A counterpoint guideline
 class HeadMusic::Style::Guidelines::OneToOne < HeadMusic::Style::Guideline
+  scope :texture
+
   def marks
     return unless companion_sounds?
 

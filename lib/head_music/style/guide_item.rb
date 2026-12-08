@@ -58,6 +58,10 @@ class HeadMusic::Style::GuideItem
     guideline.assess(voice, self, tier)
   end
 
+  def assess_flow(flow, tier, voices:)
+    guideline.assess_flow(flow, self, tier, voices: voices)
+  end
+
   def name
     guideline.render_name(config)
   end

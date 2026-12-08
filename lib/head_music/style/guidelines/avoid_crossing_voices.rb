@@ -3,6 +3,8 @@ module HeadMusic::Style::Guidelines; end
 
 # A counterpoint guideline
 class HeadMusic::Style::Guidelines::AvoidCrossingVoices < HeadMusic::Style::Guideline
+  scope :texture
+
   def marks
     crossings.map do |crossing|
       HeadMusic::Style::Mark.for_all(crossing.notes)

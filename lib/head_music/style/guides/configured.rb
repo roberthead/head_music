@@ -25,6 +25,14 @@ class HeadMusic::Style::Guides::Configured
     HeadMusic::Style::Guides::Assessment.assess_items(voice, items_by_tier)
   end
 
+  def assess_flow(flow, voices: nil)
+    HeadMusic::Style::FlowAssessment.new(self, flow, voices: voices)
+  end
+
+  def assess_flow_items(flow, voices:)
+    HeadMusic::Style::Guides::Assessment.assess_flow_items(flow, items_by_tier, voices: voices)
+  end
+
   def items_by_tier
     @items_by_tier ||= guide_class.items_by_tier(**options)
   end

@@ -3,6 +3,8 @@ module HeadMusic::Style::Guidelines; end
 
 # A counterpoint guideline
 class HeadMusic::Style::Guidelines::ApproachPerfectionContrarily < HeadMusic::Style::Guideline
+  scope :texture
+
   def marks
     motions_to_perfect_consonance_approached_directly.map do |bad_motion|
       HeadMusic::Style::Mark.for_all(bad_motion.notes)

@@ -22,6 +22,30 @@ describe HeadMusic::Style::GuideItemAssessment do
     end
   end
 
+  describe "#voices" do
+    its(:voices) { are_expected.to eq [voice] }
+    its(:voices) { are_expected.to be_frozen }
+
+    it "is the voice alone when constructed with only a voice" do
+      direct = described_class.new(voice: voice, guide_item: guide_item, tier: :primary, marks: [], fitness: 1.0)
+
+      expect(direct.voices).to eq [voice]
+    end
+
+    context "when assessed for a flow" do
+      subject(:assessment) { guide_item.assess_flow(flow, tier, voices: [voice, other]) }
+
+      let(:other) { flow.add_voice(role: :counterpoint) }
+
+      its(:voice) { is_expected.to be_nil }
+      its(:voices) { are_expected.to eq [voice, other] }
+
+      it "pools the marks of every written voice" do
+        expect(assessment.marks.length).to eq 2
+      end
+    end
+  end
+
   # Stamped for a different reason than tier: an item does have a single
   # strength. A persisted assessment records the severity in force when it was
   # graded, so re-classifying a guideline later cannot rewrite old grades.

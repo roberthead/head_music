@@ -15,6 +15,7 @@ module HeadMusic::Style::Guidelines; end
 # left to the rule against parallels.
 class HeadMusic::Style::Guidelines::AvoidDirectPerfectConsonances < HeadMusic::Style::Guideline
   strength :weak, because: "Kennan labels the direct unison, fifth, and octave weak, and gives the rule only as a rule"
+  scope :texture
 
   PERFECT_NUMBERS = [1, 5, 8].freeze
   ROOT_LEAPS = [4, 5].freeze

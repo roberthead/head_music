@@ -3,6 +3,8 @@ module HeadMusic::Style::Guidelines; end
 
 # A counterpoint guideline
 class HeadMusic::Style::Guidelines::NoUnisonsInMiddle < HeadMusic::Style::Guideline
+  scope :texture
+
   def marks
     middle_unisons.map { |interval| HeadMusic::Style::Mark.for_all(interval.notes) }
   end

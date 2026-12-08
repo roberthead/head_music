@@ -5,6 +5,8 @@ module HeadMusic::Style::Guidelines; end
 # unisons "are permitted on the first beat only through suspension" (Salzer
 # and Schachter, p. 106).
 class HeadMusic::Style::Guidelines::NoStrongBeatUnisons < HeadMusic::Style::Guideline
+  scope :texture
+
   def marks
     interior_downbeat_unisons.map do |interval|
       HeadMusic::Style::Mark.for_all(interval.notes)

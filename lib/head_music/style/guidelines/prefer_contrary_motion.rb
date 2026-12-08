@@ -4,6 +4,7 @@ module HeadMusic::Style::Guidelines; end
 # A counterpoint guideline
 class HeadMusic::Style::Guidelines::PreferContraryMotion < HeadMusic::Style::Guideline
   strength :weak, because: "the name is the argument -- a preference about the balance of motion, not a prohibition on any one of them"
+  scope :texture
 
   def marks
     return nil if notes.length < 2

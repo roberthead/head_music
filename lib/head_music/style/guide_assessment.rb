@@ -25,11 +25,17 @@ class HeadMusic::Style::GuideAssessment
     secondary: HeadMusic::GOLDEN_RATIO_INVERSE**2
   }.freeze
 
-  attr_reader :guide, :voice
+  attr_reader :guide, :voice, :voices
+
+  # The guide's items assessed for the written voices of a flow together, each
+  # fault of the texture once.
+  def self.for_flow(guide, flow, voices:)
+    new(guide, nil, flow: flow, voices: voices)
+  end
 
   # assess_items rather than assess, because guidelines answer assess too with
   # different arguments and would fail deep inside grading instead of here.
-  def initialize(guide, voice)
+  def initialize(guide, voice, flow: nil, voices: [voice].compact)
     unless guide.respond_to?(:assess_items)
       raise ArgumentError, "guide must respond to #assess_items(voice) (got #{guide.inspect})"
     end
@@ -44,6 +50,12 @@ class HeadMusic::Style::GuideAssessment
 
     @guide = guide
     @voice = voice
+    @flow = flow
+    @voices = voices.dup.freeze
+  end
+
+  def flow
+    @flow || voice&.flow
   end
 
   def messages
@@ -62,7 +74,7 @@ class HeadMusic::Style::GuideAssessment
   end
 
   def guide_item_assessments
-    @guide_item_assessments ||= @guide.assess_items(voice)
+    @guide_item_assessments ||= @flow ? guide.assess_flow_items(@flow, voices: voices) : guide.assess_items(voice)
   end
 
   # A voice failing a precondition has not earned a bad grade on the rest, so

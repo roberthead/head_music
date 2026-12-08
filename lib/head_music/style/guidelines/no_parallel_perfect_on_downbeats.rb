@@ -5,6 +5,8 @@ module HeadMusic::Style::Guidelines; end
 # judged by what separates the two, as Salzer and Schachter give it species by
 # species (pp. 41, 64, 84, and 106).
 class HeadMusic::Style::Guidelines::NoParallelPerfectOnDownbeats < HeadMusic::Style::Guidelines::NoParallelPerfect
+  scope :texture
+
   SEPARATING_ATTACKS = 2
 
   private

@@ -9,6 +9,7 @@
 class HeadMusic::Style::Guideline
   extend HeadMusic::Style::Guideline::Wording
   extend HeadMusic::Style::Guideline::Strength
+  extend HeadMusic::Style::Guideline::Scope
 
   include HeadMusic::Style::Guideline::VoiceContext
   include HeadMusic::Style::Guideline::HarmonicContext
@@ -51,17 +52,31 @@ class HeadMusic::Style::Guideline
   end
 
   def self.assess(voice, guide_item, tier)
-    analyzer = new(voice, **guide_item.config)
+    analyses = companions_of(voice).map { |companion| new(voice, companion: companion, **guide_item.config) }
+    combined(analyses, guide_item, tier, voice: voice, voices: [voice])
+  end
+
+  def self.assess_flow(flow, guide_item, tier, voices:)
+    analyses = analysis_pairs(flow, voices).map { |asker, companion| new(asker, companion: companion, **guide_item.config) }
+    combined(analyses, guide_item, tier, voice: nil, voices: voices)
+  end
+
+  def self.combined(analyses, guide_item, tier, voice:, voices:)
+    marks = analyses.map { |analysis| [analysis.marks].flatten.compact }
+    fitness = analyses.map(&:fitness).reduce(:*)
+    reporter = analyses[marks.index(&:any?) || 0]
     HeadMusic::Style::GuideItemAssessment.new(
       voice: voice,
+      voices: voices,
       guide_item: guide_item,
       tier: tier,
-      marks: analyzer.marks,
-      fitness: analyzer.fitness,
-      violation_key: analyzer.violation_key,
-      violation_values: analyzer.violation_values
+      marks: marks,
+      fitness: fitness,
+      violation_key: reporter.violation_key,
+      violation_values: reporter.violation_values
     )
   end
+  private_class_method :combined
 
   def fitness
     mark_fitnesses = flattened_marks.map(&:fitness)
