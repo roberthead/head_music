@@ -431,7 +431,7 @@ THIRD_SPECIES_TRIPLE_METER_EXAMPLES = [
     source: "Constructed triple-meter third species on Fux's D dorian cantus firmus",
     meter: "3/4",
     cantus_firmus: "D3|F3|E3|D3|G3|F3|A3|G3|F3|E3|D3|]",
-    counterpoint: "z A B|c d e|d c B|A B c|d c B|A B c|c d e|d e d|c d c|B c ^c|d3|]"
+    counterpoint: "z A B|A c d|e d c|B c d|e d c|d e f|e d c|B A B|c B A|G B ^c|d3|]"
   }
 ].freeze
 

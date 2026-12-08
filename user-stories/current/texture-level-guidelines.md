@@ -4,7 +4,7 @@ metadata:
   activated_at: 2026-12-08T09:40:05-08:00
   planned_at:   2026-12-08T10:03:39-08:00
   finished_at:
-  updated_at:   2026-12-08T12:35:00-08:00
+  updated_at:   2026-12-08T13:05:00-08:00
 -->
 
 # Story: Texture-Level Guidelines
@@ -183,6 +183,7 @@ Each gives the same marks from either voice of a pair, held by `guide_texture_sy
   - Two cantus firmus voices moved in the corpus snapshot, in each of the sixteen guides that declare `NoParallelPerfectAcrossBarline`: `third_species_triple_meter_examples-0-v0` (five new marks) and `schenker_fifth_species_examples-0-v0` (one). Those 32 rows were regenerated and nothing else in the snapshot changed.
   - In the inventions, No. 10 rose from 0.236 to 0.382 for that guideline, and No. 6 kept its grade with the same two marks from both voices.
   - The mark on Salzer and Schachter's Example 5-21b widened from `4:1` to `3:1`, to take in the unison the voices leave.
+- **The constructed triple-meter example was rewritten.** Checking those five marks showed each was a real parallel fifth, four of them between adjacent notes, and that the line was poor counterpoint besides: a seventh on a downbeat, fifths on consecutive downbeats, and half its intervals perfect. It is not a published example; it was written for the suite, since *Gradus* has no triple-meter species. Its counterpoint is now `z A B|A c d|e d c|B c d|e d c|d e f|e d c|B A B|c B A|G B ^c|d3|]`, which the triple-meter melody and harmony guides both grade 1.0. The snapshot moved for that example's two voices and no others (61 rows), and `sequence_finder_corpus_spec.rb` no longer has a three-statement sequence to exclude by name, since the old line held the only one.
 - **The probe flow.** Flow-level, `EighteenthCenturyHarmony` grades it 0.915 and `FreeSpeciesHarmony` 0.642, each the grade either voice had alone, with each fault once.
 - **A hang during the work.** A rewrite of `AvoidOverlappingVoices` called `placement_of` inside its walk and became roughly cubic. Because the guideline is in the species core, every agent's spec run stalled behind it for half an hour. The walk is now pinned by a call count.
 
