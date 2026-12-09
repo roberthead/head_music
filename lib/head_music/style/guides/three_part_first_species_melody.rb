@@ -4,7 +4,7 @@ module HeadMusic::Style::Guides; end
 # One voice of three in first species, from Salzer and Schachter, Counterpoint
 # in Composition, pp. 25-38.
 class HeadMusic::Style::Guides::ThreePartFirstSpeciesMelody < HeadMusic::Style::Guides::SpeciesMelody
-  # "All sixths" are among the intervals a line may leap (p. 4).
+  # The usable intervals include "major and minor sixths" (p. 4).
   SINGABLE_INTERVALS = %w[P1 m2 M2 m3 M3 P4 P5 m6 M6 P8].freeze
 
   gate_items(*MELODIC_GATES)

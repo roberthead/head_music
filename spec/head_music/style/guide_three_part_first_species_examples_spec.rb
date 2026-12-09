@@ -79,8 +79,10 @@ describe HeadMusic::Style::Guide do
     # where the book asks that "the remaining outer voice must move in
     # contrary direction" (p. 32). Six of its eleven outer intervals are
     # perfect, where the imperfect should predominate (p. 31). The top voice
-    # peaks on the second degree, dissonant with the final (p. 5), and the
-    # bass moves by leap in seven of its ten progressions.
+    # peaks on the second degree, dissonant with the final, and the bass
+    # moves by step in three of its ten progressions: melodic craft the guide
+    # keeps from two parts. The book faults only a peak on the leading tone
+    # (p. 8) and asks for "predominantly stepwise motion" of a cantus (p. 5).
     context "with Example 1-84d" do
       let(:leaps) { ["1[D3 D3]", "3[E3 G3]", "4[G3 E3]", "6[D3 F3]", "7[F3 C4]", "9[D4 A3]", "10[A3 D3]"] }
       let(:melody_marks) { ["top: ConsonantClimax 8[E5]", *leaps.map { |leap| "bottom: MostlyConjunct #{leap}" }] }
