@@ -123,8 +123,14 @@ describe HeadMusic::Style::Guide do
       expect(texture_marks_on("1-63b")).to eq ["FrameWithTonicChords 1[C4 G4 C5]"]
     end
 
+    # The book prints five bars that break off on a chord of E, so the
+    # fragment's last bars are read as a close off the tonic.
     it "marks the four tenths between the outer voices of Example 1-72 (p. 31)" do
-      expect(texture_marks_on("1-72 first")).to include("LimitParallelImperfectConsonances 2[B3 D5 C4 E5 D4 F5 E4 G5]")
+      expect(texture_marks_on("1-72 first")).to eq [
+        "FrameWithTonicChords 4[E4 B4 G5]",
+        "LeadingToneCadence 4[D4 B4 F5 E4 G5]",
+        "LimitParallelImperfectConsonances 2[B3 D5 C4 E5 D4 F5 E4 G5]"
+      ]
     end
 
     it "marks the four tenths of its second version" do
