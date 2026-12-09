@@ -4,7 +4,7 @@ metadata:
   activated_at: 2026-12-08T14:25:53-08:00
   planned_at:   2026-12-08T15:18:14-08:00
   finished_at:
-  updated_at:   2026-12-08T17:23:33-08:00
+  updated_at:   2026-12-09T11:52:19-08:00
 -->
 
 # Story: Three-Part First Species Guide
@@ -272,3 +272,17 @@ Steps 6, 7, and 8 touch disjoint guideline files once steps 4 and 5 are committe
 - **The name `Simultaneity`.** It holds notes with their voices, where `Sonority` holds pitches. `Chord` is the book's word, but a moment with a silent voice is not one.
 - **The two-part first species guide lacks the rule against more than three parallel imperfect consonances** (p. 17). Adding `LimitParallelImperfectConsonances` there moves every first species row of the corpus for a cause of its own, so it is left for a story of its own.
 - **Example 1-63b.** The transcription calls it the opening of an exercise. On the scan it is five bars ending at a double bar, with the tripled tonic in the fifth and "etc." after it, and its last two chords make the cadence of Example 1-80. The spec treats its fifth bar as the last.
+
+### Departures from the plan
+
+Recorded while implementing, 2026-12-09.
+
+- **The fixture lives in `spec/support/salzer_schachter_three_part_examples.rb`,** not in `spec/spec_helper.rb` as the criterion's precedent has it. `spec/support/` is loaded by the helper, and the file holds some fifty flows.
+- **The per-voice filter applies to guidelines that include `ChordContext`,** not to every `scope :flow` guideline. `BarCount` and `KeepOneVoiceMoving` keep showing every mark: a halt is the fault of a voice that rests through it, though the mark touches none of its notes. The risk the plan named for those two did not arise.
+- **`OnePerBarWithTies` reads from bar 1 to the voice's last bar,** so it stands in for `FirstBarWholeNote` and `NoteFillsFinalBar` as well as `OnePerBar`. Its strings name no note value.
+- **The three guides are taught guides for the string specs,** so every translated locale carries their names, instructions, and primary items. That brought translations of `NoUnisonsInMiddle` and `AvoidDoubledLeadingTone` with it: seventeen guideline entries in each of five locales, not fourteen.
+- **`LimitSimilarMotionToPerfection` leaves the same perfect consonance twice to `NoParallelPerfect`,** so a parallel is marked once.
+- **`ConsonantClimax` asks that the low point sound strictly beneath every other voice.** A line beside its own double is not the lower counterpoint.
+- **The melody marks on the book's exercises are pinned, not removed.** `FrequentDirectionChanges` marks the top voice of 1-83 and the bass of 1-84b, `ConsonantClimax` the top voice of 1-84d for a peak on the second degree, and `MostlyConjunct` its bass under either setting. These are the two-part craft the guide keeps; the book faults only a peak on the leading tone (p. 8). The criterion that "1-83 draws none from the harmony guide" holds.
+- **The Mozart bass of 1-84d moves D4 to A3 in the fixture,** read from the scan. The first probe's note of "D3 to A2" came from the ABC transcription, an octave low.
+- **Two chords are too few for the guide's gate,** so the spec asks the guide's own `LimitSimilarMotionToPerfection` item about Examples 1-74 and 1-75.
