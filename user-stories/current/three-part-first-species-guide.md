@@ -4,7 +4,7 @@ metadata:
   activated_at: 2026-12-08T14:25:53-08:00
   planned_at:   2026-12-08T15:18:14-08:00
   finished_at:
-  updated_at:   2026-12-09T11:52:19-08:00
+  updated_at:   2026-12-09T13:31:06-08:00
 -->
 
 # Story: Three-Part First Species Guide
@@ -286,3 +286,55 @@ Recorded while implementing, 2026-12-09.
 - **The melody marks on the book's exercises are pinned, not removed.** `FrequentDirectionChanges` marks the top voice of 1-83 and the bass of 1-84b, `ConsonantClimax` the top voice of 1-84d for a peak on the second degree, and `MostlyConjunct` its bass under either setting. These are the two-part craft the guide keeps; the book faults only a peak on the leading tone (p. 8). The criterion that "1-83 draws none from the harmony guide" holds.
 - **The Mozart bass of 1-84d moves D4 to A3 in the fixture,** read from the scan. The first probe's note of "D3 to A2" came from the ABC transcription, an octave low.
 - **Two chords are too few for the guide's gate,** so the spec asks the guide's own `LimitSimilarMotionToPerfection` item about Examples 1-74 and 1-75.
+
+## Review
+
+Reviewed 2026-12-09 at `9bc4bf61`, against the merge-base `8fa6a728`. The tree was clean. An independent reader judged the criteria and probed the guide; each finding below was then checked in the source or run again. `bundle exec rake validate` exits 0: 22457 examples, no failures, RuboCop clean, RubyCritic 84.07.
+
+No criterion is unmet. Two are partial.
+
+### Criteria
+
+Paths are under `lib/head_music/style/` and `spec/head_music/style/` unless given in full.
+
+| # | Criterion | Verdict | Evidence |
+|---|---|---|---|
+| 1 | Registered guide, one `assess_flow`, cantus in any voice, half melody and half harmony | ✅ | `guide.rb` registry; `guide_three_part_first_species_examples_spec.rb:165-194` |
+| 2 | A chord's fault belongs to the texture | ⚠️ | `guideline/chord_context.rb:12-16`; `guideline/chord_context_spec.rb:57-82`. Partial: the two spacing rules mark the pair at fault, not every note of the chord (finding 3) |
+| 3 | Consonance is judged against the bass | ✅ | `lib/head_music/analysis/sonority.rb:99-105`; `guideline/chord_context.rb:52-54`; `guidelines/consonant_chords_spec.rb:10-39` |
+| 4 | Incomplete chords | ✅ | `guidelines/avoid_tripled_tones.rb:13-15`, `avoid_open_fifth_chords.rb:10-21`, `frame_with_tonic_chords.rb:42-46`, `limit_consecutive_incomplete_chords.rb:28-31` |
+| 5 | Unisons and doubling | ✅ | `guides/three_part_first_species_harmony.rb:26-27`; `guidelines/frame_with_tonic_chords.rb:45` |
+| 6 | Spacing | ✅ | `guidelines/limit_outer_voice_spacing.rb:38-49`, `keep_upper_voices_within_octave.rb:25-38`, and their specs |
+| 7 | Outer voices | ✅ | `guidelines/prefer_imperfect_outer_intervals.rb:19`, `limit_parallel_imperfect_consonances.rb:31-42`; examples spec `:120-133` |
+| 8 | Motion | ✅ | `guidelines/no_parallel_perfect.rb:25-46`, `limit_similar_motion_to_perfection.rb:103-119`; examples spec `:143-149` |
+| 9 | Beginning | ✅ | `guidelines/frame_with_tonic_chords.rb:42-46`; `guidelines/frame_with_tonic_chords_spec.rb:13-55` |
+| 10 | Last chord | ✅ | the same guideline; spec `:57-78` |
+| 11 | Cadence | ✅ | `guidelines/leading_tone_cadence.rb:28-60`; `guidelines/leading_tone_cadence_spec.rb:22-83`. The eleven fixtures of 1-78 to 1-80 draw no mark |
+| 12 | Cross relation | ✅ | `guidelines/avoid_cross_relations.rb:16-29`; `guidelines/avoid_cross_relations_spec.rb:9-31` |
+| 13 | Added voices are judged as three-part lines | ✅ | `guides/three_part_first_species_melody.rb:8-38`, `guidelines/limit_ties.rb:47-66`, `one_per_bar_with_ties.rb:12-24`; `guides/three_part_first_species_melody_spec.rb:36-73` |
+| 14 | The book's exercises are a fixture | ⚠️ | `spec/support/salzer_schachter_three_part_examples.rb`; examples spec `:42-108`. Partial: the Fux-bass row of 1-84d pins its texture marks only (finding 5) |
+| 15 | The order of the voices does not matter | ✅ | examples spec `:197-221`, `:112-118`, `:153-159`. The reviewer's 440 random flows, in six orders and four cantus settings, gave no difference in grade or marks |
+
+### Findings
+
+1. **A voice that stops early draws no mark, and the bars after it are not judged.** Reproduced. `OnePerBarWithTies` walks to the voice's own last bar (`guidelines/one_per_bar_with_ties.rb:15`), and `ChordContext#chords` drops every moment with a voice silent (`guideline/chord_context.rb:28-30`). With `e|f|e|d|e|d|e|d|c|]` over `c|c|c|B|c|z|z|z|z|]` over a cantus `C|A,|C|G,|C|C|D|C|C|]`, the flow grades 0.932. Bars 6 to 9 draw nothing, neither for the missing voice nor for the ninths of the two that remain, and the last-chord and cadence rules read bars 4 and 5. The plan's section on rests says `OnePerBarWithTies` marks a silent bar; it does for a rest at the start or in the middle.
+2. **The README says the choice of cantus does not change the grade.** Reproduced. `README.md:172`: "The order of the voices in the flow does not matter, and neither does which of them is the cantus firmus." Example 1-84d grades 0.9714, 0.9663, and 0.9727 with the cantus on top, in the middle, and below, and 0.9701 with none: harmony holds at 0.9562 and the melody half follows the voices graded. `CHANGELOG.md:12` reads the same way. What holds is the order of the voices under one choice of cantus.
+3. **The spacing marks cover the pair, where criterion 2 says every note of the chord.** `guidelines/limit_outer_voice_spacing.rb:26` marks the bass and top notes, `keep_upper_voices_within_octave.rb` the two upper ones, and `guidelines/limit_outer_voice_spacing_spec.rb:56` pins that the middle voice is not shown the mark. `CHANGELOG.md:18` words it as "the notes at fault". The Departures section does not record it. The code reads as the better answer; the criterion's wording should give.
+4. **`FrameWithTonicChords` reads the numbers of the intervals, not their qualities** (`guidelines/frame_with_tonic_chords.rb:17, 44`). An opening C, E♭, G in C major passes it. In a written voice the melody guide's `Diatonic` marks the E♭; in the cantus nothing does.
+5. **Marks the examples spec leaves unnamed.**
+   - The Fux-bass row of 1-84d (`:104-108`) asserts texture marks only. Its melody marks, `ConsonantClimax` on the top voice in bar 8 and seven `MostlyConjunct` on the bass, are pinned nowhere.
+   - Example 1-63b draws `FrameWithTonicChords` on bar 1 (C4 G4 C5 in F), and the spec at `:116` looks only for `AvoidTripledTones`. The fixture matches the scan (p. 29): the example is the close of an exercise, so its first bar is no opening and the mark comes from reading a fragment as a whole. The first version of 1-72 draws frame and cadence marks for the same reason, behind an `include`.
+6. **Four mutants survive the specs,** of 63 the reviewer ran. The lines were confirmed in the source; the run was not repeated.
+   - `guidelines/limit_similar_motion_to_perfection.rb:62`: dropping `leap.perfect? &&`. No spec has a bass leaping a tritone into the final octave.
+   - `guidelines/leading_tone_cadence.rb:47`: dropping `tonic?(final) &&`. No spec has a second degree stepping to a tone other than the tonic.
+   - `guidelines/consonant_climax.rb:64`: `all?` to `any?`. No spec has a low point sounded twice, lowest only once.
+   - `lib/head_music/analysis/simultaneity/walk.rb:68`: the later of two equally near moments first. "The earlier" is asserted nowhere.
+7. **The survey omits a pinned mark.** Section 7 of `references/three-part-first-species-counterpoint.md` lists the melody marks of 1-83 and 1-84d and not the `FrequentDirectionChanges` on the bass of 1-84b, which the examples spec pins at `:60`.
+8. **Small departures not recorded.** `guides/three_part_first_species_harmony_spec.rb` pins tiers and configuration, where the plan asked for the criteria one by one. The tie-break is pinned with 1-80b, 1-80d, and 1-67a, not 1-80c. `Simultaneity#inner_notes`, `#upper_intervals`, `#unisons`, and `#voices` have no caller in `lib`.
+
+### Found sound
+
+- The shared guidelines, run against a copy of the merge-base over 120 random flows and nine guides: every difference matches a CHANGELOG entry.
+- `spec/fixtures/style/corpus_fitness.json` gains 588 lines and loses none.
+- Crossing voices, ties, restruck pitches, rests, and a third voice in half notes raise nothing, and flows of two and four voices are not graded.
+- Every new English key is present in de, es, fr, it, and ru.
