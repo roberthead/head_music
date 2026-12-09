@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [25.0.0] - 2026-12-09
+
 Counterpoint grows past two voices and past the species. `Guide.get("three_part_first_species")` grades two voices written with a cantus firmus, reading the flow as chords from the bass up, and `assess_flow` grades the written voices of any flow together, reporting a fault between two voices once. `Guide.get("eighteenth_century_counterpoint")` grades two voices in the free counterpoint of Bach's two-part inventions, and can ask for an imitative opening and a sequence. Beneath them, `ImitationFinder`, `SequenceFinder`, and `HarmonyReader` find imitations, sequences, and the chord each beat implies, named as a Roman numeral. The species guidelines were read again against Salzer and Schachter, and the free and fifth species guides speak German, Spanish, French, Italian, and Russian.
 
 **This is a major release**, because existing counterpoint grades differently, a mark may cover the notes of both voices, and public methods are renamed or removed. The serialization schema stays at 5, so stored documents read as before. A consumer that only assesses voices and shows the result upgrades by upgrading, and should not compare a stored fitness from 24.x with a new one.
@@ -1399,18 +1401,25 @@ note = HeadMusic::Rudiment::Note.get("F#4 dotted-quarter")
 
 For changes in versions prior to 0.28.0, please refer to the git history.
 
-[Unreleased]: https://github.com/roberthead/head_music/compare/v21.0.0...HEAD
+[Unreleased]: https://github.com/roberthead/head_music/compare/v25.0.0...HEAD
+[25.0.0]: https://github.com/roberthead/head_music/compare/v24.0.0...v25.0.0
+[24.0.0]: https://github.com/roberthead/head_music/compare/v23.0.0...v24.0.0
+[23.0.0]: https://github.com/roberthead/head_music/compare/v22.0.0...v23.0.0
+[22.0.0]: https://github.com/roberthead/head_music/compare/v21.1.0...v22.0.0
+[21.1.0]: https://github.com/roberthead/head_music/compare/v21.0.0...v21.1.0
 [21.0.0]: https://github.com/roberthead/head_music/compare/v20.1.0...v21.0.0
 [20.1.0]: https://github.com/roberthead/head_music/compare/v20.0.0...v20.1.0
 [20.0.0]: https://github.com/roberthead/head_music/compare/v19.0.0...v20.0.0
 [19.0.0]: https://github.com/roberthead/head_music/compare/v18.0.0...v19.0.0
 [18.0.0]: https://github.com/roberthead/head_music/compare/v17.5.0...v18.0.0
-[17.5.0]: https://github.com/roberthead/head_music/compare/v17.3.0...v17.5.0
+[17.5.0]: https://github.com/roberthead/head_music/compare/v17.4.0...v17.5.0
+[17.4.0]: https://github.com/roberthead/head_music/compare/v17.3.0...v17.4.0
 [17.3.0]: https://github.com/roberthead/head_music/compare/v17.2.0...v17.3.0
 [17.2.0]: https://github.com/roberthead/head_music/compare/v17.1.0...v17.2.0
 [17.1.0]: https://github.com/roberthead/head_music/compare/v17.0.0...v17.1.0
 [17.0.0]: https://github.com/roberthead/head_music/compare/v15.2.0...v17.0.0
-[15.2.0]: https://github.com/roberthead/head_music/compare/v15.0.0...v15.2.0
+[15.2.0]: https://github.com/roberthead/head_music/compare/v15.1.0...v15.2.0
+[15.1.0]: https://github.com/roberthead/head_music/compare/v15.0.0...v15.1.0
 [15.0.0]: https://github.com/roberthead/head_music/compare/v14.0.0...v15.0.0
 [14.0.0]: https://github.com/roberthead/head_music/compare/v13.0.0...v14.0.0
 [13.0.0]: https://github.com/roberthead/head_music/compare/v12.6.0...v13.0.0
