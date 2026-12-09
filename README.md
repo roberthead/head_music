@@ -169,8 +169,9 @@ assessment.fitness_by_category        # => {melody: 0.996, harmony: 0.98}
 guide.assess(soprano)  # the same guide for one voice: the chord marks that touch its notes
 ```
 
-The order of the voices in the flow does not matter, and neither does which of them is the cantus
-firmus. A flow of two voices, or of four, fails the guide's gate and is not graded.
+The order of the voices in the flow does not matter. Which of them is the cantus firmus does: the
+harmony is graded the same, and the melody half comes from the other two voices. A flow of two
+voices, or of four, fails the guide's gate and is not graded.
 
 Guides whose tiers vary by configuration are built with `.with`. The six contour melodies are
 registered under their own keys, and each key is exactly one such configuration:

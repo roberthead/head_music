@@ -104,6 +104,7 @@ The exercises are a fixture, `SALZER_SCHACHTER_THREE_PART_FIRST_SPECIES_EXAMPLES
 | 1-83 | none from the harmony guide; the top voice's long rise from the melody guide | |
 | 1-84a | four incomplete chords in a row, bars 4–7 | "no more than two" (p. 28) |
 | 1-84b | upper voices more than an octave apart in bars 6 and 7, bar 5 excused as the chord entered contrarily | p. 30 |
+| 1-84b | the bass climbs a sixth by step before its one turn | melodic craft kept from two parts |
 | 1-84c | three incomplete chords in a row, bars 5–7 | p. 28 |
 | 1-84c | four tenths between the middle voice and the bass, bars 3–6 | "more than three" (p. 32) |
 | 1-84d, either bass | six of eleven outer intervals perfect | p. 31 |
