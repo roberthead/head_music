@@ -58,8 +58,15 @@ class HeadMusic::Style::Guidelines::ConsonantClimax < HeadMusic::Style::Guidelin
 
   # The lower counterpoint "may employ either a high point or a low point"
   # (Salzer and Schachter, p. 20); a line alone keeps to the high point (p. 5).
+  # A voice is the lower one where it sounds the lowest note, so the low point
+  # serves where nothing sounds beneath it, whichever voices cross elsewhere.
   def lower_counterpoint?
-    higher_voices.any? && bass_voice?
+    low_point.notes.all? { |note| lowest_sounding?(note) }
+  end
+
+  def lowest_sounding?(note)
+    company = other_voices.flat_map { |part| part.notes_during(note) }
+    company.any? && company.all? { |other| other.pitch.midi_note_number > note.pitch.midi_note_number }
   end
 
   def high_point

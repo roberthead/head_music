@@ -253,6 +253,26 @@ describe HeadMusic::Style::Guidelines::ConsonantClimax do
       expect(climax_marks("D4|F4|E4|D4|]", "F,2 A,2|G,2 E,2|F,2 A,2|F,4|]")).to eq 2
     end
 
+    it "accepts the low point of a voice that mostly lies above, where it crosses beneath to sound lowest" do
+      flow = chord_flow("e|d|B|C|D|e|d|c|]", "C|B,|D|E|B,|C|B,|C|]")
+      expect(assess(described_class, flow.voices.first).marks_count).to eq 0
+    end
+
+    it "marks that voice where the other holds a note beneath its low point" do
+      flow = chord_flow("e|d|B|C|D|e|d|c|]", "C|B,|D|B,|B,|C|B,|C|]")
+      expect(assess(described_class, flow.voices.first).marks_count).to eq 2
+    end
+
+    it "marks the low point of a voice that mostly lies below, where another voice crosses beneath it" do
+      flow = chord_flow("g|f|B,,|g|f|g|f|e|]", "E|D|C,|E|D|E|D|C|]")
+      expect(assess(described_class, flow.voices.last).marks_count).to eq 3
+    end
+
+    it "accepts a middle voice's low point where it sounds beneath both others" do
+      flow = chord_flow("g|f|g|a|g|a|g|g|]", "e|d|B|C|D|e|d|c|]", "C|B,|D|E|B,|C|B,|C|]")
+      expect(assess(described_class, flow.voices[1]).marks_count).to eq 0
+    end
+
     it "accepts Salzer and Schachter's Example 5-21d, which falls to B flat once" do
       expect(assess(described_class, salzer_schachter_fifth_species_example("d").counterpoint_voice)).to be_adherent
     end
