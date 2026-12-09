@@ -738,6 +738,18 @@ en:
           instruction: "Keep the melody within %{range}."
           violations:
             default: "Limit melodic range to %{range}."
+        limit_ties:
+          name:
+            one: "At most %{number} tie"
+            other: "At most %{number} ties"
+          instruction:
+            one: "Tie or repeat a note no more than %{number} time, and hold no tone longer than two bars."
+            other: "Tie or repeat a note no more than %{number} times, and hold no tone longer than two bars."
+          violations:
+            default:
+              one: "Use a maximum of %{number} tie: a note tied or repeated stalls the line."
+              other: "Use a maximum of %{number} ties: a note tied or repeated stalls the line."
+            held: "Hold no tone longer than two bars."
         limit_octave_leaps:
           name:
             one: "At most %{number} octave leap"
@@ -1027,6 +1039,11 @@ en:
           instruction: "Save the unison for the first and last notes."
           violations:
             default: "Use a unison only on the first or the last note."
+        one_per_bar_with_ties:
+          name: "One note to a bar, or a tie"
+          instruction: "Fill every bar with a single note, or with a note tied over from the bar before."
+          violations:
+            default: "Fill each bar with one note, or tie the note before it across the bar line."
         note_fills_final_bar:
           name: "Single note in the final bar"
           instruction: "Close with one note that fills the final bar."

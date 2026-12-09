@@ -22,6 +22,13 @@ class HeadMusic::Style::Guideline
       (first_bar_number...last_bar_number).to_a
     end
 
+    # The last bar a note sounds in, which is not the bar it was struck in
+    # where it is tied over.
+    def final_bar_number_of(note)
+      finish = note.next_position
+      finish.downbeat? ? finish.bar_number - 1 : finish.bar_number
+    end
+
     def downbeat_of(bar_number)
       HeadMusic::Content::Position.new(flow, "#{bar_number}:1")
     end
