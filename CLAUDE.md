@@ -29,6 +29,10 @@ When composing git commit messages, follow best-practices. Describe the change i
 
 This project uses a rebase flow and `main` as the mainline branch.
 
+### Delegation
+
+When running on Fable, hand mechanical multi-step work with a checkable outcome (story bookkeeping, board regeneration, bulk renames, fixture regeneration, locale sweeps) to a Sonnet or Opus subagent, and verify its result in the repo. Do small tasks inline, and keep design, review judgement, and music-theory decisions on the main model.
+
 ### Code Style, Linting, and Formatting
 
 The project uses Standard Ruby for style enforcement. Always run linting after editing and before committing.
