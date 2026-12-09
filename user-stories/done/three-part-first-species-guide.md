@@ -3,8 +3,8 @@ metadata:
   created_at:   2026-12-07T17:54:29-08:00
   activated_at: 2026-12-08T14:25:53-08:00
   planned_at:   2026-12-08T15:18:14-08:00
-  finished_at:
-  updated_at:   2026-12-09T13:57:41-08:00
+  finished_at:  2026-12-09T14:07:49-08:00
+  updated_at:   2026-12-09T14:07:49-08:00
 -->
 
 # Story: Three-Part First Species Guide
@@ -351,3 +351,20 @@ On 2026-12-09, one commit for each.
 - Findings 5 and 6: the marks are named and the four mutants fail.
 - Findings 3 and 8: the criterion is reworded and the departures recorded.
 - Finding 4 stands. A check of quality would mark the raised third on which Fux closes a minor mode, and `ConsonantChords` already marks a first or last chord with a diminished or augmented fifth. What remains is an altered third in a cantus, which is given and not written.
+
+## Learnings
+
+### What went well
+
+- **Name every mark a source's model exercises draw, with its rule and page, rather than asking that they draw none.** Four of the book's five three-part exercises break rules its text states, as the scan confirmed. Loosening the run of like intervals to four would have passed 1-84c and failed 1-72, which the text condemns for exactly four tenths.
+- **Rob accepts a criterion reworded to fit the better code, and a finding left standing with its musical reason recorded.** The spacing marks cover the pair at fault, not the whole chord. `FrameWithTonicChords` does not check the quality of the third, since Fux closes a minor mode on a raised third.
+
+### What was surprising
+
+- **"The chord rules pass over a moment with a voice silent" needs a rule that owns those bars.** A voice that stopped early drew no mark until the review, since `OnePerBarWithTies` read only to that voice's own last bar. The review's flow, with four empty bars, graded 0.932, and 0.819 once the rule read to the flow's last bar.
+- **In three voices, the order of the voices and the choice of cantus are different invariants.** The harmony half holds whichever voice is the cantus, but the melody half follows the voices graded: 1-84d grades 0.9714, 0.9663, and 0.9727 with the cantus on top, in the middle, and below. The README and CHANGELOG claimed both until the review ran it.
+
+### What to do differently
+
+- **When a per-voice guideline starts reading other voices of the flow, add it to the per-voice readers pinned in `spec/head_music/style/guideline/scope_spec.rb`, and expect `spec/fixtures/style/corpus_fitness.json` to move.** `OnePerBarWithTies` did both when it began reading `voices` to find the flow's last bar: the synthetic `against-cantus-4` row, four notes against a full cantus, fell from 0.962 to 0.610 under the three-part melody guide. The spec runs aimed at the change missed both; only the full `rake validate` showed them.
+- **Assert the whole mark list for a fragment the book prints between double bars.** Graded as a whole exercise, a fragment draws first-chord and cadence marks. Example 1-63b, the close of an exercise, draws `FrameWithTonicChords` on its first bar, which a spec that looked only for `AvoidTripledTones` left unnamed until the review.
