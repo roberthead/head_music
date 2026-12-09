@@ -743,4 +743,54 @@ describe HeadMusic::Analysis::Sonority do
       end
     end
   end
+
+  # The chords of Salzer and Schachter, Counterpoint in Composition, pp. 26-29,
+  # each example in both its spacings.
+  describe "#consonant?" do
+    def sonorities(label)
+      salzer_schachter_three_part_chords(label).map { |pitches| HeadMusic::Analysis::PitchCollection.new(pitches).sonority }
+    end
+
+    {
+      "1-52" => "the major triad",
+      "1-53" => "the minor triad",
+      "1-56" => "the 6/3 of a major triad, whose fourth the bass supports",
+      "1-57" => "the 6/3 of a minor triad",
+      "1-64" => "the fifth with doubling",
+      "1-65" => "the third with doubling",
+      "1-66" => "the sixth with doubling",
+      "1-67a" => "a unison with the bass",
+      "1-68a" => "a doubled bass",
+      "1-68b" => "a doubled upper tone"
+    }.each do |label, chord|
+      it "is true for #{chord} (Example #{label})" do
+        expect(sonorities(label)).to all(be_consonant)
+      end
+    end
+
+    {
+      "1-54" => "the diminished triad",
+      "1-55" => "the augmented triad",
+      "1-58" => "the diminished 6/3, whose tritone no bass makes consonant",
+      "1-59" => "a second or seventh between the upper voices",
+      "1-60" => "the 6/3 of an augmented triad",
+      "1-61" => "the 6/4, whose fourth stands on the bass"
+    }.each do |label, chord|
+      it "is false for #{chord} (Example #{label})" do
+        expect(sonorities(label).map(&:consonant?)).to all(be false)
+      end
+    end
+
+    it "is true for each chord of Example 1-62 but the diminished 6/3 that closes it" do
+      expect(sonorities("1-62").map(&:consonant?)).to eq [true, true, true, true, false]
+    end
+
+    it "is true for a tripled tone" do
+      expect(HeadMusic::Analysis::PitchCollection.new(%w[C3 C4 C5]).sonority).to be_consonant
+    end
+
+    it "is false when nothing sounds" do
+      expect(HeadMusic::Analysis::PitchCollection.new([]).sonority).not_to be_consonant
+    end
+  end
 end

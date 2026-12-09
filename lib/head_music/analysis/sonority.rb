@@ -90,10 +90,18 @@ class HeadMusic::Analysis::Sonority
     @root_position ||= inversions[inversion]
   end
 
+  # Judged from the bass, as counterpoint judges a chord: every interval above
+  # the bass is consonant, and so is every interval between the pitches above
+  # it, where a perfect fourth counts because the bass supports it. A 6/3 is
+  # consonant and a 6/4 is not, and an incomplete chord has an answer. The
+  # diminished 6/3 is dissonant, though strict counterpoint admits it "as if
+  # it were a consonance" (Salzer and Schachter, p. 27).
   def consonant?
-    @consonant ||=
-      pitch_collection.reduction_diatonic_intervals.all?(&:consonant?) &&
-      root_position.diatonic_intervals_above_bass_pitch.all?(&:consonant?)
+    return @consonant if defined?(@consonant)
+
+    @consonant = !empty? &&
+      pitch_collection.diatonic_intervals_above_bass_pitch.all?(&:consonant?) &&
+      intervals_between_upper_pitches.all? { |interval| interval.consonant? || supported_fourth?(interval) }
   end
 
   def secundal?
@@ -121,6 +129,16 @@ class HeadMusic::Analysis::Sonority
   end
 
   private
+
+  def intervals_between_upper_pitches
+    pitch_collection.pitches_above_bass_pitch.combination(2).map do |lower, higher|
+      HeadMusic::Analysis::DiatonicInterval.new(lower, higher)
+    end
+  end
+
+  def supported_fourth?(interval)
+    interval.perfect? && interval.simple_number == 4
+  end
 
   # Fraction of an inversion's diatonic intervals that satisfy the given predicate.
   def interval_ratio(inversion, &predicate)
