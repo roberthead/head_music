@@ -615,6 +615,120 @@ fr:
           instruction: "Dans chaque mesure intermédiaire, écrire %{number} %{rhythmic_unit}."
           violations:
             default: "Dans chaque mesure intermédiaire, employer %{number} %{rhythmic_unit}."
+        avoid_cross_relations:
+          name: "pas de fausse relation"
+          instruction: "Ne pas faire suivre un son de son altération chromatique dans l'accord suivant, ni dans la même voix ni dans une autre."
+          violations:
+            default: "Éviter de faire entendre un son puis son altération chromatique dans l'accord suivant. Écarter le septième degré naturel de la mesure qui précède le septième degré haussé."
+        avoid_doubled_leading_tone:
+          name: "pas de sensible doublée"
+          instruction: "Ne pas donner la sensible aux deux voix à la fois sur un temps fort, sauf si toutes deux la traversent par degré conjoint et en mouvement contraire."
+          instruction_without_passing: "Ne pas donner la sensible à deux voix à la fois."
+          violations:
+            default: "Éviter de doubler la sensible sur un temps fort : les deux voix tendent à monter vers la tonique, ce qui produit des octaves parallèles. Donner une autre note à l'une des voix, ou traverser la doublure par degré conjoint et en mouvement contraire."
+            without_passing: "Éviter de doubler la sensible : les deux voix tendent à monter vers la tonique, ce qui produit des octaves parallèles. Donner une autre note à l'une des voix."
+        avoid_open_fifth_chords:
+          name: "peu de quintes avec doublure"
+          instruction: "Entre le premier accord et le dernier, préférer une tierce ou une sixte à une quinte dont l'un des sons est doublé."
+          violations:
+            default: "Éviter la quinte avec doublure au milieu de l'exercice. Ajouter la tierce, ou employer une tierce ou une sixte avec doublure."
+        avoid_tripled_tones:
+          name: "pas de son triplé au milieu"
+          instruction: "Ne pas réunir les trois voix sur un même son, sauf dans le premier accord et dans le dernier."
+          violations:
+            default: "Éviter de tripler un son entre le premier accord et le dernier. Donner un autre son à l'une des voix au moins."
+        consonant_chords:
+          name: "accords consonants"
+          instruction: "Former chaque accord de consonances au-dessus de sa note la plus grave, sans seconde ni septième entre les voix supérieures. Une quarte ou un triton entre les voix supérieures est admis lorsque toutes deux sont consonantes avec la note la plus grave."
+          violations:
+            default: "Rendre cet accord consonant : chaque note à la tierce, à la quinte, à la sixte ou à l'octave de la plus grave, et ni seconde ni septième entre les voix supérieures."
+        frame_with_tonic_chords:
+          name: "accords de tonique au début et à la fin"
+          instruction: "Commencer et terminer par un accord qui a la tonique à la voix la plus grave, formé de la tonique, de la tierce et de la quinte, sans doubler d'autre son que la tonique."
+          violations:
+            default: "Commencer par l'accord de tonique : la tonique à la voix la plus grave, au-dessus d'elle la tierce, la quinte ou la tonique seulement, et aucun son doublé hormis la tonique."
+            closing: "Terminer par l'accord de tonique : la tonique à la voix la plus grave, au-dessus d'elle la tierce, la quinte ou la tonique seulement, et aucun son doublé hormis la tonique."
+        keep_upper_voices_within_octave:
+          name: "voix supérieures à une octave au plus"
+          instruction: "Garder chaque voix supérieure à une octave au plus de la suivante, sauf si toutes deux viennent de s'écarter par mouvement contraire."
+          violations:
+            default: "Rapprocher les voix supérieures à une octave au plus l'une de l'autre. Un écart plus grand a sa place entre la voix la plus grave et celle qui la surmonte."
+        leading_tone_cadence:
+          name: "cadence par la sensible et le deuxième degré"
+          instruction: "Dans l'avant-dernière mesure, faire entendre un accord complet et consonant qui contient la sensible et le deuxième degré, et conduire chacun par degré conjoint à la tonique."
+          violations:
+            default: "Conclure par un accord complet et consonant qui contient la sensible et le deuxième degré, chacun allant par degré conjoint à la tonique. En mineur, hausser le septième degré."
+        limit_consecutive_incomplete_chords:
+          name:
+            one: "au plus %{count} accord incomplet de suite"
+            other: "au plus %{count} accords incomplets de suite"
+          instruction:
+            one: "Ne pas écrire plus de %{count} accord incomplet de suite, et faire entendre trois sons différents chaque fois que les lignes le permettent."
+            other: "Ne pas écrire plus de %{count} accords incomplets de suite, et faire entendre trois sons différents chaque fois que les lignes le permettent."
+          violations:
+            default:
+              one: "Employer au plus %{count} accord incomplet de suite. Donner trois sons différents à l'un de ces accords."
+              other: "Employer au plus %{count} accords incomplets de suite. Donner trois sons différents à l'un de ces accords."
+        limit_outer_voice_spacing:
+          name: "voix extrêmes entre une quinte et deux octaves"
+          instruction: "Garder la voix la plus aiguë et la plus grave à une quinte au moins l'une de l'autre entre le premier accord et le dernier, et à deux octaves au plus, sauf à un point culminant."
+          violations:
+            default: "Écarter les voix extrêmes d'une quinte au moins, pour laisser de la place à la voix qui se trouve entre elles."
+            wide: "Rapprocher les voix extrêmes à deux octaves au plus, sauf si l'une d'elles est sur sa note la plus aiguë ou la plus grave."
+        limit_parallel_imperfect_consonances:
+          name:
+            one: "au plus %{count} tierce ou sixte de suite"
+            other: "au plus %{count} tierces ou sixtes de suite"
+          instruction:
+            one: "Ne pas conduire deux voix en tierces, sixtes ou dixièmes parallèles pendant plus de %{count} intervalle de suite."
+            other: "Ne pas conduire deux voix en tierces, sixtes ou dixièmes parallèles pendant plus de %{count} intervalles de suite."
+          violations:
+            default:
+              one: "Employer au plus %{count} tierce, sixte ou dixième de suite entre deux voix. Rompre la série par un autre intervalle."
+              other: "Employer au plus %{count} tierces, sixtes ou dixièmes de suite entre deux voix. Rompre la série par un autre intervalle."
+        limit_similar_motion_to_perfection:
+          name: "mouvement direct vers les consonances parfaites limité"
+          instruction: "Ne pas conduire les voix extrêmes dans la même direction vers un unisson, une quinte ou une octave, sauf vers la dernière octave au-dessus d'un saut de quarte ou de quinte à la voix la plus grave. Une voix intérieure peut le faire avec une voix extrême lorsque l'autre voix extrême va en sens contraire et que la voix supérieure, si elle est l'une des deux, procède par degré conjoint."
+          violations:
+            default: "Éviter de conduire ces deux voix dans la même direction vers une consonance parfaite. Faire aller l'une d'elles en sens contraire, ou la tenir. Si l'une d'elles est une voix intérieure, l'autre voix extrême peut aller en sens contraire, la voix supérieure procédant par degré conjoint."
+        limit_ties:
+          name:
+            one: "au plus %{count} liaison"
+            other: "au plus %{count} liaisons"
+          instruction:
+            one: "Ne pas lier ni répéter une note plus de %{count} fois, et ne tenir aucun son plus de deux mesures."
+            other: "Ne pas lier ni répéter une note plus de %{count} fois, et ne tenir aucun son plus de deux mesures."
+          violations:
+            default:
+              one: "Employer au plus %{count} liaison : une note liée ou répétée immobilise la ligne."
+              other: "Employer au plus %{count} liaisons : une note liée ou répétée immobilise la ligne."
+            held: "Ne tenir aucun son plus de deux mesures."
+        no_unisons_in_middle:
+          name: "unissons aux extrémités seulement"
+          instruction: "Réserver l'unisson à la première note et à la dernière."
+          violations:
+            default: "N'employer l'unisson que sur la première ou la dernière note."
+        one_per_bar_with_ties:
+          name: "une note par mesure, ou une liaison"
+          instruction: "Remplir chaque mesure d'une seule note, ou d'une note liée depuis la mesure précédente."
+          violations:
+            default: "Remplir chaque mesure d'une note, ou lier la note précédente par-dessus la barre de mesure."
+        prefer_imperfect_outer_intervals:
+          name: "consonances imparfaites entre les voix extrêmes"
+          instruction: "Laisser prédominer les tierces et les sixtes entre la voix la plus aiguë et la plus grave, de sorte que moins de la moitié de leurs intervalles soient des unissons, des quintes ou des octaves."
+          violations:
+            default: "Employer davantage de tierces, de sixtes et de dixièmes entre la voix la plus aiguë et la plus grave : la moitié de leurs intervalles ou plus sont parfaits."
+        voice_count:
+          name:
+            one: "%{count} voix"
+            other: "%{count} voix"
+          instruction:
+            one: "Écrire pour %{count} voix."
+            other: "Écrire pour %{count} voix."
+          violations:
+            default:
+              one: "Donner à cet exercice exactement %{count} voix pourvue de notes, ni plus ni moins."
+              other: "Donner à cet exercice exactement %{count} voix pourvues de notes, ni plus ni moins."
       guides:
         eighteenth_century_counterpoint:
           instruction: "Composer deux voix dans le contrepoint libre du XVIIIe siècle, comme dans les inventions à deux voix de Bach : des valeurs de notes jusqu'à la triple croche, des dissonances sur les temps forts comme sur les temps faibles pourvu qu'elles se résolvent, et une cadence parfaite pour conclure."
@@ -632,6 +746,9 @@ fr:
           instruction: "Écrire une ronde contre chaque note du cantus firmus, consonante avec elle et le plus souvent en mouvement contraire."
         first_species_melody:
           instruction: "Écrire une ronde contre chaque note du cantus firmus."
+        three_part_first_species:
+          name: "Première espèce à trois voix"
+          instruction: "Écrire deux voix en rondes avec le cantus firmus : un accord consonant à chaque mesure, complet chaque fois que les lignes le permettent, et des voix extrêmes qui forment à elles seules un bon contrepoint à deux."
         first_three_species:
           instruction: "Combiner rondes, blanches et noires dans une même ligne, en gardant chaque temps fort consonant à mesure que le rythme change."
         first_three_species_melody:
@@ -654,6 +771,12 @@ fr:
           instruction: "Écrire un cantus firmus : une ligne chantable de huit à quatorze rondes qui commence et finit sur la tonique."
         second_species:
           instruction: "Écrire deux blanches par mesure, en plaçant une consonance sur chaque temps fort et en ne traversant la dissonance que par degrés conjoints."
+        three_part_first_species_melody:
+          name: "Première espèce à trois voix : mélodie"
+          instruction: "Écrire une ronde par mesure, en liant une note par-dessus la barre de mesure deux fois au plus."
+        three_part_first_species_harmony:
+          name: "Première espèce à trois voix : harmonie"
+          instruction: "Disposer trois voix en accords consonants, complets chaque fois que les lignes le permettent, en commençant et en terminant par l'accord de tonique et en concluant par la sensible et le deuxième degré."
         second_species_melody:
           instruction: "Écrire deux blanches par mesure contre le cantus firmus."
         third_species:

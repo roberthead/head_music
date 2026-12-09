@@ -45,10 +45,12 @@ describe HeadMusic::Style::Guide do
   # first_three_species is a union of species rather than one, and free_species,
   # free_species_with_imitation, free_species_with_sequence, and
   # eighteenth_century_counterpoint set no cantus firmus, so none of them has a
-  # diagonal to sit on.
+  # diagonal to sit on. three_part_first_species grades three voices as a flow,
+  # and its gate turns away every fixture here; its examples spec holds it
+  # above first_species on its own exercises.
   off_the_diagonal = %w[
     first_three_species free_species free_species_with_imitation free_species_with_sequence
-    eighteenth_century_counterpoint
+    eighteenth_century_counterpoint three_part_first_species
   ]
 
   it "has a fixture for every species composite" do

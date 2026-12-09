@@ -94,10 +94,14 @@ TAUGHT_LEAF_GUIDES = %w[
   free_species_melody free_species_harmony free_species_with_imitation_harmony free_species_with_sequence_harmony
   fifth_species_melody fifth_species_harmony
   eighteenth_century_melody eighteenth_century_harmony
+  three_part_first_species_melody three_part_first_species_harmony
 ].freeze
 TAUGHT_GUIDES = (
   TAUGHT_LEAF_GUIDES +
-  %w[free_species free_species_with_imitation free_species_with_sequence fifth_species eighteenth_century_counterpoint]
+  %w[
+    free_species free_species_with_imitation free_species_with_sequence fifth_species eighteenth_century_counterpoint
+    three_part_first_species
+  ]
 ).freeze
 TRANSLATED_LOCALES = %i[de es fr it ru].freeze
 
@@ -157,8 +161,8 @@ describe HeadMusic::Style::Guide do
   # A canary: meant to fail when a guide or item is added, so the addition
   # gets swept. Update the numbers; do not loosen them.
   it "covers every registry entry" do
-    expect(guides.size).to eq 40
-    expect(items.size).to eq 91
+    expect(guides.size).to eq 43
+    expect(items.size).to eq 107
   end
 
   # display_name, not name: the name methods return Ruby class names. Shared
@@ -418,7 +422,7 @@ describe HeadMusic::Style::Guide do
     english_template_keys.select { |key| key.start_with?(*prefixes) }
   end
 
-  it "carries what the free species, fifth species, and eighteenth-century guides teach in every translated locale" do
+  it "carries what the free species, fifth species, eighteenth-century, and three-part guides teach in every translated locale" do
     missing = TRANSLATED_LOCALES.flat_map do |locale|
       (taught_template_keys - template_keys(locale)).map { |key| "#{locale}: #{key}" }
     end
@@ -426,9 +430,9 @@ describe HeadMusic::Style::Guide do
     expect(missing).to be_empty
   end
 
-  # A canary: a guideline promoted into either guide's primary tier changes it.
+  # A canary: a guideline promoted into a taught guide's primary tier changes it.
   it "checks every taught string" do
-    expect(taught_template_keys.size).to eq 76
+    expect(taught_template_keys.size).to eq 126
   end
 
   it "would catch a taught string left to fall back" do

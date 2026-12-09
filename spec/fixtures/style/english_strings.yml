@@ -13,6 +13,12 @@ en:
 - First Species Harmony
 - Set your line against the cantus firmus in consonances, moving mostly in contrary
   motion.
+- Three-Part First Species Melody
+- Write one whole note in each bar, tying a note across a bar line no more than twice.
+- Three-Part First Species Harmony
+- Set three voices in consonant chords, complete wherever the lines allow, beginning
+  and ending on the tonic chord and closing through the leading tone and the second
+  degree.
 - Second Species Melody
 - Write two half notes in each bar against the cantus firmus.
 - Second Species Harmony
@@ -75,6 +81,10 @@ en:
 - First Species
 - Write one whole note against each note of the cantus firmus, consonant with it and
   moving mostly in contrary motion.
+- Three-Part First Species
+- 'Write two voices in whole notes with the cantus firmus: a consonant chord in every
+  bar, complete wherever the lines allow, and outer voices that make a good counterpoint
+  of two.'
 - Second Species
 - Write two half notes in each bar, placing a consonance on each downbeat and passing
   through dissonance only by step.
@@ -245,6 +255,90 @@ en:
 - Imperfect consonances preferred
 - Favor imperfect consonances, thirds and sixths, over perfect ones.
 - Prefer imperfect harmonic intervals.
+- One note to a bar, or a tie
+- Fill every bar with a single note, or with a note tied over from the bar before.
+- Fill each bar with one note, or tie the note before it across the bar line.
+- At most two ties
+- Tie or repeat a note no more than two times, and hold no tone longer than two bars.
+- 'Use a maximum of two ties: a note tied or repeated stalls the line.'
+- Hold no tone longer than two bars.
+- Three voices
+- Write for three voices.
+- Give this exercise three voices with notes, no more and no fewer.
+- Consonant chords
+- Build every chord of consonances above its lowest note, with no second or seventh
+  between the upper voices. A fourth or a tritone between the upper voices is allowed
+  where both are consonant with the lowest note.
+- 'Make this chord consonant: every note a third, fifth, sixth, or octave above the
+  lowest, and no second or seventh between the upper voices.'
+- Tonic chords at the ends
+- Begin and end on a chord with the tonic in the lowest voice, made of the tonic,
+  third, and fifth, doubling no tone but the tonic.
+- 'Begin on the tonic chord: the tonic in the lowest voice, only the third, fifth,
+  or tonic above it, and no tone doubled but the tonic.'
+- 'End on the tonic chord: the tonic in the lowest voice, only the third, fifth, or
+  tonic above it, and no tone doubled but the tonic.'
+- Cadence through the leading tone and the second degree
+- In the bar before the last, sound a complete, consonant chord that holds the leading
+  tone and the second degree, and move each by step to the tonic.
+- Close through a complete, consonant chord that holds the leading tone and the second
+  degree, each stepping to the tonic. In minor, raise the seventh degree.
+- No tripled tone in the middle
+- Keep all three voices off one tone, except in the first and last chords.
+- Avoid tripling a tone between the first chord and the last. Give at least one voice
+  another tone.
+- Few fifths with doubling
+- Between the first chord and the last, prefer a third or a sixth to a fifth with
+  one of its tones doubled.
+- Avoid the fifth with doubling in the middle of the exercise. Add the third, or use
+  a third or a sixth with doubling.
+- At most two incomplete chords in a row
+- Write no more than two incomplete chords in a row, sounding three different tones
+  wherever the lines allow.
+- Use no more than two incomplete chords in a row. Give one of these chords three
+  different tones.
+- Outer voices a fifth to two octaves apart
+- Keep the highest and lowest voices at least a fifth apart between the first chord
+  and the last, and no more than two octaves apart except at a climax.
+- Spread the outer voices at least a fifth apart, to leave room for the voice between
+  them.
+- Bring the outer voices within two octaves of each other, unless one of them is at
+  its highest or lowest note.
+- Upper voices within an octave
+- Keep each upper voice within an octave of the next, unless the two have just moved
+  apart in contrary motion.
+- Bring the upper voices within an octave of each other. A wider gap belongs between
+  the lowest voice and the one above it.
+- No cross relations
+- Do not follow a tone with its chromatic alteration in the next chord, in the same
+  voice or in another.
+- Avoid sounding a tone and then its chromatic alteration in the next chord. Keep
+  the natural seventh degree out of the bar before a raised one.
+- No doubled leading tone
+- Keep the leading tone out of two voices at once.
+- 'Avoid doubling the leading tone on a strong beat: both voices want to rise to the
+  tonic, and that makes parallel octaves. Give one voice another note, or step through
+  the doubling in contrary motion.'
+- 'Avoid doubling the leading tone: both voices want to rise to the tonic, and that
+  makes parallel octaves. Give one voice another note.'
+- Similar motion into perfect consonances limited
+- Do not move the outer voices in the same direction into a unison, fifth, or octave,
+  except into the last octave over a leap of a fourth or fifth in the lowest voice.
+  An inner voice may do so with an outer one when the other outer voice moves the
+  opposite way and the top voice, if it is one of the two, moves by step.
+- Avoid moving these two voices in the same direction into a perfect consonance. Move
+  one the other way or hold it. Where an inner voice is one of them, the other outer
+  voice may move the opposite way instead, the top voice moving by step.
+- Imperfect consonances between the outer voices
+- Let thirds and sixths predominate between the highest and lowest voices, with fewer
+  than half of their intervals unisons, fifths, or octaves.
+- 'Use more thirds, sixths, and tenths between the highest and lowest voices: half
+  or more of their intervals are perfect.'
+- At most three thirds or sixths in a row
+- Move two voices in parallel thirds, sixths, or tenths for no more than three intervals
+  in a row.
+- Use no more than three thirds, sixths, or tenths in a row between two voices. Break
+  the run with another interval.
 - Half notes in the first bar
 - Open the first bar with half notes, or enter after a half rest.
 - Begin the first bar with half notes, or enter after a half rest.
@@ -536,6 +630,12 @@ en_GB:
 - First Species Harmony
 - Set your line against the cantus firmus in consonances, moving mostly in contrary
   motion.
+- Three-Part First Species Melody
+- Write one semibreve in each bar, tying a note across a bar line no more than twice.
+- Three-Part First Species Harmony
+- Set three voices in consonant chords, complete wherever the lines allow, beginning
+  and ending on the tonic chord and closing through the leading tone and the second
+  degree.
 - Second Species Melody
 - Write two minims in each bar against the cantus firmus.
 - Second Species Harmony
@@ -598,6 +698,10 @@ en_GB:
 - First Species
 - Write one semibreve against each note of the cantus firmus, consonant with it and
   moving mostly in contrary motion.
+- Three-Part First Species
+- 'Write two voices in semibreves with the cantus firmus: a consonant chord in every
+  bar, complete wherever the lines allow, and outer voices that make a good counterpoint
+  of two.'
 - Second Species
 - Write two minims in each bar, placing a consonance on each downbeat and passing
   through dissonance only by step.
@@ -768,6 +872,90 @@ en_GB:
 - Imperfect consonances preferred
 - Favor imperfect consonances, thirds and sixths, over perfect ones.
 - Prefer imperfect harmonic intervals.
+- One note to a bar, or a tie
+- Fill every bar with a single note, or with a note tied over from the bar before.
+- Fill each bar with one note, or tie the note before it across the bar line.
+- At most two ties
+- Tie or repeat a note no more than two times, and hold no tone longer than two bars.
+- 'Use a maximum of two ties: a note tied or repeated stalls the line.'
+- Hold no tone longer than two bars.
+- Three voices
+- Write for three voices.
+- Give this exercise three voices with notes, no more and no fewer.
+- Consonant chords
+- Build every chord of consonances above its lowest note, with no second or seventh
+  between the upper voices. A fourth or a tritone between the upper voices is allowed
+  where both are consonant with the lowest note.
+- 'Make this chord consonant: every note a third, fifth, sixth, or octave above the
+  lowest, and no second or seventh between the upper voices.'
+- Tonic chords at the ends
+- Begin and end on a chord with the tonic in the lowest voice, made of the tonic,
+  third, and fifth, doubling no tone but the tonic.
+- 'Begin on the tonic chord: the tonic in the lowest voice, only the third, fifth,
+  or tonic above it, and no tone doubled but the tonic.'
+- 'End on the tonic chord: the tonic in the lowest voice, only the third, fifth, or
+  tonic above it, and no tone doubled but the tonic.'
+- Cadence through the leading tone and the second degree
+- In the bar before the last, sound a complete, consonant chord that holds the leading
+  tone and the second degree, and move each by step to the tonic.
+- Close through a complete, consonant chord that holds the leading tone and the second
+  degree, each stepping to the tonic. In minor, raise the seventh degree.
+- No tripled tone in the middle
+- Keep all three voices off one tone, except in the first and last chords.
+- Avoid tripling a tone between the first chord and the last. Give at least one voice
+  another tone.
+- Few fifths with doubling
+- Between the first chord and the last, prefer a third or a sixth to a fifth with
+  one of its tones doubled.
+- Avoid the fifth with doubling in the middle of the exercise. Add the third, or use
+  a third or a sixth with doubling.
+- At most two incomplete chords in a row
+- Write no more than two incomplete chords in a row, sounding three different tones
+  wherever the lines allow.
+- Use no more than two incomplete chords in a row. Give one of these chords three
+  different tones.
+- Outer voices a fifth to two octaves apart
+- Keep the highest and lowest voices at least a fifth apart between the first chord
+  and the last, and no more than two octaves apart except at a climax.
+- Spread the outer voices at least a fifth apart, to leave room for the voice between
+  them.
+- Bring the outer voices within two octaves of each other, unless one of them is at
+  its highest or lowest note.
+- Upper voices within an octave
+- Keep each upper voice within an octave of the next, unless the two have just moved
+  apart in contrary motion.
+- Bring the upper voices within an octave of each other. A wider gap belongs between
+  the lowest voice and the one above it.
+- No cross relations
+- Do not follow a tone with its chromatic alteration in the next chord, in the same
+  voice or in another.
+- Avoid sounding a tone and then its chromatic alteration in the next chord. Keep
+  the natural seventh degree out of the bar before a raised one.
+- No doubled leading tone
+- Keep the leading tone out of two voices at once.
+- 'Avoid doubling the leading tone on a strong beat: both voices want to rise to the
+  tonic, and that makes parallel octaves. Give one voice another note, or step through
+  the doubling in contrary motion.'
+- 'Avoid doubling the leading tone: both voices want to rise to the tonic, and that
+  makes parallel octaves. Give one voice another note.'
+- Similar motion into perfect consonances limited
+- Do not move the outer voices in the same direction into a unison, fifth, or octave,
+  except into the last octave over a leap of a fourth or fifth in the lowest voice.
+  An inner voice may do so with an outer one when the other outer voice moves the
+  opposite way and the top voice, if it is one of the two, moves by step.
+- Avoid moving these two voices in the same direction into a perfect consonance. Move
+  one the other way or hold it. Where an inner voice is one of them, the other outer
+  voice may move the opposite way instead, the top voice moving by step.
+- Imperfect consonances between the outer voices
+- Let thirds and sixths predominate between the highest and lowest voices, with fewer
+  than half of their intervals unisons, fifths, or octaves.
+- 'Use more thirds, sixths, and tenths between the highest and lowest voices: half
+  or more of their intervals are perfect.'
+- At most three thirds or sixths in a row
+- Move two voices in parallel thirds, sixths, or tenths for no more than three intervals
+  in a row.
+- Use no more than three thirds, sixths, or tenths in a row between two voices. Break
+  the run with another interval.
 - Minims in the first bar
 - Open the first bar with minims, or enter after a minim rest.
 - Begin the first bar with minims, or enter after a minim rest.

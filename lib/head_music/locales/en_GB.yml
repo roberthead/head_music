@@ -169,6 +169,8 @@ en_GB:
           instruction: "Compose two voices in the free counterpoint of the eighteenth century, as in Bach's two-part inventions: note values as short as the demisemiquaver, dissonance on strong beats as well as weak ones wherever it resolves, and an authentic cadence to close."
         first_species:
           instruction: "Write one semibreve against each note of the cantus firmus, consonant with it and moving mostly in contrary motion."
+        three_part_first_species:
+          instruction: "Write two voices in semibreves with the cantus firmus: a consonant chord in every bar, complete wherever the lines allow, and outer voices that make a good counterpoint of two."
         first_three_species:
           instruction: "Combine semibreves, minims and crotchets in one line, keeping every downbeat consonant as the rhythm changes."
         second_species:
@@ -181,6 +183,8 @@ en_GB:
           instruction: "Write each line in note values from the semibreve to the demisemiquaver, placing dotted and tied notes with the metre, and end on the tonic."
         first_species_melody:
           instruction: "Write one semibreve against each note of the cantus firmus."
+        three_part_first_species_melody:
+          instruction: "Write one semibreve in each bar, tying a note across a bar line no more than twice."
         first_three_species_melody:
           instruction: "Combine semibreves, minims and crotchets in one line, changing rhythm between phrases."
         fux_cantus_firmus:

@@ -10,12 +10,12 @@ describe HeadMusic::Style::Guides::Base do
   melodic_guides = entries.select { |entry| entry.category == :melody }
   harmonic_guides = entries.select { |entry| entry.category == :harmony }
 
-  it "recognizes eighteen melodic guides" do
-    expect(melodic_guides.length).to eq 18
+  it "recognizes nineteen melodic guides" do
+    expect(melodic_guides.length).to eq 19
   end
 
-  it "recognizes eleven harmonic guides" do
-    expect(harmonic_guides.length).to eq 11
+  it "recognizes twelve harmonic guides" do
+    expect(harmonic_guides.length).to eq 12
   end
 
   # Guards the explicit registry list against drift when a guide class is added.
@@ -76,7 +76,14 @@ describe HeadMusic::Style::Guides::Base do
     end
   end
 
-  harmonic_guides.reject { |guide| eighteenth_century.include?(guide.key) }.each do |guide|
+  # The harmonic core measures every pair of voices alike, and three voices are
+  # not three pairs: a fourth is consonant between the upper voices, similar
+  # motion into a fifth is allowed an inner voice, and imperfect consonances are
+  # to predominate between the outer voices only. The three-part guide holds
+  # rules of the chord in the core's place, written out below.
+  without_harmonic_core = eighteenth_century + %w[three_part_first_species_harmony]
+
+  harmonic_guides.reject { |guide| without_harmonic_core.include?(guide.key) }.each do |guide|
     it "#{guide.key} enforces the harmonic core" do
       unenforced = guides::SpeciesHarmony::HARMONIC_CORE.reject { |core| enforced_by?(guide.guide_items, core) }
       expect(unenforced).to be_empty
@@ -95,6 +102,16 @@ describe HeadMusic::Style::Guides::Base do
         ApproachPerfectionContrarily AvoidCrossingVoices AvoidOverlappingVoices ConsonantDownbeats
         MinimumNotes NoParallelPerfectOnDownbeats NoUnisonsInMiddle OneToOne PreferContraryMotion
         PreferImperfect SetAgainstAnotherVoice
+      ],
+      # Of the harmonic core it keeps the three that hold of any pair: crossing,
+      # overlapping, and parallel perfect consonances.
+      "three_part_first_species_harmony" => %w[
+        AvoidCrossRelations AvoidCrossingVoices AvoidDoubledLeadingTone AvoidOpenFifthChords
+        AvoidOverlappingVoices AvoidTripledTones ConsonantChords FrameWithTonicChords
+        KeepUpperVoicesWithinOctave LeadingToneCadence LimitConsecutiveIncompleteChords LimitOuterVoiceSpacing
+        LimitParallelImperfectConsonances LimitSimilarMotionToPerfection MinimumNotes
+        NoParallelPerfectOnDownbeats NoUnisonsInMiddle PreferImperfectOuterIntervals SetAgainstAnotherVoice
+        VoiceCount
       ],
       "second_species_harmony" => %w[
         ApproachPerfectionContrarily AvoidCrossingVoices AvoidOverlappingVoices ConsonantDownbeats

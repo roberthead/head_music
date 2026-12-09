@@ -750,6 +750,39 @@ en:
               one: "Use a maximum of %{number} tie: a note tied or repeated stalls the line."
               other: "Use a maximum of %{number} ties: a note tied or repeated stalls the line."
             held: "Hold no tone longer than two bars."
+        limit_consecutive_incomplete_chords:
+          name:
+            one: "At most %{number} incomplete chord in a row"
+            other: "At most %{number} incomplete chords in a row"
+          instruction:
+            one: "Write no more than %{number} incomplete chord in a row, sounding three different tones wherever the lines allow."
+            other: "Write no more than %{number} incomplete chords in a row, sounding three different tones wherever the lines allow."
+          violations:
+            default:
+              one: "Use no more than %{number} incomplete chord in a row. Give one of these chords three different tones."
+              other: "Use no more than %{number} incomplete chords in a row. Give one of these chords three different tones."
+        limit_parallel_imperfect_consonances:
+          name:
+            one: "At most %{number} third or sixth in a row"
+            other: "At most %{number} thirds or sixths in a row"
+          instruction:
+            one: "Move two voices in parallel thirds, sixths, or tenths for no more than %{number} interval in a row."
+            other: "Move two voices in parallel thirds, sixths, or tenths for no more than %{number} intervals in a row."
+          violations:
+            default:
+              one: "Use no more than %{number} third, sixth, or tenth in a row between two voices. Break the run with another interval."
+              other: "Use no more than %{number} thirds, sixths, or tenths in a row between two voices. Break the run with another interval."
+        voice_count:
+          name:
+            one: "%{number} voice"
+            other: "%{number} voices"
+          instruction:
+            one: "Write for %{number} voice."
+            other: "Write for %{number} voices."
+          violations:
+            default:
+              one: "Give this exercise %{number} voice with notes, no more and no fewer."
+              other: "Give this exercise %{number} voices with notes, no more and no fewer."
         limit_octave_leaps:
           name:
             one: "At most %{number} octave leap"
@@ -844,6 +877,11 @@ en:
           instruction: "After a leap of a sixth or more, do not leap a sixth or more again in the same direction."
           violations:
             default: "Do not follow a large leap with another in the same direction: two leaps of a sixth or more one way carry the line too far too suddenly. Turn back, or go on by step."
+        avoid_cross_relations:
+          name: "No cross relations"
+          instruction: "Do not follow a tone with its chromatic alteration in the next chord, in the same voice or in another."
+          violations:
+            default: "Avoid sounding a tone and then its chromatic alteration in the next chord. Keep the natural seventh degree out of the bar before a raised one."
         avoid_crossing_voices:
           name: "No voice crossing"
           instruction: "Keep your line on its own side of the other voice."
@@ -861,6 +899,11 @@ en:
           instruction: "Reach a unison, fifth, or octave on a strong beat by contrary or oblique motion, unless the upper voice steps to an octave or unison while the lower leaps a perfect fourth or fifth."
           violations:
             default: "Avoid moving both voices in the same direction into a unison, fifth, or octave on a strong beat."
+        avoid_open_fifth_chords:
+          name: "Few fifths with doubling"
+          instruction: "Between the first chord and the last, prefer a third or a sixth to a fifth with one of its tones doubled."
+          violations:
+            default: "Avoid the fifth with doubling in the middle of the exercise. Add the third, or use a third or a sixth with doubling."
         avoid_overlapping_voices:
           name: "No voice overlap"
           instruction: "Move neither voice past the note the other has just left."
@@ -876,6 +919,11 @@ en:
           instruction: "Where both voices move to a fifth, octave, or unison, do not come from the same interval at the attack before, a beat before, or just off the beat before, nor move from a diminished fifth straight to a perfect fifth."
           violations:
             default: "Avoid moving both voices to the same fifth, octave, or unison that sounded at the attack before, a beat before, or just off the beat before, or from a diminished fifth straight to a perfect fifth."
+        avoid_tripled_tones:
+          name: "No tripled tone in the middle"
+          instruction: "Keep all three voices off one tone, except in the first and last chords."
+          violations:
+            default: "Avoid tripling a tone between the first chord and the last. Give at least one voice another tone."
         bar_count:
           name: "Length in bars"
           instruction:
@@ -911,6 +959,11 @@ en:
           violations:
             default: "Close with the clausula vera: the leading tone and the second degree, a minor third or major sixth apart, stepping in contrary motion to the tonic in an octave or unison."
             unraised: "Raise the leading tone so it rises a half step into the final."
+        consonant_chords:
+          name: "Consonant chords"
+          instruction: "Build every chord of consonances above its lowest note, with no second or seventh between the upper voices. A fourth or a tritone between the upper voices is allowed where both are consonant with the lowest note."
+          violations:
+            default: "Make this chord consonant: every note a third, fifth, sixth, or octave above the lowest, and no second or seventh between the upper voices."
         consonant_climax:
           name: "Single consonant climax"
           instruction: "Give the line one clear peak, or beneath another voice one clear low point, consonant with the tonic and sounded once, or twice with a step between. A note that steps to a final on the tonic is the cadence and not the peak."
@@ -984,11 +1037,38 @@ en:
           instruction: "Explain every dissonance between the two voices: as a passing tone, neighbor tone, cambiata, or double neighbor in either voice, or as a suspension prepared and resolved down by step. Attack no dissonance on a downbeat."
           violations:
             default: "Explain each dissonance as a figure in either voice or as a prepared suspension resolving down by step; attack no dissonance on a downbeat."
+        frame_with_tonic_chords:
+          name: "Tonic chords at the ends"
+          instruction: "Begin and end on a chord with the tonic in the lowest voice, made of the tonic, third, and fifth, doubling no tone but the tonic."
+          violations:
+            default: "Begin on the tonic chord: the tonic in the lowest voice, only the third, fifth, or tonic above it, and no tone doubled but the tonic."
+            closing: "End on the tonic chord: the tonic in the lowest voice, only the third, fifth, or tonic above it, and no tone doubled but the tonic."
         frequent_direction_changes:
           name: "Frequent changes of direction"
           instruction: "Turn the line around often."
           violations:
             default: "Change melodic direction frequently."
+        keep_upper_voices_within_octave:
+          name: "Upper voices within an octave"
+          instruction: "Keep each upper voice within an octave of the next, unless the two have just moved apart in contrary motion."
+          violations:
+            default: "Bring the upper voices within an octave of each other. A wider gap belongs between the lowest voice and the one above it."
+        leading_tone_cadence:
+          name: "Cadence through the leading tone and the second degree"
+          instruction: "In the bar before the last, sound a complete, consonant chord that holds the leading tone and the second degree, and move each by step to the tonic."
+          violations:
+            default: "Close through a complete, consonant chord that holds the leading tone and the second degree, each stepping to the tonic. In minor, raise the seventh degree."
+        limit_outer_voice_spacing:
+          name: "Outer voices a fifth to two octaves apart"
+          instruction: "Keep the highest and lowest voices at least a fifth apart between the first chord and the last, and no more than two octaves apart except at a climax."
+          violations:
+            default: "Spread the outer voices at least a fifth apart, to leave room for the voice between them."
+            wide: "Bring the outer voices within two octaves of each other, unless one of them is at its highest or lowest note."
+        limit_similar_motion_to_perfection:
+          name: "Similar motion into perfect consonances limited"
+          instruction: "Do not move the outer voices in the same direction into a unison, fifth, or octave, except into the last octave over a leap of a fourth or fifth in the lowest voice. An inner voice may do so with an outer one when the other outer voice moves the opposite way and the top voice, if it is one of the two, moves by step."
+          violations:
+            default: "Avoid moving these two voices in the same direction into a perfect consonance. Move one the other way or hold it. Where an inner voice is one of them, the other outer voice may move the opposite way instead, the top voice moving by step."
         mix_species_textures:
           name: "Mixed species textures"
           instruction: "Mix the textures of the first four species; let no one of them run on for more than two bars."
@@ -1084,6 +1164,11 @@ en:
           instruction: "Favor imperfect consonances, thirds and sixths, over perfect ones."
           violations:
             default: "Prefer imperfect harmonic intervals."
+        prefer_imperfect_outer_intervals:
+          name: "Imperfect consonances between the outer voices"
+          instruction: "Let thirds and sixths predominate between the highest and lowest voices, with fewer than half of their intervals unisons, fifths, or octaves."
+          violations:
+            default: "Use more thirds, sixths, and tenths between the highest and lowest voices: half or more of their intervals are perfect."
         prepare_octave_leaps:
           name: "Prepared octave leaps"
           instruction: "Approach and leave each octave leap from inside the octave."
@@ -1179,6 +1264,9 @@ en:
           instruction: "Compose two voices together in the techniques of the species, and work a sequence into one of them: a pattern restated at once at a new pitch level. The species guides have you avoid sequences; this guide asks for one on purpose. No cantus firmus is given; you write both lines, mixing note values freely and treating every dissonance between them as its figure demands."
         first_species:
           instruction: "Write one whole note against each note of the cantus firmus, consonant with it and moving mostly in contrary motion."
+        three_part_first_species:
+          name: "Three-Part First Species"
+          instruction: "Write two voices in whole notes with the cantus firmus: a consonant chord in every bar, complete wherever the lines allow, and outer voices that make a good counterpoint of two."
         first_three_species:
           instruction: "Combine whole, half and quarter notes in one line, keeping every downbeat consonant as the rhythm changes."
         fourth_species:
@@ -1209,6 +1297,12 @@ en:
           instruction: "Write one whole note against each note of the cantus firmus."
         first_species_harmony:
           instruction: "Set your line against the cantus firmus in consonances, moving mostly in contrary motion."
+        three_part_first_species_melody:
+          name: "Three-Part First Species Melody"
+          instruction: "Write one whole note in each bar, tying a note across a bar line no more than twice."
+        three_part_first_species_harmony:
+          name: "Three-Part First Species Harmony"
+          instruction: "Set three voices in consonant chords, complete wherever the lines allow, beginning and ending on the tonic chord and closing through the leading tone and the second degree."
         second_species_melody:
           instruction: "Write two half notes in each bar against the cantus firmus."
         second_species_harmony:

@@ -11,6 +11,8 @@ class HeadMusic::Style::Guide
     HeadMusic::Style::Guides::DiatonicMelody,
     HeadMusic::Style::Guides::FirstSpeciesMelody,
     HeadMusic::Style::Guides::FirstSpeciesHarmony,
+    HeadMusic::Style::Guides::ThreePartFirstSpeciesMelody,
+    HeadMusic::Style::Guides::ThreePartFirstSpeciesHarmony,
     HeadMusic::Style::Guides::SecondSpeciesMelody,
     HeadMusic::Style::Guides::SecondSpeciesHarmony,
     HeadMusic::Style::Guides::ThirdSpeciesMelody,
@@ -63,6 +65,7 @@ class HeadMusic::Style::Guide
   # Registered so a consumer asks for "third_species" and gets one grade back.
   COMPOSITE_MEMBERS = {
     "first_species" => %w[first_species_melody first_species_harmony],
+    "three_part_first_species" => %w[three_part_first_species_melody three_part_first_species_harmony],
     "second_species" => %w[second_species_melody second_species_harmony],
     "third_species" => %w[third_species_melody third_species_harmony],
     "third_species_triple_meter" => %w[third_species_triple_meter_melody third_species_triple_meter_harmony],

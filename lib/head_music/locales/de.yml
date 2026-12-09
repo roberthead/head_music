@@ -622,6 +622,120 @@ de:
           instruction: "In jedem mittleren Takt %{number} %{rhythmic_unit} schreiben."
           violations:
             default: "In jedem mittleren Takt %{number} %{rhythmic_unit} verwenden."
+        avoid_cross_relations:
+          name: "kein Querstand"
+          instruction: "Auf einen Ton im nächsten Akkord nicht seine chromatische Veränderung folgen lassen, weder in derselben Stimme noch in einer anderen."
+          violations:
+            default: "Einen Ton und seine chromatische Veränderung nicht in aufeinanderfolgenden Akkorden bringen. Die natürliche siebte Stufe aus dem Takt vor der erhöhten heraushalten."
+        avoid_doubled_leading_tone:
+          name: "kein verdoppelter Leitton"
+          instruction: "Den Leitton auf schwerer Zählzeit nicht in beiden Stimmen zugleich bringen, es sei denn, beide durchschreiten ihn schrittweise in Gegenbewegung."
+          instruction_without_passing: "Den Leitton nicht in zwei Stimmen zugleich bringen."
+          violations:
+            default: "Den Leitton auf schwerer Zählzeit nicht verdoppeln: Beide Stimmen wollen zur Tonika steigen, und das ergibt Oktavparallelen. Einer Stimme einen anderen Ton geben oder die Verdopplung schrittweise in Gegenbewegung durchschreiten."
+            without_passing: "Den Leitton nicht verdoppeln: Beide Stimmen wollen zur Tonika steigen, und das ergibt Oktavparallelen. Einer Stimme einen anderen Ton geben."
+        avoid_open_fifth_chords:
+          name: "wenige Quinten mit Verdopplung"
+          instruction: "Zwischen dem ersten und dem letzten Akkord eine Terz oder Sexte der Quinte mit verdoppeltem Ton vorziehen."
+          violations:
+            default: "Die Quinte mit Verdopplung in der Mitte der Übung vermeiden. Die Terz ergänzen oder eine Terz oder Sexte mit Verdopplung setzen."
+        avoid_tripled_tones:
+          name: "kein verdreifachter Ton in der Mitte"
+          instruction: "Die drei Stimmen nicht auf einem Ton zusammenführen, außer im ersten und im letzten Akkord."
+          violations:
+            default: "Zwischen dem ersten und dem letzten Akkord keinen Ton verdreifachen. Mindestens einer Stimme einen anderen Ton geben."
+        consonant_chords:
+          name: "konsonante Akkorde"
+          instruction: "Jeden Akkord aus Konsonanzen über seinem tiefsten Ton bilden, ohne Sekunde oder Septime zwischen den Oberstimmen. Eine Quarte oder ein Tritonus zwischen den Oberstimmen ist erlaubt, wenn beide mit dem tiefsten Ton konsonieren."
+          violations:
+            default: "Diesen Akkord konsonant machen: jeder Ton eine Terz, Quinte, Sexte oder Oktave über dem tiefsten, und keine Sekunde oder Septime zwischen den Oberstimmen."
+        frame_with_tonic_chords:
+          name: "Tonikaakkorde am Anfang und am Ende"
+          instruction: "Mit einem Akkord beginnen und schließen, der die Tonika in der tiefsten Stimme hat, aus Tonika, Terz und Quinte besteht und keinen Ton außer der Tonika verdoppelt."
+          violations:
+            default: "Mit dem Tonikaakkord beginnen: die Tonika in der tiefsten Stimme, darüber nur Terz, Quinte oder Tonika, und kein Ton außer der Tonika verdoppelt."
+            closing: "Mit dem Tonikaakkord schließen: die Tonika in der tiefsten Stimme, darüber nur Terz, Quinte oder Tonika, und kein Ton außer der Tonika verdoppelt."
+        keep_upper_voices_within_octave:
+          name: "Oberstimmen innerhalb einer Oktave"
+          instruction: "Jede Oberstimme höchstens eine Oktave von der nächsten entfernt halten, es sei denn, beide haben sich eben in Gegenbewegung voneinander entfernt."
+          violations:
+            default: "Die Oberstimmen auf höchstens eine Oktave zusammenführen. Ein weiterer Abstand gehört zwischen die tiefste Stimme und die Stimme über ihr."
+        leading_tone_cadence:
+          name: "Kadenz über Leitton und zweite Stufe"
+          instruction: "Im vorletzten Takt einen vollständigen, konsonanten Akkord setzen, der den Leitton und die zweite Stufe enthält, und beide schrittweise zur Tonika führen."
+          violations:
+            default: "Über einen vollständigen, konsonanten Akkord schließen, der den Leitton und die zweite Stufe enthält; beide gehen schrittweise zur Tonika. In Moll die siebte Stufe erhöhen."
+        limit_consecutive_incomplete_chords:
+          name:
+            one: "höchstens %{count} unvollständiger Akkord in Folge"
+            other: "höchstens %{count} unvollständige Akkorde in Folge"
+          instruction:
+            one: "Höchstens %{count} unvollständigen Akkord in Folge schreiben und drei verschiedene Töne bringen, wo immer die Linien es erlauben."
+            other: "Höchstens %{count} unvollständige Akkorde in Folge schreiben und drei verschiedene Töne bringen, wo immer die Linien es erlauben."
+          violations:
+            default:
+              one: "Höchstens %{count} unvollständigen Akkord in Folge setzen. Einem dieser Akkorde drei verschiedene Töne geben."
+              other: "Höchstens %{count} unvollständige Akkorde in Folge setzen. Einem dieser Akkorde drei verschiedene Töne geben."
+        limit_outer_voice_spacing:
+          name: "Außenstimmen zwischen Quinte und zwei Oktaven"
+          instruction: "Die höchste und die tiefste Stimme zwischen dem ersten und dem letzten Akkord mindestens eine Quinte und höchstens zwei Oktaven auseinanderhalten, außer an einem Höhepunkt."
+          violations:
+            default: "Die Außenstimmen mindestens eine Quinte auseinanderlegen, damit die Stimme zwischen ihnen Raum hat."
+            wide: "Die Außenstimmen auf höchstens zwei Oktaven zusammenführen, es sei denn, eine von ihnen steht auf ihrem höchsten oder tiefsten Ton."
+        limit_parallel_imperfect_consonances:
+          name:
+            one: "höchstens %{count} Terz oder Sexte in Folge"
+            other: "höchstens %{count} Terzen oder Sexten in Folge"
+          instruction:
+            one: "Zwei Stimmen höchstens %{count} Intervall lang in parallelen Terzen, Sexten oder Dezimen führen."
+            other: "Zwei Stimmen höchstens %{count} Intervalle lang in parallelen Terzen, Sexten oder Dezimen führen."
+          violations:
+            default:
+              one: "Zwischen zwei Stimmen höchstens %{count} Terz, Sexte oder Dezime in Folge setzen. Die Reihe mit einem anderen Intervall unterbrechen."
+              other: "Zwischen zwei Stimmen höchstens %{count} Terzen, Sexten oder Dezimen in Folge setzen. Die Reihe mit einem anderen Intervall unterbrechen."
+        limit_similar_motion_to_perfection:
+          name: "gleichgerichtete Bewegung in vollkommene Konsonanzen begrenzt"
+          instruction: "Die Außenstimmen nicht in gleicher Richtung in einen Einklang, eine Quinte oder eine Oktave führen, außer in die letzte Oktave über einem Quart- oder Quintsprung der tiefsten Stimme. Eine Mittelstimme darf es mit einer Außenstimme, wenn die andere Außenstimme in Gegenrichtung geht und die Oberstimme, falls sie beteiligt ist, schrittweise geht."
+          violations:
+            default: "Diese beiden Stimmen nicht in gleicher Richtung in eine vollkommene Konsonanz führen. Eine von ihnen in Gegenrichtung führen oder liegen lassen. Ist eine Mittelstimme beteiligt, kann stattdessen die andere Außenstimme in Gegenrichtung gehen, wobei die Oberstimme schrittweise geht."
+        limit_ties:
+          name:
+            one: "höchstens %{count} Überbindung"
+            other: "höchstens %{count} Überbindungen"
+          instruction:
+            one: "Höchstens %{count}-mal eine Note überbinden oder wiederholen und keinen Ton länger als zwei Takte halten."
+            other: "Höchstens %{count}-mal eine Note überbinden oder wiederholen und keinen Ton länger als zwei Takte halten."
+          violations:
+            default:
+              one: "Höchstens %{count} Überbindung setzen: Eine übergebundene oder wiederholte Note lässt die Linie stillstehen."
+              other: "Höchstens %{count} Überbindungen setzen: Eine übergebundene oder wiederholte Note lässt die Linie stillstehen."
+            held: "Keinen Ton länger als zwei Takte halten."
+        no_unisons_in_middle:
+          name: "Einklänge nur am Anfang und am Ende"
+          instruction: "Den Einklang der ersten und der letzten Note vorbehalten."
+          violations:
+            default: "Einen Einklang nur auf der ersten oder der letzten Note setzen."
+        one_per_bar_with_ties:
+          name: "eine Note pro Takt oder eine Überbindung"
+          instruction: "Jeden Takt mit einer einzigen Note füllen oder mit einer Note, die aus dem vorigen Takt übergebunden ist."
+          violations:
+            default: "Jeden Takt mit einer Note füllen oder die Note davor über den Taktstrich binden."
+        prefer_imperfect_outer_intervals:
+          name: "unvollkommene Konsonanzen zwischen den Außenstimmen"
+          instruction: "Zwischen der höchsten und der tiefsten Stimme Terzen und Sexten überwiegen lassen, sodass weniger als die Hälfte ihrer Intervalle Einklänge, Quinten oder Oktaven sind."
+          violations:
+            default: "Zwischen der höchsten und der tiefsten Stimme mehr Terzen, Sexten und Dezimen setzen: Mindestens die Hälfte ihrer Intervalle ist vollkommen."
+        voice_count:
+          name:
+            one: "%{count} Stimme"
+            other: "%{count} Stimmen"
+          instruction:
+            one: "Für %{count} Stimme schreiben."
+            other: "Für %{count} Stimmen schreiben."
+          violations:
+            default:
+              one: "Dieser Übung genau %{count} Stimme mit Noten geben, nicht mehr und nicht weniger."
+              other: "Dieser Übung genau %{count} Stimmen mit Noten geben, nicht mehr und nicht weniger."
       guides:
         eighteenth_century_counterpoint:
           instruction: "Zwei Stimmen im freien Kontrapunkt des 18. Jahrhunderts komponieren, wie in Bachs zweistimmigen Inventionen: Notenwerte bis zur Zweiunddreißigstel, Dissonanzen auf schweren wie auf leichten Zählzeiten, wo immer sie sich auflösen, und eine authentische Kadenz am Schluss."
@@ -639,6 +753,9 @@ de:
           instruction: "Gegen jede Note des Cantus firmus eine Ganze schreiben, konsonant zu ihr und überwiegend in Gegenbewegung."
         first_species_melody:
           instruction: "Gegen jede Note des Cantus firmus eine Ganze schreiben."
+        three_part_first_species:
+          name: "Dreistimmige erste Gattung"
+          instruction: "Zwei Stimmen in Ganzen zum Cantus firmus schreiben: in jedem Takt ein konsonanter Akkord, vollständig, wo immer die Linien es erlauben, und Außenstimmen, die für sich einen guten zweistimmigen Satz bilden."
         first_three_species:
           instruction: "Ganze, Halbe und Viertel in einer Stimme verbinden und dabei jede schwere Zählzeit konsonant halten, während sich der Rhythmus ändert."
         first_three_species_melody:
@@ -661,6 +778,12 @@ de:
           instruction: "Einen Cantus firmus schreiben: eine singbare Linie aus acht bis vierzehn Ganzen, die auf der Tonika beginnt und endet."
         second_species:
           instruction: "In jedem Takt zwei Halbe schreiben, auf jede schwere Zählzeit eine Konsonanz setzen und Dissonanzen nur schrittweise durchschreiten."
+        three_part_first_species_melody:
+          name: "Dreistimmige erste Gattung: Melodie"
+          instruction: "In jeden Takt eine Ganze schreiben und höchstens zweimal eine Note über den Taktstrich binden."
+        three_part_first_species_harmony:
+          name: "Dreistimmige erste Gattung: Harmonie"
+          instruction: "Drei Stimmen in konsonanten Akkorden setzen, vollständig, wo immer die Linien es erlauben, mit dem Tonikaakkord beginnen und schließen und über den Leitton und die zweite Stufe kadenzieren."
         second_species_melody:
           instruction: "In jedem Takt zwei Halbe gegen den Cantus firmus schreiben."
         third_species:
