@@ -101,4 +101,29 @@ describe HeadMusic::Style::Guidelines::StepOutOfUnison do
       end
     end
   end
+
+  # Among three voices the unison may lie with any of them, not only with the
+  # cantus firmus or the voice listed first.
+  context "with three voices" do
+    def marks_by_voice(*lines)
+      flow = chord_flow(*lines)
+      flow.voices.map { |voice| assess(described_class, voice).marks.map { |mark| mark.start_position.bar_number } }
+    end
+
+    it "marks the leap out of a unison shared with the voice listed last" do
+      expect(marks_by_voice("e|G|c|e|]", "C,|D,|E,|C,|]", "G|G|A|G|]")).to eq [[2], [], []]
+    end
+
+    it "marks it the same whatever the order of the voices" do
+      expect(marks_by_voice("C,|D,|E,|C,|]", "G|G|A|G|]", "e|G|c|e|]")).to eq [[], [], [2]]
+    end
+
+    it "marks the leap once where all three voices meet" do
+      expect(marks_by_voice("e|G|c|e|]", "C|G|E|C|]", "G|G|A|G|]")).to eq [[2], [2], []]
+    end
+
+    it "marks nothing where each voice steps out" do
+      expect(marks_by_voice("e|G|A|e|]", "C,|D,|E,|C,|]", "G|G|F|G|]")).to eq [[], [], []]
+    end
+  end
 end
