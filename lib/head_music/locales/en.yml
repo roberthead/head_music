@@ -840,8 +840,10 @@ en:
         avoid_doubled_leading_tone:
           name: "No doubled leading tone"
           instruction: "Keep the leading tone out of both voices at once on a strong beat, unless both step through it in contrary motion."
+          instruction_without_passing: "Keep the leading tone out of two voices at once."
           violations:
             default: "Avoid doubling the leading tone on a strong beat: both voices want to rise to the tonic, and that makes parallel octaves. Give one voice another note, or step through the doubling in contrary motion."
+            without_passing: "Avoid doubling the leading tone: both voices want to rise to the tonic, and that makes parallel octaves. Give one voice another note."
         avoid_direct_perfect_consonances:
           name: "No direct fifths or octaves"
           instruction: "Reach a unison, fifth, or octave on a strong beat by contrary or oblique motion, unless the upper voice steps to an octave or unison while the lower leaps a perfect fourth or fifth."

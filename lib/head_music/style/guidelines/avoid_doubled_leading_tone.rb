@@ -14,6 +14,10 @@ module HeadMusic::Style::Guidelines; end
 # the note by step and steps on the same way, one rising as the other falls.
 # A rest ends a line, so a note beside one is not passed through.
 #
+# Configured with `passing: false` the exception is withdrawn: among three
+# voices "the leading tone must not be doubled under any circumstances"
+# (Salzer and Schachter, p. 30).
+#
 # The key in force is the key region HarmonyReader has KeyFinder read in the
 # bar where the note begins, so a passage that has modulated is judged by its
 # own leading tone. The finder is told the piece begins and ends in its
@@ -22,6 +26,22 @@ module HeadMusic::Style::Guidelines; end
 # the major or minor key on its tonic, by its third.
 class HeadMusic::Style::Guidelines::AvoidDoubledLeadingTone < HeadMusic::Style::Guideline
   scope :texture
+
+  def self.violation_key(config = {})
+    (config[:passing] == false) ? violation_key_for(:without_passing) : super
+  end
+
+  # Both, whichever the configuration names, so load-time verification renders
+  # each though the registry may hold only one.
+  def self.violation_keys(_config = {})
+    [violation_key_for(:default), violation_key_for(:without_passing)]
+  end
+
+  def self.render_instruction(config)
+    return super unless config[:passing] == false
+
+    render_template("guidelines.#{template_key}.instruction_without_passing", config)
+  end
 
   def marks
     return [] unless companion
@@ -39,7 +59,11 @@ class HeadMusic::Style::Guidelines::AvoidDoubledLeadingTone < HeadMusic::Style::
   end
 
   def faulty_doubling?(note, other)
-    on_strong_beat?(note, other) && !passed_through_contrarily?(note, other)
+    on_strong_beat?(note, other) && !(passing_allowed? && passed_through_contrarily?(note, other))
+  end
+
+  def passing_allowed?
+    options.fetch(:passing, true)
   end
 
   def leading_tones(line)

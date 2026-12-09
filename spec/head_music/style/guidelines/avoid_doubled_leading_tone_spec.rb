@@ -225,6 +225,27 @@ describe HeadMusic::Style::Guidelines::AvoidDoubledLeadingTone do
       it_behaves_like "no marks in either voice"
     end
 
+    context "when the guide withdraws the exception, as Salzer and Schachter do among three voices (p. 30)" do
+      let(:upper) { "c'2 b2|a4|]" }
+      let(:lower) { "A,2 B,2|C4|]" }
+      let(:strict) { flow.voices.map { |voice| assess(described_class, voice, passing: false) } }
+
+      it_behaves_like "no marks in either voice"
+
+      it "marks the note in each voice" do
+        expect(strict.map { |assessment| assessment.marks.map { |mark| mark.start_position.to_s } }).to eq [["1:3:000"], ["1:3:000"]]
+      end
+
+      it "says so without offering the passing" do
+        expect(strict.first.violation_key).to eq described_class.violation_key_for(:without_passing)
+      end
+
+      it "instructs without offering it" do
+        item = HeadMusic::Style::GuideItem.new(described_class, {passing: false})
+        expect(item.instruction).not_to eq HeadMusic::Style::GuideItem.new(described_class).instruction
+      end
+    end
+
     context "when one voice reaches the note by leap" do
       let(:upper) { "d'2 c'2|b2 a2|]" }
       let(:lower) { "G2 G2|B2 c2|]" }
