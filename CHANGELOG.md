@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+Counterpoint grows past two voices and past the species. `Guide.get("three_part_first_species")` grades two voices written with a cantus firmus, reading the flow as chords from the bass up, and `assess_flow` grades the written voices of any flow together, reporting a fault between two voices once. `Guide.get("eighteenth_century_counterpoint")` grades two voices in the free counterpoint of Bach's two-part inventions, and can ask for an imitative opening and a sequence. Beneath them, `ImitationFinder`, `SequenceFinder`, and `HarmonyReader` find imitations, sequences, and the chord each beat implies, named as a Roman numeral. The species guidelines were read again against Salzer and Schachter, and the free and fifth species guides speak German, Spanish, French, Italian, and Russian.
+
+**This is a major release**, because existing counterpoint grades differently, a mark may cover the notes of both voices, and public methods are renamed or removed. The serialization schema stays at 5, so stored documents read as before. A consumer that only assesses voices and shows the result upgrades by upgrading, and should not compare a stored fitness from 24.x with a new one.
+
+**Migrating from 24.0.0**, in the order a consumer will hit them:
+
+1. **Grades and marks move in the species guides.** The parallel-perfect guidelines, the dissonance guidelines of third, fifth, and free species, `AvoidOverlappingVoices`, `ConsonantClimax`, `NoStrongBeatUnisons`, and `BarCount` each changed what they mark. The Changed section gives each rule with its source.
+
+2. **A mark may name notes of the other voice.** `AvoidOverlappingVoices`, `ClausulaVera`, and `IndependentTextures` mark both voices in a fault, and `BarCount` marks a wrong length once, on every voice. A consumer that draws marks on one voice should filter them to that voice's notes.
+
+3. **`Analysis::Sonority#consonant?` judges a chord from its bass.** The major and minor 6/3 are now consonant, and an incomplete chord has an answer where it raised a `TypeError`.
+
+4. **A guideline subclass reads the other voice as its companion.** `interval_with_companion`, `dissonant_with_companion_at?`, and `consonant_with_companion_at?` replace the readers named for the cantus.
+
+5. **Position and bar arithmetic moved to `Content`.** `Notation::BarSplitter.offset_in_bar` is `Content::Position#offset_in_bar`, `BarSplitter.position_at` is `Content::Flow#position_at`, `MIDI::PerformanceTimeline.bar_length` is `Content::Flow#bar_length`, and `Content::Flow::TimelineSpans` is `Content::TimelineSpans`. None is aliased.
+
+The Changed section lists the remaining breaking changes, most of them helpers of the format readers and writers.
+
 ### Added
 
 - **Guides for three-part first species, from Salzer and Schachter's *Counterpoint in Composition*, pp. 25–38.** `Style::Guides::ThreePartFirstSpeciesMelody` and `ThreePartFirstSpeciesHarmony` are registered as `three_part_first_species_melody` and `three_part_first_species_harmony`, with the composite `three_part_first_species`. `assess_flow` grades the two voices written with a cantus firmus, half melody and half harmony, and gives one grade and one set of marks whatever the order of the voices. With no voice named the cantus firmus, all three are graded for melody.
