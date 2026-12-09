@@ -156,6 +156,22 @@ guide.assess_flow(flow, voices: [alto])  # name the written voices yourself
 
 The harmony guide is assessed once for the flow, and each written voice's melody on its own.
 
+Three voices are not three pairs: a fourth is a dissonance only above the lowest voice, and a rule
+about the outer voices must know which they are. `three_part_first_species` reads the flow as chords,
+each from its lowest note up, and marks a chord's fault once:
+
+```ruby
+guide = HeadMusic::Style::Guide.get('three_part_first_species')
+
+assessment = guide.assess_flow(flow)  # a cantus firmus and the two voices written with it
+assessment.fitness_by_category        # => {melody: 0.996, harmony: 0.98}
+
+guide.assess(soprano)  # the same guide for one voice: the chord marks that touch its notes
+```
+
+The order of the voices in the flow does not matter, and neither does which of them is the cantus
+firmus. A flow of two voices, or of four, fails the guide's gate and is not graded.
+
 Guides whose tiers vary by configuration are built with `.with`. The six contour melodies are
 registered under their own keys, and each key is exactly one such configuration:
 
