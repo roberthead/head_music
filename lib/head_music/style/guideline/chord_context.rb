@@ -1,0 +1,57 @@
+module HeadMusic::Style; end
+
+class HeadMusic::Style::Guideline
+  # What sounds together in every voice at once: the chords of the flow, each
+  # with its notes from the lowest up, for a guideline that judges the chord
+  # and not a pair of voices. The bass and the top voice are found chord by
+  # chord, so a voice that crosses below another is the bass while it is there.
+  module ChordContext
+    protected
+
+    # One for each moment any voice attacks a note.
+    def simultaneities
+      @simultaneities ||= HeadMusic::Analysis::Simultaneity.along(voices)
+    end
+
+    # The moments at which every voice that has notes is sounding. A moment
+    # with a voice silent is no chord, and the chord rules pass over it.
+    def chords
+      @chords ||= simultaneities.select { |moment| chord?(moment) }
+    end
+
+    def first_chord
+      chords.first
+    end
+
+    def last_chord
+      chords.last
+    end
+
+    def middle_chords
+      chords[1...-1] || []
+    end
+
+    # Each chord with the one that follows it directly.
+    def progressions
+      @progressions ||= simultaneities.each_cons(2).select { |pair| pair.all? { |moment| chord?(moment) } }
+    end
+
+    def mark_chord(chord, fitness: nil)
+      HeadMusic::Style::Mark.for_all(chord.notes, fitness: fitness)
+    end
+
+    def mark_chords(marked, fitness: nil)
+      HeadMusic::Style::Mark.for_all(marked.flat_map(&:notes).uniq, fitness: fitness)
+    end
+
+    private
+
+    def chord?(moment)
+      moment.notes.length == sounding_voice_count
+    end
+
+    def sounding_voice_count
+      @sounding_voice_count ||= voices.count { |part| part.notes.any? }
+    end
+  end
+end
