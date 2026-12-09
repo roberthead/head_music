@@ -45,15 +45,26 @@ class HeadMusic::Style::Guideline
       @progressions ||= simultaneities.each_cons(2).select { |pair| pair.all? { |moment| chord?(moment) } }
     end
 
-    def mark_chord(chord, fitness: nil)
-      HeadMusic::Style::Mark.for_all(chord.notes, fitness: fitness)
+    # Consonant from its bass, or the diminished 6/3, which first species uses
+    # "as if it were a consonance" because its tritone lies between the upper
+    # voices (Salzer and Schachter, p. 27).
+    def consonant_chord?(chord)
+      chord.sonority.consonant? || diminished_sixth_chord?(chord)
     end
 
-    def mark_chords(marked, fitness: nil)
-      HeadMusic::Style::Mark.for_all(marked.flat_map(&:notes).uniq, fitness: fitness)
+    def mark_chord(chord)
+      HeadMusic::Style::Mark.for_all(chord.notes)
+    end
+
+    def mark_chords(marked)
+      HeadMusic::Style::Mark.for_all(marked.flat_map(&:notes).uniq)
     end
 
     private
+
+    def diminished_sixth_chord?(chord)
+      chord.intervals_above_bass.all?(&:consonant?) && chord.sonority.pitch_collection.diminished_triad?
+    end
 
     def chord?(moment)
       moment.notes.length == sounding_voice_count

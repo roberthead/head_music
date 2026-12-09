@@ -80,9 +80,31 @@ describe HeadMusic::Style::Guideline::Scope do
     end
   end
 
-  it "holds the length of a flow and a halt of all its voices to the flow" do
-    expect(all_guidelines.select { |guideline| guideline.scope == :flow })
-      .to contain_exactly(guidelines::BarCount, guidelines::KeepOneVoiceMoving)
+  describe "the flow-level guidelines" do
+    let(:flow_level) { all_guidelines.select { |guideline| guideline.scope == :flow } }
+    let(:chord_readers) do
+      [
+        guidelines::AvoidCrossRelations,
+        guidelines::AvoidOpenFifthChords,
+        guidelines::AvoidTripledTones,
+        guidelines::ConsonantChords,
+        guidelines::FrameWithTonicChords,
+        guidelines::KeepUpperVoicesWithinOctave,
+        guidelines::LeadingToneCadence,
+        guidelines::LimitConsecutiveIncompleteChords,
+        guidelines::LimitOuterVoiceSpacing
+      ]
+    end
+
+    it "hold the length of a flow, a halt of all its voices, its number of voices, and the rules of its chords" do
+      expect(flow_level).to contain_exactly(
+        guidelines::BarCount, guidelines::KeepOneVoiceMoving, guidelines::VoiceCount, *chord_readers
+      )
+    end
+
+    it "read the chords wherever the fault lies in the notes marked" do
+      expect(flow_level.select { |guideline| guideline < HeadMusic::Style::Guideline::ChordContext }).to match_array(chord_readers)
+    end
   end
 
   # Read from the source, so a new guideline that reads another voice must be
