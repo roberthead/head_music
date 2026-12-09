@@ -263,6 +263,11 @@ describe HeadMusic::Style::Guidelines::ConsonantClimax do
       expect(assess(described_class, flow.voices.first).marks_count).to eq 2
     end
 
+    it "marks a low point sounded twice, where the other voice lies beneath it once" do
+      flow = chord_flow("e|d|B|C|D|C|e|d|c|]", "C|B,|D|E|F|B,|C|B,|C|]")
+      expect(assess(described_class, flow.voices.first).marks_count).to be_positive
+    end
+
     it "marks the low point of a voice that mostly lies below, where another voice crosses beneath it" do
       flow = chord_flow("g|f|B,,|g|f|g|f|e|]", "E|D|C,|E|D|E|D|C|]")
       expect(assess(described_class, flow.voices.last).marks_count).to eq 3

@@ -64,6 +64,10 @@ describe HeadMusic::Style::Guidelines::LeadingToneCadence do
     expect(cadence_marks("d|g|]", "B|c|]", "G,|C,|]").length).to eq 1
   end
 
+  it "marks a second degree that steps to the third" do
+    expect(cadence_marks("d|e|]", "B|c|]", "G,|C,|]").length).to eq 1
+  end
+
   it "marks a seventh degree left unraised in minor" do
     expect(cadence_marks("c|d|]", "G|A|]", "E,|D,|]", key: "Dm").length).to eq 1
   end

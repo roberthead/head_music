@@ -97,6 +97,14 @@ describe HeadMusic::Analysis::Simultaneity do
       end
     end
 
+    it "orders them by the chord before, where the chords before and after disagree" do
+      [[0, 1, 2], [1, 0, 2]].each do |order|
+        flow = flow_of(*["e|c|A|]", "c|c|e|]", "C|C|C|]"].values_at(*order))
+        indexes = moments(flow)[1].voices.map { |voice| flow.voices.index(voice) }
+        expect(indexes).to eq [2, 1, 0].map { |index| order.index(index) }
+      end
+    end
+
     it "keeps both notes of the unison" do
       opening = moments(salzer_schachter_three_part_example("1-67a")).first
       expect(opening.unisons.map { |pair| pair.map { |note| note.pitch.to_s } }).to eq [%w[C4 C4]]

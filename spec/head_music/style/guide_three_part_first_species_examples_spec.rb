@@ -101,10 +101,14 @@ describe HeadMusic::Style::Guide do
     # Fux's own bass, the small notes of bars 8 and 9, keeps the leaps and
     # the perfect intervals and loses the similar motion: the top voice now
     # moves against it.
-    it "marks Example 1-84d with Fux's bass for the same, less the similar motion" do
-      expect(texture_marks_on("1-84d Fux")).to eq [
-        "PreferImperfectOuterIntervals 2[D3 A4 E3 B4 D3 D5 F3 C5 D3 D5 D3 D5]"
-      ]
+    context "with Fux's bass" do
+      let(:leaps) { ["1[D3 D3]", "3[E3 G3]", "4[G3 E3]", "6[D3 F3]", "7[F3 C3]", "9[D3 A3]", "10[A3 D3]"] }
+      let(:melody_marks) { ["top: ConsonantClimax 8[E5]", *leaps.map { |leap| "bottom: MostlyConjunct #{leap}" }] }
+      let(:texture_mark) { "texture: PreferImperfectOuterIntervals 2[D3 A4 E3 B4 D3 D5 F3 C5 D3 D5 D3 D5]" }
+
+      it "marks Example 1-84d for the same, less the similar motion" do
+        expect(marks_on("1-84d Fux")).to eq melody_marks + [texture_mark]
+      end
     end
   end
 
@@ -113,8 +117,10 @@ describe HeadMusic::Style::Guide do
       expect(texture_marks_on("1-63a")).to include("AvoidTripledTones 2[D4 D5 D5]")
     end
 
+    # The book prints the close of an exercise in F, so the fragment's first
+    # bar, on C, is read as an opening off the tonic.
     it "marks no tripled tone in Example 1-63b, where it closes the exercise" do
-      expect(texture_marks_on("1-63b").grep(/AvoidTripledTones/)).to be_empty
+      expect(texture_marks_on("1-63b")).to eq ["FrameWithTonicChords 1[C4 G4 C5]"]
     end
 
     it "marks the four tenths between the outer voices of Example 1-72 (p. 31)" do

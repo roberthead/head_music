@@ -76,6 +76,10 @@ describe HeadMusic::Style::Guidelines::LimitSimilarMotionToPerfection do
       expect(chord_marks(described_class, flow)).to eq [%w[G3 D5 C3 C5]]
     end
 
+    it "marks the bass's leap of a tritone into the last octave" do
+      expect(chord_marks(described_class, chord_flow("B|c|]", "D|E|]", "^F,,|C,|]"))).to eq [%w[F♯2 B4 C3 C5]]
+    end
+
     it "marks the bass's leap of a fifth into a last chord whose outer voices form a fifth" do
       expect(chord_marks(described_class, chord_flow("a|g|]", "d|e|]", "G,|C,|]"))).to eq [%w[G3 A5 C3 G5]]
     end
