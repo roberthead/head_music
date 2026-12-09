@@ -67,6 +67,25 @@ describe HeadMusic::Style::Guidelines::OnePerBarWithTies do
     expect(marked_bars("z4|z4|]")).to be_empty
   end
 
+  context "when another voice goes on after the voice stops" do
+    def marked_bars_of_first(*lines)
+      flow = chord_flow(*lines)
+      assess(described_class, flow.voices.first).marks.map { |mark| mark.start_position.bar_number }
+    end
+
+    it "marks every bar the voice is silent in" do
+      expect(marked_bars_of_first("e|d|z|z|]", "c|B|c|c|]", "C|G,|A,|C|]")).to eq [3, 4]
+    end
+
+    it "marks the bars of a voice whose line simply ends" do
+      expect(marked_bars_of_first("e|d|]", "c|B|c|c|]", "C|G,|A,|C|]")).to eq [3, 4]
+    end
+
+    it "marks nothing in the voice that goes on" do
+      expect(marked_bars_of_first("c|B|c|c|]", "e|d|]", "C|G,|A,|C|]")).to be_empty
+    end
+  end
+
   ["1-82", "1-83", "1-84a", "1-84b", "1-84c", "1-84d"].each do |label|
     it "marks no voice of Example #{label}" do
       flow = salzer_schachter_three_part_example(label)

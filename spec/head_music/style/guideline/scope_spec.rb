@@ -129,6 +129,7 @@ describe HeadMusic::Style::Guideline::Scope do
         guidelines::EmbellishedSuspensionTreatment,
         guidelines::FloridDissonanceTreatment,
         guidelines::FreeDissonanceTreatment,
+        guidelines::OnePerBarWithTies,
         guidelines::OneToOneWithTies,
         guidelines::SecondSpeciesBreak,
         guidelines::SetAgainstAnotherVoice,
