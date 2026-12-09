@@ -63,6 +63,7 @@ describe HeadMusic::Style::Guideline::Scope do
         guidelines::ConsonantDownbeats,
         guidelines::ImitativeOpening,
         guidelines::IndependentTextures,
+        guidelines::LimitParallelImperfectConsonances,
         guidelines::NoParallelPerfectAcrossBarline,
         guidelines::NoParallelPerfectOnDownbeats,
         guidelines::NoParallelPerfectWithSyncopation,
@@ -92,7 +93,9 @@ describe HeadMusic::Style::Guideline::Scope do
         guidelines::KeepUpperVoicesWithinOctave,
         guidelines::LeadingToneCadence,
         guidelines::LimitConsecutiveIncompleteChords,
-        guidelines::LimitOuterVoiceSpacing
+        guidelines::LimitOuterVoiceSpacing,
+        guidelines::LimitSimilarMotionToPerfection,
+        guidelines::PreferImperfectOuterIntervals
       ]
     end
 

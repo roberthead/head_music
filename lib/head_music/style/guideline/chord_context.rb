@@ -22,8 +22,9 @@ class HeadMusic::Style::Guideline
       @simultaneities ||= HeadMusic::Analysis::Simultaneity.along(voices)
     end
 
-    # The moments at which every voice that has notes is sounding. A moment
-    # with a voice silent is no chord, and the chord rules pass over it.
+    # The moments at which every voice that has notes is sounding, where there
+    # are two voices or more. A moment with a voice silent is no chord, and
+    # the chord rules pass over it.
     def chords
       @chords ||= simultaneities.select { |moment| chord?(moment) }
     end
@@ -67,7 +68,7 @@ class HeadMusic::Style::Guideline
     end
 
     def chord?(moment)
-      moment.notes.length == sounding_voice_count
+      sounding_voice_count > 1 && moment.notes.length == sounding_voice_count
     end
 
     def sounding_voice_count
