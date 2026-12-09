@@ -4,7 +4,7 @@ metadata:
   activated_at: 2026-12-08T14:25:53-08:00
   planned_at:   2026-12-08T15:18:14-08:00
   finished_at:
-  updated_at:   2026-12-09T13:31:06-08:00
+  updated_at:   2026-12-09T13:57:41-08:00
 -->
 
 # Story: Three-Part First Species Guide
@@ -18,7 +18,7 @@ SO THAT my exercises are judged as three-voice chords, not as two duets that eac
 ## Acceptance Criteria
 
 - A registered guide grades a three-voice first-species exercise with one `assess_flow`, with the cantus in the lowest, middle, or highest voice. The grade is half melody, from the two added voices, and half harmony, from the texture. The cantus voice is never graded.
-- **A chord's fault belongs to the texture.** A rule about the chord, such as consonance against the bass, an incomplete chord, doubling, or spacing, is judged once for the flow. Its mark covers every note of the chord, and `guide.assess(voice)` shows a voice the marks that touch its notes.
+- **A chord's fault belongs to the texture.** A rule about the chord, such as consonance against the bass, an incomplete chord, doubling, or spacing, is judged once for the flow. Its mark covers the notes at fault: every note of the chord, or the two voices whose spacing is wrong. `guide.assess(voice)` shows a voice the marks that touch its notes.
 - **Consonance is judged against the bass.** Each chord must be a major or minor triad in ⁵₃ or ⁶₃ position, a diminished ⁶₃, or an incomplete chord. A fourth between the upper voices draws no mark when the bass supports it (pp. 27, 29), and neither does a tritone between the upper voices of a diminished ⁶₃ (p. 27). The guide marks the root-position diminished triad, the augmented triad and its ⁶₃, the ⁶₄, and any chord that is not a triad, such as Example 1-59 (pp. 27–28).
 - **Incomplete chords.** A tripled tone is marked anywhere but the first or last bar. A doubled fifth outside those bars is marked more lightly than a tripled tone, because the book allows it "very occasionally". A doubled sixth is marked in the first or last bar. More than two incomplete chords in a row are marked (pp. 28–29).
 - **Unisons and doubling.** A unison is marked anywhere but the first or last bar, and in those bars it may only double the tonic. A doubled leading tone is marked anywhere. An incomplete chord in the first or last bar must double the tonic (pp. 29–30).
@@ -285,6 +285,9 @@ Recorded while implementing, 2026-12-09.
 - **`ConsonantClimax` asks that the low point sound strictly beneath every other voice.** A line beside its own double is not the lower counterpoint.
 - **The melody marks on the book's exercises are pinned, not removed.** `FrequentDirectionChanges` marks the top voice of 1-83 and the bass of 1-84b, `ConsonantClimax` the top voice of 1-84d for a peak on the second degree, and `MostlyConjunct` its bass under either setting. These are the two-part craft the guide keeps; the book faults only a peak on the leading tone (p. 8). The criterion that "1-83 draws none from the harmony guide" holds.
 - **The Mozart bass of 1-84d moves D4 to A3 in the fixture,** read from the scan. The first probe's note of "D3 to A2" came from the ABC transcription, an octave low.
+- **The two spacing rules mark the pair at fault, not the whole chord.** `LimitOuterVoiceSpacing` marks the bass and top notes and `KeepUpperVoicesWithinOctave` the two upper ones, so the voice between or beneath is not shown a fault it has no part in. The criterion was reworded to match after the review.
+- **`OnePerBarWithTies` reads to the last bar any voice of the flow sounds in,** changed after the review, so a voice that stops early is marked for each bar it leaves empty. The chord rules still pass over those bars, as planned.
+- **The harmony guide's spec pins its tiers and configuration,** and the criteria are held one by one in each guideline's spec. The tie-break of a unison is pinned with Examples 1-80b, 1-80d, and 1-67a.
 - **Two chords are too few for the guide's gate,** so the spec asks the guide's own `LimitSimilarMotionToPerfection` item about Examples 1-74 and 1-75.
 
 ## Review
@@ -338,3 +341,13 @@ Paths are under `lib/head_music/style/` and `spec/head_music/style/` unless give
 - `spec/fixtures/style/corpus_fitness.json` gains 588 lines and loses none.
 - Crossing voices, ties, restruck pitches, rests, and a third voice in half notes raise nothing, and flows of two and four voices are not graded.
 - Every new English key is present in de, es, fr, it, and ru.
+
+### Fixed after the review
+
+On 2026-12-09, one commit for each.
+
+- Finding 1: `OnePerBarWithTies` reads to the flow's last bar. The flow of the finding now grades 0.819, with a mark on each of bars 6 to 9.
+- Findings 2 and 7: the README, the CHANGELOG, and the survey.
+- Findings 5 and 6: the marks are named and the four mutants fail.
+- Findings 3 and 8: the criterion is reworded and the departures recorded.
+- Finding 4 stands. A check of quality would mark the raised third on which Fux closes a minor mode, and `ConsonantChords` already marks a first or last chord with a diminished or augmented fifth. What remains is an altered third in a cantus, which is given and not written.
