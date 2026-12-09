@@ -6,6 +6,15 @@ class HeadMusic::Style::Guideline
   # and not a pair of voices. The bass and the top voice are found chord by
   # chord, so a voice that crosses below another is the bass while it is there.
   module ChordContext
+    # A chord's fault lies in the notes it marks, and so does a fault of two
+    # voices of the chord. A voice asked on its own is shown the marks that
+    # touch its notes: every chord it sounds in, and no pair it is not one of.
+    def reported_marks
+      return super unless viewer
+
+      super.select { |mark| mark.voice_events.any? { |event| event.voice.equal?(viewer) } }
+    end
+
     protected
 
     # One for each moment any voice attacks a note.

@@ -25,6 +25,10 @@ class HeadMusic::Style::Guideline
       scope == :texture
     end
 
+    def flow?
+      scope == :flow
+    end
+
     # The companion each per-voice analysis of the voice is given, nil meaning
     # the default.
     def companions_of(voice)
@@ -36,7 +40,7 @@ class HeadMusic::Style::Guideline
     # pair that holds a written voice, asked by the written voice, or by the
     # earlier one when both are written.
     def analysis_pairs(flow, written)
-      return [[written.first, nil]] if scope == :flow
+      return [[written.first, nil]] if flow?
 
       pairs = texture? ? flow.voices.combination(2).select { |pair| pair.intersect?(written) } : []
       return written.map { |voice| [voice, nil] } if pairs.empty?

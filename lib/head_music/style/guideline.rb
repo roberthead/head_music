@@ -36,9 +36,10 @@ class HeadMusic::Style::Guideline
   delegate :key_signature, to: :flow
   delegate :tonic_spelling, to: :key_signature
 
-  def initialize(voice, companion: nil, **options)
+  def initialize(voice, companion: nil, viewer: nil, **options)
     @voice = voice
     @companion = companion
+    @viewer = viewer
     @options = options
   end
 
@@ -52,7 +53,9 @@ class HeadMusic::Style::Guideline
   end
 
   def self.assess(voice, guide_item, tier)
-    analyses = companions_of(voice).map { |companion| new(voice, companion: companion, **guide_item.config) }
+    analyses = companions_of(voice).map do |companion|
+      new(voice, companion: companion, viewer: (voice if flow?), **guide_item.config)
+    end
     combined(analyses, guide_item, tier, voice: voice, voices: [voice])
   end
 
@@ -64,7 +67,7 @@ class HeadMusic::Style::Guideline
   end
 
   def self.combined(analyses, guide_item, tier, voice:, voices:)
-    marks = analyses.map { |analysis| [analysis.marks].flatten.compact }
+    marks = analyses.map(&:reported_marks)
     fitness = analyses.map(&:fitness).reduce(:*)
     reporter = analyses[marks.index(&:any?) || 0]
     HeadMusic::Style::GuideItemAssessment.new(
@@ -80,8 +83,13 @@ class HeadMusic::Style::Guideline
   end
   private_class_method :combined
 
+  # Marks may be one, many, or nil depending on the guideline.
+  def reported_marks
+    [marks].flatten.compact
+  end
+
   def fitness
-    mark_fitnesses = flattened_marks.map(&:fitness)
+    mark_fitnesses = reported_marks.map(&:fitness)
     return 1.0 if mark_fitnesses.empty?
 
     mark_fitnesses.reduce(1, :*)**(1.0 / [fitness_denominator, 1].max)
@@ -96,11 +104,11 @@ class HeadMusic::Style::Guideline
   end
 
   def start_position
-    flattened_marks.map(&:start_position).min
+    reported_marks.map(&:start_position).min
   end
 
   def end_position
-    flattened_marks.map(&:end_position).max
+    reported_marks.map(&:end_position).max
   end
 
   # Decided during analysis, so a guideline with more than one way to fail
@@ -121,7 +129,7 @@ class HeadMusic::Style::Guideline
 
   protected
 
-  attr_reader :options
+  attr_reader :options, :viewer
 
   def phrases_of(line)
     (@phrases_by_voice ||= HeadMusic::Style::Guideline::Phrases.by_voice)[line]
@@ -132,11 +140,6 @@ class HeadMusic::Style::Guideline
   def mark_unbroken_triples(&faulty)
     phrases_of(voice).flat_map { |phrase| phrase.each_cons(3).select(&faulty) }
       .map { |triple| HeadMusic::Style::Mark.for_all(triple) }
-  end
-
-  # Marks may be one, many, or nil depending on the guideline.
-  def flattened_marks
-    [marks].flatten.compact
   end
 
   # An empty voice has nowhere to put a mark, and no marks means a fitness of
