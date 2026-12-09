@@ -1,7 +1,7 @@
 require "spec_helper"
 
 describe HeadMusic::Style::Guidelines::NoParallelPerfectWithSyncopation do
-  subject { assess(described_class, counterpoint) }
+  subject(:assessment) { assess(described_class, counterpoint) }
 
   let(:flow) { HeadMusic::Content::Flow.new(key_signature: "D dorian") }
   let(:counterpoint) { flow.add_voice(role: :counterpoint) }
@@ -44,16 +44,33 @@ describe HeadMusic::Style::Guidelines::NoParallelPerfectWithSyncopation do
   end
 
   context "with parallel fifths across syncopation" do
-    let(:cantus_firmus_pitches) { %w[D4 F4 E4 E4 D4 G4 F4 A4 G4 F4 D4] }
+    let(:cantus_firmus_pitches) { %w[D4 F4 E4 F4 D4 G4 F4 A4 G4 F4 D4] }
 
     before do
-      # Fourth species counterpoint with a parallel fifth violation.
-      # CF bars 3 and 4 are both E4 (repeated note).
-      # Bar 3 beat 3: CP=B4 (P5 above E4)
-      # Bar 4 beat 3: CP=B4 (P5 above E4)
-      # With half-note CP, both voices only overlap at CP off-beat positions.
-      # Consecutive off-beat intervals at 3:3 and 4:3 are both P5 — parallel fifths!
-      offbeat_pitches = %w[B4 A4 B4 B4 F4 B4 A4 C5 B4 A4]
+      # The counterpoint sounds in the second half of each bar. B4 over E4 in
+      # bar 3 and C5 over F4 in bar 4 are consecutive fifths, both voices
+      # having moved.
+      offbeat_pitches = %w[B4 A4 B4 C5 F4 B4 A4 C5 B4 A4]
+      offbeat_pitches.each_with_index do |pitch, index|
+        bar = index + 1
+        counterpoint.place("#{bar}:3", :half, pitch)
+      end
+      counterpoint.place("11:1", :whole, "D5")
+    end
+
+    its(:fitness) { is_expected.to be < 1 }
+
+    it "marks the notes of both fifths" do
+      expect(assessment.marks.map { |mark| mark.voice_events.map { |note| note.pitch.to_s }.sort }).to eq [%w[B4 C5 E4 F4]]
+    end
+  end
+
+  context "with parallel octaves across syncopation" do
+    let(:cantus_firmus_pitches) { %w[D4 F4 E4 F4 D4 G4 F4 A4 G4 F4 D4] }
+
+    before do
+      # E5 over E4 in bar 3 and F5 over F4 in bar 4.
+      offbeat_pitches = %w[B4 A4 E5 F5 A4 B4 A4 C5 B4 A4]
       offbeat_pitches.each_with_index do |pitch, index|
         bar = index + 1
         counterpoint.place("#{bar}:3", :half, pitch)
@@ -64,16 +81,13 @@ describe HeadMusic::Style::Guidelines::NoParallelPerfectWithSyncopation do
     its(:fitness) { is_expected.to be < 1 }
   end
 
-  context "with parallel octaves across syncopation" do
+  context "with a fifth struck again by both voices" do
     let(:cantus_firmus_pitches) { %w[D4 F4 E4 E4 D4 G4 F4 A4 G4 F4 D4] }
 
     before do
-      # Fourth species counterpoint with a parallel octave violation.
-      # CF bars 3 and 4 are both E4 (repeated note).
-      # Bar 3 beat 3: CP=E5 (P8 above E4)
-      # Bar 4 beat 3: CP=E5 (P8 above E4)
-      # Consecutive off-beat intervals at 3:3 and 4:3 are both P8 — parallel octaves!
-      offbeat_pitches = %w[B4 A4 E5 E5 F4 B4 A4 C5 B4 A4]
+      # B4 over E4 in bars 3 and 4: neither voice has moved, so nothing runs
+      # parallel.
+      offbeat_pitches = %w[B4 A4 B4 B4 F4 B4 A4 C5 B4 A4]
       offbeat_pitches.each_with_index do |pitch, index|
         bar = index + 1
         counterpoint.place("#{bar}:3", :half, pitch)
@@ -81,7 +95,7 @@ describe HeadMusic::Style::Guidelines::NoParallelPerfectWithSyncopation do
       counterpoint.place("11:1", :whole, "D5")
     end
 
-    its(:fitness) { is_expected.to be < 1 }
+    it { is_expected.to be_adherent }
   end
 
   context "with a fifth followed by an octave (non-parallel)" do

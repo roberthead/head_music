@@ -13,12 +13,6 @@ class HeadMusic::Style::Guidelines::NoParallelPerfectAcrossBarline < HeadMusic::
     super.select { |weak_interval, downbeat_interval| exposed?(weak_interval, downbeat_interval) }
   end
 
-  # A voice that strikes its pitch again has not moved, any more than one that
-  # holds it.
-  def oblique?(first, second)
-    first.notes.any? { |note| second.notes.any? { |other| other.voice == note.voice && other.pitch == note.pitch } }
-  end
-
   # None or one tone between is too few; two serve unless a leap emphasizes
   # either interval; three or more separate them.
   def exposed?(weak_interval, downbeat_interval)

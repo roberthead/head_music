@@ -32,13 +32,17 @@ class HeadMusic::Style::Guidelines::NoParallelPerfect < HeadMusic::Style::Guidel
   end
 
   # A tone held through both intervals has not moved, so the other voice's
-  # leap of an octave against it is oblique motion and no parallel.
+  # leap of an octave against it is oblique motion and no parallel. A voice
+  # that strikes its pitch again has not moved either.
   def oblique?(first, second)
-    first.notes.intersect?(second.notes)
+    first.notes.any? { |note| second.notes.any? { |other| other.voice == note.voice && other.pitch == note.pitch } }
   end
 
+  # A unison and an octave are one kind: "a progression from unison to octave
+  # (or the reverse) should be avoided" as two octaves are (Salzer and
+  # Schachter, p. 18, Example 1-39).
   def same_simple_type?(first, second)
-    first.simple_number == second.simple_number
+    first.simple_steps == second.simple_steps
   end
 
   # An interval one of whose notes was struck earlier arises by oblique

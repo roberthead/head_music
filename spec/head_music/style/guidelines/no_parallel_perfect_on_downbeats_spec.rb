@@ -171,6 +171,50 @@ describe HeadMusic::Style::Guidelines::NoParallelPerfectOnDownbeats do
     end
   end
 
+  # "A progression from unison to octave (or the reverse) should be avoided"
+  # (Salzer and Schachter, p. 18, Example 1-39).
+  context "with a unison and an octave on consecutive downbeats" do
+    def marked_bars(upper, lower)
+      flow = chord_flow(upper, lower)
+      assess(described_class, flow.voices.first).marks.map { |mark| mark.start_position.bar_number }
+    end
+
+    it "marks a unison followed by an octave" do
+      expect(marked_bars("D|f|e|]", "D|F|G|]")).to eq [1]
+    end
+
+    it "marks an octave followed by a unison" do
+      expect(marked_bars("e|d|E|]", "G|D|E|]")).to eq [2]
+    end
+
+    it "marks an octave followed by a double octave" do
+      expect(marked_bars("d|f'|e'|]", "D|F|G|]")).to eq [1]
+    end
+
+    it "accepts a unison followed by a fifth" do
+      expect(marked_bars("D|c|B|]", "D|F|G|]")).to be_empty
+    end
+  end
+
+  context "with a voice that strikes its pitch again" do
+    def marked_bars(upper, lower)
+      flow = chord_flow(upper, lower)
+      assess(described_class, flow.voices.first).marks.map { |mark| mark.start_position.bar_number }
+    end
+
+    it "accepts the other voice's leap of an octave against it, the tone having not moved" do
+      expect(marked_bars("A|a|f|]", "D|D|D|]")).to be_empty
+    end
+
+    it "accepts a fifth both voices strike again" do
+      expect(marked_bars("A|A|B|]", "D|D|D|]")).to be_empty
+    end
+
+    it "marks the fifths where the voice moves to another pitch" do
+      expect(marked_bars("A|B|c|]", "D|E|E|]")).to eq [1]
+    end
+  end
+
   context "with a third voice moving in quarters" do
     let(:flow) do
       HeadMusic::Notation::ABC.parse(<<~ABC)
