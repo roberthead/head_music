@@ -32,6 +32,26 @@ describe HeadMusic::Style::Guidelines::Contoured do
     end
   end
 
+  describe ".minimum_melodic_intervals" do
+    {arch: 2, valley: 2, wave: 2, ascending: 1, descending: 1, static: nil}.each do |contour, motion|
+      it "is #{motion.inspect} for the #{contour} contour" do
+        expect(described_class.minimum_melodic_intervals(contour)).to eq motion
+      end
+    end
+
+    it "answers for every contour, so a new one cannot go unconsidered" do
+      expect(described_class::MINIMUM_MELODIC_INTERVALS.keys).to match_array(described_class::CONTOURS - [:static])
+    end
+
+    it "reads the contour as .with does" do
+      expect(described_class.minimum_melodic_intervals("Arch")).to eq 2
+    end
+
+    it "refuses a contour outside the closed set" do
+      expect { described_class.minimum_melodic_intervals(:spiral) }.to raise_error(ArgumentError, /Contour must be one of/)
+    end
+  end
+
   describe ".with" do
     subject(:configured) { described_class.with(:arch) }
 

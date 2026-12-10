@@ -33,13 +33,11 @@ class HeadMusic::Style::Guide
 
   # Why the registry is an explicit list: no inherited hook or constant scan
   # can produce an entry that is an instance rather than a class.
-  CONTOUR_CONFIGURATIONS = {
-    "arch_contour_melody" => {contour: :arch, minimum_melodic_intervals: 2},
-    "ascending_contour_melody" => {contour: :ascending, minimum_melodic_intervals: 1},
-    "descending_contour_melody" => {contour: :descending, minimum_melodic_intervals: 1},
-    "static_contour_melody" => {contour: :static},
-    "valley_contour_melody" => {contour: :valley, minimum_melodic_intervals: 2},
-    "wave_contour_melody" => {contour: :wave, minimum_melodic_intervals: 2}
+  #
+  # In alphabetical order, which the pinned corpus grades follow.
+  CONTOUR_CONFIGURATIONS = HeadMusic::Style::Guidelines::Contoured::CONTOURS.sort.to_h { |contour|
+    motion = HeadMusic::Style::Guidelines::Contoured.minimum_melodic_intervals(contour)
+    ["#{contour}_contour_melody", {contour: contour, minimum_melodic_intervals: motion}.compact]
   }.freeze
 
   # A composite holds guides and not items, so free species that asks for an

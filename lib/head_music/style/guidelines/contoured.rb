@@ -27,6 +27,14 @@ class HeadMusic::Style::Guidelines::Contoured < HeadMusic::Style::Guideline
     static: []
   }.freeze
 
+  # The moving intervals a line needs before the contour can be read in it.
+  # Static needs none: a repeated note is static.
+  MINIMUM_MELODIC_INTERVALS = {ascending: 1, descending: 1, arch: 2, valley: 2, wave: 2}.freeze
+
+  def self.minimum_melodic_intervals(contour_key)
+    MINIMUM_MELODIC_INTERVALS[normalized_contour(contour_key)]
+  end
+
   def self.with(contour_key, **options)
     super(contour: normalized_contour(contour_key), **options)
   end
