@@ -4,7 +4,7 @@ metadata:
   activated_at: 2026-12-09T18:38:15-08:00
   planned_at:   2026-12-09T18:52:12-08:00
   finished_at:
-  updated_at:   2026-12-09T18:52:12-08:00
+  updated_at:   2026-12-09T18:55:42-08:00
 -->
 
 # Story: Configurable Diatonic Melody
@@ -27,7 +27,8 @@ SO THAT a lesson can say what it teaches by configuring a guide, without subclas
 - An optional `contour:` adds `Contoured.with(contour)` to the primaries and that contour's motion gate to the gates, as `ContourMelody` does today.
 - `DiatonicMelody` with no configuration grades exactly as it does in 25.0.0, and so does an empty `teaching:` with no contour.
 - Two guides built from equal configurations are equal, including when the taught guidelines arrive in a different container or the contour as a string.
-- An option `DiatonicMelody` does not take raises at `.with`, naming the guide and the option.
+- An option a configurable guide does not take raises at `.with`, naming the guide and the option. This holds for every guide that takes options, not only `DiatonicMelody`.
+- An entry in `teaching:` that is not a guideline raises `ArgumentError` at `.with`, naming the entry.
 - `ContourMelody` is expressed through the configured `DiatonicMelody`, or the plan says why it stays separate. Either way the six `*_contour_melody` registry keys resolve as before, and any grade or mark that moves is listed and defended.
 - A configured `DiatonicMelody` that matches no registry entry displays `DiatonicMelody`'s name and instruction. No new guide name or locale key is added.
 
@@ -40,7 +41,8 @@ SO THAT a lesson can say what it teaches by configuring a guide, without subclas
 
 ### Housekeeping
 
-- Nothing here is breaking against 25.0.0, or the plan names what is and why 25.1.0 can still carry it.
+- 25.1.0 carries the two tightened validations (note bounds, and one guideline at two settings). They are listed under Changed in plain wording and not marked **Breaking.** (decided 2026-12-09: neither input graded correctly before).
+- Bard Theory's current `ExerciseRubricGuide` loads against this branch and grades its seeded rubrics the same as on 25.0.0.
 - CHANGELOG entry under Unreleased.
 
 ## Notes
@@ -114,7 +116,7 @@ Bard Theory replaces the subclass with a plain factory that validates its config
    - `.with(teaching: [], contour: nil)` canonicalizes before configuring: `teaching` as an Array of `GuideItem`, `contour` through `Contoured.normalized_contour`. An empty `teaching` and a nil `contour` are dropped from the options, so `DiatonicMelody.with` stays equal to what it returns today.
    - `.items_by_tier(teaching: [], contour: nil)` returns the declared tiers when both are absent. Otherwise the primaries are the taught items followed by `Contoured.with(contour)`, and the contour's motion gate joins the gates.
    - `.as_background(primary:, gate: [])`, the shared tiering: `DiatonicMelody`'s gates plus the extra gates, the given primaries, and `DiatonicMelody`'s primaries as secondary minus any guideline among the given primaries. The name is open to a better one.
-   - An entry in `teaching:` that is not a guideline raises `ArgumentError` naming the entry (see the gaps below).
+   - An entry in `teaching:` that is not a guideline raises `ArgumentError` naming the entry.
 
 7. **Build `ContourMelody` on `as_background`.** Its `items_by_tier` passes `Contoured.with(contour)` and its own optional motion gate. It stays a separate class with its own `minimum_melodic_intervals:` option, because the registry entries, the README and its specs all spell that configuration, and `Configured#guide_class` is public. Diff against the baseline: nothing should move.
 
@@ -158,7 +160,7 @@ Nothing that worked correctly stops working, but three inputs that were accepted
 - a custom guide holding one guideline at two settings in its rubric, which was graded with both.
 - an unknown option on a configurable guide still raises `ArgumentError`, with a different message.
 
-Whether 25.1.0 can carry the first two is Rob's decision (see the gaps).
+Rob decided on 2026-12-09 that 25.1.0 carries the first two.
 
 ### Risks and open questions
 
