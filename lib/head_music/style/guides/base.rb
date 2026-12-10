@@ -179,7 +179,7 @@ class HeadMusic::Style::Guides::Base
       return if duplicated.empty?
 
       raise ArgumentError,
-        "#{name} declares the same guideline and configuration in more than one tier: " \
+        "#{name} declares the same guideline and configuration more than once: " \
         "#{duplicated.map(&:inspect).join(", ")}"
     end
 
