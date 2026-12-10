@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [25.1.0] - 2026-12-10
+
+`Style::Guides::DiatonicMelody` can be told what a lesson teaches. `DiatonicMelody.with(teaching: [...], contour: ...)` grades the named guidelines as the primary tier and keeps the rest of what the guide teaches as background, so a consumer that builds rubrics from stored data no longer needs a guide class of its own.
+
+**This is a minor release.** No registered guide grades differently, and the serialization schema stays at 5. The Changed section tightens validation: a count that is not a positive whole number, a guide item that is not a guideline, and a guide that grades one guideline at two settings each raise `ArgumentError` where they used to be graded or to fail later. Two configured guides that differ only in an item's strength are no longer equal. A consumer that passes valid configurations upgrades by upgrading.
+
 ### Added
 
 - **`Style::Guides::DiatonicMelody` can be told what a lesson teaches.** `DiatonicMelody.with(teaching: [EndOnTonic, MinimumNotes.with(8)], contour: :arch)` grades the named guidelines, then the contour, as the primary tier. Each entry is a guideline class or a configured item.
