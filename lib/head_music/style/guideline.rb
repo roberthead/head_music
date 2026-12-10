@@ -52,6 +52,14 @@ class HeadMusic::Style::Guideline
     HeadMusic::Style::GuideItem.new(self, options, strength: strength)
   end
 
+  # For a guideline configured with a count. Zero and a fraction would grade,
+  # and a string would fail only once a voice was measured against it.
+  def self.positive_integer(value)
+    return value if value.is_a?(Integer) && value.positive?
+
+    raise ArgumentError, "#{name} takes a positive whole number, not #{value.inspect}"
+  end
+
   def self.assess(voice, guide_item, tier)
     analyses = companions_of(voice).map do |companion|
       new(voice, companion: companion, viewer: (voice if flow?), **guide_item.config)

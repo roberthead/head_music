@@ -59,5 +59,11 @@ describe HeadMusic::Style::Guidelines::MaximumNotes do
     it "builds a guide item that reports the configured maximum" do
       expect(configured.violation_preview).to eq "Write up to fourteen notes."
     end
+
+    ["14", 0, -1, 2.5, nil].each do |bound|
+      it "refuses #{bound.inspect} as a maximum" do
+        expect { described_class.with(bound) }.to raise_error(ArgumentError, /MaximumNotes takes a positive whole number, not #{Regexp.escape(bound.inspect)}/)
+      end
+    end
   end
 end

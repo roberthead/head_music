@@ -13,6 +13,18 @@ describe HeadMusic::Style::Guidelines::MinimumThreshold do
       expect(described_class.with(5, violation_key: :too_few).config)
         .to include(minimum: 5, violation_key: :too_few)
     end
+
+    # No assess call: a bound checked only when a voice is measured would let
+    # these pass, and zero or a fraction would never fail at all.
+    ["8", 0, -1, 2.5, nil].each do |bound|
+      it "refuses #{bound.inspect} as a minimum" do
+        expect { described_class.with(bound) }.to raise_error(ArgumentError, /positive whole number, not #{Regexp.escape(bound.inspect)}/)
+      end
+    end
+
+    it "names the guideline that refused the bound" do
+      expect { HeadMusic::Style::Guidelines::MinimumMelodicIntervals.with(0) }.to raise_error(/MinimumMelodicIntervals takes/)
+    end
   end
 
   describe "the count it leaves to subclasses" do
