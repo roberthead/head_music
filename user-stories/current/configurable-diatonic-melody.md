@@ -2,9 +2,9 @@
 metadata:
   created_at:   2026-12-09T18:37:47-08:00
   activated_at: 2026-12-09T18:38:15-08:00
-  planned_at:
+  planned_at:   2026-12-09T18:52:12-08:00
   finished_at:
-  updated_at:   2026-12-09T18:44:38-08:00
+  updated_at:   2026-12-09T18:52:12-08:00
 -->
 
 # Story: Configurable Diatonic Melody
@@ -82,4 +82,88 @@ Bard Theory replaces the subclass with a plain factory that validates its config
 
 ## Implementation Plan
 
-[to be filled in by /stories plan]
+### Approach
+
+`DiatonicMelody` overrides `items_by_tier` with two optional keywords, as `FreeSpeciesMelody` does with `dotted_rhythms:`, so the bare class keeps its declared tiers and `.with` builds the re-tiered guide. The tiering itself is one public class method on `DiatonicMelody` that `ContourMelody` also calls. The four fixes land first, each in its own commit, because the configuration relies on them.
+
+### What the probes found on 25.0.0
+
+- `DiatonicMelody.with` returns a `Configured` with empty options. It is not equal to the class and has no key. `DiatonicMelody.with(teaching: [])` raises "takes no configuration".
+- An unknown option on a guide that is configurable raises Ruby's bare `unknown keyword: :bogus`, naming no guide. Only a guide with no options at all gets the named message.
+- A guide builds with one guideline at two settings inside the primary tier as well as across primary and secondary.
+- `MinimumMelodicIntervals.with(0)` is accepted too: the bound lives on `MinimumThreshold`, which both minimum guidelines inherit.
+- `ContourMelody.with(contour: :arch)` with no `minimum_melodic_intervals:` has no motion gate. The registry entries carry the count as an option.
+- `GuideItem` equality is by guideline and configuration, so a guideline class and its wrapped item already compare equal once wrapped.
+
+### Steps
+
+1. **Capture a baseline before the first edit.** A scratch script outside the repo writes, for every registry entry, each tier's items (`inspect`) and the fitness of each corpus voice. Rerun and diff after steps 3, 6 and 7. The corpus spec pins grades; this also pins which items sit in which tier.
+
+2. **Validate note bounds at configuration.** `lib/head_music/style/guidelines/minimum_threshold.rb` and `maximum_notes.rb`: `.with` raises `ArgumentError` unless the bound is a positive Integer, naming the guideline and the value. This covers `MinimumNotes`, `MinimumMelodicIntervals` and `MaximumNotes`. Every bound in `lib` is already a positive Integer.
+
+3. **Reject one guideline at two settings in the rubric.** `lib/head_music/style/guides/base.rb`, beside `reject_duplicates` in `normalize`: across the primary and secondary tiers together a guideline may appear once. Gates are exempt. The message names the guide, the guideline and both configurations.
+
+4. **Name the guide when an option is unknown, and guard unconfigured use in `Base`.**
+   - `Base.with` compares the option names against the keywords of `items_by_tier`. A guide with no keywords keeps today's "takes no configuration" sentence, which `base_spec.rb` pins. A configurable guide gets "does not take: bogus", with the options it does take.
+   - `Base.assess`, `assess_items`, `assess_flow` and `assess_flow_items` raise `ArgumentError` when `items_by_tier` has a required keyword. The message comes from an overridable `unconfigured_message` that names the guide and its required options.
+   - `lib/head_music/style/guides/contour_melody.rb` drops its `assess` and `assess_items` overrides and keeps only its `unconfigured_message`, so the registry-key alternative stays in the sentence. `ContourMelody.guide_items` keeps raising `missing keyword: :contour`, which its spec pins.
+
+5. **Say how much motion each contour needs.** `lib/head_music/style/guidelines/contoured.rb` gains `Contoured.minimum_melodic_intervals(contour)`: 2 for arch, valley and wave, 1 for ascending and descending, nil for static. `CONTOUR_CONFIGURATIONS` in `lib/head_music/style/guide.rb` takes its counts from it, keeping the key order and leaving the option off the static entry.
+
+6. **Configure `DiatonicMelody`.** `lib/head_music/style/guides/diatonic_melody.rb`:
+   - `.with(teaching: [], contour: nil)` canonicalizes before configuring: `teaching` as an Array of `GuideItem`, `contour` through `Contoured.normalized_contour`. An empty `teaching` and a nil `contour` are dropped from the options, so `DiatonicMelody.with` stays equal to what it returns today.
+   - `.items_by_tier(teaching: [], contour: nil)` returns the declared tiers when both are absent. Otherwise the primaries are the taught items followed by `Contoured.with(contour)`, and the contour's motion gate joins the gates.
+   - `.as_background(primary:, gate: [])`, the shared tiering: `DiatonicMelody`'s gates plus the extra gates, the given primaries, and `DiatonicMelody`'s primaries as secondary minus any guideline among the given primaries. The name is open to a better one.
+   - An entry in `teaching:` that is not a guideline raises `ArgumentError` naming the entry (see the gaps below).
+
+7. **Build `ContourMelody` on `as_background`.** Its `items_by_tier` passes `Contoured.with(contour)` and its own optional motion gate. It stays a separate class with its own `minimum_melodic_intervals:` option, because the registry entries, the README and its specs all spell that configuration, and `Configured#guide_class` is public. Diff against the baseline: nothing should move.
+
+8. **README and CHANGELOG.** A paragraph and example beside the contour passage in `README.md` (around line 177). `CHANGELOG.md` under Unreleased: the configuration under Added, the four fixes under Changed or Fixed, written from the captured diff.
+
+9. **Check Bard Theory's current class against the branch.** A scratch script loads this branch's `lib`, requires Bard Theory's `app/services/exercise_rubric_guide.rb` (plain Ruby by design), builds the rubric of every seed file that has one, and grades a few melodies. Compare with the same script on `main`. Bard Theory's Gemfile says `~> 25.0`, so it will pick up 25.1.0 before its own story lands.
+
+10. **Validate.** `bundle exec rake validate`, judged by exit status, then `bundle exec rake` for coverage. Check the RubyCritic grade of `base.rb`, `diatonic_melody.rb`, `contour_melody.rb`, `contoured.rb` and `guide.rb`.
+
+### Data model changes
+
+None. The serialization schema is untouched.
+
+### Tests
+
+- `spec/head_music/style/guidelines/minimum_notes_spec.rb`, `maximum_notes_spec.rb`, `minimum_melodic_intervals_spec.rb`: `.with` raises for `"8"`, `0`, `-1` and `2.5`, with no assess call in the example.
+- `spec/head_music/style/guides/base_spec.rb`:
+  - one guideline at two settings raises across primary and secondary and within primary, and does not raise between a gate and the rubric
+  - no registered guide repeats a guideline in its rubric
+  - an unknown option on a configurable guide names the guide and the option
+  - a guide with a required keyword refuses `assess`, `assess_items` and the flow twins with the named message
+- `spec/head_music/style/guidelines/contoured_spec.rb` and `spec/head_music/style/guide_spec.rb`: the six counts, and each registry entry's option equal to the count.
+- `spec/head_music/style/guides/diatonic_melody_spec.rb`:
+  - taught items are the primaries in the order given, the gates are unchanged, the secondary tier is the class's primaries minus the taught guidelines
+  - `MinimumNotes.with(8)` taught leaves no `MinimumNotes` in the secondary tier
+  - a contour adds `Contoured` last and the motion gate; static adds no gate
+  - for each of the six contours, `DiatonicMelody.with(contour:)` holds the same items in the same tiers as the registered `*_contour_melody`
+  - equal configurations are equal: class against wrapped item, symbol against string contour, `with` against `with(teaching: [])`
+  - the class-level `primary_items` and `gate_items` are the same objects before and after a configured guide is built
+  - an unknown option, an unknown contour, a non-guideline entry, a guideline taught twice, and a taught item identical to a gate each raise at `.with`, with no assess call
+  - grading: a melody ending on the leading tone scores 1.0 unconfigured, is marked by `EndOnTonic` when that is taught, and scores 1.0 once it ends on the tonic
+  - `display_name` and `instruction` are `DiatonicMelody`'s
+- `spec/head_music/style/guides/contour_melody_spec.rb`: existing examples unchanged; the unconfigured examples now exercise the `Base` guard.
+- Fail check for each new clause: delete it and confirm an example fails.
+
+### What tightens against 25.0.0
+
+Nothing that worked correctly stops working, but three inputs that were accepted now raise:
+
+- a note or interval bound that is not a positive Integer. `"8"` already failed at assessment; `0`, `-1` and `2.5` were graded.
+- a custom guide holding one guideline at two settings in its rubric, which was graded with both.
+- an unknown option on a configurable guide still raises `ArgumentError`, with a different message.
+
+Whether 25.1.0 can carry the first two is Rob's decision (see the gaps).
+
+### Risks and open questions
+
+- **Two spellings of a contour melody.** `DiatonicMelody.with(contour: :arch)` holds the same items as `Guide.get("arch_contour_melody")` but is a different guide: not equal to it, no key, displayed as "Diatonic Melody". Making the registry entries `DiatonicMelody` configurations would fix that and is breaking, because `ContourMelody.with(...)` is documented as equal to the registry entry. Left for a major release.
+- **`normalize` names the wrong class.** A fault raised while `ContourMelody` builds through `as_background` says "DiatonicMelody declares …". Acceptable unless a spec pins the name.
+- **Layering replaces.** `guide.with(teaching: [...])` on a configured guide replaces the taught list, as `Configured#with` merges options. Pinned in the spec so it is a decision.
+- **RubyCritic.** `base.rb` gains two checks and sits in a file the score is sensitive to.
+- **No key-to-guideline lookup.** The gem takes guideline classes only. The one caller spells its allowlist out as constants on purpose, so a renamed guideline fails at boot and a client key cannot reach an arbitrary constant; a lookup in the gem would serve nobody.
