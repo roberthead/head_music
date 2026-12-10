@@ -111,6 +111,7 @@ class HeadMusic::Style::Guides::Base
       end
 
       reject_duplicates(resolved)
+      reject_conflicting_settings(resolved)
       resolved
     end
 
@@ -146,6 +147,17 @@ class HeadMusic::Style::Guides::Base
       raise ArgumentError,
         "#{name} declares the same guideline and configuration in more than one tier: " \
         "#{duplicated.map(&:inspect).join(", ")}"
+    end
+
+    # A gate and a rubric item ask one guideline two questions. Two rubric
+    # items ask the same one twice, and both would be graded.
+    def reject_conflicting_settings(resolved)
+      conflicts = resolved.values_at(:primary, :secondary).flatten.group_by(&:guideline).values.select { |items| items.size > 1 }
+      return if conflicts.empty?
+
+      raise ArgumentError,
+        "#{name} grades one guideline at more than one setting: " \
+        "#{conflicts.map { |items| items.map(&:inspect).join(" and ") }.join(", ")}"
     end
   end
 end

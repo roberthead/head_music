@@ -277,6 +277,50 @@ describe HeadMusic::Style::Guides::Base do
     end
   end
 
+  describe "one guideline at more than one setting" do
+    let(:minimum_notes) { HeadMusic::Style::Guidelines::MinimumNotes }
+
+    def declare(name, &declarations)
+      stub_const("HeadMusic::Style::Guides::#{name}", Class.new(described_class)).tap { |klass| klass.class_eval(&declarations) }
+    end
+
+    it "is not found in the rubric of any registered guide" do
+      repeating = entries.select { |entry|
+        entry.items_by_tier.values_at(:primary, :secondary).flatten.map(&:guideline).tally.values.any? { |count| count > 1 }
+      }.map(&:key)
+
+      expect(repeating).to be_empty
+    end
+
+    it "raises across the primary and secondary tiers, naming the guide and both settings" do
+      guide = declare("TwoMinimums") {
+        primary_items(HeadMusic::Style::Guidelines::MinimumNotes.with(8))
+        secondary_items(HeadMusic::Style::Guidelines::MinimumNotes.with(5))
+      }
+
+      expect { guide.guide_items }.to raise_error(
+        ArgumentError, /TwoMinimums grades one guideline at more than one setting: .*minimum=>8.* and .*minimum=>5/
+      )
+    end
+
+    it "raises within one tier" do
+      guide = declare("TwoMinimumsTaught") {
+        primary_items(HeadMusic::Style::Guidelines::MinimumNotes.with(8), HeadMusic::Style::Guidelines::MinimumNotes.with(10))
+      }
+
+      expect { guide.guide_items }.to raise_error(ArgumentError, /more than one setting/)
+    end
+
+    it "lets a gate ask the guideline a question of its own" do
+      guide = declare("GatedMinimum") {
+        gate_items(HeadMusic::Style::Guidelines::MinimumNotes.with(3))
+        primary_items(HeadMusic::Style::Guidelines::MinimumNotes.with(8))
+      }
+
+      expect(guide.guide_items.map(&:guideline)).to eq [minimum_notes, minimum_notes]
+    end
+  end
+
   describe "class-level identity" do
     it "derives a key from the demodulized class name" do
       expect(guides::SalzerSchachterCantusFirmus.key).to eq "salzer_schachter_cantus_firmus"
