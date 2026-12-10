@@ -292,15 +292,19 @@ describe HeadMusic::Style::Guides::Base do
       expect(repeating).to be_empty
     end
 
-    it "raises across the primary and secondary tiers, naming the guide and both settings" do
-      guide = declare("TwoMinimums") {
-        primary_items(HeadMusic::Style::Guidelines::MinimumNotes.with(8))
-        secondary_items(HeadMusic::Style::Guidelines::MinimumNotes.with(5))
-      }
+    context "when the settings are in the primary and secondary tiers" do
+      let(:guide) do
+        declare("TwoMinimums") {
+          primary_items(HeadMusic::Style::Guidelines::MinimumNotes.with(8))
+          secondary_items(HeadMusic::Style::Guidelines::MinimumNotes.with(5))
+        }
+      end
 
-      expect { guide.guide_items }.to raise_error(
-        ArgumentError, /TwoMinimums grades one guideline at more than one setting: .*minimum=>8.* and .*minimum=>5/
-      )
+      it "raises, naming the guide and both settings" do
+        expect { guide.guide_items }.to raise_error(
+          ArgumentError, /TwoMinimums grades one guideline at more than one setting: .*minimum=>8.* and .*minimum=>5/
+        )
+      end
     end
 
     it "raises within one tier" do
@@ -402,12 +406,8 @@ describe HeadMusic::Style::Guides::Base do
       )
     end
 
-    it "names every configurable guide that is handed an unknown option" do
-      configurable = [
-        guides::ContourMelody, guides::FreeSpeciesMelody, guides::FreeSpeciesHarmony, guides::EighteenthCenturyHarmony
-      ]
-
-      configurable.each do |guide|
+    [guides::ContourMelody, guides::FreeSpeciesMelody, guides::FreeSpeciesHarmony, guides::EighteenthCenturyHarmony].each do |guide|
+      it "names #{guide.key} when it is handed an unknown option" do
         expect { guide.with(bogus: 1) }.to raise_error(ArgumentError, /#{guide.name} does not take bogus/)
       end
     end
