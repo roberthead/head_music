@@ -4,7 +4,7 @@ metadata:
   activated_at: 2026-12-09T18:38:15-08:00
   planned_at:
   finished_at:
-  updated_at:   2026-12-09T18:41:59-08:00
+  updated_at:   2026-12-09T18:44:38-08:00
 -->
 
 # Story: Configurable Diatonic Melody
@@ -78,7 +78,7 @@ Each of the four fixes replaces code in `ExerciseRubricGuide` that exists becaus
 
 ### After the release
 
-Bard Theory replaces the subclass with a plain factory that validates its configuration and calls `DiatonicMelody.with`. That is a Bard Theory story, written once 25.1.0 is out.
+Bard Theory replaces the subclass with a plain factory that validates its configuration and calls `DiatonicMelody.with`. That is Bard Theory's backlog story `exercise-rubric-on-diatonic-melody`, blocked until 25.1.0 is out.
 
 ## Implementation Plan
 
