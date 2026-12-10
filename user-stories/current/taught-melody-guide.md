@@ -1,10 +1,10 @@
 <!--
 metadata:
   created_at:   2026-12-09T18:37:47-08:00
-  activated_at:
+  activated_at: 2026-12-09T18:38:15-08:00
   planned_at:
   finished_at:
-  updated_at:   2026-12-09T18:37:47-08:00
+  updated_at:   2026-12-09T18:38:15-08:00
 -->
 
 # Story: Taught Melody Guide
