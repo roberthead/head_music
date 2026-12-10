@@ -4,8 +4,8 @@ module HeadMusic::Style::Guides; end
 # A free diatonic melody targeting a specific contour. Configured rather than
 # subclassed: ContourMelody.with(contour: :arch, minimum_melodic_intervals: 2).
 #
-# Deliberately not a subclass of DiatonicMelody, whose lists are reached
-# fully-qualified below, so nothing is inherited by accident.
+# Deliberately not a subclass of DiatonicMelody, whose background is asked
+# for by name below, so nothing is inherited by accident.
 class HeadMusic::Style::Guides::ContourMelody < HeadMusic::Style::Guides::SpeciesMelody
   # Eager, so an invalid contour raises at configuration time rather than at
   # analysis.
@@ -31,10 +31,9 @@ class HeadMusic::Style::Guides::ContourMelody < HeadMusic::Style::Guides::Specie
       minimum_melodic_intervals &&
       HeadMusic::Style::Guidelines::MinimumMelodicIntervals.with(minimum_melodic_intervals)
 
-    normalize(
-      gate: [*HeadMusic::Style::Guides::DiatonicMelody.gate_items, motion_gate],
+    HeadMusic::Style::Guides::DiatonicMelody.as_background(
       primary: [HeadMusic::Style::Guidelines::Contoured.with(contour)],
-      secondary: HeadMusic::Style::Guides::DiatonicMelody.primary_items
+      gate: [motion_gate]
     )
   end
 end
