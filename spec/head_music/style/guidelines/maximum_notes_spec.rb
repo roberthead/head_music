@@ -60,6 +60,18 @@ describe HeadMusic::Style::Guidelines::MaximumNotes do
       expect(configured.violation_preview).to eq "Write up to fourteen notes."
     end
 
+    it "takes the maximum it was handed over one slipped in among the options" do
+      expect(described_class.with(14, maximum: "x").config).to eq(maximum: 14)
+    end
+
+    it "refuses an item built around the factory" do
+      expect { HeadMusic::Style::GuideItem.new(described_class, {maximum: 0}) }.to raise_error(ArgumentError, /positive whole number/)
+    end
+
+    it "refuses an item built with no maximum at all" do
+      expect { HeadMusic::Style::GuideItem.wrap(described_class) }.to raise_error(ArgumentError, /positive whole number, not nil/)
+    end
+
     ["14", 0, -1, 2.5, nil].each do |bound|
       it "refuses #{bound.inspect} as a maximum" do
         expect { described_class.with(bound) }.to raise_error(ArgumentError, /MaximumNotes takes a positive whole number, not #{Regexp.escape(bound.inspect)}/)

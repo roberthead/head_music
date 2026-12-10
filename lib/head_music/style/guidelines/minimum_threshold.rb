@@ -5,7 +5,11 @@ module HeadMusic::Style::Guidelines; end
 # count. Subclasses supply the actual count being measured against the minimum.
 class HeadMusic::Style::Guidelines::MinimumThreshold < HeadMusic::Style::Guideline
   def self.with(minimum, **options)
-    super(minimum: positive_integer(minimum), **options)
+    super(**options, minimum: minimum)
+  end
+
+  def self.check_config(config)
+    positive_integer(config[:minimum])
   end
 
   def self.template_values(config) = count_values(config.fetch(:minimum))

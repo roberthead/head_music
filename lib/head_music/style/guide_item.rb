@@ -36,6 +36,7 @@ class HeadMusic::Style::GuideItem
   # it lazily during grading would write a class ivar mid-assessment.
   def initialize(guideline, config = {}, strength: nil)
     reject_removed_options!(config)
+    guideline.check_config(config)
     @guideline = guideline
     @config = deep_freeze(config)
     @strength = resolve_strength(guideline, strength)

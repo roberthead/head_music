@@ -5,7 +5,11 @@ module HeadMusic::Style::Guidelines; end
 # Configure the threshold with the factory, e.g. MaximumNotes.with(14).
 class HeadMusic::Style::Guidelines::MaximumNotes < HeadMusic::Style::Guideline
   def self.with(maximum, **options)
-    super(maximum: positive_integer(maximum), **options)
+    super(**options, maximum: maximum)
+  end
+
+  def self.check_config(config)
+    positive_integer(config[:maximum])
   end
 
   def marks

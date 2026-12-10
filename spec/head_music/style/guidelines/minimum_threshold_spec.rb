@@ -22,6 +22,18 @@ describe HeadMusic::Style::Guidelines::MinimumThreshold do
       end
     end
 
+    it "takes the minimum it was handed over one slipped in among the options" do
+      expect(described_class.with(5, minimum: 0).config).to eq(minimum: 5)
+    end
+
+    it "refuses an item built around the factory" do
+      expect { HeadMusic::Style::GuideItem.new(described_class, {minimum: "8"}) }.to raise_error(ArgumentError, /positive whole number/)
+    end
+
+    it "refuses an item built with no minimum at all" do
+      expect { HeadMusic::Style::GuideItem.wrap(described_class) }.to raise_error(ArgumentError, /positive whole number, not nil/)
+    end
+
     it "names the guideline that refused the bound" do
       expect { HeadMusic::Style::Guidelines::MinimumMelodicIntervals.with(0) }.to raise_error(/MinimumMelodicIntervals takes/)
     end
