@@ -8,7 +8,7 @@ module HeadMusic::Style::Guides; end
 # because the cores are shared objects -- ContourMelody treats as background
 # exactly what DiatonicMelody teaches, and one frozen item cannot carry both.
 class HeadMusic::Style::Guides::Base
-  TIERS = %i[gate primary secondary].freeze
+  TIERS = HeadMusic::Style::Guides::Tiers::NAMES
 
   class << self
     include HeadMusic::Style::Guides::TieredItems
@@ -90,33 +90,7 @@ class HeadMusic::Style::Guides::Base
     protected
 
     def normalize(tiers)
-      resolved = TIERS.to_h { |tier| [tier, wrap_list(tiers[tier])] }.freeze
-      # ArgumentError, not NotImplementedError: the latter is a ScriptError and
-      # so escapes an ordinary rescue.
-      if resolved.values.all?(&:empty?)
-        raise ArgumentError, "#{name} declares no guide items"
-      end
-
-      # A guide that is all background has no subject, and grading it 1.0 in
-      # silence is the "nothing to find fault in" confusion.
-      #
-      # A gate-only guide is caught by the same check, deliberately and with no
-      # exemption: a guide that only decides whether a voice is assessable has
-      # nothing to grade it against, and an exemption would leave two spellings
-      # of "this guide teaches nothing" -- one that raises and one that quietly
-      # returns 1.0.
-      #
-      # The declared items are named because the class name is not enough: the
-      # six contour guides are one class configured six ways.
-      if resolved[:primary].empty?
-        raise ArgumentError,
-          "#{name} declares no primary guide items, so it teaches nothing: " \
-          "#{resolved.reject { |_tier, items| items.empty? }.transform_values { |items| items.map(&:inspect) }.inspect}"
-      end
-
-      reject_duplicates(resolved)
-      reject_conflicting_settings(resolved)
-      resolved
+      HeadMusic::Style::Guides::Tiers.resolve(name, tiers)
     end
 
     private
@@ -154,44 +128,13 @@ class HeadMusic::Style::Guides::Base
     def tier_items(tier, entries, except)
       return items_by_tier[tier] if entries.empty? && except.nil?
 
-      declarations[tier] = [*declarations[tier], *wrap_list(entries, except)]
+      declarations[tier] = [*declarations[tier], *HeadMusic::Style::Guides::Tiers.wrap(entries, except)]
       nil
     end
 
     # Never inherited: a subclass that omits a list gets an empty one.
     def declarations
       @declarations ||= {}
-    end
-
-    # except: applies to the entries of the call carrying it, not the tier:
-    # DiatonicMelody drops a core item and then declares its own configured one.
-    def wrap_list(entries, excluded = nil)
-      items = Array(entries).compact.map { |entry| HeadMusic::Style::GuideItem.wrap(entry) }
-      return items.freeze if excluded.nil?
-
-      items.reject { |item| Array(excluded).include?(item.guideline) }.freeze
-    end
-
-    # MinimumNotes as a gate and again as a stylistic minimum asks two
-    # questions; the same configuration in two tiers is double-counting.
-    def reject_duplicates(resolved)
-      duplicated = resolved.values.flatten.tally.select { |_item, count| count > 1 }.keys
-      return if duplicated.empty?
-
-      raise ArgumentError,
-        "#{name} declares the same guideline and configuration more than once: " \
-        "#{duplicated.map(&:inspect).join(", ")}"
-    end
-
-    # A gate and a rubric item ask one guideline two questions. Two rubric
-    # items ask the same one twice, and both would be graded.
-    def reject_conflicting_settings(resolved)
-      conflicts = resolved.values_at(:primary, :secondary).flatten.group_by(&:guideline).values.select { |items| items.size > 1 }
-      return if conflicts.empty?
-
-      raise ArgumentError,
-        "#{name} grades one guideline at more than one setting: " \
-        "#{conflicts.map { |items| items.map(&:inspect).join(" and ") }.join(", ")}"
     end
   end
 end
