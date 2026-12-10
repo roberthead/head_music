@@ -12,8 +12,8 @@ module HeadMusic::Style::Guides; end
 # that matters.
 #
 # It cannot be built: a melody guide and its harmony partner both gate on
-# MinimumNotes.with(3), GuideItem equality is by value, and Base.reject_duplicates
-# refuses the union outright.
+# MinimumNotes.with(3), GuideItem equality is by value, and Guides::Tiers refuses
+# the union outright as a duplicate.
 #
 # And it would undo the tier budgets. Those exist so that what a guide teaches
 # does not thin out as inherited craft accumulates around it -- see the comment
@@ -70,7 +70,7 @@ class HeadMusic::Style::Guides::CompositeGuide
 
   # Deduplicated within each tier rather than across the whole list, so a rule a
   # guide gates on and another grades on stays two entries -- the distinction
-  # Base.reject_duplicates exists to protect.
+  # the duplicate check in Guides::Tiers exists to protect.
   def items_by_tier
     @items_by_tier ||= HeadMusic::Style::Guides::Base::TIERS.to_h { |tier|
       [tier, guides.flat_map { |guide| guide.items_by_tier[tier] }.uniq.freeze]

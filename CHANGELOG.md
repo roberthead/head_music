@@ -13,7 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - What the unconfigured guide teaches becomes the secondary tier, less any guideline the lesson teaches, so a lesson asking for eight notes is not also graded on the guide's five. The gates are unchanged.
   - A contour adds `Contoured` and the gate on melodic motion that contour needs. With a contour and nothing else, the guide holds exactly the items of the registered `*_contour_melody`, though it is a different guide with no key of its own.
   - Equal configurations make equal guides: a guideline may arrive as a class or an item, a contour as a symbol or a string, and `with(teaching: [])` is `with`. The configured guide displays `DiatonicMelody`'s name and instruction.
-  - An entry that is not a guideline, a guideline named twice, and a contour outside the closed set each raise `ArgumentError` at `.with`.
+  - An entry that is not a guideline, a guideline named twice, and a contour outside the closed set each raise `ArgumentError` at `.with`. Only `nil` means no contour.
   - `DiatonicMelody` unconfigured grades as it did.
 - `Style::Guides::DiatonicMelody.as_background(primary:, gate: [])` answers the tiers of a guide that teaches the given items over `DiatonicMelody`'s background. `ContourMelody` is built on it and holds the items it held.
 - `Style::Guidelines::Contoured.minimum_melodic_intervals(contour)` answers the moving intervals a line needs before the contour can be read in it: two for arch, valley and wave, one for ascending and descending, `nil` for static. The registered contour guides take their counts from it.
@@ -21,11 +21,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- **A count that is not a positive whole number is refused at configuration.** `MinimumNotes.with`, `MinimumMelodicIntervals.with` and `MaximumNotes.with` raise `ArgumentError` for a string, zero, a negative number or a fraction. A string used to fail only when a voice was measured against it, and the others were graded.
+- **A count that is not a positive whole number is refused at configuration.** `MinimumNotes`, `MinimumMelodicIntervals` and `MaximumNotes` raise `ArgumentError` for a string, zero, a negative number, a fraction or no count at all. The check is made when the item is built, so it holds for `.with`, for `GuideItem.new`, and for the bare class named in a guide's tiers. A string or a missing count used to fail only when a voice was measured against it, and the others were graded.
 - **A guide may grade a guideline at one setting only.** A guide that holds one guideline at two settings across its primary and secondary tiers raises `ArgumentError` when its items are first resolved, where it used to grade both. A gate may still repeat a guideline of the rubric at another setting, as `DiatonicMelody` gates on three notes and teaches five.
-- An option a configurable guide does not take is refused by name: `FreeSpeciesMelody.with(doted_rhythms: true)` raises "does not take doted_rhythms. It takes: dotted_rhythms" where it raised Ruby's "unknown keyword". A configuration that leaves out a required option raises the guide's "requires configuration" message.
+- An option a configurable guide does not take is refused by name: `FreeSpeciesMelody.with(doted_rhythms: true)` raises "does not take :doted_rhythms. It takes: :dotted_rhythms" where it raised Ruby's "unknown keyword". A configuration that leaves out a required option raises the guide's "requires configuration" message. A guide whose `items_by_tier` takes `**options` is not checked.
 - The message for an item declared twice says "more than once" where it said "in more than one tier".
-- A guide stores its options in one form by overriding the private `canonical_options` in place of `.with`.
+- **A guide item holds a guideline and nothing else.** `GuideItem.new` and `GuideItem.wrap` raise `ArgumentError` for a string, a symbol, another class or `nil`, each of which used to fail later with a `NoMethodError`.
+- **Two configured guides are equal only when their items have the same strengths.** A guide item is equal to itself at another strength, so a guide holding items in its options could compare equal to one that grades differently.
+- `ContourMelody` stores its options in one form through the private `canonical_options`, which `Base.with` asks once it has checked the option names. `ContourMelody` no longer overrides `.with`. A guide that overrides `.with` and calls `super` works as before.
 
 ## [25.0.0] - 2026-12-09
 
