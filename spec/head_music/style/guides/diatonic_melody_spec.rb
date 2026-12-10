@@ -204,7 +204,13 @@ describe HeadMusic::Style::Guides::DiatonicMelody do
     describe "rejections" do
       it "names the guide and the option it does not take" do
         expect { described_class.with(guidelines: [end_on_tonic]) }.to raise_error(
-          ArgumentError, /DiatonicMelody does not take guidelines\. It takes: teaching, contour/
+          ArgumentError, /DiatonicMelody does not take :guidelines\. It takes: :teaching, :contour/
+        )
+      end
+
+      it "shows a string key as written, so it is not mistaken for the option" do
+        expect { described_class.with("teaching" => [end_on_tonic]) }.to raise_error(
+          ArgumentError, /does not take "teaching"\. It takes: :teaching, :contour/
         )
       end
 

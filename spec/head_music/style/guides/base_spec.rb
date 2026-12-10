@@ -402,14 +402,49 @@ describe HeadMusic::Style::Guides::Base do
 
     it "names the guide, the option, and what it does take when the guide is configurable" do
       expect { guides::FreeSpeciesMelody.with(doted_rhythms: true) }.to raise_error(
-        ArgumentError, /FreeSpeciesMelody does not take doted_rhythms\. It takes: dotted_rhythms/
+        ArgumentError, /FreeSpeciesMelody does not take :doted_rhythms\. It takes: :dotted_rhythms/
       )
     end
 
     [guides::ContourMelody, guides::FreeSpeciesMelody, guides::FreeSpeciesHarmony, guides::EighteenthCenturyHarmony].each do |guide|
       it "names #{guide.key} when it is handed an unknown option" do
-        expect { guide.with(bogus: 1) }.to raise_error(ArgumentError, /#{guide.name} does not take bogus/)
+        expect { guide.with(bogus: 1) }.to raise_error(ArgumentError, /#{guide.name} does not take :bogus/)
       end
+    end
+  end
+
+  describe "a guide that takes whatever options it is given" do
+    let(:guide) do
+      stub_const("HeadMusic::Style::Guides::TakesAnything", Class.new(described_class) {
+        def self.items_by_tier(**options)
+          normalize(primary: [HeadMusic::Style::Guidelines::MinimumNotes.with(options.fetch(:length, 4))])
+        end
+      })
+    end
+
+    it "is configured with an option the signature does not name" do
+      expect(guide.with(length: 6).guide_items).to eq [HeadMusic::Style::Guidelines::MinimumNotes.with(6)]
+    end
+  end
+
+  # The shape a consumer's subclass takes: its own keywords, handed on.
+  describe "a guide that overrides .with and hands its options on" do
+    let(:guide) do
+      stub_const("HeadMusic::Style::Guides::OwnWith", Class.new(described_class) {
+        def self.with(length: 4) = super(length: Integer(length))
+
+        def self.items_by_tier(length:)
+          normalize(primary: [HeadMusic::Style::Guidelines::MinimumNotes.with(length)])
+        end
+      })
+    end
+
+    it "is configured through its own signature" do
+      expect(guide.with(length: "6")).to configured_guide(guide, length: 6)
+    end
+
+    it "is equal to another built from an equal configuration" do
+      expect(guide.with(length: "6")).to eq guide.with(length: 6)
     end
   end
 

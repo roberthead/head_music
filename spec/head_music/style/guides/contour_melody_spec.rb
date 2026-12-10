@@ -100,11 +100,11 @@ describe HeadMusic::Style::Guides::ContourMelody do
     end
 
     it "rejects a misspelled option name" do
-      expect { described_class.with(contur: :arch) }.to raise_error(ArgumentError, /ContourMelody does not take contur/)
+      expect { described_class.with(contur: :arch) }.to raise_error(ArgumentError, /ContourMelody does not take :contur/)
     end
 
     it "requires a contour" do
-      expect { described_class.with(minimum_melodic_intervals: 2) }.to raise_error(ArgumentError)
+      expect { described_class.with(minimum_melodic_intervals: 2) }.to raise_error(ArgumentError, /ContourMelody requires configuration/)
     end
   end
 

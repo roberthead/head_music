@@ -23,8 +23,8 @@ class HeadMusic::Style::Guides::Base
     def secondary_items(*entries, except: nil) = tier_items(:secondary, entries, except)
 
     # A guide whose lists depend on configuration overrides this with a keyword
-    # signature, so an unconfigured use raises rather than grading a voice
-    # against nothing at a plausible 1.0.
+    # signature. Where a keyword is required, an unconfigured use raises rather
+    # than grading a voice against nothing at a plausible 1.0.
     def items_by_tier
       @items_by_tier ||= normalize(declarations)
     end
@@ -46,18 +46,13 @@ class HeadMusic::Style::Guides::Base
       HeadMusic::Style::Guides::Assessment.assess_flow_items(flow, configured.items_by_tier, voices: voices)
     end
 
-    # Rejected here rather than at the first assessment, where Ruby's bare
-    # "unknown keyword" would name neither the guide nor what it does take.
+    # The options are checked by name here, because Ruby's bare "unknown
+    # keyword" and "missing keyword" name neither the guide nor what it takes.
     def with(**options)
       reject_unknown_options(options)
       raise ArgumentError, unconfigured_message unless (required_options - options.keys).empty?
 
       HeadMusic::Style::Guides::Configured.new(self, canonical_options(**options))
-    end
-
-    # Names the registered alternative where a guide has one.
-    def unconfigured_message
-      "#{name} requires configuration. Use #{name}.with(#{required_options.map { |option| "#{option}: ..." }.join(", ")})."
     end
 
     def key
@@ -102,19 +97,27 @@ class HeadMusic::Style::Guides::Base
       raise ArgumentError, unconfigured_message
     end
 
+    # A guide with a registered configuration overrides this to name it.
+    def unconfigured_message
+      "#{name} requires configuration. Use #{name}.with(#{required_options.map { |option| "#{option}: ..." }.join(", ")})."
+    end
+
     # A guide overrides this to store its options in one form, so that equal
     # configurations make equal guides.
     def canonical_options(**options) = options
 
+    # Shown as written, so a string key is not mistaken for the option it
+    # resembles.
     def reject_unknown_options(options)
       unknown = options.keys - option_names
-      return if unknown.empty?
+      return if unknown.empty? || keywords(:keyrest).any?
 
       if option_names.empty?
         raise ArgumentError, "#{name} takes no configuration, so it cannot be given: #{unknown.join(", ")}"
       end
 
-      raise ArgumentError, "#{name} does not take #{unknown.join(", ")}. It takes: #{option_names.join(", ")}"
+      raise ArgumentError,
+        "#{name} does not take #{unknown.map(&:inspect).join(", ")}. It takes: #{option_names.map(&:inspect).join(", ")}"
     end
 
     def option_names = keywords(:key, :keyreq)
