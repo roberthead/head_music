@@ -3,8 +3,8 @@ metadata:
   created_at:   2026-12-09T18:37:47-08:00
   activated_at: 2026-12-09T18:38:15-08:00
   planned_at:   2026-12-09T18:52:12-08:00
-  finished_at:
-  updated_at:   2026-12-10T09:46:32-08:00
+  finished_at:  2026-12-10T12:10:04-08:00
+  updated_at:   2026-12-10T12:10:04-08:00
 -->
 
 # Story: Configurable Diatonic Melody
@@ -237,3 +237,16 @@ Each was reproduced before it was fixed.
 ### After the fixes
 
 `bundle exec rake validate` exits 0 (22,571 examples, RubyCritic 84.04, no file below C). `bundle exec rake` exits 0 with 99.80% line coverage. Every registered guide still holds the items it held before the first edit.
+
+## Learnings
+
+- **A guide is named for the kind of piece, so a new way of using one is a configuration, not a class.** The story began as a `TaughtMelody` guide. Asking what the name described showed there was no new kind of piece, only `DiatonicMelody` with a lesson in front, and the feature became `DiatonicMelody.with(teaching:, contour:)`. `ContourMelody` then turned out to be one arrangement of the same tiering and now calls `as_background` too.
+- **`lib/head_music/style/guides/base.rb` sits close to the RubyCritic D line.** It was at flog 174 before the story; four small validations took it to 272 and `rake validate` failed. Validation that concerns the tiers themselves now lives in `Guides::Tiers`. Check `base.rb`'s flog before adding to it, and put new tier rules in `Tiers`.
+- **Validate where the object is built, not in the convenience method that usually builds it.** The bound check on `MinimumNotes.with` and the entry check in `DiatonicMelody.with` were each bypassed three ways: by keyword, by `GuideItem.new`, and by naming the bare class in a tier list. The checks that held were the ones in `GuideItem#initialize` (through `Guideline.check_config`) and `Tiers.wrap`.
+- **A "no guideline twice" rule has to leave the gate out.** `DiatonicMelody` gates on three notes and a lesson may teach five, so the same guideline legitimately appears in the gate and in the taught tier at different settings. The rule covers primary and secondary only.
+- **`GuideItem` equality ignores strength on purpose, so anything built from items must add strength back if it grades by it.** `Configured` compared equal for two lessons that graded 0.882 and 0.921. Its equality now includes the items' strengths.
+- **An option-name check must stand aside for a guide whose `items_by_tier` takes `**options`.** The first version made such a guide impossible to configure, which 25.0.0 allowed.
+- **The fresh reviewer earned its cost on a story I had already fail-checked.** I had removed each new clause and seen a spec fail, and still missed one half-clause (the empty-list side of an `||`), the strength equality, and the bypasses. Fail-check each operand of a compound condition, not the line.
+- **Running Bard Theory's real `ExerciseRubricGuide` against `main` and the branch was the cheapest proof of compatibility.** A scratch script loading the app's class and its four seeded rubrics, diffed between the two, covered the downstream consumer without touching that repo.
+- **Rob drives each phase with its own `/stories` command.** Answering the plan's open questions was not a request to implement. Stop at the end of a phase and say what the next command is.
+- **Read the RuboCop "inspected" line, not the last line of output.** The output condenser replaces the tail, and two offenses were committed because the last line looked clean.
