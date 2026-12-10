@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **`Style::Guides::DiatonicMelody` can be told what a lesson teaches.** `DiatonicMelody.with(teaching: [EndOnTonic, MinimumNotes.with(8)], contour: :arch)` grades the named guidelines, then the contour, as the primary tier. Each entry is a guideline class or a configured item.
+  - What the unconfigured guide teaches becomes the secondary tier, less any guideline the lesson teaches, so a lesson asking for eight notes is not also graded on the guide's five. The gates are unchanged.
+  - A contour adds `Contoured` and the gate on melodic motion that contour needs. With a contour and nothing else, the guide holds exactly the items of the registered `*_contour_melody`, though it is a different guide with no key of its own.
+  - Equal configurations make equal guides: a guideline may arrive as a class or an item, a contour as a symbol or a string, and `with(teaching: [])` is `with`. The configured guide displays `DiatonicMelody`'s name and instruction.
+  - An entry that is not a guideline, a guideline named twice, and a contour outside the closed set each raise `ArgumentError` at `.with`.
+  - `DiatonicMelody` unconfigured grades as it did.
+- `Style::Guides::DiatonicMelody.as_background(primary:, gate: [])` answers the tiers of a guide that teaches the given items over `DiatonicMelody`'s background. `ContourMelody` is built on it and holds the items it held.
+- `Style::Guidelines::Contoured.minimum_melodic_intervals(contour)` answers the moving intervals a line needs before the contour can be read in it: two for arch, valley and wave, one for ascending and descending, `nil` for static. The registered contour guides take their counts from it.
+- A guide whose tiers require an option refuses `assess`, `assess_items`, `assess_flow` and `assess_flow_items` until it is configured, with an `ArgumentError` naming the guide and the option. `ContourMelody` did this for a voice only.
+
+### Changed
+
+- **A count that is not a positive whole number is refused at configuration.** `MinimumNotes.with`, `MinimumMelodicIntervals.with` and `MaximumNotes.with` raise `ArgumentError` for a string, zero, a negative number or a fraction. A string used to fail only when a voice was measured against it, and the others were graded.
+- **A guide may grade a guideline at one setting only.** A guide that holds one guideline at two settings across its primary and secondary tiers raises `ArgumentError` when its items are first resolved, where it used to grade both. A gate may still repeat a guideline of the rubric at another setting, as `DiatonicMelody` gates on three notes and teaches five.
+- An option a configurable guide does not take is refused by name: `FreeSpeciesMelody.with(doted_rhythms: true)` raises "does not take doted_rhythms. It takes: dotted_rhythms" where it raised Ruby's "unknown keyword". A configuration that leaves out a required option raises the guide's "requires configuration" message.
+- The message for an item declared twice says "more than once" where it said "in more than one tier".
+- A guide stores its options in one form by overriding the private `canonical_options` in place of `.with`.
+
 ## [25.0.0] - 2026-12-09
 
 Counterpoint grows past two voices and past the species. `Guide.get("three_part_first_species")` grades two voices written with a cantus firmus, reading the flow as chords from the bass up, and `assess_flow` grades the written voices of any flow together, reporting a fault between two voices once. `Guide.get("eighteenth_century_counterpoint")` grades two voices in the free counterpoint of Bach's two-part inventions, and can ask for an imitative opening and a sequence. Beneath them, `ImitationFinder`, `SequenceFinder`, and `HarmonyReader` find imitations, sequences, and the chord each beat implies, named as a Roman numeral. The species guidelines were read again against Salzer and Schachter, and the free and fifth species guides speak German, Spanish, French, Italian, and Russian.

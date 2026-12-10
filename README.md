@@ -186,6 +186,22 @@ Configure it differently and you get a different guide — one the registry does
 is `nil` and whose `display_name` falls back to the class. Prefer the key when you mean a registered
 guide, and `.with` when you deliberately want a configuration of your own.
 
+`DiatonicMelody` can be told what a lesson teaches. The guidelines you name, and a contour if you give
+one, become what the guide teaches; what it teaches unconfigured becomes the background:
+
+```ruby
+guidelines = HeadMusic::Style::Guidelines
+
+lesson = HeadMusic::Style::Guides::DiatonicMelody.with(
+  teaching: [guidelines::EndOnTonic, guidelines::MinimumNotes.with(8)],
+  contour: :arch
+)
+lesson.assess(voice).fitness
+```
+
+A guideline the lesson teaches is not graded again in the background, so the eight notes above stand
+in for the guide's own five. The contour brings the gate on melodic motion that it needs.
+
 ## Documentation
 
 - **API Documentation**: [rubydoc.info/gems/head_music](https://rubydoc.info/gems/head_music)
