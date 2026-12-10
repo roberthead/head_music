@@ -4,33 +4,34 @@ metadata:
   activated_at: 2026-12-09T18:38:15-08:00
   planned_at:
   finished_at:
-  updated_at:   2026-12-09T18:38:15-08:00
+  updated_at:   2026-12-09T18:41:59-08:00
 -->
 
-# Story: Taught Melody Guide
+# Story: Configurable Diatonic Melody
 
 Target release: 25.1.0
 
 ## Summary
 
 AS a developer building melody lessons on head_music
-I WANT a melody guide whose primary tier is the guidelines I choose, graded over `DiatonicMelody`'s rules as background
+I WANT to tell `DiatonicMelody` which guidelines a lesson teaches, and have its own rules drop to background
 SO THAT a lesson can say what it teaches by configuring a guide, without subclassing one and reaching into the tier machinery
 
 ## Acceptance Criteria
 
-### The guide
+### The configuration
 
-- A new configurable guide under `HeadMusic::Style::Guides` takes the guidelines a lesson teaches and grades them as the primary tier. Each entry is a guideline class or a configured item such as `MinimumNotes.with(8)`.
-- `DiatonicMelody`'s gates are its gates, and `DiatonicMelody`'s primary items are its secondary tier.
+- `DiatonicMelody.with(teaching: [...])` grades the named guidelines as the primary tier. Each entry is a guideline class or a configured item such as `MinimumNotes.with(8)`.
+- Its gates are `DiatonicMelody`'s gates, and `DiatonicMelody`'s own primary items become the secondary tier.
 - A guideline the lesson teaches is left out of the secondary tier, whatever its configuration there, so `MinimumNotes.with(8)` as a primary does not grade beside `DiatonicMelody`'s `MinimumNotes.with(5)`.
-- An optional contour adds `Contoured.with(contour)` to the primaries and that contour's motion gate to the gates, as `ContourMelody` does today.
-- A configuration that teaches nothing raises at `.with`, naming the guide.
-- Two guides built from equal configurations are equal, including when the primaries arrive in a different container or the contour as a string.
-- `ContourMelody` is expressed through the new guide, or the plan says why it stays separate. Either way the six `*_contour_melody` registry keys resolve as before, and any grade or mark that moves is listed and defended.
-- The guide has a name and an instruction in `en`, and falls back to them in the other locales.
+- An optional `contour:` adds `Contoured.with(contour)` to the primaries and that contour's motion gate to the gates, as `ContourMelody` does today.
+- `DiatonicMelody` with no configuration grades exactly as it does in 25.0.0, and so does an empty `teaching:` with no contour.
+- Two guides built from equal configurations are equal, including when the taught guidelines arrive in a different container or the contour as a string.
+- An option `DiatonicMelody` does not take raises at `.with`, naming the guide and the option.
+- `ContourMelody` is expressed through the configured `DiatonicMelody`, or the plan says why it stays separate. Either way the six `*_contour_melody` registry keys resolve as before, and any grade or mark that moves is listed and defended.
+- A configured `DiatonicMelody` that matches no registry entry displays `DiatonicMelody`'s name and instruction. No new guide name or locale key is added.
 
-### Fixes the guide depends on
+### Fixes the configuration depends on
 
 - **Same guideline, two settings.** A guide that holds one guideline at different configurations in its primary and secondary tiers raises when it is built, naming the guide and the guideline. A gate may still repeat a rubric guideline at another setting: `DiatonicMelody` gates on three notes and teaches five on purpose. No registered guide repeats a guideline across primary and secondary today.
 - **Note bounds validated at configuration.** `MinimumNotes.with` and `MaximumNotes.with` raise `ArgumentError` for anything but a positive Integer. Today `"8"` is accepted and fails at assessment with a bare comparison error, and `0`, `-1` and `2.5` are accepted and graded.
@@ -68,14 +69,16 @@ Each of the four fixes replaces code in `ExerciseRubricGuide` that exists becaus
 
 ### Decisions for planning
 
-- **The name.** "Taught Melody" is a working title. The name should say that the caller chooses what is taught; `ContourMelody` is the special case where the one thing taught is a contour.
-- **The background is `DiatonicMelody`, fixed.** Both existing callers need only that. A configurable background is new scope and waits for a caller that needs one.
+- **No new guide (decided 2026-12-09).** Guides are named for the kind of piece being written, and this is not a new kind of piece: the student writes the same diatonic melody and only the weighting changes. Every candidate name ("Taught Melody", "Focused Melody", "Melodic Study") described the rubric, not the music. So the feature is a configuration of `DiatonicMelody`, which also states the background in the call.
+- **`.with` re-tiers here.** On other guides `.with` sets a parameter; `teaching:` moves `DiatonicMelody`'s own primaries to the secondary tier. Planning should check that the class-level readers (`primary_items`, `gate_items`) keep meaning the unconfigured guide, since `ContourMelody` and Bard Theory read them.
+- **`ContourMelody` keeps its distance today.** Its comment says it is deliberately not a subclass of `DiatonicMelody` so that nothing is inherited by accident. Delegating to the configured guide is not inheritance, but planning should weigh that comment before rebuilding it.
+- **Other backgrounds wait.** `teaching:` on any other guide is new scope, and waits for a caller that needs one.
 - **How primaries are named.** The gem takes guideline classes and configured items. Whether it also offers a lookup from a snake_case key to a guideline class is open; Bard Theory keeps its own allowlist either way, since which rules a client may name is the app's decision.
 - **Note bounds as options or as items.** Bard Theory passes `minimum_notes:` and `maximum_notes:` beside the guideline list. In the gem they can simply be primaries, `MinimumNotes.with(8)`, unless planning finds a reason for dedicated options.
 
 ### After the release
 
-Bard Theory replaces the subclass with a plain factory that validates its configuration and calls the gem's `.with`. That is a Bard Theory story, written once 25.1.0 is out.
+Bard Theory replaces the subclass with a plain factory that validates its configuration and calls `DiatonicMelody.with`. That is a Bard Theory story, written once 25.1.0 is out.
 
 ## Implementation Plan
 
