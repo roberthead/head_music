@@ -4,7 +4,7 @@ metadata:
   activated_at: 2026-12-09T18:38:15-08:00
   planned_at:   2026-12-09T18:52:12-08:00
   finished_at:
-  updated_at:   2026-12-10T09:16:44-08:00
+  updated_at:   2026-12-10T09:46:32-08:00
 -->
 
 # Story: Configurable Diatonic Melody
@@ -184,5 +184,56 @@ Rob decided on 2026-12-09 that 25.1.0 carries the first two.
 - Every registered guide holds the same items, in the same tiers, at the same strength as before the first edit (464 rows, diffed after steps 3 to 7 and after the extraction).
 - The pinned corpus grades are unchanged: `guide_corpus_fitness_spec.rb` passes without regenerating the fixture.
 - Bard Theory's `ExerciseRubricGuide`, loaded against `main` and against this branch, builds its four seeded rubrics and three more configurations to the same tiers, grades six melodies to the same fitness, and raises the same three errors.
-- Each new clause was removed in turn and a spec failed: the bound check, the two-settings check, the unconfigured guard, the unknown-option check, the background filter, the dropping of empty options, the entry check, the motion gate, and the contour's place after the taught guidelines.
+- Each new clause was removed in turn and a spec failed: the bound check, the two-settings check, the unconfigured guard, the unknown-option check, the background filter, the dropping of empty options, the entry check, the motion gate, and the contour's place after the taught guidelines. The review found this untrue of the empty-list half of "the dropping of empty options", which no spec noticed; it is pinned now.
 - `bundle exec rake validate` exits 0 (22,548 examples, RubyCritic 84.05, no file below C). `bundle exec rake` exits 0 with 99.80% line coverage.
+
+## Review
+
+Reviewed 2026-12-10 by an independent agent at `720666a4`; findings fixed through `14fcc6a5`.
+
+### Acceptance criteria
+
+| Criterion | Verdict | Note |
+| --- | --- | --- |
+| `with(teaching:)` grades the named guidelines as primary | ✅ | |
+| Gates kept; the guide's primaries become secondary | ✅ | |
+| A taught guideline is left out of secondary | ✅ | |
+| `contour:` adds `Contoured` and the motion gate | ✅ | All six equal the registry tiers |
+| Unconfigured and empty `teaching:` grade as 25.0.0 | ✅ | Registry dump and corpus grades identical |
+| Equal configurations are equal | ✅ | Was partial: the converse failed (finding A), fixed |
+| Unknown option names the guide, for every configurable guide | ✅ | Two edges (findings C, G), fixed |
+| A non-guideline entry raises, naming it | ✅ | |
+| `ContourMelody` through the shared tiering; six keys as before | ✅ | |
+| Displays `DiatonicMelody`'s name and instruction; no new locale key | ✅ | |
+| One guideline at two settings raises; gate exempt | ✅ | |
+| Note bounds validated at configuration | ✅ | Was partial: a keyword passed around the check (finding B), fixed |
+| Unconfigured guard in `Base` | ✅ | |
+| Motion per contour from one source | ✅ | |
+| Two tightened validations under Changed, not marked Breaking | ✅ | |
+| Bard Theory's `ExerciseRubricGuide` loads and grades the same | ✅ | Rerun after the fixes: identical to `main` |
+| CHANGELOG entry under Unreleased | ✅ | Was partial: one untrue sentence and unlisted changes (finding E), fixed |
+
+### Findings
+
+Each was reproduced before it was fixed.
+
+- **A. Two lessons that grade differently compared equal.** `GuideItem` equality ignores strength on purpose, and this story is the first to put items in a configured guide's options. Teaching `EndOnTonic` at `:weak` equalled teaching it at full strength and shared its hash key, while one melody graded 0.882 under one and 0.921 under the other. `Configured` equality now reads its items' strengths.
+- **B. A bound could be passed around the check.** `MinimumNotes.with(5, minimum: 0)` kept the zero; an item built with `GuideItem.new`, or wrapped from the bare class, was refused only at assessment. The guideline is now asked through `check_config` whenever an item is built on it, and `.with` takes the bound it was handed.
+- **C. A guide whose `items_by_tier` takes `**options` could no longer be configured.** It could on 25.0.0. The name check stands aside for it.
+- **D. `contour: false` escaped as a `NoMethodError`,** and the public `as_background` and `items_by_tier` validated nothing when called directly. Only `nil` means no contour, the tiering wraps what it is given, and `GuideItem` refuses anything that is not a guideline.
+- **E. Prose that did not match the code.** The CHANGELOG claimed guides canonicalize in place of overriding `.with`, untrue of the harmony guides; two comments in `CompositeGuide` named a method that had moved; three comments in `base.rb` described behaviour the base no longer or never had. `Base.unconfigured_message` and `Guideline.positive_integer` had become public by accident and are private.
+- **F. A spec passed with its behaviour removed.** Dropping the empty-list half of the clause that stores nothing for nothing asked left the suite green. Pinned, with a check that the spec fails without the clause. Also tightened: "requires a contour" now expects the sentence, the class readers are compared by identity, and a guide that overrides `.with` and calls `super` has a spec.
+- **G. A string option key was reported as the option it resembles:** "does not take teaching. It takes: teaching, contour". Keys are shown as written.
+
+### Checked and found sound
+
+`Guides::Tiers` against the `normalize` it replaced; `Configured`, `CompositeGuide` and `ImitationAndSequence` for valid input; layering; a caller's array changed after configuring; the class-level readers after configured guides are built; the README example.
+
+### Left as it is
+
+- A harmony guideline is accepted in `teaching:` and graded against a solo voice. The gem does not police which guidelines suit which guide anywhere else.
+- A Hash or nested list in `teaching:` is refused by naming the inner pair or list, not the whole argument.
+
+### After the fixes
+
+`bundle exec rake validate` exits 0 (22,571 examples, RubyCritic 84.04, no file below C). `bundle exec rake` exits 0 with 99.80% line coverage. Every registered guide still holds the items it held before the first edit.
