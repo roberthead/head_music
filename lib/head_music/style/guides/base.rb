@@ -30,30 +30,34 @@ class HeadMusic::Style::Guides::Base
     end
 
     def assess(voice)
-      HeadMusic::Style::GuideAssessment.new(self, voice)
+      HeadMusic::Style::GuideAssessment.new(configured, voice)
     end
 
     # The material GuideAssessment grades, stopping at a failed gate.
     def assess_items(voice)
-      HeadMusic::Style::Guides::Assessment.assess_items(voice, items_by_tier)
+      HeadMusic::Style::Guides::Assessment.assess_items(voice, configured.items_by_tier)
     end
 
     def assess_flow(flow, voices: nil)
-      HeadMusic::Style::FlowAssessment.new(self, flow, voices: voices)
+      HeadMusic::Style::FlowAssessment.new(configured, flow, voices: voices)
     end
 
     def assess_flow_items(flow, voices:)
-      HeadMusic::Style::Guides::Assessment.assess_flow_items(flow, items_by_tier, voices: voices)
+      HeadMusic::Style::Guides::Assessment.assess_flow_items(flow, configured.items_by_tier, voices: voices)
     end
 
     # Rejected here rather than at the first assessment, where Ruby's bare
-    # "wrong number of arguments" would name neither the guide nor the option.
+    # "unknown keyword" would name neither the guide nor what it does take.
     def with(**options)
-      if options.any? && method(:items_by_tier).parameters.empty?
-        raise ArgumentError, "#{name} takes no configuration, so it cannot be given: #{options.keys.join(", ")}"
-      end
+      reject_unknown_options(options)
+      raise ArgumentError, unconfigured_message unless (required_options - options.keys).empty?
 
-      HeadMusic::Style::Guides::Configured.new(self, options)
+      HeadMusic::Style::Guides::Configured.new(self, canonical_options(**options))
+    end
+
+    # Names the registered alternative where a guide has one.
+    def unconfigured_message
+      "#{name} requires configuration. Use #{name}.with(#{required_options.map { |option| "#{option}: ..." }.join(", ")})."
     end
 
     def key
@@ -116,6 +120,36 @@ class HeadMusic::Style::Guides::Base
     end
 
     private
+
+    # The class itself, once it is known to have tiers without being configured.
+    def configured
+      return self if required_options.empty?
+
+      raise ArgumentError, unconfigured_message
+    end
+
+    # A guide overrides this to store its options in one form, so that equal
+    # configurations make equal guides.
+    def canonical_options(**options) = options
+
+    def reject_unknown_options(options)
+      unknown = options.keys - option_names
+      return if unknown.empty?
+
+      if option_names.empty?
+        raise ArgumentError, "#{name} takes no configuration, so it cannot be given: #{unknown.join(", ")}"
+      end
+
+      raise ArgumentError, "#{name} does not take #{unknown.join(", ")}. It takes: #{option_names.join(", ")}"
+    end
+
+    def option_names = keywords(:key, :keyreq)
+
+    def required_options = keywords(:keyreq)
+
+    def keywords(*kinds)
+      method(:items_by_tier).parameters.filter_map { |kind, name| name if kinds.include?(kind) }
+    end
 
     def tier_items(tier, entries, except)
       return items_by_tier[tier] if entries.empty? && except.nil?

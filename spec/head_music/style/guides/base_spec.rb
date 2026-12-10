@@ -395,5 +395,58 @@ describe HeadMusic::Style::Guides::Base do
     it "names the guide that took no configuration" do
       expect { guides::FuxCantusFirmus.with(bogus: 1) }.to raise_error(/FuxCantusFirmus takes no configuration/)
     end
+
+    it "names the guide, the option, and what it does take when the guide is configurable" do
+      expect { guides::FreeSpeciesMelody.with(doted_rhythms: true) }.to raise_error(
+        ArgumentError, /FreeSpeciesMelody does not take doted_rhythms\. It takes: dotted_rhythms/
+      )
+    end
+
+    it "names every configurable guide that is handed an unknown option" do
+      configurable = [
+        guides::ContourMelody, guides::FreeSpeciesMelody, guides::FreeSpeciesHarmony, guides::EighteenthCenturyHarmony
+      ]
+
+      configurable.each do |guide|
+        expect { guide.with(bogus: 1) }.to raise_error(ArgumentError, /#{guide.name} does not take bogus/)
+      end
+    end
+  end
+
+  describe "a guide that requires an option" do
+    let(:guide) do
+      stub_const("HeadMusic::Style::Guides::NeedsLength", Class.new(described_class) {
+        def self.items_by_tier(length:)
+          normalize(primary: [HeadMusic::Style::Guidelines::MinimumNotes.with(length)])
+        end
+      })
+    end
+    let(:voice) { HeadMusic::Content::Voice.new }
+    let(:flow) { HeadMusic::Content::Flow.new(key_signature: "C major") }
+    let(:message) { /NeedsLength requires configuration\. Use .*NeedsLength\.with\(length: \.\.\.\)/ }
+
+    it "refuses to assess a voice unconfigured, naming the guide and the option" do
+      expect { guide.assess(voice) }.to raise_error(ArgumentError, message)
+    end
+
+    it "refuses to hand over the items it would grade a voice with" do
+      expect { guide.assess_items(voice) }.to raise_error(ArgumentError, message)
+    end
+
+    it "refuses to assess a flow unconfigured" do
+      expect { guide.assess_flow(flow) }.to raise_error(ArgumentError, message)
+    end
+
+    it "refuses to hand over the items it would grade a flow with" do
+      expect { guide.assess_flow_items(flow, voices: []) }.to raise_error(ArgumentError, message)
+    end
+
+    it "refuses a configuration that leaves the option out" do
+      expect { guide.with }.to raise_error(ArgumentError, message)
+    end
+
+    it "assesses once configured" do
+      expect(guide.with(length: 4).assess(voice).fitness).to be < 1
+    end
   end
 end
