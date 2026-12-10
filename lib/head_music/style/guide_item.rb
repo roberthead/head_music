@@ -35,6 +35,7 @@ class HeadMusic::Style::GuideItem
   # Strength is resolved eagerly, before the freeze: asking the guideline for
   # it lazily during grading would write a class ivar mid-assessment.
   def initialize(guideline, config = {}, strength: nil)
+    reject_non_guideline!(guideline)
     reject_removed_options!(config)
     guideline.check_config(config)
     @guideline = guideline
@@ -88,6 +89,13 @@ class HeadMusic::Style::GuideItem
     return guideline.strength if override.nil?
 
     HeadMusic::Style::Guideline::Strength.normalized(override, guideline.name)
+  end
+
+  # Otherwise the entry fails later, on whichever method is first asked of it.
+  def reject_non_guideline!(guideline)
+    return if guideline.is_a?(Class) && guideline <= HeadMusic::Style::Guideline
+
+    raise ArgumentError, "a guide item holds a guideline, not #{guideline.inspect}"
   end
 
   # At declaration time, so this fails on require rather than rendering the

@@ -32,12 +32,12 @@ class HeadMusic::Style::Guides::DiatonicMelody < HeadMusic::Style::Guides::Speci
   #
   #   DiatonicMelody.with(teaching: [EndOnTonic, MinimumNotes.with(8)], contour: :arch)
   def self.items_by_tier(teaching: [], contour: nil)
-    return super() if teaching.empty? && contour.nil?
+    return super() if Array(teaching).empty? && contour.nil?
 
     contoured = HeadMusic::Style::Guidelines::Contoured
-    motion = contour && contoured.minimum_melodic_intervals(contour)
+    motion = contour.nil? ? nil : contoured.minimum_melodic_intervals(contour)
     as_background(
-      primary: [*teaching, contour && contoured.with(contour)],
+      primary: [*teaching, contour.nil? ? nil : contoured.with(contour)],
       gate: [motion && HeadMusic::Style::Guidelines::MinimumMelodicIntervals.with(motion)]
     )
   end
@@ -46,12 +46,13 @@ class HeadMusic::Style::Guides::DiatonicMelody < HeadMusic::Style::Guides::Speci
   # setting there, so a lesson that asks for eight notes is not also graded on
   # this guide's five.
   def self.as_background(primary:, gate: [])
-    taught = primary.compact.map { |entry| HeadMusic::Style::GuideItem.wrap(entry).guideline }
+    taught = HeadMusic::Style::Guides::Tiers.wrap(primary)
+    taught_guidelines = taught.map(&:guideline)
 
     normalize(
       gate: [*gate_items, *gate],
-      primary: primary,
-      secondary: primary_items.reject { |item| taught.include?(item.guideline) }
+      primary: taught,
+      secondary: primary_items.reject { |item| taught_guidelines.include?(item.guideline) }
     )
   end
 
@@ -59,7 +60,7 @@ class HeadMusic::Style::Guides::DiatonicMelody < HeadMusic::Style::Guides::Speci
   def self.canonical_options(teaching: [], contour: nil)
     {
       teaching: taught_items(teaching),
-      contour: contour && HeadMusic::Style::Guidelines::Contoured.normalized_contour(contour)
+      contour: contour.nil? ? nil : HeadMusic::Style::Guidelines::Contoured.normalized_contour(contour)
     }.reject { |_option, value| value.nil? || value == [] }
   end
   private_class_method :canonical_options

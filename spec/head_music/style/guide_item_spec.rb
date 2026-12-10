@@ -12,6 +12,12 @@ describe HeadMusic::Style::GuideItem do
       expect(wrapped.config).to eq({})
     end
 
+    ["consonant_climax", :consonant_climax, String, nil].each do |entry|
+      it "refuses #{entry.inspect}, which is not a guideline" do
+        expect { described_class.wrap(entry) }.to raise_error(ArgumentError, /holds a guideline, not #{Regexp.escape(entry.inspect)}/)
+      end
+    end
+
     it "passes an item through unchanged" do
       item = guidelines::MinimumNotes.with(8)
 

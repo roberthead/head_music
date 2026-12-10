@@ -113,6 +113,12 @@ describe HeadMusic::Style::Guides::DiatonicMelody do
       expect { lesson }.not_to change { [described_class.gate_items, described_class.primary_items, described_class.secondary_items] }
     end
 
+    it "leaves the unconfigured guide holding the very lists it held" do
+      held = described_class.primary_items
+
+      expect { lesson }.not_to change { described_class.primary_items.equal?(held) }.from(true)
+    end
+
     it "answers the melody category" do
       expect(lesson.category).to eq :melody
     end
@@ -170,6 +176,10 @@ describe HeadMusic::Style::Guides::DiatonicMelody do
         expect(described_class.with(teaching: [], contour: nil)).to eq described_class.with
       end
 
+      it "store nothing when nothing is asked for, as the guide did before it took options" do
+        expect([described_class.with, described_class.with(teaching: []), described_class.with(contour: nil)].map(&:options)).to all(eq({}))
+      end
+
       it "differ when the order of the lesson differs" do
         expect(described_class.with(teaching: [eight_notes, end_on_tonic])).not_to eq lesson
       end
@@ -218,6 +228,12 @@ describe HeadMusic::Style::Guides::DiatonicMelody do
         expect { described_class.with(contour: :spiral) }.to raise_error(ArgumentError, /Contour must be one of/)
       end
 
+      [false, ""].each do |contour|
+        it "refuses #{contour.inspect} as a contour, since only nil means none" do
+          expect { described_class.with(contour: contour) }.to raise_error(ArgumentError, /Contour must be one of/)
+        end
+      end
+
       ["end_on_tonic", :end_on_tonic, String, 8].each do |entry|
         it "refuses #{entry.inspect} as something to teach, naming it" do
           expect { described_class.with(teaching: [entry]) }.to raise_error(
@@ -248,6 +264,20 @@ describe HeadMusic::Style::Guides::DiatonicMelody do
         expect { described_class.with(teaching: [guidelines::Contoured.with(:valley)], contour: :arch) }.to raise_error(
           ArgumentError, /one guideline at more than one setting/
         )
+      end
+    end
+
+    describe ".as_background" do
+      it "takes a lone guideline for a list of one" do
+        expect(described_class.as_background(primary: end_on_tonic)).to eq described_class.as_background(primary: [end_on_tonic])
+      end
+
+      it "refuses an entry that is not a guideline" do
+        expect { described_class.as_background(primary: ["end_on_tonic"]) }.to raise_error(ArgumentError, /holds a guideline, not "end_on_tonic"/)
+      end
+
+      it "holds the unconfigured tiers when asked for them with no lesson" do
+        expect(described_class.items_by_tier(teaching: nil)).to eq described_class.items_by_tier
       end
     end
 
