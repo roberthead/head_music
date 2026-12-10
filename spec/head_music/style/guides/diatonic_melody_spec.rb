@@ -173,6 +173,17 @@ describe HeadMusic::Style::Guides::DiatonicMelody do
       it "differ when the order of the lesson differs" do
         expect(described_class.with(teaching: [eight_notes, end_on_tonic])).not_to eq lesson
       end
+
+      # An item equals itself at another strength, and the two lessons grade
+      # one melody differently.
+      it "differ when a guideline is taught at another strength" do
+        expect(described_class.with(teaching: [end_on_tonic.with(strength: :weak), eight_notes])).not_to eq lesson
+      end
+
+      it "are distinct hash keys when a guideline is taught at another strength" do
+        weaker = described_class.with(teaching: [end_on_tonic.with(strength: :weak), eight_notes])
+        expect({lesson => :found}[weaker]).to be_nil
+      end
     end
 
     describe "with nothing to teach" do

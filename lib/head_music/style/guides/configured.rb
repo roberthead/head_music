@@ -9,7 +9,9 @@ class HeadMusic::Style::Guides::Configured
 
   attr_reader :guide_class, :options
 
-  value_equality :guide_class, :options
+  # Strengths too: an item is equal to itself at another strength, so two
+  # lessons that weigh a guideline differently would hold equal options.
+  value_equality :guide_class, :options, :strengths
 
   def initialize(guide_class, options)
     @guide_class = guide_class
@@ -83,6 +85,10 @@ class HeadMusic::Style::Guides::Configured
   end
 
   private
+
+  def strengths
+    guide_items.map(&:strength)
+  end
 
   def display_key
     key || held_key
