@@ -4,7 +4,7 @@ metadata:
   activated_at: 2026-12-09T18:38:15-08:00
   planned_at:   2026-12-09T18:52:12-08:00
   finished_at:
-  updated_at:   2026-12-09T18:55:42-08:00
+  updated_at:   2026-12-10T09:16:44-08:00
 -->
 
 # Story: Configurable Diatonic Melody
@@ -169,3 +169,20 @@ Rob decided on 2026-12-09 that 25.1.0 carries the first two.
 - **Layering replaces.** `guide.with(teaching: [...])` on a configured guide replaces the taught list, as `Configured#with` merges options. Pinned in the spec so it is a decision.
 - **RubyCritic.** `base.rb` gains two checks and sits in a file the score is sensitive to.
 - **No key-to-guideline lookup.** The gem takes guideline classes only. The one caller spells its allowlist out as constants on purpose, so a renamed guideline fails at boot and a client key cannot reach an arbitrary constant; a lookup in the gem would serve nobody.
+
+### What the build settled differently
+
+- **Options are canonicalized through a hook.** `Base.with` checks the option names, then asks the guide's private `canonical_options`, then builds the `Configured`. `ContourMelody` and `DiatonicMelody` override the hook and no longer override `.with`. That is what lets `Base` name the guide for an unknown option on `ContourMelody` too, whose keyword signature used to raise first.
+- **A missing required option raises at `.with`** with the guide's "requires configuration" sentence, where Ruby's "missing keyword" used to.
+- **Tier validation moved to `Guides::Tiers`.** The two new checks took `base.rb` from 175 to 272 flog and RubyCritic graded it D, failing `rake validate`. `Tiers` now wraps and validates the declared entries, `Base.normalize` asks it, and `base.rb` is at 151, below where it started.
+- **The duplicate-item message changed.** It said "in more than one tier", which is wrong for a lesson that names one guideline twice in a tier. It says "more than once".
+- **A lone guideline is accepted for `teaching:`** without a list, and equals the one-item list.
+- **`normalize` names `DiatonicMelody`** in a fault raised while `ContourMelody` builds. No spec pins the name there, and the plan accepted it.
+
+### Verification
+
+- Every registered guide holds the same items, in the same tiers, at the same strength as before the first edit (464 rows, diffed after steps 3 to 7 and after the extraction).
+- The pinned corpus grades are unchanged: `guide_corpus_fitness_spec.rb` passes without regenerating the fixture.
+- Bard Theory's `ExerciseRubricGuide`, loaded against `main` and against this branch, builds its four seeded rubrics and three more configurations to the same tiers, grades six melodies to the same fitness, and raises the same three errors.
+- Each new clause was removed in turn and a spec failed: the bound check, the two-settings check, the unconfigured guard, the unknown-option check, the background filter, the dropping of empty options, the entry check, the motion gate, and the contour's place after the taught guidelines.
+- `bundle exec rake validate` exits 0 (22,548 examples, RubyCritic 84.05, no file below C). `bundle exec rake` exits 0 with 99.80% line coverage.
