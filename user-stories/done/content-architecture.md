@@ -80,7 +80,7 @@ position in score order. A `Part` is that chair's music within one flow. A playe
 absent from a flow simply has no part there.
 
 In this story `Player` is minimal — a named, orderable chair. Casting a real
-person into it belongs to [Ensemble Sessions](ensemble-sessions.md).
+person into it belongs to [Ensemble Sessions](../visioning/ensemble-sessions.md).
 
 ### 2. Everything that changes over time is an event map
 
@@ -468,7 +468,7 @@ with one `Part` per voice and one `Voice` per part. `Flow#cantus_firmus_voice` a
   own story. **Storing the signature as a fifths integer (decision 2) is what
   keeps this optional** — an earlier draft made it a blocker.
 - `Work`, `Person`, `Credit`, `Layout`, `Score` — [Identity and Presentation](identity-and-presentation.md).
-- Casting people into players — [Ensemble Sessions](ensemble-sessions.md).
+- Casting people into players — [Ensemble Sessions](../visioning/ensemble-sessions.md).
 - Engraving concerns: spacing, collision, page turns.
 - Cross-*part* voices. A voice belongs to exactly one part; a line that appears in
   another player's staff is a cue, which is a layout concern.

@@ -4,7 +4,7 @@ metadata:
   activated_at:
   planned_at:
   finished_at:
-  updated_at:   2026-09-05T16:38:54-07:00
+  updated_at:   2026-12-17T00:00:00-08:00
 -->
 
 # Ensemble Sessions
@@ -16,8 +16,21 @@ I WANT real people cast into a project's players for a particular occasion
 SO THAT the same project can be performed by different ensembles without
 duplicating the music or hard-coding a performer into the score
 
-Story 3 of [EPIC: Organizing Content](../epics/organizing-content.md). Depends on
-`Person` from [Identity and Presentation](identity-and-presentation.md).
+Not a head_music story. This describes a feature of a notation or DAW
+application built on the gem: a session is persisted, per-occasion data about
+people, and nothing in the gem's analysis, style, or notation code would read it.
+It began as story 3 of [EPIC: Organizing Content](../epics/organizing-content.md)
+and is kept here as a sketch for that application.
+
+The gem's part is the hook: a `Project` whose `Player`s an application can cast
+against. One gap remains there. A player is identified only by its place in
+`project.players`; its name is optional and need not be unique. That holds while
+players are only ever appended, and breaks for an outside reference the day a
+player can be removed or reordered. A stable player identifier is the gem story
+this sketch would need first.
+
+The people cast are the application's own, not the credit-oriented `Person` from
+[Identity and Presentation](../done/identity-and-presentation.md).
 
 ## Background
 

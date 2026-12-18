@@ -26,7 +26,7 @@ been collapsed into one:
 |---|---|---|
 | **Content** | What music exists, on what timeline? | `Project`, `Flow`, `Part`, `Voice`, `VoiceEvent` |
 | **Identity** | Whose piece is this, and who published it? | `Work`, `Person`, `Credit`, `Layout`, `Score` |
-| **Casting** | Who realizes it, on what occasion? | `Player`, `EnsembleSession` |
+| **Casting** | Who realizes it, on what occasion? | `Player` |
 
 A `Score` is a *view* of content, not a kind of it. The moment a score is content,
 you cannot have two scores of the same music without duplicating the music, and
@@ -111,15 +111,17 @@ where the map's events are.
 
 ## Stories
 
-1. **[Content Architecture](../backlog/content-architecture.md)** — `Project`, `Flow`,
+1. **[Content Architecture](../done/content-architecture.md)** — `Project`, `Flow`,
    `Part`, `Voice`, `StaffSystem`, `Staff`, the event maps, and the position
    unification. Retires `Composition`. This is the only story with migration cost.
-2. **[Identity and Presentation](../backlog/identity-and-presentation.md)** — `Work`,
+2. **[Identity and Presentation](../done/identity-and-presentation.md)** — `Work`,
    `Person`, `Credit`, `Layout`, `Score`. Folds `CantusFirmus::Source` into a
    general citation vocabulary.
-3. **[Ensemble Sessions](../backlog/ensemble-sessions.md)** — casting real people
-   into players for a rehearsal, recording, or performance. Depends on `Person`
-   from story 2.
+
+Casting real people into players for a rehearsal, recording, or performance is
+left to an application built on the gem; the gem supplies `Player` as the chair
+to cast against. The sketch is kept in
+[Ensemble Sessions](../visioning/ensemble-sessions.md).
 
 ## Non-goals
 
